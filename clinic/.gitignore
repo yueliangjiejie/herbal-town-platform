@@ -1,0 +1,16 @@
+.DS_Store
+.env
+*.db
+*.sqlite3
+*.log
+__pycache__/
+.pytest_cache/
+backend/.venv/
+backend/uploads/*
+!backend/uploads/auth-bg.jpg
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+frontend/src/**/*.js
+frontend/src/**/*.js.map
+

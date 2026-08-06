@@ -1,0 +1,12 @@
+.town-portal,.clinic-entry-page{min-height:100vh;display:grid;place-items:center;padding:32px;background:radial-gradient(circle at 70% 20%,rgba(201,165,118,.22),transparent 32%),#e8ece5}
+.town-portal{display:block;padding:12vh 12%}
+.town-portal-mark{display:grid;width:78px;height:78px;place-items:center;border-radius:50%;background:#275442;color:#f4dfbd;font-family:serif;font-size:28px;box-shadow:0 8px 20px rgba(39,84,66,.18)}
+.town-portal h1{max-width:680px;margin:24px 0 16px;font-family:serif;font-size:clamp(38px,6vw,72px);font-weight:500;line-height:1.35;color:var(--ink)}
+.town-portal p{max-width:650px;color:#68766e;font-size:18px;line-height:2}
+.town-portal-actions{display:flex;gap:12px;margin:30px 0}
+.clinic-entry-card{width:min(520px,100%);padding:34px}
+.clinic-entry-card h1{margin:16px 0 8px;font-family:serif;font-size:38px;font-weight:500}
+.clinic-entry-message{color:#65736b;line-height:1.8}
+.clinic-entry-card .medical-note{margin:20px 0}
+.clinic-entry-card .el-alert{margin:20px 0}
+.clinic-entry-card .full{width:100%}

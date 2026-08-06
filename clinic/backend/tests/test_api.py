@@ -1,0 +1,216 @@
+import os
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+import yaml
+os.environ["DATABASE_URL"] = "sqlite:///./test_nihaisha.db"
+from fastapi.testclient import TestClient
+from app.main import app
+
+client = TestClient(app)
+
+def token(username="admin"):
+    response = client.post("/api/auth/login", json={"username": username, "password": "123456"})
+    assert response.status_code == 200
+    return response.json()["data"]["token"]
+
+def test_health_and_login():
+    root = client.get("/", follow_redirects=False)
+    assert root.status_code == 307
+    assert root.headers["location"] == "http://127.0.0.1:3000/"
+    assert client.get("/health").json()["data"]["status"] == "ok"
+    assert token()
+
+def test_consultation_flow():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    created = client.post("/api/consultations", json={"chief_complaint": "这两天怕冷无汗"}, headers=headers).json()["data"]
+    client.post(f"/api/consultations/{created['id']}/messages", json={"content": "口不渴，喜热饮"}, headers=headers)
+    report = client.post(f"/api/consultations/{created['id']}/complete", headers=headers)
+    assert report.status_code == 200
+    assert "学习" in report.json()["data"]["safety_notice"]
+
+def test_knowledge_and_safety():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    result = client.get("/api/knowledge/search?q=桂枝", headers=headers).json()["data"]
+    assert result["items"]
+    check = client.post("/api/compatibility/check", json={"herbs": ["甘草", "甘遂"]}, headers=headers).json()["data"]
+    assert check["safe"] is False
+
+def test_herbal_town_gateway_keeps_health_data_separate():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    scenes = client.get("/api/town/scenes", headers=headers).json()["data"]
+    assert any(item["id"] == "clinic" for item in scenes)
+    npcs = client.get("/api/town/npcs", headers=headers).json()["data"]
+    assert len(npcs) == 6
+    entry = client.post("/api/town/clinic-entry?scene_id=clinic", headers=headers).json()["data"]
+    assert entry["context"]["health_data_shared"] is False
+    assert "herbal-town" in entry["url"]
+
+def test_town_map_tasks_progress_and_one_time_clinic_ticket():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    town_map = client.get("/api/town/map", headers=headers).json()["data"]
+    assert len(town_map["scenes"]) == 5
+    assert any(scene["map_position"]["x"] == 50 for scene in town_map["scenes"])
+    npcs = client.get("/api/town/npcs", headers=headers).json()["data"]
+    assert any(npc["knowledge_cards"] for npc in npcs)
+    tasks = client.get("/api/town/tasks", headers=headers).json()["data"]
+    assert tasks["items"]
+    task_id = tasks["items"][0]["id"]
+    progress = client.post(f"/api/town/tasks/{task_id}/progress", json={"progress": 1}, headers=headers)
+    assert progress.status_code == 200
+    assert progress.json()["data"]["completed_count"] >= 1
+    entry = client.post("/api/town/clinic-entry?scene_id=clinic", headers=headers).json()["data"]
+    ticket = parse_qs(urlparse(entry["url"]).query)["ticket"][0]
+    consumed = client.post("/api/town/clinic-entry/consume", json={"ticket": ticket})
+    assert consumed.status_code == 200
+    assert consumed.json()["data"]["health_data_shared"] is False
+    assert client.post("/api/town/clinic-entry/consume", json={"ticket": ticket}).status_code == 410
+
+def test_town_city_profile_is_user_scoped_and_health_data_free():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    empty = client.get("/api/town/city-profile", headers=headers)
+    assert empty.status_code == 200
+    saved = client.put("/api/town/city-profile", json={"hometown": "景德镇", "province": "江西省", "style": "ancient-city", "landmarks": ["瓷都老街", "本草小院", "瓷都老街"]}, headers=headers)
+    assert saved.status_code == 200
+    data = saved.json()["data"]
+    assert data["hometown"] == "景德镇"
+    assert data["landmarks"] == ["瓷都老街", "本草小院"]
+    assert data["health_data_shared"] is False
+
+def test_town_food_memory_requires_review_before_public_and_blocks_claims():
+    user_headers = {"Authorization": f"Bearer {token('user')}"}
+    operator_headers = {"Authorization": f"Bearer {token('operator')}"}
+    presets = client.get("/api/town/city-presets", headers=user_headers)
+    assert presets.status_code == 200
+    assert {item["hometown"] for item in presets.json()["data"]["items"]} == {"南宁市", "防城港市", "桂林市", "玉林市"}
+    blocked = client.post("/api/town/food-memories", json={"hometown": "南宁市", "title": "治疗失眠药膳"}, headers=user_headers)
+    assert blocked.status_code == 422
+    created = client.post("/api/town/food-memories", json={"hometown": "南宁测试城", "province": "广西壮族自治区", "title": "外婆的八角鸡汤测试", "story": "逢节气回家一起做汤。", "ingredients": ["鸡肉", "八角"], "steps": "焯水后小火炖煮。", "share_consent": True}, headers=user_headers)
+    assert created.status_code == 200
+    memory_id = created.json()["data"]["id"]
+    assert not any(item["id"] == memory_id for item in client.get("/api/town/food-memories/published", params={"hometown": "南宁测试城"}).json()["data"]["items"])
+    assert client.post(f"/api/town/food-memories/{memory_id}/submit", headers=user_headers).status_code == 200
+    assert not any(item["id"] == memory_id for item in client.get("/api/town/food-memories/published", params={"hometown": "南宁测试城"}).json()["data"]["items"])
+    reviewed = client.post(f"/api/town/food-memories/{memory_id}/review", json={"decision": "approve", "comment": "内容为饮食记忆，无疗效宣称。"}, headers=operator_headers)
+    assert reviewed.status_code == 200
+    public_items = client.get("/api/town/food-memories/published").json()["data"]["items"]
+    assert any(item["id"] == memory_id and item["title"] == "外婆的八角鸡汤测试" for item in public_items)
+
+def test_city_template_requires_fact_verification_before_publish():
+    user_headers = {"Authorization": f"Bearer {token('user')}"}
+    operator_headers = {"Authorization": f"Bearer {token('operator')}"}
+    created = client.post("/api/town/city-templates", json={"hometown": "景德镇模板", "province": "江西省", "style": "ancient-city", "landmarks": ["古窑老街"]}, headers=user_headers)
+    assert created.status_code == 200
+    template_id = created.json()["data"]["id"]
+    fact = client.post(f"/api/town/city-templates/{template_id}/facts", json={"fact_type": "landmark", "statement": "古窑老街是城市文化学习场景。", "source_url": "https://example.com/culture", "source_title": "城市文旅资料"}, headers=user_headers)
+    assert fact.status_code == 200
+    fact_id = fact.json()["data"]["id"]
+    assert client.post(f"/api/town/city-templates/{template_id}/submit", headers=user_headers).status_code == 200
+    assert client.post(f"/api/town/city-templates/{template_id}/review", json={"decision": "approve", "comment": "事实尚未核对"}, headers=operator_headers).status_code == 409
+    verified = client.post(f"/api/town/city-templates/{template_id}/facts/{fact_id}/review", json={"decision": "verify", "comment": "来源可追溯"}, headers=operator_headers)
+    assert verified.status_code == 200
+    published = client.post(f"/api/town/city-templates/{template_id}/review", json={"decision": "approve", "comment": "通过"}, headers=operator_headers)
+    assert published.status_code == 200
+    assert published.json()["data"]["status"] == 2
+    public_items = client.get("/api/town/city-templates/published", headers=user_headers).json()["data"]["items"]
+    assert any(item["id"] == template_id for item in public_items)
+
+def test_constitution_and_ppg():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    result = client.post("/api/constitutions/assess", json={"answers": {"qi_deficiency": 5, "balanced": 1, "yang_deficiency": 1, "yin_deficiency": 0, "damp_heat": 0}}, headers=headers).json()["data"]
+    assert result["primary_type"] == "气虚质"
+    samples = [0.1] * 50
+    for second in range(10):
+        samples.extend([0.1] * 8 + [0.4, 1.0, 0.55, 0.25] + [0.1] * 38)
+    ppg = client.post("/api/ppg/analyze", json={"samples": samples, "sampling_rate": 50}, headers=headers)
+    assert ppg.status_code == 200
+    assert ppg.json()["data"]["heart_rate"] == 60
+    assert "pulse_candidates" not in ppg.json()["data"]
+
+def test_pulse_library_is_complete():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    result = client.get("/api/pulses", headers=headers).json()["data"]
+    assert result["total"] == 28
+    assert client.get("/api/pulses/滑脉", headers=headers).status_code == 200
+
+def test_graph_shortest_path():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    result = client.post("/api/graph/path", json={"source_id": 1, "target_id": 4, "max_depth": 4}, headers=headers).json()["data"]
+    assert result["found"] is True
+    assert result["depth"] == 1
+
+def test_graph_catalog_subgraph_and_named_paths():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    catalog = client.get("/api/graph/catalog", headers=headers).json()["data"]
+    assert catalog["node_count"] == 113
+    assert catalog["edge_count"] == 133
+    assert "WorkBuddy" not in str(catalog)
+    subgraph = client.get("/api/graph/subgraph", params={"entity_type": "Formula", "entity_name": "四逆汤", "depth": 2}, headers=headers).json()["data"]
+    assert subgraph["found"] is True
+    assert len(subgraph["nodes"]) == 23
+    assert "WorkBuddy" not in str(subgraph)
+    for source, target in [("桂枝汤", "太阳中风证"), ("麻黄汤", "太阳伤寒证"), ("四逆汤", "少阴阳虚证")]:
+        path = client.post("/api/graph/path/by-name", json={"from_type": "Formula", "from_name": source, "to_type": "Syndrome", "to_name": target}, headers=headers).json()["data"]
+        assert path["found"] is True
+        assert path["depth"] == 1
+
+def test_structured_tongue_observation_creates_review():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    response = client.post("/api/tongue-reports", json={"image_path": "", "observations": {"body_color": "不确定", "body_shape": "正常", "coating_color": "白", "coating_texture": "薄", "moisture": "润", "notes": "自然光下观察"}}, headers=headers)
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["observations"]["body_color"] == "不确定"
+    assert "AI" in data["notice"]
+    reviews = client.get("/api/reviews", headers={"Authorization": f"Bearer {token('doctor')}"}).json()["data"]["items"]
+    assert any(item["resource_type"] == "tongue" and item["resource_id"] == data["id"] for item in reviews)
+
+def test_normalized_formula_composition_has_no_invented_dose():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    response = client.get("/api/formulas/1/composition", headers=headers)
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["composition"]
+    assert all(item["dose"] is None for item in data["composition"])
+    assert all("待" in item["role"] for item in data["composition"])
+
+def test_report_exposes_evidence_and_missing_dimensions():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    created = client.post("/api/consultations", json={"chief_complaint": "怕冷无汗"}, headers=headers).json()["data"]
+    report = client.post(f"/api/consultations/{created['id']}/complete", headers=headers).json()["data"]
+    assert report["evidence_items"]
+    assert report["missing_items"]
+    assert 0 < report["evidence_completeness"] < 100
+
+def test_insufficient_constitution_and_diagnosis_do_not_guess():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    constitution = client.post("/api/constitutions/assess", json={"answers": {"balanced": 5}}, headers=headers).json()["data"]
+    assert constitution["status"] == "insufficient"
+    created = client.post("/api/consultations", json={"chief_complaint": "最近有些不舒服"}, headers=headers).json()["data"]
+    report = client.post(f"/api/consultations/{created['id']}/complete", headers=headers).json()["data"]
+    assert "信息不足" in report["syndrome"]
+    assert "0%" in report["counterevidence"]
+
+def test_expanded_compatibility_rules():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    result = client.post("/api/compatibility/check", json={"herbs": ["甘草", "海藻"]}, headers=headers).json()["data"]
+    assert result["safe"] is False
+
+def test_contract_paths_match_runtime():
+    contract = yaml.safe_load((Path(__file__).parents[2] / "contracts/openapi.yaml").read_text())
+    assert set(contract["paths"]) == set(app.openapi()["paths"]) - {"/"}
+    assert isinstance(contract["paths"]["/api/consultations"]["get"]["parameters"], list)
+
+def test_complete_is_idempotent():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    item = client.post("/api/consultations", json={"chief_complaint": "怕冷无汗但无急症"}, headers=headers).json()["data"]
+    first = client.post(f"/api/consultations/{item['id']}/complete", headers=headers)
+    second = client.post(f"/api/consultations/{item['id']}/complete", headers=headers)
+    assert first.status_code == second.status_code == 200
+    assert first.json()["data"]["id"] == second.json()["data"]["id"]
+
+def test_user_cannot_access_admin_users():
+    response = client.get("/api/users", headers={"Authorization": f"Bearer {token('user')}"})
+    assert response.status_code == 403
+
+def test_upload_rejects_fake_image():
+    response = client.post("/api/upload", files={"file": ("fake.png", b"not-an-image", "image/png")}, headers={"Authorization": f"Bearer {token('user')}"})
+    assert response.status_code == 400

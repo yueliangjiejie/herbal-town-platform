@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+TCM_ROOT="${TCM_ROOT:-$ROOT_DIR/clinic}"
+if [[ ! -d "$TCM_ROOT/frontend" ]]; then
+  TCM_ROOT="$ROOT_DIR/../倪海厦经方中医辨证系统"
+fi
+TOWN_BASE_PATH="${TOWN_BASE_PATH:-/town/}"
+CLINIC_BASE_PATH="${CLINIC_BASE_PATH:-/clinic/}"
+CONVEX_URL="${VITE_CONVEX_URL:-https://convex.example.com}"
+
+echo "[1/2] building AI Town at ${TOWN_BASE_PATH}"
+(cd "$ROOT_DIR/ai-town" && \
+  VITE_BASE_PATH="$TOWN_BASE_PATH" \
+  VITE_CONVEX_URL="$CONVEX_URL" \
+  VITE_CLINIC_URL="${VITE_CLINIC_URL:-/clinic}" \
+  VITE_TCM_API_URL="${VITE_TCM_API_URL:-/api}" \
+  npm run build)
+
+echo "[2/2] building TCM clinic at ${CLINIC_BASE_PATH}"
+  (cd "$TCM_ROOT/frontend" && \
+  VITE_BASE_PATH="$CLINIC_BASE_PATH" \
+  VITE_TOWN_URL="${VITE_TOWN_URL:-/town}" \
+  npm run build)
+
+echo "production artifacts ready"
+echo "town:   $ROOT_DIR/ai-town/dist"
+echo "clinic: $TCM_ROOT/frontend/dist"

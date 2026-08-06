@@ -1,0 +1,66 @@
+{
+  "version": "0.1.0",
+  "name": "herbal-town-tcm-gateway",
+  "frontend": {
+    "basePath": "/town",
+    "clinicPath": "/clinic",
+    "sameOrigin": true,
+    "tcmApiPath": "/api"
+  },
+  "safety": {
+    "healthDataToTown": false,
+    "npcMayDiagnose": false,
+    "npcMayPrescribe": false,
+    "requireReviewedKnowledge": true
+  },
+  "scenes": [
+    { "id": "herb-garden", "name": "百草园", "landmark": "百草门", "mapPosition": { "x": 18, "y": 30 }, "knowledgeScopes": ["herb", "processing", "source"] },
+    { "id": "food-kitchen", "name": "药膳食坊", "landmark": "四时灶台", "mapPosition": { "x": 73, "y": 28 }, "knowledgeScopes": ["seasonal-food", "ingredient", "allergy-warning"] },
+    { "id": "classic-school", "name": "本草书院", "landmark": "古籍长廊", "mapPosition": { "x": 47, "y": 18 }, "knowledgeScopes": ["clause", "case", "classic"] },
+    { "id": "clinic", "name": "经方医馆", "landmark": "医馆正门", "mapPosition": { "x": 50, "y": 72 }, "knowledgeScopes": ["clinic-entry"] },
+    { "id": "herb-market", "name": "药材集市", "landmark": "药材牌楼", "mapPosition": { "x": 25, "y": 72 }, "knowledgeScopes": ["compatibility", "traceability", "review-status"] }
+  ],
+  "tasks": {
+    "progressStorage": "server-first-with-local-demo-fallback",
+    "currentSolarTerm": "derived-on-server",
+    "completionRequires": "explicit-user-action",
+    "catalogEndpoint": "/api/town/tasks",
+    "progressEndpoint": "/api/town/progress"
+  },
+  "cityCustomization": {
+    "profileEndpoint": "/api/town/city-profile",
+    "localStorageKey": "herbal-town-city-profile-v1",
+    "downloadFormat": "png",
+    "healthDataShared": false,
+    "mapSemantics": "artistic-learning-map-not-navigation",
+    "templateWorkflow": {
+      "listEndpoint": "/api/town/city-templates",
+      "submitEndpoint": "/api/town/city-templates/{template_id}/submit",
+      "factEndpoint": "/api/town/city-templates/{template_id}/facts",
+      "factReviewEndpoint": "/api/town/city-templates/{template_id}/facts/{fact_id}/review",
+      "reviewEndpoint": "/api/town/city-templates/{template_id}/review",
+      "publishRequires": "all_facts_verified",
+      "publicDataOnly": true
+    },
+    "guangxiFocusCitiesEndpoint": "/api/town/city-presets"
+  },
+  "foodMemories": {
+    "listEndpoint": "/api/town/food-memories",
+    "createEndpoint": "/api/town/food-memories",
+    "submitEndpoint": "/api/town/food-memories/{memory_id}/submit",
+    "publishedEndpoint": "/api/town/food-memories/published",
+    "reviewEndpoint": "/api/town/food-memories/{memory_id}/review",
+    "publicRequires": "manual_review",
+    "allowedContent": ["hometown_story", "ingredients", "cooking_steps", "season_context", "food_photo"],
+    "blockedContent": ["disease_treatment_claims", "personal_health_data", "prescription_or_dosage"],
+    "shareConsentRequired": true,
+    "notice": "仅分享饮食与地方文化，不构成诊断、处方或治疗建议。"
+  },
+  "clinicTicket": {
+    "issueEndpoint": "/api/town/clinic-entry",
+    "consumeEndpoint": "/api/town/clinic-entry/consume",
+    "ttlSeconds": 300,
+    "oneTime": true,
+    "healthDataShared": false
+  }
+}

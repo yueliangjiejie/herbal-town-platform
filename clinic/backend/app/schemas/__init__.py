@@ -1,0 +1,132 @@
+from typing import Literal, Optional
+from pydantic import BaseModel, Field
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+class RegisterRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=64)
+    password: str = Field(min_length=6, max_length=72)
+    real_name: str = Field(min_length=1, max_length=64)
+
+class UserCreate(RegisterRequest):
+    role: str = Field(pattern="^(admin|doctor|user|operator)$")
+    phone: str = Field(default="", max_length=32)
+
+class UserUpdate(BaseModel):
+    real_name: str = Field(min_length=1, max_length=64)
+    role: str = Field(pattern="^(admin|doctor|user|operator)$")
+    phone: str = Field(default="", max_length=32)
+    status: int = Field(ge=0, le=1)
+
+class ReviewDecision(BaseModel):
+    comment: str = Field(default="", max_length=2000)
+
+class ConsultationCreate(BaseModel):
+    chief_complaint: str = Field(min_length=2, max_length=500)
+
+class MessageCreate(BaseModel):
+    content: str = Field(min_length=1, max_length=2000)
+
+class KnowledgeCreate(BaseModel):
+    item_type: str
+    title: str
+    summary: str = ""
+    content: str
+    source: str
+
+class CompatibilityCheck(BaseModel):
+    herbs: list[str]
+    pregnant: bool = False
+    allergies: list[str] = []
+    medications: list[str] = []
+
+class ConstitutionAnswers(BaseModel):
+    answers: dict[str, int]
+
+class PulseInput(BaseModel):
+    rate: int = Field(ge=30, le=220)
+    position: str
+    rhythm: str
+    strength: str
+
+class PpgInput(BaseModel):
+    samples: list[float] = Field(min_length=20, max_length=20000)
+    sampling_rate: int = Field(ge=10, le=240)
+
+class TongueObservations(BaseModel):
+    body_color: str = Field(pattern="^(淡白|淡红|红|绛|青紫|不确定)$")
+    body_shape: str = Field(pattern="^(正常|胖大|瘦薄|齿痕|裂纹|不确定)$")
+    coating_color: str = Field(pattern="^(白|黄|灰黑|少苔|无苔|不确定)$")
+    coating_texture: str = Field(pattern="^(薄|厚|腻|腐|剥落|不确定)$")
+    moisture: str = Field(pattern="^(润|滑|燥|不确定)$")
+    notes: str = Field(default="", max_length=500)
+
+class TongueReportCreate(BaseModel):
+    image_path: str = Field(default="", max_length=255)
+    consultation_id: Optional[int] = None
+    observations: TongueObservations
+
+class GraphPathQuery(BaseModel):
+    source_id: int = Field(gt=0)
+    target_id: int = Field(gt=0)
+    max_depth: int = Field(default=6, ge=1, le=12)
+
+class GraphNamedPathQuery(BaseModel):
+    from_type: str
+    from_name: str
+    to_type: str
+    to_name: str
+
+class TownEntryTicketConsume(BaseModel):
+    ticket: str = Field(min_length=16, max_length=200)
+
+class TownTaskProgressUpdate(BaseModel):
+    progress: int = Field(ge=0, le=100)
+
+class TownCityProfileUpsert(BaseModel):
+    hometown: str = Field(min_length=1, max_length=64)
+    province: str = Field(default="", max_length=64)
+    style: str = Field(pattern="^(mountain|water-town|ancient-city|plain|custom)$")
+    landmarks: list[str] = Field(default_factory=list, max_length=5)
+
+class TownCityTemplateCreate(BaseModel):
+    hometown: str = Field(min_length=1, max_length=64)
+    province: str = Field(default="", max_length=64)
+    style: str = Field(pattern="^(mountain|water-town|ancient-city|plain|custom)$")
+    summary: str = Field(default="", max_length=500)
+    landmarks: list[str] = Field(default_factory=list, max_length=5)
+
+class TownCityFactCreate(BaseModel):
+    fact_type: str = Field(default="landmark", max_length=32)
+    statement: str = Field(min_length=4, max_length=1000)
+    source_url: str = Field(min_length=8, max_length=1000)
+    source_title: str = Field(default="", max_length=255)
+
+class TownCityReviewDecision(BaseModel):
+    decision: Literal["approve", "reject"]
+    comment: str = Field(default="", max_length=2000)
+
+class TownCityFactDecision(BaseModel):
+    decision: Literal["verify", "reject"]
+    comment: str = Field(default="", max_length=2000)
+
+class TownFoodMemoryCreate(BaseModel):
+    hometown: str = Field(min_length=1, max_length=64)
+    province: str = Field(default="", max_length=64)
+    title: str = Field(min_length=2, max_length=120)
+    story: str = Field(default="", max_length=2000)
+    ingredients: list[str] = Field(default_factory=list, max_length=20)
+    steps: str = Field(default="", max_length=3000)
+    season_term: str = Field(default="", max_length=32)
+    photo_paths: list[str] = Field(default_factory=list, max_length=3)
+    source_note: str = Field(default="", max_length=500)
+    share_consent: bool = False
+
+class TownFoodMemoryReviewDecision(BaseModel):
+    decision: Literal["approve", "reject"]
+    comment: str = Field(default="", max_length=2000)
+
+def ok(data=None, msg="success"):
+    return {"code": 200, "msg": msg, "data": data}

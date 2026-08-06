@@ -1,0 +1,4 @@
+import { defineStore } from 'pinia'
+import request from '../utils/request'
+export type AppUser={id:number;username:string;real_name:string;role:'admin'|'doctor'|'operator'|'user';avatar:string}
+export const useUserStore=defineStore('user',{state:()=>({user:JSON.parse(localStorage.getItem('user')||'null') as AppUser|null}),actions:{saveSession(data:{token:string;user:AppUser}){localStorage.setItem('token',data.token);localStorage.setItem('user',JSON.stringify(data.user));this.user=data.user},async login(username:string,password:string){const r:any=await request.post('/auth/login',{username,password});this.saveSession(r.data)},async register(username:string,password:string,real_name:string){const r:any=await request.post('/auth/register',{username,password,real_name});this.saveSession(r.data)},logout(){localStorage.clear();this.user=null;location.href='/'}}})

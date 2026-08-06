@@ -1,0 +1,322 @@
+"""本草药膳小镇的地图、审核知识、学习任务与医馆入口网关。"""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+import hashlib
+import json
+import secrets
+from urllib.parse import urlencode
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.config import settings
+from app.core.deps import get_current_user, get_db
+from app.models import KnowledgeItem, TownCityProfile, TownEntryTicket, TownTaskProgress, User
+from app.schemas import TownCityProfileUpsert, TownEntryTicketConsume, TownTaskProgressUpdate, ok
+
+router = APIRouter(prefix="/api/town", tags=["本草药膳小镇"])
+
+SCENES = [
+    {
+        "id": "herb-garden",
+        "name": "百草园",
+        "subtitle": "识药 · 炮制 · 溯源",
+        "description": "认识药材、产地、性味与炮制，先学来源，再谈应用。",
+        "landmark": "百草门",
+        "season": "春分至夏至",
+        "map_position": {"x": 18, "y": 30},
+        "accent": "sage",
+        "knowledge_scopes": ["herb", "processing", "source"],
+        "task_ids": ["herb-observation", "herb-source"],
+    },
+    {
+        "id": "food-kitchen",
+        "name": "药膳食坊",
+        "subtitle": "节气 · 食材 · 烹饪",
+        "description": "以节气和食材为主题的学习空间，不把食养宣传为治疗。",
+        "landmark": "四时灶台",
+        "season": "四时轮转",
+        "map_position": {"x": 73, "y": 28},
+        "accent": "clay",
+        "knowledge_scopes": ["seasonal-food", "ingredient", "allergy-warning"],
+        "task_ids": ["solar-term-card", "recipe-reading"],
+    },
+    {
+        "id": "classic-school",
+        "name": "本草书院",
+        "subtitle": "本草 · 条文 · 医案",
+        "description": "阅读本草、经方条文与医案，所有内容标注来源与审核状态。",
+        "landmark": "古籍长廊",
+        "season": "晨读时分",
+        "map_position": {"x": 47, "y": 18},
+        "accent": "ink",
+        "knowledge_scopes": ["clause", "case", "classic"],
+        "task_ids": ["classic-reading", "source-check"],
+    },
+    {
+        "id": "clinic",
+        "name": "经方医馆",
+        "subtitle": "问诊 · 四诊 · 审核",
+        "description": "进入结构化问诊与医生审核流程；小镇 NPC 不接收个人健康资料。",
+        "landmark": "医馆正门",
+        "season": "全年开放",
+        "map_position": {"x": 50, "y": 72},
+        "accent": "green",
+        "knowledge_scopes": ["clinic-entry"],
+        "task_ids": ["clinic-safety-tour"],
+    },
+    {
+        "id": "herb-market",
+        "name": "药材集市",
+        "subtitle": "配伍 · 禁忌 · 运营",
+        "description": "查看溯源、配伍规则与运营审核状态，风险内容只做提示不替代复核。",
+        "landmark": "药材牌楼",
+        "season": "逢集日",
+        "map_position": {"x": 25, "y": 72},
+        "accent": "gold",
+        "knowledge_scopes": ["compatibility", "traceability", "review-status"],
+        "task_ids": ["compatibility-basics"],
+    },
+]
+
+APPROVED_KNOWLEDGE = [
+    {
+        "id": "herb-gui-zhi",
+        "type": "herb",
+        "title": "桂枝：来源与性味学习卡",
+        "summary": "用于认识药材来源、性味与传统归经字段，不提供个人用量建议。",
+        "source": "审核本草卡片 · v1",
+        "scopes": ["herb", "classic"],
+    },
+    {
+        "id": "herb-ginger-processing",
+        "type": "processing",
+        "title": "生姜炮制与储存要点",
+        "summary": "围绕鉴别、储存、炮制差异建立学习提示，遇到来源不明应停止使用。",
+        "source": "审核药材运营条目 · v1",
+        "scopes": ["processing", "source"],
+    },
+    {
+        "id": "seasonal-autumn",
+        "type": "seasonal-food",
+        "title": "立秋节气食养观察",
+        "summary": "记录当季食材与饮食习惯，过敏、孕期、儿童及慢病情况请先咨询专业人员。",
+        "source": "审核节气食养卡片 · v1",
+        "scopes": ["seasonal-food", "ingredient", "allergy-warning"],
+    },
+    {
+        "id": "compatibility-eighteen",
+        "type": "compatibility",
+        "title": "十八反：风险规则导览",
+        "summary": "展示规则来源和复核入口，不自动判断处方，也不替代医师审核。",
+        "source": "配伍安全规则库 · 已审核",
+        "scopes": ["compatibility", "review-status"],
+    },
+    {
+        "id": "classic-safety",
+        "type": "classic",
+        "title": "经方条文阅读方法",
+        "summary": "先区分原文、注家与后世医案，再记录证据、反证与未覆盖维度。",
+        "source": "经方学习导读 · 已审核",
+        "scopes": ["classic", "clause", "case"],
+    },
+]
+
+NPCS = [
+    {"id": "li-shizhen", "name": "李时珍", "role": "本草整理者", "scene_id": "classic-school", "knowledge_scopes": ["herb", "classic"], "knowledge_ids": ["herb-gui-zhi", "classic-safety"]},
+    {"id": "old-herbalist", "name": "老药工", "role": "炮制与鉴别者", "scene_id": "herb-garden", "knowledge_scopes": ["herb", "processing"], "knowledge_ids": ["herb-gui-zhi", "herb-ginger-processing"]},
+    {"id": "seasonal-dietitian", "name": "节气食养师", "role": "食养教育者", "scene_id": "food-kitchen", "knowledge_scopes": ["seasonal-food", "ingredient"], "knowledge_ids": ["seasonal-autumn"]},
+    {"id": "diet-kitchenkeeper", "name": "药膳掌柜", "role": "药膳与任务引导者", "scene_id": "food-kitchen", "knowledge_scopes": ["ingredient", "allergy-warning"], "knowledge_ids": ["seasonal-autumn"]},
+    {"id": "clinic-guide", "name": "经方医馆先生", "role": "医馆入口引导者", "scene_id": "clinic", "knowledge_scopes": ["clinic-entry"], "knowledge_ids": []},
+    {"id": "safety-inspector", "name": "安全巡检官", "role": "配伍风险提示者", "scene_id": "herb-market", "knowledge_scopes": ["compatibility", "review-status"], "knowledge_ids": ["compatibility-eighteen"]},
+]
+
+TASKS = [
+    {"id": "herb-observation", "scene_id": "herb-garden", "kind": "herb", "title": "观察一味药材", "description": "阅读药材来源与性味学习卡。", "target": 1, "points": 10, "season": "四时"},
+    {"id": "herb-source", "scene_id": "herb-garden", "kind": "source", "title": "核对药材来源", "description": "完成一次产地、炮制或储存字段核对。", "target": 1, "points": 15, "season": "四时"},
+    {"id": "solar-term-card", "scene_id": "food-kitchen", "kind": "solar-term", "title": "完成节气签", "description": "记录当下节气与一项饮食观察。", "target": 1, "points": 10, "season": "当前节气"},
+    {"id": "recipe-reading", "scene_id": "food-kitchen", "kind": "recipe", "title": "阅读药膳步骤", "description": "完成一道药膳的食材与安全提示阅读。", "target": 1, "points": 15, "season": "四时"},
+    {"id": "food-memory-share", "scene_id": "food-kitchen", "kind": "memory", "title": "记录一道家乡药膳", "description": "填写家乡故事与做法，提交后等待运营审核。", "target": 1, "points": 20, "season": "四时"},
+    {"id": "classic-reading", "scene_id": "classic-school", "kind": "classic", "title": "阅读一条经方资料", "description": "区分原文、注家与医案来源。", "target": 1, "points": 15, "season": "四时"},
+    {"id": "source-check", "scene_id": "classic-school", "kind": "source", "title": "完成来源标注", "description": "为学习笔记补充出处与审核状态。", "target": 1, "points": 10, "season": "四时"},
+    {"id": "clinic-safety-tour", "scene_id": "clinic", "kind": "clinic", "title": "完成医馆安全导览", "description": "了解一次性票据与健康资料隔离规则。", "target": 1, "points": 20, "season": "全年"},
+    {"id": "compatibility-basics", "scene_id": "herb-market", "kind": "safety", "title": "认识一条配伍规则", "description": "阅读风险来源，并知道何时需要人工复核。", "target": 1, "points": 15, "season": "四时"},
+]
+
+GUANGXI_FOCUS_CITIES = [
+    {"hometown": "南宁市", "province": "广西壮族自治区", "style": "water-town", "focus": "首府药膳与大健康内容枢纽", "status": "资料待运营补齐"},
+    {"hometown": "防城港市", "province": "广西壮族自治区", "style": "mountain", "focus": "沿海食材、边关与民族药膳", "status": "资料待运营补齐"},
+    {"hometown": "桂林市", "province": "广西壮族自治区", "style": "ancient-city", "focus": "山水文旅与地方药膳故事", "status": "资料待运营补齐"},
+    {"hometown": "玉林市", "province": "广西壮族自治区", "style": "plain", "focus": "中药材流通与药食同源产业", "status": "资料待运营补齐"},
+]
+
+SOLAR_TERMS = [(2, 4, "立春"), (2, 19, "雨水"), (3, 5, "惊蛰"), (3, 20, "春分"), (4, 4, "清明"), (4, 20, "谷雨"), (5, 5, "立夏"), (5, 21, "小满"), (6, 5, "芒种"), (6, 21, "夏至"), (7, 7, "小暑"), (7, 22, "大暑"), (8, 7, "立秋"), (8, 23, "处暑"), (9, 7, "白露"), (9, 23, "秋分"), (10, 8, "寒露"), (10, 23, "霜降"), (11, 7, "立冬"), (11, 22, "小雪"), (12, 7, "大雪"), (12, 21, "冬至"), (1, 5, "小寒"), (1, 20, "大寒")]
+
+
+def _hash_ticket(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def _solar_term(now: datetime | None = None) -> str:
+    current = (now or datetime.utcnow()).date()
+    candidates = []
+    for month, day, name in SOLAR_TERMS:
+        date = current.replace(month=month, day=day)
+        if date <= current:
+            candidates.append((date, name))
+    if candidates:
+        return max(candidates, key=lambda item: item[0])[1]
+    return "大寒"
+
+
+def _progress_payload(db: Session, user: User):
+    rows = db.scalars(select(TownTaskProgress).where(TownTaskProgress.user_id == user.id)).all()
+    progress_by_task = {row.task_id: row for row in rows}
+    items = []
+    points = 0
+    completed = 0
+    for task in TASKS:
+        row = progress_by_task.get(task["id"])
+        value = min(row.progress if row else 0, task["target"])
+        done = value >= task["target"]
+        if done:
+            completed += 1
+            points += task["points"]
+        items.append({**task, "progress": value, "completed": done, "completed_at": row.completed_at.isoformat() if row and row.completed_at else None})
+    total = len(TASKS)
+    return {"solar_term": _solar_term(), "completed_count": completed, "total_count": total, "percent": round(completed / total * 100) if total else 0, "points": points, "items": items}
+
+
+@router.get("/map")
+def town_map(user: User = Depends(get_current_user)):
+    return ok({"scenes": SCENES, "npcs": NPCS, "notice": "地图中的 NPC 只讲已审核知识，不接收个人健康资料。"})
+
+
+@router.get("/scenes")
+def scenes(user: User = Depends(get_current_user)):
+    return ok(SCENES)
+
+
+@router.get("/npcs")
+def npcs(user: User = Depends(get_current_user)):
+    cards = {item["id"]: item for item in APPROVED_KNOWLEDGE}
+    return ok([{**npc, "knowledge_cards": [cards[item_id] for item_id in npc["knowledge_ids"] if item_id in cards]} for npc in NPCS])
+
+
+@router.get("/knowledge-context")
+def knowledge_context(scene_id: str = Query(...), keyword: str = Query("", max_length=80), db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    scene = next((item for item in SCENES if item["id"] == scene_id), None)
+    if not scene:
+        raise HTTPException(404, "小镇场景不存在")
+    if scene_id == "clinic":
+        return ok({"scene": scene, "items": [], "notice": "个人健康资料不会注入小镇 NPC 记忆，请进入经方医馆完成独立问诊。"})
+    scopes = set(scene["knowledge_scopes"])
+    approved = [item for item in APPROVED_KNOWLEDGE if scopes.intersection(item["scopes"])]
+    if keyword:
+        approved = [item for item in approved if keyword in item["title"] or keyword in item["summary"]]
+    query = select(KnowledgeItem).where(KnowledgeItem.status == 2)
+    if keyword:
+        query = query.where(KnowledgeItem.title.contains(keyword) | KnowledgeItem.content.contains(keyword))
+    items = db.scalars(query.order_by(KnowledgeItem.id.desc()).limit(20)).all()
+    db_items = [{"id": str(item.id), "type": item.item_type, "title": item.title, "summary": item.summary, "source": item.source, "version": item.version, "review_status": "approved"} for item in items]
+    return ok({"scene": scene, "items": approved + db_items, "notice": "仅返回已审核知识；不构成个体诊断或用药建议。"})
+
+
+@router.get("/tasks")
+def tasks(user: User = Depends(get_current_user)):
+    return ok({"solar_term": _solar_term(), "items": TASKS})
+
+
+@router.get("/city-presets")
+def city_presets(user: User = Depends(get_current_user)):
+    """四城只是运营优先级，不代表事实已核验或模板已发布。"""
+    return ok({"province": "广西壮族自治区", "items": GUANGXI_FOCUS_CITIES, "notice": "城市资料进入小镇 NPC 或公开地图前，必须补充来源并完成运营审核。"})
+
+
+@router.get("/progress")
+def progress(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    return ok(_progress_payload(db, user))
+
+
+@router.post("/tasks/{task_id}/progress")
+def update_progress(task_id: str, body: TownTaskProgressUpdate, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    task = next((item for item in TASKS if item["id"] == task_id), None)
+    if not task:
+        raise HTTPException(404, "小镇任务不存在")
+    row = db.scalar(select(TownTaskProgress).where(TownTaskProgress.user_id == user.id, TownTaskProgress.task_id == task_id))
+    if not row:
+        row = TownTaskProgress(user_id=user.id, task_id=task_id)
+        db.add(row)
+    value = min(body.progress, task["target"])
+    row.progress = value
+    row.completed_at = datetime.utcnow() if value >= task["target"] else None
+    db.commit()
+    return ok(_progress_payload(db, user))
+
+
+def _city_profile_payload(profile: TownCityProfile | None):
+    if not profile:
+        return None
+    try:
+        landmarks = json.loads(profile.landmarks_json or "[]")
+    except json.JSONDecodeError:
+        landmarks = []
+    return {"hometown": profile.hometown, "province": profile.province, "style": profile.style, "landmarks": landmarks, "generated_at": profile.generated_at.isoformat(), "updated_at": profile.updated_at.isoformat() if profile.updated_at else None, "health_data_shared": False}
+
+
+@router.get("/city-profile")
+def city_profile(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    profile = db.scalar(select(TownCityProfile).where(TownCityProfile.user_id == user.id))
+    return ok(_city_profile_payload(profile))
+
+
+@router.put("/city-profile")
+def upsert_city_profile(body: TownCityProfileUpsert, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    landmarks = []
+    for item in body.landmarks:
+        value = item.strip()[:24]
+        if value and value not in landmarks:
+            landmarks.append(value)
+        if len(landmarks) >= 5:
+            break
+    profile = db.scalar(select(TownCityProfile).where(TownCityProfile.user_id == user.id))
+    if not profile:
+        profile = TownCityProfile(user_id=user.id)
+        db.add(profile)
+    profile.hometown = body.hometown.strip()
+    profile.province = body.province.strip()
+    profile.style = body.style
+    profile.landmarks_json = json.dumps(landmarks, ensure_ascii=False)
+    profile.generated_at = datetime.utcnow()
+    db.commit()
+    db.refresh(profile)
+    return ok(_city_profile_payload(profile), msg="家乡像素名片已保存")
+
+
+@router.post("/clinic-entry")
+def clinic_entry(scene_id: str = Query("clinic"), db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    if scene_id not in {scene["id"] for scene in SCENES}:
+        raise HTTPException(404, "小镇场景不存在")
+    raw_token = secrets.token_urlsafe(32)
+    expires_at = datetime.utcnow() + timedelta(seconds=settings.town_ticket_ttl_seconds)
+    db.add(TownEntryTicket(token_hash=_hash_ticket(raw_token), user_id=user.id, scene_id=scene_id, expires_at=expires_at))
+    db.commit()
+    params = urlencode({"ticket": raw_token, "redirect": "/home", "source": "herbal-town", "scene": scene_id})
+    clinic_base = settings.clinic_frontend_url.rstrip("/")
+    return ok({"status": "handoff", "target": "tcm-clinic", "url": f"{clinic_base}/clinic/entry?{params}", "ticket_expires_at": expires_at.isoformat(), "one_time": True, "context": {"scene_id": scene_id, "user_id": user.id, "health_data_shared": False}, "notice": "票据仅可消费一次，健康资料不会从小镇传入 NPC 记忆。"})
+
+
+@router.post("/clinic-entry/consume")
+def consume_clinic_entry(body: TownEntryTicketConsume, db: Session = Depends(get_db)):
+    ticket = db.scalar(select(TownEntryTicket).where(TownEntryTicket.token_hash == _hash_ticket(body.ticket)))
+    now = datetime.utcnow()
+    if not ticket or ticket.used_at is not None:
+        raise HTTPException(410, "医馆入口票据已使用或不存在")
+    if ticket.expires_at <= now:
+        raise HTTPException(410, "医馆入口票据已过期")
+    ticket.used_at = now
+    db.commit()
+    return ok({"status": "accepted", "redirect": "/home", "scene_id": ticket.scene_id, "user_id": ticket.user_id, "health_data_shared": False, "consumed_at": now.isoformat(), "notice": "入口已确认，请在经方医馆独立完成问诊；小镇 NPC 不会读取健康资料。"})

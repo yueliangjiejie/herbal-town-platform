@@ -1,0 +1,52 @@
+{
+  email {$ACME_EMAIL}
+  auto_https prefer_wildcard
+}
+
+{$APP_HOST} {
+  encode gzip zstd
+
+  header {
+    Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options "nosniff"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    X-Frame-Options "SAMEORIGIN"
+  }
+
+  @townExact path /town
+  redir @townExact /town/ 308
+  handle_path /town/* {
+    root * {$TOWN_DIST}
+    try_files {path} /index.html
+    file_server
+  }
+
+  @clinicExact path /clinic
+  redir @clinicExact /clinic/ 308
+  handle_path /clinic/* {
+    root * {$CLINIC_DIST}
+    try_files {path} /index.html
+    file_server
+  }
+
+  handle /api/* {
+    reverse_proxy {$TCM_API_UPSTREAM}
+  }
+
+  handle /uploads/* {
+    reverse_proxy {$TCM_API_UPSTREAM}
+  }
+
+  handle /health {
+    reverse_proxy {$TCM_API_UPSTREAM}
+  }
+
+  redir / /town/ 302
+  respond 404
+}
+
+# Convex is kept on a dedicated HTTPS origin so its HTTP and WebSocket traffic
+# is not confused with the TCM REST gateway.
+{$CONVEX_HOST} {
+  reverse_proxy {$CONVEX_UPSTREAM}
+}

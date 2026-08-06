@@ -1,0 +1,228 @@
+from __future__ import annotations
+from datetime import datetime
+from typing import Optional
+from sqlalchemy import BigInteger, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column
+from app.core.database import Base
+
+class User(Base):
+    __tablename__ = "users"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    username: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    real_name: Mapped[str] = mapped_column(String(64))
+    role: Mapped[str] = mapped_column(String(32), default="user")
+    phone: Mapped[str] = mapped_column(String(32), default="")
+    avatar: Mapped[str] = mapped_column(String(255), default="")
+    status: Mapped[int] = mapped_column(Integer, default=1)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+class Consultation(Base):
+    __tablename__ = "consultations"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    chief_complaint: Mapped[str] = mapped_column(String(500))
+    status: Mapped[int] = mapped_column(Integer, default=0)
+    current_stage: Mapped[str] = mapped_column(String(32), default="initial")
+    safety_level: Mapped[str] = mapped_column(String(16), default="low")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+class ConsultationMessage(Base):
+    __tablename__ = "consultation_messages"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    consultation_id: Mapped[int] = mapped_column(ForeignKey("consultations.id"), index=True)
+    sender: Mapped[str] = mapped_column(String(16))
+    content: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+class DifferentiationReport(Base):
+    __tablename__ = "differentiation_reports"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    consultation_id: Mapped[int] = mapped_column(ForeignKey("consultations.id"), unique=True)
+    syndrome: Mapped[str] = mapped_column(String(255))
+    evidence: Mapped[str] = mapped_column(Text)
+    counterevidence: Mapped[str] = mapped_column(Text, default="")
+    safety_notice: Mapped[str] = mapped_column(Text)
+    review_status: Mapped[int] = mapped_column(Integer, default=0)
+    reviewer_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+class KnowledgeItem(Base):
+    __tablename__ = "knowledge_items"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    item_type: Mapped[str] = mapped_column(String(32), index=True)
+    title: Mapped[str] = mapped_column(String(255), index=True)
+    summary: Mapped[str] = mapped_column(Text)
+    content: Mapped[str] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(String(255))
+    status: Mapped[int] = mapped_column(Integer, default=2)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    created_by: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+class ReviewTask(Base):
+    __tablename__ = "review_tasks"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    resource_type: Mapped[str] = mapped_column(String(32))
+    resource_id: Mapped[int] = mapped_column(BigInteger)
+    submitter_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    reviewer_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
+    status: Mapped[int] = mapped_column(Integer, default=0)
+    comment: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+class CompatibilityRule(Base):
+    __tablename__ = "compatibility_rules"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    rule_code: Mapped[str] = mapped_column(String(64), unique=True)
+    rule_type: Mapped[str] = mapped_column(String(32))
+    subject_a: Mapped[str] = mapped_column(String(64))
+    subject_b: Mapped[str] = mapped_column(String(64), default="")
+    severity: Mapped[str] = mapped_column(String(16))
+    message: Mapped[str] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(String(255))
+    status: Mapped[int] = mapped_column(Integer, default=1)
+
+class GraphRelation(Base):
+    __tablename__ = "graph_relations"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    source_item_id: Mapped[int] = mapped_column(ForeignKey("knowledge_items.id"), index=True)
+    target_item_id: Mapped[int] = mapped_column(ForeignKey("knowledge_items.id"), index=True)
+    relation_type: Mapped[str] = mapped_column(String(64))
+    evidence_source: Mapped[str] = mapped_column(String(255), default="")
+    status: Mapped[int] = mapped_column(Integer, default=1)
+
+class Herb(Base):
+    __tablename__ = "herbs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    nature: Mapped[str] = mapped_column(String(32), default="")
+    flavor: Mapped[str] = mapped_column(String(64), default="")
+    meridians_json: Mapped[str] = mapped_column(Text, default="[]")
+    functions_json: Mapped[str] = mapped_column(Text, default="[]")
+    toxicity: Mapped[int] = mapped_column(Integer, default=0)
+    source: Mapped[str] = mapped_column(String(255), default="传统中药学知识整理")
+
+class Formula(Base):
+    __tablename__ = "formulas"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    name: Mapped[str] = mapped_column(String(128), unique=True, index=True)
+    description: Mapped[str] = mapped_column(Text, default="")
+    indications_json: Mapped[str] = mapped_column(Text, default="[]")
+    syndromes_json: Mapped[str] = mapped_column(Text, default="[]")
+    source: Mapped[str] = mapped_column(String(255), default="《伤寒论》")
+
+class FormulaHerb(Base):
+    __tablename__ = "formula_herbs"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    formula_id: Mapped[int] = mapped_column(ForeignKey("formulas.id"), index=True)
+    herb_id: Mapped[int] = mapped_column(ForeignKey("herbs.id"), index=True)
+    dose: Mapped[str] = mapped_column(String(64), default="")
+    role: Mapped[str] = mapped_column(String(32), default="待补录")
+    source: Mapped[str] = mapped_column(String(255), default="经方组成知识整理")
+
+class TownEntryTicket(Base):
+    """一次性小镇 -> 经方医馆入口票据，只保存摘要，不保存健康资料。"""
+    __tablename__ = "town_entry_tickets"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    token_hash: Mapped[str] = mapped_column(String(128), unique=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    scene_id: Mapped[str] = mapped_column(String(64), default="clinic")
+    source: Mapped[str] = mapped_column(String(64), default="herbal-town")
+    expires_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    used_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+class TownTaskProgress(Base):
+    __tablename__ = "town_task_progress"
+    __table_args__ = (UniqueConstraint("user_id", "task_id", name="uq_town_task_user"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    task_id: Mapped[str] = mapped_column(String(64), index=True)
+    progress: Mapped[int] = mapped_column(Integer, default=0)
+    completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+class TownCityProfile(Base):
+    """用户自定义家乡像素名片，只保存城市内容，不保存健康资料。"""
+    __tablename__ = "town_city_profiles"
+    __table_args__ = (UniqueConstraint("user_id", name="uq_town_city_profile_user"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    hometown: Mapped[str] = mapped_column(String(64))
+    province: Mapped[str] = mapped_column(String(64), default="")
+    style: Mapped[str] = mapped_column(String(32), default="water-town")
+    landmarks_json: Mapped[str] = mapped_column(Text, default="[]")
+    generated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+class TownCityTemplate(Base):
+    """可被小镇共享的城市模板；发布前必须完成事实来源核对。"""
+    __tablename__ = "town_city_templates"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    hometown: Mapped[str] = mapped_column(String(64))
+    province: Mapped[str] = mapped_column(String(64), default="")
+    style: Mapped[str] = mapped_column(String(32), default="water-town")
+    summary: Mapped[str] = mapped_column(Text, default="")
+    landmarks_json: Mapped[str] = mapped_column(Text, default="[]")
+    status: Mapped[int] = mapped_column(Integer, default=0, index=True)
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    reviewer_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
+    review_comment: Mapped[str] = mapped_column(Text, default="")
+    submitted_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    published_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+class TownCityFact(Base):
+    """城市地标/方位/文案的事实证据，逐条核验后才能发布模板。"""
+    __tablename__ = "town_city_facts"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    template_id: Mapped[int] = mapped_column(ForeignKey("town_city_templates.id"), index=True)
+    fact_type: Mapped[str] = mapped_column(String(32), default="landmark")
+    statement: Mapped[str] = mapped_column(Text)
+    source_url: Mapped[str] = mapped_column(String(1000))
+    source_title: Mapped[str] = mapped_column(String(255), default="")
+    status: Mapped[int] = mapped_column(Integer, default=0, index=True)
+    verifier_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
+    verification_note: Mapped[str] = mapped_column(Text, default="")
+    verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+class TownFoodMemory(Base):
+    """用户提交的家乡药膳记录；公开前必须经过人工审核。"""
+    __tablename__ = "town_food_memories"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    hometown: Mapped[str] = mapped_column(String(64))
+    province: Mapped[str] = mapped_column(String(64), default="")
+    title: Mapped[str] = mapped_column(String(120))
+    story: Mapped[str] = mapped_column(Text, default="")
+    ingredients_json: Mapped[str] = mapped_column(Text, default="[]")
+    steps: Mapped[str] = mapped_column(Text, default="")
+    season_term: Mapped[str] = mapped_column(String(32), default="")
+    photo_paths_json: Mapped[str] = mapped_column(Text, default="[]")
+    source_note: Mapped[str] = mapped_column(Text, default="")
+    share_consent: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[int] = mapped_column(Integer, default=0, index=True)
+    reviewer_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
+    review_comment: Mapped[str] = mapped_column(Text, default="")
+    submitted_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    published_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+class TongueReport(Base):
+    __tablename__ = "tongue_reports"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    consultation_id: Mapped[Optional[int]] = mapped_column(ForeignKey("consultations.id"), nullable=True)
+    image_path: Mapped[str] = mapped_column(String(255), default="")
+    quality_json: Mapped[str] = mapped_column(Text, default="{}")
+    observations_json: Mapped[str] = mapped_column(Text, default="{}")
+    reviewer_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
+    review_status: Mapped[int] = mapped_column(Integer, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

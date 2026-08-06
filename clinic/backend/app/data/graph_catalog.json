@@ -1,0 +1,2326 @@
+{
+  "version": "jingfang-graph-2026.1",
+  "nodes": [
+    {
+      "id": "formula_桂枝汤",
+      "label": "桂枝汤",
+      "type": "Formula",
+      "properties": {
+        "name": "桂枝汤",
+        "source": "伤寒论",
+        "composition": [
+          "桂枝",
+          "芍药",
+          "甘草",
+          "生姜",
+          "大枣"
+        ],
+        "indications": [
+          "太阳中风",
+          "营卫不和"
+        ],
+        "syndromes": [
+          "太阳中风证"
+        ],
+        "clause_refs": [
+          "shanghanlun#12",
+          "shanghanlun#13"
+        ],
+        "description": "调和营卫，解肌发表。主治太阳中风证，症见头痛发热、汗出恶风、鼻鸣干呕。"
+      }
+    },
+    {
+      "id": "formula_麻黄汤",
+      "label": "麻黄汤",
+      "type": "Formula",
+      "properties": {
+        "name": "麻黄汤",
+        "source": "伤寒论",
+        "composition": [
+          "麻黄",
+          "桂枝",
+          "杏仁",
+          "甘草"
+        ],
+        "indications": [
+          "太阳伤寒",
+          "表实证"
+        ],
+        "syndromes": [
+          "太阳伤寒证"
+        ],
+        "clause_refs": [
+          "shanghanlun#35",
+          "shanghanlun#36"
+        ],
+        "description": "发汗解表，宣肺平喘。主治太阳伤寒表实证，症见恶寒发热、无汗而喘、头项强痛。"
+      }
+    },
+    {
+      "id": "formula_四逆汤",
+      "label": "四逆汤",
+      "type": "Formula",
+      "properties": {
+        "name": "四逆汤",
+        "source": "伤寒论",
+        "composition": [
+          "附子",
+          "干姜",
+          "甘草"
+        ],
+        "indications": [
+          "少阴阳虚",
+          "阴寒内盛"
+        ],
+        "syndromes": [
+          "少阴阳虚证",
+          "太阴虚寒证"
+        ],
+        "clause_refs": [
+          "shanghanlun#388",
+          "shanghanlun#389"
+        ],
+        "description": "回阳救逆。主治少阴病，症见四肢厥逆、恶寒蜷卧、呕吐下利、脉微欲绝。"
+      }
+    },
+    {
+      "id": "formula_理中汤",
+      "label": "理中汤",
+      "type": "Formula",
+      "properties": {
+        "name": "理中汤",
+        "source": "伤寒论",
+        "composition": [
+          "人参",
+          "干姜",
+          "白术",
+          "甘草"
+        ],
+        "indications": [
+          "太阴虚寒",
+          "中焦虚寒"
+        ],
+        "syndromes": [
+          "太阴病"
+        ],
+        "clause_refs": [
+          "shanghanlun#277"
+        ],
+        "description": "温中祛寒，补气健脾。主治太阴病，症见自利不渴、腹满而吐、食不下。"
+      }
+    },
+    {
+      "id": "formula_白虎汤",
+      "label": "白虎汤",
+      "type": "Formula",
+      "properties": {
+        "name": "白虎汤",
+        "source": "伤寒论",
+        "composition": [
+          "石膏",
+          "知母",
+          "甘草",
+          "粳米"
+        ],
+        "indications": [
+          "阳明经证",
+          "气分热盛"
+        ],
+        "syndromes": [
+          "阳明经证"
+        ],
+        "clause_refs": [
+          "shanghanlun#176",
+          "shanghanlun#219"
+        ],
+        "description": "清热生津。主治阳明经证，症见大热、大汗、大渴、脉洪大。"
+      }
+    },
+    {
+      "id": "formula_大承气汤",
+      "label": "大承气汤",
+      "type": "Formula",
+      "properties": {
+        "name": "大承气汤",
+        "source": "伤寒论",
+        "composition": [
+          "大黄",
+          "厚朴",
+          "枳实",
+          "芒硝"
+        ],
+        "indications": [
+          "阳明腑实",
+          "燥屎内结"
+        ],
+        "syndromes": [
+          "阳明腑实证"
+        ],
+        "clause_refs": [
+          "shanghanlun#208",
+          "shanghanlun#238"
+        ],
+        "description": "峻下热结。主治阳明腑实证，症见痞满燥实。"
+      }
+    },
+    {
+      "id": "formula_小柴胡汤",
+      "label": "小柴胡汤",
+      "type": "Formula",
+      "properties": {
+        "name": "小柴胡汤",
+        "source": "伤寒论",
+        "composition": [
+          "柴胡",
+          "黄芩",
+          "人参",
+          "半夏",
+          "甘草",
+          "生姜",
+          "大枣"
+        ],
+        "indications": [
+          "少阳病",
+          "枢机不利"
+        ],
+        "syndromes": [
+          "少阳病"
+        ],
+        "clause_refs": [
+          "shanghanlun#96",
+          "shanghanlun#263"
+        ],
+        "description": "和解少阳。主治少阳病，症见口苦咽干目眩、往来寒热、胸胁苦满。"
+      }
+    },
+    {
+      "id": "formula_乌梅丸",
+      "label": "乌梅丸",
+      "type": "Formula",
+      "properties": {
+        "name": "乌梅丸",
+        "source": "伤寒论",
+        "composition": [
+          "乌梅",
+          "细辛",
+          "干姜",
+          "黄连",
+          "当归",
+          "附子",
+          "蜀椒",
+          "桂枝",
+          "人参",
+          "黄柏"
+        ],
+        "indications": [
+          "厥阴病",
+          "蛔厥"
+        ],
+        "syndromes": [
+          "厥阴病"
+        ],
+        "clause_refs": [
+          "shanghanlun#338"
+        ],
+        "description": "温脏安蛔。主治厥阴病，症见消渴气上撞心、心中疼热、饥而不欲食。"
+      }
+    },
+    {
+      "id": "formula_真武汤",
+      "label": "真武汤",
+      "type": "Formula",
+      "properties": {
+        "name": "真武汤",
+        "source": "伤寒论",
+        "composition": [
+          "茯苓",
+          "芍药",
+          "白术",
+          "生姜",
+          "附子"
+        ],
+        "indications": [
+          "阳虚水泛"
+        ],
+        "syndromes": [
+          "少阴阳虚水泛证"
+        ],
+        "clause_refs": [
+          "shanghanlun#82",
+          "shanghanlun#316"
+        ],
+        "description": "温阳利水。主治太阳病发汗后阳虚水泛，症见心下悸、头眩、身瞤动。"
+      }
+    },
+    {
+      "id": "formula_炙甘草汤",
+      "label": "炙甘草汤",
+      "type": "Formula",
+      "properties": {
+        "name": "炙甘草汤",
+        "source": "伤寒论",
+        "composition": [
+          "甘草",
+          "生姜",
+          "人参",
+          "生地黄",
+          "桂枝",
+          "阿胶",
+          "麦门冬",
+          "麻仁",
+          "大枣"
+        ],
+        "indications": [
+          "心阴阳两虚",
+          "脉结代"
+        ],
+        "syndromes": [
+          "少阴病心阴阳两虚"
+        ],
+        "clause_refs": [
+          "shanghanlun#177",
+          "shanghanlun#178"
+        ],
+        "description": "滋阴养血，益气温阳，复脉定悸。主治伤寒脉结代、心动悸。"
+      }
+    },
+    {
+      "id": "herb_桂枝",
+      "label": "桂枝",
+      "type": "Herb",
+      "properties": {
+        "name": "桂枝",
+        "nature": "温",
+        "flavor": "辛甘",
+        "meridians": [
+          "心",
+          "肺",
+          "膀胱"
+        ],
+        "functions": [
+          "发汗解表",
+          "温通经脉",
+          "助阳化气"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_芍药",
+      "label": "芍药",
+      "type": "Herb",
+      "properties": {
+        "name": "芍药",
+        "nature": "微寒",
+        "flavor": "苦酸",
+        "meridians": [
+          "肝",
+          "脾"
+        ],
+        "functions": [
+          "养血敛阴",
+          "柔肝止痛",
+          "平抑肝阳"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_甘草",
+      "label": "甘草",
+      "type": "Herb",
+      "properties": {
+        "name": "甘草",
+        "nature": "平",
+        "flavor": "甘",
+        "meridians": [
+          "心",
+          "肺",
+          "脾",
+          "胃"
+        ],
+        "functions": [
+          "补脾益气",
+          "清热解毒",
+          "祛痰止咳",
+          "缓急止痛",
+          "调和诸药"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_附子",
+      "label": "附子",
+      "type": "Herb",
+      "properties": {
+        "name": "附子",
+        "nature": "大热",
+        "flavor": "辛甘",
+        "meridians": [
+          "心",
+          "肾",
+          "脾"
+        ],
+        "functions": [
+          "回阳救逆",
+          "补火助阳",
+          "散寒止痛"
+        ],
+        "toxicity": true
+      }
+    },
+    {
+      "id": "herb_干姜",
+      "label": "干姜",
+      "type": "Herb",
+      "properties": {
+        "name": "干姜",
+        "nature": "热",
+        "flavor": "辛",
+        "meridians": [
+          "脾",
+          "胃",
+          "心",
+          "肺"
+        ],
+        "functions": [
+          "温中散寒",
+          "回阳通脉",
+          "温肺化饮"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_半夏",
+      "label": "半夏",
+      "type": "Herb",
+      "properties": {
+        "name": "半夏",
+        "nature": "温",
+        "flavor": "辛",
+        "meridians": [
+          "脾",
+          "胃",
+          "肺"
+        ],
+        "functions": [
+          "燥湿化痰",
+          "降逆止呕",
+          "消痞散结"
+        ],
+        "toxicity": true
+      }
+    },
+    {
+      "id": "herb_麻黄",
+      "label": "麻黄",
+      "type": "Herb",
+      "properties": {
+        "name": "麻黄",
+        "nature": "温",
+        "flavor": "辛微苦",
+        "meridians": [
+          "肺",
+          "膀胱"
+        ],
+        "functions": [
+          "发汗解表",
+          "宣肺平喘",
+          "利水消肿"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_柴胡",
+      "label": "柴胡",
+      "type": "Herb",
+      "properties": {
+        "name": "柴胡",
+        "nature": "微寒",
+        "flavor": "苦辛",
+        "meridians": [
+          "肝",
+          "胆"
+        ],
+        "functions": [
+          "和解表里",
+          "疏肝解郁",
+          "升阳举陷"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_人参",
+      "label": "人参",
+      "type": "Herb",
+      "properties": {
+        "name": "人参",
+        "nature": "温",
+        "flavor": "甘微苦",
+        "meridians": [
+          "脾",
+          "肺",
+          "心"
+        ],
+        "functions": [
+          "大补元气",
+          "补脾益肺",
+          "生津安神"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_白术",
+      "label": "白术",
+      "type": "Herb",
+      "properties": {
+        "name": "白术",
+        "nature": "温",
+        "flavor": "苦甘",
+        "meridians": [
+          "脾",
+          "胃"
+        ],
+        "functions": [
+          "健脾益气",
+          "燥湿利水",
+          "止汗安胎"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_石膏",
+      "label": "石膏",
+      "type": "Herb",
+      "properties": {
+        "name": "石膏",
+        "nature": "大寒",
+        "flavor": "辛甘",
+        "meridians": [
+          "肺",
+          "胃"
+        ],
+        "functions": [
+          "清热泻火",
+          "除烦止渴"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_大黄",
+      "label": "大黄",
+      "type": "Herb",
+      "properties": {
+        "name": "大黄",
+        "nature": "寒",
+        "flavor": "苦",
+        "meridians": [
+          "脾",
+          "胃",
+          "大肠",
+          "肝",
+          "心"
+        ],
+        "functions": [
+          "泻下攻积",
+          "清热泻火",
+          "凉血解毒",
+          "逐瘀通经"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_茯苓",
+      "label": "茯苓",
+      "type": "Herb",
+      "properties": {
+        "name": "茯苓",
+        "nature": "平",
+        "flavor": "甘淡",
+        "meridians": [
+          "心",
+          "脾",
+          "肾"
+        ],
+        "functions": [
+          "利水渗湿",
+          "健脾宁心"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_细辛",
+      "label": "细辛",
+      "type": "Herb",
+      "properties": {
+        "name": "细辛",
+        "nature": "温",
+        "flavor": "辛",
+        "meridians": [
+          "肺",
+          "肾",
+          "心"
+        ],
+        "functions": [
+          "祛风散寒",
+          "通窍止痛",
+          "温肺化饮"
+        ],
+        "toxicity": true
+      }
+    },
+    {
+      "id": "herb_生姜",
+      "label": "生姜",
+      "type": "Herb",
+      "properties": {
+        "name": "生姜",
+        "nature": "温",
+        "flavor": "辛",
+        "meridians": [
+          "肺",
+          "脾",
+          "胃"
+        ],
+        "functions": [
+          "发汗解表",
+          "温中止呕",
+          "温肺止咳"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_大枣",
+      "label": "大枣",
+      "type": "Herb",
+      "properties": {
+        "name": "大枣",
+        "nature": "温",
+        "flavor": "甘",
+        "meridians": [
+          "脾",
+          "胃"
+        ],
+        "functions": [
+          "补中益气",
+          "养血安神",
+          "缓和药性"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_杏仁",
+      "label": "杏仁",
+      "type": "Herb",
+      "properties": {
+        "name": "杏仁",
+        "nature": "微温",
+        "flavor": "苦",
+        "meridians": [
+          "肺",
+          "大肠"
+        ],
+        "functions": [
+          "止咳平喘",
+          "润肠通便"
+        ],
+        "toxicity": true
+      }
+    },
+    {
+      "id": "herb_知母",
+      "label": "知母",
+      "type": "Herb",
+      "properties": {
+        "name": "知母",
+        "nature": "寒",
+        "flavor": "苦甘",
+        "meridians": [
+          "肺",
+          "胃",
+          "肾"
+        ],
+        "functions": [
+          "清热泻火",
+          "滋阴润燥"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_粳米",
+      "label": "粳米",
+      "type": "Herb",
+      "properties": {
+        "name": "粳米",
+        "nature": "平",
+        "flavor": "甘",
+        "meridians": [
+          "脾",
+          "胃"
+        ],
+        "functions": [
+          "补中益气",
+          "健脾和胃"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_厚朴",
+      "label": "厚朴",
+      "type": "Herb",
+      "properties": {
+        "name": "厚朴",
+        "nature": "温",
+        "flavor": "苦辛",
+        "meridians": [
+          "脾",
+          "胃",
+          "肺",
+          "大肠"
+        ],
+        "functions": [
+          "行气燥湿",
+          "消积平喘"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_枳实",
+      "label": "枳实",
+      "type": "Herb",
+      "properties": {
+        "name": "枳实",
+        "nature": "微寒",
+        "flavor": "苦辛",
+        "meridians": [
+          "脾",
+          "胃",
+          "大肠"
+        ],
+        "functions": [
+          "破气消积",
+          "化痰散痞"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_芒硝",
+      "label": "芒硝",
+      "type": "Herb",
+      "properties": {
+        "name": "芒硝",
+        "nature": "寒",
+        "flavor": "咸苦",
+        "meridians": [
+          "胃",
+          "大肠"
+        ],
+        "functions": [
+          "泻下通便",
+          "润燥软坚",
+          "清热消肿"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_黄芩",
+      "label": "黄芩",
+      "type": "Herb",
+      "properties": {
+        "name": "黄芩",
+        "nature": "寒",
+        "flavor": "苦",
+        "meridians": [
+          "肺",
+          "胆",
+          "脾",
+          "大肠"
+        ],
+        "functions": [
+          "清热燥湿",
+          "泻火解毒",
+          "止血安胎"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_乌梅",
+      "label": "乌梅",
+      "type": "Herb",
+      "properties": {
+        "name": "乌梅",
+        "nature": "平",
+        "flavor": "酸",
+        "meridians": [
+          "肝",
+          "脾",
+          "肺",
+          "大肠"
+        ],
+        "functions": [
+          "敛肺止咳",
+          "涩肠止泻",
+          "安蛔止痛",
+          "生津止渴"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_黄连",
+      "label": "黄连",
+      "type": "Herb",
+      "properties": {
+        "name": "黄连",
+        "nature": "寒",
+        "flavor": "苦",
+        "meridians": [
+          "心",
+          "脾",
+          "胃",
+          "肝",
+          "大肠"
+        ],
+        "functions": [
+          "清热燥湿",
+          "泻火解毒"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_当归",
+      "label": "当归",
+      "type": "Herb",
+      "properties": {
+        "name": "当归",
+        "nature": "温",
+        "flavor": "甘辛",
+        "meridians": [
+          "肝",
+          "心",
+          "脾"
+        ],
+        "functions": [
+          "补血活血",
+          "调经止痛",
+          "润肠通便"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_蜀椒",
+      "label": "蜀椒",
+      "type": "Herb",
+      "properties": {
+        "name": "蜀椒",
+        "nature": "温",
+        "flavor": "辛",
+        "meridians": [
+          "脾",
+          "胃",
+          "肾"
+        ],
+        "functions": [
+          "温中止痛",
+          "杀虫止痒"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_黄柏",
+      "label": "黄柏",
+      "type": "Herb",
+      "properties": {
+        "name": "黄柏",
+        "nature": "寒",
+        "flavor": "苦",
+        "meridians": [
+          "肾",
+          "膀胱"
+        ],
+        "functions": [
+          "清热燥湿",
+          "泻火解毒",
+          "退虚热"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_生地黄",
+      "label": "生地黄",
+      "type": "Herb",
+      "properties": {
+        "name": "生地黄",
+        "nature": "寒",
+        "flavor": "甘苦",
+        "meridians": [
+          "心",
+          "肝",
+          "肾"
+        ],
+        "functions": [
+          "清热凉血",
+          "养阴生津"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_阿胶",
+      "label": "阿胶",
+      "type": "Herb",
+      "properties": {
+        "name": "阿胶",
+        "nature": "平",
+        "flavor": "甘",
+        "meridians": [
+          "肺",
+          "肝",
+          "肾"
+        ],
+        "functions": [
+          "补血滋阴",
+          "润燥止血"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_麦门冬",
+      "label": "麦门冬",
+      "type": "Herb",
+      "properties": {
+        "name": "麦门冬",
+        "nature": "微寒",
+        "flavor": "甘微苦",
+        "meridians": [
+          "心",
+          "肺",
+          "胃"
+        ],
+        "functions": [
+          "养阴润肺",
+          "益胃生津",
+          "清心除烦"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "herb_麻仁",
+      "label": "麻仁",
+      "type": "Herb",
+      "properties": {
+        "name": "麻仁",
+        "nature": "平",
+        "flavor": "甘",
+        "meridians": [
+          "脾",
+          "胃",
+          "大肠"
+        ],
+        "functions": [
+          "润肠通便",
+          "滋养补虚"
+        ],
+        "toxicity": false
+      }
+    },
+    {
+      "id": "clause_shanghanlun#12",
+      "label": "伤寒论#12",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#12",
+        "source": "伤寒论",
+        "text": "太阳中风，阳浮而阴弱，阳浮者热自发，阴弱者汗自出，啬啬恶寒，淅淅恶风，翕翕发热，鼻鸣干呕者，桂枝汤主之。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#13",
+      "label": "伤寒论#13",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#13",
+        "source": "伤寒论",
+        "text": "太阳病，头痛发热，汗出恶风，桂枝汤主之。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#35",
+      "label": "伤寒论#35",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#35",
+        "source": "伤寒论",
+        "text": "太阳病，头痛发热，身疼腰痛，骨节疼痛，恶风无汗而喘者，麻黄汤主之。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#36",
+      "label": "伤寒论#36",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#36",
+        "source": "伤寒论",
+        "text": "太阳与阳明合病，喘而胸满者，不可下，宜麻黄汤。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#82",
+      "label": "伤寒论#82",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#82",
+        "source": "伤寒论",
+        "text": "太阳病发汗，汗出不解，其人仍发热，心下悸，头眩，身瞤动，振振欲擗地者，真武汤主之。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#96",
+      "label": "伤寒论#96",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#96",
+        "source": "伤寒论",
+        "text": "伤寒五六日中风，往来寒热，胸胁苦满，嘿嘿不欲饮食，心烦喜呕，或胸中烦而不呕，或渴，或腹中痛，或胁下痞硬，或心下悸，小便不利，或不渴，身有微热，或咳者，小柴胡汤主之。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#176",
+      "label": "伤寒论#176",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#176",
+        "source": "伤寒论",
+        "text": "伤寒脉浮滑，此以表有热里有寒，白虎汤主之。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#177",
+      "label": "伤寒论#177",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#177",
+        "source": "伤寒论",
+        "text": "伤寒脉结代，心动悸，炙甘草汤主之。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#178",
+      "label": "伤寒论#178",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#178",
+        "source": "伤寒论",
+        "text": "脉按之来缓，时一止复来者，名曰结。又脉来动而中止，更来小数，中有还者反动，名曰结，阴也。脉来动而中止，不能自还，因而复动者，名曰代，阴也。得此脉者必难治。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#208",
+      "label": "伤寒论#208",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#208",
+        "source": "伤寒论",
+        "text": "阳明病，脉迟，虽汗出不恶寒者，其身必重，短气腹满而喘，有潮热者，此外欲解，可攻里也。手足濈然汗出者，此大便已硬也，大承气汤主之。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#219",
+      "label": "伤寒论#219",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#219",
+        "source": "伤寒论",
+        "text": "三阳合病，腹满身重，难以转侧，口不仁面垢，谵语遗尿。发汗则谵语甚，下之则额上生汗，手足逆冷。若自汗出者，白虎汤主之。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#238",
+      "label": "伤寒论#238",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#238",
+        "source": "伤寒论",
+        "text": "阳明病，下之，心中懊憹而烦，胃中有燥屎者，可攻。腹微满，初头硬，后必溏，不可攻之。若有燥屎者，宜大承气汤。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#263",
+      "label": "伤寒论#263",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#263",
+        "source": "伤寒论",
+        "text": "少阳之为病，口苦咽干目眩也。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#277",
+      "label": "伤寒论#277",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#277",
+        "source": "伤寒论",
+        "text": "自利不渴者，属太阴，以其脏有寒故也，当温之，宜服四逆辈。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#281",
+      "label": "伤寒论#281",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#281",
+        "source": "伤寒论",
+        "text": "少阴之为病，脉微细，但欲寐也。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#316",
+      "label": "伤寒论#316",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#316",
+        "source": "伤寒论",
+        "text": "少阴病，二三日不已，至四五日，腹痛，小便不利，四肢沉重疼痛，自下利者，此为有水气。其人或咳，或小便利，或下利，或呕者，真武汤主之。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#338",
+      "label": "伤寒论#338",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#338",
+        "source": "伤寒论",
+        "text": "伤寒脉微而厥，至七八日肤冷，其人躁无暂安时者，此为脏厥，非蛔厥也。蛔厥者，其人当吐蛔。令病者静，而复时烦者，此为脏寒。蛔上入其膈，故烦，须臾复止，得食而呕，又烦者，蛔闻食臭出，其人常自吐蛔。蛔厥者，乌梅丸主之。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#388",
+      "label": "伤寒论#388",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#388",
+        "source": "伤寒论",
+        "text": "吐利汗出，发热恶寒，四肢拘急，手足厥冷者，四逆汤主之。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#389",
+      "label": "伤寒论#389",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#389",
+        "source": "伤寒论",
+        "text": "既吐且利，小便复利而大汗出，下利清谷，内寒外热，脉微欲绝者，四逆汤主之。"
+      }
+    },
+    {
+      "id": "clause_shanghanlun#390",
+      "label": "伤寒论#390",
+      "type": "Clause",
+      "properties": {
+        "id": "shanghanlun#390",
+        "source": "伤寒论",
+        "text": "吐已下断，汗出而厥，四肢拘急不解，脉微欲绝者，通脉四逆加猪胆汁汤主之。"
+      }
+    },
+    {
+      "id": "acupoint_关元",
+      "label": "关元",
+      "type": "Acupoint",
+      "properties": {
+        "name": "关元",
+        "meridian": "任脉",
+        "location": "脐下三寸",
+        "indications": [
+          "阳痿遗精",
+          "月经不调",
+          "腹痛泄泻",
+          "中风脱证"
+        ],
+        "caution": "孕妇禁针"
+      }
+    },
+    {
+      "id": "acupoint_足三里",
+      "label": "足三里",
+      "type": "Acupoint",
+      "properties": {
+        "name": "足三里",
+        "meridian": "足阳明胃经",
+        "location": "犊鼻穴下三寸，胫骨前嵴外开一横指",
+        "indications": [
+          "胃痛呕吐",
+          "腹胀腹泻",
+          "虚弱劳损",
+          "保健要穴"
+        ],
+        "caution": ""
+      }
+    },
+    {
+      "id": "acupoint_合谷",
+      "label": "合谷",
+      "type": "Acupoint",
+      "properties": {
+        "name": "合谷",
+        "meridian": "手阳明大肠经",
+        "location": "手背第1、2掌骨间，第2掌骨桡侧中点",
+        "indications": [
+          "头痛牙痛",
+          "咽喉肿痛",
+          "感冒"
+        ],
+        "caution": "孕妇禁针"
+      }
+    },
+    {
+      "id": "acupoint_气海",
+      "label": "气海",
+      "type": "Acupoint",
+      "properties": {
+        "name": "气海",
+        "meridian": "任脉",
+        "location": "脐下1.5寸",
+        "indications": [
+          "气虚不足",
+          "腹痛泄泻",
+          "遗尿"
+        ],
+        "caution": ""
+      }
+    },
+    {
+      "id": "acupoint_百会",
+      "label": "百会",
+      "type": "Acupoint",
+      "properties": {
+        "name": "百会",
+        "meridian": "督脉",
+        "location": "后发际正中直上7寸",
+        "indications": [
+          "头痛眩晕",
+          "中风",
+          "脱肛",
+          "失眠"
+        ],
+        "caution": ""
+      }
+    },
+    {
+      "id": "acupoint_太冲",
+      "label": "太冲",
+      "type": "Acupoint",
+      "properties": {
+        "name": "太冲",
+        "meridian": "足厥阴肝经",
+        "location": "足背第1、2跖骨结合部前方凹陷处",
+        "indications": [
+          "头痛眩晕",
+          "月经不调",
+          "胁痛"
+        ],
+        "caution": ""
+      }
+    },
+    {
+      "id": "acupoint_内关",
+      "label": "内关",
+      "type": "Acupoint",
+      "properties": {
+        "name": "内关",
+        "meridian": "手厥阴心包经",
+        "location": "腕横纹上2寸，掌长肌腱与桡侧腕屈肌腱之间",
+        "indications": [
+          "心悸胸闷",
+          "胃痛呕吐",
+          "失眠"
+        ],
+        "caution": ""
+      }
+    },
+    {
+      "id": "acupoint_中脘",
+      "label": "中脘",
+      "type": "Acupoint",
+      "properties": {
+        "name": "中脘",
+        "meridian": "任脉",
+        "location": "脐上4寸",
+        "indications": [
+          "胃痛腹胀",
+          "呕吐吞酸",
+          "消化不良"
+        ],
+        "caution": ""
+      }
+    },
+    {
+      "id": "syndrome_太阳中风证",
+      "label": "太阳中风证",
+      "type": "Syndrome",
+      "properties": {
+        "name": "太阳中风证",
+        "liujing": "太阳",
+        "symptoms": [
+          "头痛",
+          "发热",
+          "汗出",
+          "恶风"
+        ]
+      }
+    },
+    {
+      "id": "syndrome_太阳伤寒证",
+      "label": "太阳伤寒证",
+      "type": "Syndrome",
+      "properties": {
+        "name": "太阳伤寒证",
+        "liujing": "太阳",
+        "symptoms": [
+          "恶寒",
+          "发热",
+          "无汗",
+          "喘"
+        ]
+      }
+    },
+    {
+      "id": "syndrome_少阳病",
+      "label": "少阳病",
+      "type": "Syndrome",
+      "properties": {
+        "name": "少阳病",
+        "liujing": "少阳",
+        "symptoms": [
+          "口苦",
+          "咽干",
+          "目眩",
+          "往来寒热"
+        ]
+      }
+    },
+    {
+      "id": "syndrome_阳明经证",
+      "label": "阳明经证",
+      "type": "Syndrome",
+      "properties": {
+        "name": "阳明经证",
+        "liujing": "阳明",
+        "symptoms": [
+          "大热",
+          "大汗",
+          "大渴",
+          "脉洪大"
+        ]
+      }
+    },
+    {
+      "id": "syndrome_阳明腑实证",
+      "label": "阳明腑实证",
+      "type": "Syndrome",
+      "properties": {
+        "name": "阳明腑实证",
+        "liujing": "阳明",
+        "symptoms": [
+          "痞",
+          "满",
+          "燥",
+          "实"
+        ]
+      }
+    },
+    {
+      "id": "syndrome_太阴病",
+      "label": "太阴病",
+      "type": "Syndrome",
+      "properties": {
+        "name": "太阴病",
+        "liujing": "太阴",
+        "symptoms": [
+          "腹满",
+          "呕吐",
+          "食不下",
+          "自利",
+          "不渴"
+        ]
+      }
+    },
+    {
+      "id": "syndrome_少阴阳虚证",
+      "label": "少阴阳虚证",
+      "type": "Syndrome",
+      "properties": {
+        "name": "少阴阳虚证",
+        "liujing": "少阴",
+        "symptoms": [
+          "但欲寐",
+          "四肢厥逆",
+          "恶寒蜷卧",
+          "脉微细"
+        ]
+      }
+    },
+    {
+      "id": "syndrome_厥阴病",
+      "label": "厥阴病",
+      "type": "Syndrome",
+      "properties": {
+        "name": "厥阴病",
+        "liujing": "厥阴",
+        "symptoms": [
+          "消渴",
+          "气上撞心",
+          "心中疼热",
+          "饥不欲食"
+        ]
+      }
+    },
+    {
+      "id": "symptom_头痛",
+      "label": "头痛",
+      "type": "Symptom",
+      "properties": {
+        "name": "头痛"
+      }
+    },
+    {
+      "id": "symptom_发热",
+      "label": "发热",
+      "type": "Symptom",
+      "properties": {
+        "name": "发热"
+      }
+    },
+    {
+      "id": "symptom_汗出",
+      "label": "汗出",
+      "type": "Symptom",
+      "properties": {
+        "name": "汗出"
+      }
+    },
+    {
+      "id": "symptom_恶风",
+      "label": "恶风",
+      "type": "Symptom",
+      "properties": {
+        "name": "恶风"
+      }
+    },
+    {
+      "id": "symptom_恶寒",
+      "label": "恶寒",
+      "type": "Symptom",
+      "properties": {
+        "name": "恶寒"
+      }
+    },
+    {
+      "id": "symptom_无汗",
+      "label": "无汗",
+      "type": "Symptom",
+      "properties": {
+        "name": "无汗"
+      }
+    },
+    {
+      "id": "symptom_喘",
+      "label": "喘",
+      "type": "Symptom",
+      "properties": {
+        "name": "喘"
+      }
+    },
+    {
+      "id": "symptom_口苦",
+      "label": "口苦",
+      "type": "Symptom",
+      "properties": {
+        "name": "口苦"
+      }
+    },
+    {
+      "id": "symptom_咽干",
+      "label": "咽干",
+      "type": "Symptom",
+      "properties": {
+        "name": "咽干"
+      }
+    },
+    {
+      "id": "symptom_目眩",
+      "label": "目眩",
+      "type": "Symptom",
+      "properties": {
+        "name": "目眩"
+      }
+    },
+    {
+      "id": "symptom_往来寒热",
+      "label": "往来寒热",
+      "type": "Symptom",
+      "properties": {
+        "name": "往来寒热"
+      }
+    },
+    {
+      "id": "symptom_大热",
+      "label": "大热",
+      "type": "Symptom",
+      "properties": {
+        "name": "大热"
+      }
+    },
+    {
+      "id": "symptom_大汗",
+      "label": "大汗",
+      "type": "Symptom",
+      "properties": {
+        "name": "大汗"
+      }
+    },
+    {
+      "id": "symptom_大渴",
+      "label": "大渴",
+      "type": "Symptom",
+      "properties": {
+        "name": "大渴"
+      }
+    },
+    {
+      "id": "symptom_脉洪大",
+      "label": "脉洪大",
+      "type": "Symptom",
+      "properties": {
+        "name": "脉洪大"
+      }
+    },
+    {
+      "id": "symptom_痞",
+      "label": "痞",
+      "type": "Symptom",
+      "properties": {
+        "name": "痞"
+      }
+    },
+    {
+      "id": "symptom_满",
+      "label": "满",
+      "type": "Symptom",
+      "properties": {
+        "name": "满"
+      }
+    },
+    {
+      "id": "symptom_燥",
+      "label": "燥",
+      "type": "Symptom",
+      "properties": {
+        "name": "燥"
+      }
+    },
+    {
+      "id": "symptom_实",
+      "label": "实",
+      "type": "Symptom",
+      "properties": {
+        "name": "实"
+      }
+    },
+    {
+      "id": "symptom_腹满",
+      "label": "腹满",
+      "type": "Symptom",
+      "properties": {
+        "name": "腹满"
+      }
+    },
+    {
+      "id": "symptom_呕吐",
+      "label": "呕吐",
+      "type": "Symptom",
+      "properties": {
+        "name": "呕吐"
+      }
+    },
+    {
+      "id": "symptom_食不下",
+      "label": "食不下",
+      "type": "Symptom",
+      "properties": {
+        "name": "食不下"
+      }
+    },
+    {
+      "id": "symptom_自利",
+      "label": "自利",
+      "type": "Symptom",
+      "properties": {
+        "name": "自利"
+      }
+    },
+    {
+      "id": "symptom_不渴",
+      "label": "不渴",
+      "type": "Symptom",
+      "properties": {
+        "name": "不渴"
+      }
+    },
+    {
+      "id": "symptom_但欲寐",
+      "label": "但欲寐",
+      "type": "Symptom",
+      "properties": {
+        "name": "但欲寐"
+      }
+    },
+    {
+      "id": "symptom_四肢厥逆",
+      "label": "四肢厥逆",
+      "type": "Symptom",
+      "properties": {
+        "name": "四肢厥逆"
+      }
+    },
+    {
+      "id": "symptom_恶寒蜷卧",
+      "label": "恶寒蜷卧",
+      "type": "Symptom",
+      "properties": {
+        "name": "恶寒蜷卧"
+      }
+    },
+    {
+      "id": "symptom_脉微细",
+      "label": "脉微细",
+      "type": "Symptom",
+      "properties": {
+        "name": "脉微细"
+      }
+    },
+    {
+      "id": "symptom_消渴",
+      "label": "消渴",
+      "type": "Symptom",
+      "properties": {
+        "name": "消渴"
+      }
+    },
+    {
+      "id": "symptom_气上撞心",
+      "label": "气上撞心",
+      "type": "Symptom",
+      "properties": {
+        "name": "气上撞心"
+      }
+    },
+    {
+      "id": "symptom_心中疼热",
+      "label": "心中疼热",
+      "type": "Symptom",
+      "properties": {
+        "name": "心中疼热"
+      }
+    },
+    {
+      "id": "symptom_饥不欲食",
+      "label": "饥不欲食",
+      "type": "Symptom",
+      "properties": {
+        "name": "饥不欲食"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "formula_桂枝汤",
+      "target": "herb_桂枝",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_桂枝汤",
+      "target": "herb_芍药",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_桂枝汤",
+      "target": "herb_甘草",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_桂枝汤",
+      "target": "herb_生姜",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_桂枝汤",
+      "target": "herb_大枣",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_桂枝汤",
+      "target": "syndrome_太阳中风证",
+      "relation": "INDICATES"
+    },
+    {
+      "source": "formula_桂枝汤",
+      "target": "clause_shanghanlun#12",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_桂枝汤",
+      "target": "clause_shanghanlun#13",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_麻黄汤",
+      "target": "herb_麻黄",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_麻黄汤",
+      "target": "herb_桂枝",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_麻黄汤",
+      "target": "herb_杏仁",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_麻黄汤",
+      "target": "herb_甘草",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_麻黄汤",
+      "target": "syndrome_太阳伤寒证",
+      "relation": "INDICATES"
+    },
+    {
+      "source": "formula_麻黄汤",
+      "target": "clause_shanghanlun#35",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_麻黄汤",
+      "target": "clause_shanghanlun#36",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_四逆汤",
+      "target": "herb_附子",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_四逆汤",
+      "target": "herb_干姜",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_四逆汤",
+      "target": "herb_甘草",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_四逆汤",
+      "target": "syndrome_少阴阳虚证",
+      "relation": "INDICATES"
+    },
+    {
+      "source": "formula_四逆汤",
+      "target": "syndrome_太阴虚寒证",
+      "relation": "INDICATES"
+    },
+    {
+      "source": "formula_四逆汤",
+      "target": "clause_shanghanlun#388",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_四逆汤",
+      "target": "clause_shanghanlun#389",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_理中汤",
+      "target": "herb_人参",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_理中汤",
+      "target": "herb_干姜",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_理中汤",
+      "target": "herb_白术",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_理中汤",
+      "target": "herb_甘草",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_理中汤",
+      "target": "syndrome_太阴病",
+      "relation": "INDICATES"
+    },
+    {
+      "source": "formula_理中汤",
+      "target": "clause_shanghanlun#277",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_白虎汤",
+      "target": "herb_石膏",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_白虎汤",
+      "target": "herb_知母",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_白虎汤",
+      "target": "herb_甘草",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_白虎汤",
+      "target": "herb_粳米",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_白虎汤",
+      "target": "syndrome_阳明经证",
+      "relation": "INDICATES"
+    },
+    {
+      "source": "formula_白虎汤",
+      "target": "clause_shanghanlun#176",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_白虎汤",
+      "target": "clause_shanghanlun#219",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_大承气汤",
+      "target": "herb_大黄",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_大承气汤",
+      "target": "herb_厚朴",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_大承气汤",
+      "target": "herb_枳实",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_大承气汤",
+      "target": "herb_芒硝",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_大承气汤",
+      "target": "syndrome_阳明腑实证",
+      "relation": "INDICATES"
+    },
+    {
+      "source": "formula_大承气汤",
+      "target": "clause_shanghanlun#208",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_大承气汤",
+      "target": "clause_shanghanlun#238",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_小柴胡汤",
+      "target": "herb_柴胡",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_小柴胡汤",
+      "target": "herb_黄芩",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_小柴胡汤",
+      "target": "herb_人参",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_小柴胡汤",
+      "target": "herb_半夏",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_小柴胡汤",
+      "target": "herb_甘草",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_小柴胡汤",
+      "target": "herb_生姜",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_小柴胡汤",
+      "target": "herb_大枣",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_小柴胡汤",
+      "target": "syndrome_少阳病",
+      "relation": "INDICATES"
+    },
+    {
+      "source": "formula_小柴胡汤",
+      "target": "clause_shanghanlun#96",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_小柴胡汤",
+      "target": "clause_shanghanlun#263",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_乌梅丸",
+      "target": "herb_乌梅",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_乌梅丸",
+      "target": "herb_细辛",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_乌梅丸",
+      "target": "herb_干姜",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_乌梅丸",
+      "target": "herb_黄连",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_乌梅丸",
+      "target": "herb_当归",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_乌梅丸",
+      "target": "herb_附子",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_乌梅丸",
+      "target": "herb_蜀椒",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_乌梅丸",
+      "target": "herb_桂枝",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_乌梅丸",
+      "target": "herb_人参",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_乌梅丸",
+      "target": "herb_黄柏",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_乌梅丸",
+      "target": "syndrome_厥阴病",
+      "relation": "INDICATES"
+    },
+    {
+      "source": "formula_乌梅丸",
+      "target": "clause_shanghanlun#338",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_真武汤",
+      "target": "herb_茯苓",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_真武汤",
+      "target": "herb_芍药",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_真武汤",
+      "target": "herb_白术",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_真武汤",
+      "target": "herb_生姜",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_真武汤",
+      "target": "herb_附子",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_真武汤",
+      "target": "syndrome_少阴阳虚水泛证",
+      "relation": "INDICATES"
+    },
+    {
+      "source": "formula_真武汤",
+      "target": "clause_shanghanlun#82",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_真武汤",
+      "target": "clause_shanghanlun#316",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_炙甘草汤",
+      "target": "herb_甘草",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_炙甘草汤",
+      "target": "herb_生姜",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_炙甘草汤",
+      "target": "herb_人参",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_炙甘草汤",
+      "target": "herb_生地黄",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_炙甘草汤",
+      "target": "herb_桂枝",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_炙甘草汤",
+      "target": "herb_阿胶",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_炙甘草汤",
+      "target": "herb_麦门冬",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_炙甘草汤",
+      "target": "herb_麻仁",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_炙甘草汤",
+      "target": "herb_大枣",
+      "relation": "CONTAINS"
+    },
+    {
+      "source": "formula_炙甘草汤",
+      "target": "syndrome_少阴病心阴阳两虚",
+      "relation": "INDICATES"
+    },
+    {
+      "source": "formula_炙甘草汤",
+      "target": "clause_shanghanlun#177",
+      "relation": "CITES"
+    },
+    {
+      "source": "formula_炙甘草汤",
+      "target": "clause_shanghanlun#178",
+      "relation": "CITES"
+    },
+    {
+      "source": "syndrome_太阳中风证",
+      "target": "symptom_头痛",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_太阳中风证",
+      "target": "symptom_发热",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_太阳中风证",
+      "target": "symptom_汗出",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_太阳中风证",
+      "target": "symptom_恶风",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_太阳伤寒证",
+      "target": "symptom_恶寒",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_太阳伤寒证",
+      "target": "symptom_发热",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_太阳伤寒证",
+      "target": "symptom_无汗",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_太阳伤寒证",
+      "target": "symptom_喘",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_少阳病",
+      "target": "symptom_口苦",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_少阳病",
+      "target": "symptom_咽干",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_少阳病",
+      "target": "symptom_目眩",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_少阳病",
+      "target": "symptom_往来寒热",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_阳明经证",
+      "target": "symptom_大热",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_阳明经证",
+      "target": "symptom_大汗",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_阳明经证",
+      "target": "symptom_大渴",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_阳明经证",
+      "target": "symptom_脉洪大",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_阳明腑实证",
+      "target": "symptom_痞",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_阳明腑实证",
+      "target": "symptom_满",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_阳明腑实证",
+      "target": "symptom_燥",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_阳明腑实证",
+      "target": "symptom_实",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_太阴病",
+      "target": "symptom_腹满",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_太阴病",
+      "target": "symptom_呕吐",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_太阴病",
+      "target": "symptom_食不下",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_太阴病",
+      "target": "symptom_自利",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_太阴病",
+      "target": "symptom_不渴",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_少阴阳虚证",
+      "target": "symptom_但欲寐",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_少阴阳虚证",
+      "target": "symptom_四肢厥逆",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_少阴阳虚证",
+      "target": "symptom_恶寒蜷卧",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_少阴阳虚证",
+      "target": "symptom_脉微细",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_厥阴病",
+      "target": "symptom_消渴",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_厥阴病",
+      "target": "symptom_气上撞心",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_厥阴病",
+      "target": "symptom_心中疼热",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_厥阴病",
+      "target": "symptom_饥不欲食",
+      "relation": "HAS_SYMPTOM"
+    },
+    {
+      "source": "syndrome_太阴病",
+      "target": "acupoint_足三里",
+      "relation": "TREATED_BY"
+    },
+    {
+      "source": "syndrome_太阴病",
+      "target": "acupoint_中脘",
+      "relation": "TREATED_BY"
+    },
+    {
+      "source": "syndrome_太阴病",
+      "target": "acupoint_关元",
+      "relation": "TREATED_BY"
+    },
+    {
+      "source": "syndrome_少阴阳虚证",
+      "target": "acupoint_关元",
+      "relation": "TREATED_BY"
+    },
+    {
+      "source": "syndrome_少阴阳虚证",
+      "target": "acupoint_气海",
+      "relation": "TREATED_BY"
+    },
+    {
+      "source": "syndrome_少阴阳虚证",
+      "target": "acupoint_百会",
+      "relation": "TREATED_BY"
+    },
+    {
+      "source": "syndrome_少阳病",
+      "target": "acupoint_太冲",
+      "relation": "TREATED_BY"
+    },
+    {
+      "source": "syndrome_少阳病",
+      "target": "acupoint_合谷",
+      "relation": "TREATED_BY"
+    },
+    {
+      "source": "syndrome_太阳中风证",
+      "target": "acupoint_合谷",
+      "relation": "TREATED_BY"
+    },
+    {
+      "source": "syndrome_太阳伤寒证",
+      "target": "acupoint_合谷",
+      "relation": "TREATED_BY"
+    },
+    {
+      "source": "syndrome_阳明经证",
+      "target": "acupoint_足三里",
+      "relation": "TREATED_BY"
+    },
+    {
+      "source": "syndrome_阳明经证",
+      "target": "acupoint_内关",
+      "relation": "TREATED_BY"
+    },
+    {
+      "source": "syndrome_厥阴病",
+      "target": "acupoint_太冲",
+      "relation": "TREATED_BY"
+    },
+    {
+      "source": "syndrome_厥阴病",
+      "target": "acupoint_内关",
+      "relation": "TREATED_BY"
+    },
+    {
+      "source": "syndrome_少阴病心阴阳两虚",
+      "target": "acupoint_内关",
+      "relation": "TREATED_BY"
+    },
+    {
+      "source": "syndrome_少阴病心阴阳两虚",
+      "target": "acupoint_百会",
+      "relation": "TREATED_BY"
+    }
+  ]
+}

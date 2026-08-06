@@ -1,0 +1,561 @@
+openapi: 3.1.0
+info:
+  title: 倪海厦经方中医辨证系统 API
+  version: 1.0.0
+  description: 中医知识学习与辨证辅助，不替代执业医师诊断。
+servers:
+  - url: http://localhost:8000
+paths:
+  /api/auth/login:
+    post:
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LoginRequest'}
+      responses:
+        '200': {$ref: '#/components/responses/Success'}
+  /api/auth/register:
+    post:
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegisterRequest'}
+      responses:
+        '200': {$ref: '#/components/responses/Success'}
+  /api/auth/me:
+    get:
+      operationId: getCurrentUser
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {$ref: '#/components/responses/Success'}
+  /api/upload:
+    post:
+      operationId: uploadFile
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties: {file: {type: string, format: binary}}
+      responses:
+        '200': {$ref: '#/components/responses/Success'}
+  /api/consultations:
+    get:
+      operationId: listConsultations
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/Page'}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+    post:
+      operationId: createConsultation
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/ConsultationCreate'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/consultations/{item_id}:
+    get:
+      operationId: getConsultation
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/ItemId'}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/consultations/{item_id}/messages:
+    post:
+      operationId: addConsultationMessage
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/ItemId'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MessageCreate'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/consultations/{item_id}/complete:
+    post:
+      operationId: completeConsultation
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/ItemId'}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/tongue-reports/analyze:
+    post:
+      operationId: analyzeTongue
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/tongue-reports:
+    get:
+      operationId: listTongueReports
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+    post:
+      operationId: createTongueReport
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TongueReportCreate'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/pulse-assessments:
+    post:
+      operationId: assessPulse
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/ppg/analyze:
+    post:
+      operationId: analyzePpg
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/pulses:
+    get:
+      operationId: listPulseKnowledge
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/pulses/{name}:
+    get:
+      operationId: getPulseKnowledge
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: name, in: path, required: true, schema: {type: string}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/constitutions/questionnaire:
+    get:
+      operationId: getConstitutionQuestionnaire
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/constitutions/assess:
+    post:
+      operationId: assessConstitution
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/knowledge:
+    get:
+      operationId: listKnowledge
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+    post:
+      operationId: createKnowledge
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/knowledge/search:
+    get:
+      operationId: searchKnowledge
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/knowledge/{item_id}:
+    put:
+      operationId: updateKnowledge
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/ItemId'}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+    delete:
+      operationId: deleteKnowledge
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/ItemId'}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/graph:
+    get:
+      operationId: getKnowledgeGraph
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/graph/catalog:
+    get:
+      operationId: getGraphCatalog
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/graph/subgraph:
+    get:
+      operationId: getGraphSubgraph
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/graph/path:
+    post:
+      operationId: findKnowledgeGraphPath
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/graph/path/by-name:
+    post:
+      operationId: findKnowledgeGraphPathByName
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/compatibility/check:
+    post:
+      operationId: checkCompatibility
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/formulas/{formula_id}/composition:
+    get:
+      operationId: getFormulaComposition
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: formula_id, in: path, required: true, schema: {type: integer}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/reviews:
+    get:
+      operationId: listReviews
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/reviews/{review_id}/approve:
+    post:
+      operationId: approveReview
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/ReviewId'}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/reviews/{review_id}/reject:
+    post:
+      operationId: rejectReview
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/ReviewId'}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/users:
+    get:
+      operationId: listUsers
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/Page'}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+    post:
+      operationId: createUser
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/users/{user_id}:
+    put:
+      operationId: updateUser
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/UserId'}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+    delete:
+      operationId: disableUser
+      security: [{bearerAuth: []}]
+      parameters: [{$ref: '#/components/parameters/UserId'}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/dashboard/metrics:
+    get:
+      operationId: getDashboardMetrics
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/scenes:
+    get:
+      operationId: listTownScenes
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/map:
+    get:
+      operationId: getTownMap
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/npcs:
+    get:
+      operationId: listTownNpcs
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/knowledge-context:
+    get:
+      operationId: getTownKnowledgeContext
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: scene_id, in: query, required: true, schema: {type: string}}
+        - {name: keyword, in: query, required: false, schema: {type: string}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/clinic-entry:
+    post:
+      operationId: createTownClinicEntry
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: scene_id, in: query, required: false, schema: {type: string, default: clinic}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/tasks:
+    get:
+      operationId: listTownTasks
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/city-presets:
+    get:
+      operationId: listTownCityPresets
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/progress:
+    get:
+      operationId: getTownProgress
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/city-profile:
+    get:
+      operationId: getTownCityProfile
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+    put:
+      operationId: upsertTownCityProfile
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TownCityProfileUpsert'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/city-templates:
+    get:
+      operationId: listTownCityTemplates
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: status, in: query, required: false, schema: {type: [integer, 'null'], minimum: 0, maximum: 4}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+    post:
+      operationId: createTownCityTemplate
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TownCityTemplateCreate'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/city-templates/published:
+    get:
+      operationId: listPublishedTownCityTemplates
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/city-templates/{template_id}:
+    get:
+      operationId: getTownCityTemplate
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: template_id, in: path, required: true, schema: {type: integer}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/city-templates/{template_id}/facts:
+    post:
+      operationId: addTownCityFact
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: template_id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TownCityFactCreate'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/city-templates/{template_id}/submit:
+    post:
+      operationId: submitTownCityTemplate
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: template_id, in: path, required: true, schema: {type: integer}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/city-templates/{template_id}/facts/{fact_id}/review:
+    post:
+      operationId: reviewTownCityFact
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: template_id, in: path, required: true, schema: {type: integer}}
+        - {name: fact_id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TownCityFactDecision'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/city-templates/{template_id}/review:
+    post:
+      operationId: reviewTownCityTemplate
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: template_id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TownCityReviewDecision'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/food-memories:
+    get:
+      operationId: listTownFoodMemories
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: status, in: query, required: false, schema: {type: [integer, 'null'], minimum: 0, maximum: 4}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+    post:
+      operationId: createTownFoodMemory
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TownFoodMemoryCreate'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/food-memories/published:
+    get:
+      operationId: listPublishedTownFoodMemories
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/food-memories/{memory_id}:
+    get:
+      operationId: getTownFoodMemory
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: memory_id, in: path, required: true, schema: {type: integer}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+    put:
+      operationId: updateTownFoodMemory
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: memory_id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TownFoodMemoryCreate'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/food-memories/{memory_id}/submit:
+    post:
+      operationId: submitTownFoodMemory
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: memory_id, in: path, required: true, schema: {type: integer}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/food-memories/{memory_id}/review:
+    post:
+      operationId: reviewTownFoodMemory
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: memory_id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TownFoodMemoryReviewDecision'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/tasks/{task_id}/progress:
+    post:
+      operationId: updateTownTaskProgress
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: task_id, in: path, required: true, schema: {type: string}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/clinic-entry/consume:
+    post:
+      operationId: consumeTownClinicEntry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ticket]
+              properties: {ticket: {type: string}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+  parameters:
+    ItemId: {name: item_id, in: path, required: true, schema: {type: integer}}
+    ReviewId: {name: review_id, in: path, required: true, schema: {type: integer}}
+    UserId: {name: user_id, in: path, required: true, schema: {type: integer}}
+    Page:
+      name: page
+      in: query
+      schema: {type: integer, default: 1}
+  schemas:
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties: {username: {type: string}, password: {type: string}}
+    RegisterRequest:
+      type: object
+      required: [username, password, real_name]
+      properties: {username: {type: string}, password: {type: string}, real_name: {type: string}}
+    ConsultationCreate:
+      type: object
+      required: [chief_complaint]
+      properties: {chief_complaint: {type: string, maxLength: 500}}
+    MessageCreate:
+      type: object
+      required: [content]
+      properties: {content: {type: string}}
+    TongueObservations:
+      type: object
+      required: [body_color, body_shape, coating_color, coating_texture, moisture]
+      properties:
+        body_color: {type: string}
+        body_shape: {type: string}
+        coating_color: {type: string}
+        coating_texture: {type: string}
+        moisture: {type: string}
+        notes: {type: string, maxLength: 500}
+    TongueReportCreate:
+      type: object
+      required: [observations]
+      properties:
+        image_path: {type: string}
+        consultation_id: {type: [integer, 'null']}
+        observations: {$ref: '#/components/schemas/TongueObservations'}
+    TownCityProfileUpsert:
+      type: object
+      required: [hometown, style]
+      properties:
+        hometown: {type: string, minLength: 1, maxLength: 64}
+        province: {type: string, maxLength: 64}
+        style: {type: string, enum: [mountain, water-town, ancient-city, plain, custom]}
+        landmarks: {type: array, maxItems: 5, items: {type: string, maxLength: 24}}
+    TownCityTemplateCreate:
+      type: object
+      required: [hometown, style]
+      properties:
+        hometown: {type: string, minLength: 1, maxLength: 64}
+        province: {type: string, maxLength: 64}
+        style: {type: string, enum: [mountain, water-town, ancient-city, plain, custom]}
+        summary: {type: string, maxLength: 500}
+        landmarks: {type: array, maxItems: 5, items: {type: string, maxLength: 24}}
+    TownCityFactCreate:
+      type: object
+      required: [statement, source_url]
+      properties:
+        fact_type: {type: string, maxLength: 32}
+        statement: {type: string, minLength: 4, maxLength: 1000}
+        source_url: {type: string, format: uri, maxLength: 1000}
+        source_title: {type: string, maxLength: 255}
+    TownCityReviewDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision: {type: string, enum: [approve, reject]}
+        comment: {type: string, maxLength: 2000}
+    TownCityFactDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision: {type: string, enum: [verify, reject]}
+        comment: {type: string, maxLength: 2000}
+    TownFoodMemoryCreate:
+      type: object
+      required: [hometown, title]
+      properties:
+        hometown: {type: string, minLength: 1, maxLength: 64}
+        province: {type: string, maxLength: 64}
+        title: {type: string, minLength: 2, maxLength: 120}
+        story: {type: string, maxLength: 2000}
+        ingredients: {type: array, maxItems: 20, items: {type: string, maxLength: 120}}
+        steps: {type: string, maxLength: 3000}
+        season_term: {type: string, maxLength: 32}
+        photo_paths: {type: array, maxItems: 3, items: {type: string, pattern: '^/uploads/'}}
+        source_note: {type: string, maxLength: 500}
+        share_consent: {type: boolean, default: false}
+    TownFoodMemoryReviewDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision: {type: string, enum: [approve, reject]}
+        comment: {type: string, maxLength: 2000}
+    Envelope:
+      type: object
+      required: [code, msg, data]
+      properties: {code: {type: integer}, msg: {type: string}, data: {}}
+  responses:
+    Success:
+      description: 统一成功响应
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Envelope'}

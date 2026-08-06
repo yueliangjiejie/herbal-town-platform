@@ -1,0 +1,29 @@
+# Dependencies and build output
+ai-town/node_modules/
+ai-town/dist/
+ai-town/.vite/
+**/node_modules/
+**/dist/
+**/.vite/
+
+# Local configuration and secrets
+**/.env
+**/.env.local
+**/.env.*.local
+!.env.example
+!.env.production.example
+
+# Local runtime data
+**/*.db
+**/*.sqlite3
+**/uploads/*
+!**/uploads/.gitkeep
+**/__pycache__/
+**/.pytest_cache/
+**/*.tsbuildinfo
+.DS_Store
+
+# Logs and editor files
+*.log
+.idea/
+.vscode/
