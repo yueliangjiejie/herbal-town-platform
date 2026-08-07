@@ -95,6 +95,26 @@ def test_town_food_memory_requires_review_before_public_and_blocks_claims():
     public_items = client.get("/api/town/food-memories/published").json()["data"]["items"]
     assert any(item["id"] == memory_id and item["title"] == "外婆的八角鸡汤测试" for item in public_items)
 
+def test_city_asset_bundle_is_validated_and_publish_is_gated():
+    user_headers = {"Authorization": f"Bearer {token('user')}"}
+    operator_headers = {"Authorization": f"Bearer {token('operator')}"}
+    reset = client.post("/api/town/city-assets/fangchenggang/governance", json={"source_refs": [], "map_image": ""}, headers=operator_headers)
+    assert reset.status_code == 200
+    assets = client.get("/api/town/city-assets", headers=user_headers)
+    assert assets.status_code == 200
+    item = next(row for row in assets.json()["data"]["items"] if row["city_id"] == "fangchenggang")
+    assert item["collision_available"] is True
+    assert len(item["walkable"]) == 26
+    assert item["public_ready"] is False
+    assert item["map_image"] is None
+    governance = client.post("/api/town/city-assets/fangchenggang/governance", json={"rights_status": "approved", "watermark_status": "clear", "fact_check_status": "verified", "source_refs": ["https://example.com/fangchenggang"], "map_image": "/uploads/fangchenggang-approved.png"}, headers=operator_headers)
+    assert governance.status_code == 200
+    assert client.post("/api/town/city-assets/fangchenggang/submit", headers=operator_headers).status_code == 200
+    reviewed = client.post("/api/town/city-assets/fangchenggang/review", json={"decision": "approve", "comment": "来源、版权与水印资料已核对"}, headers=operator_headers)
+    assert reviewed.status_code == 200
+    assert reviewed.json()["data"]["public_ready"] is True
+    assert reviewed.json()["data"]["map_image"] == "/uploads/fangchenggang-approved.png"
+
 def test_city_template_requires_fact_verification_before_publish():
     user_headers = {"Authorization": f"Bearer {token('user')}"}
     operator_headers = {"Authorization": f"Bearer {token('operator')}"}

@@ -191,6 +191,40 @@ class TownCityFact(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
+class TownCityAsset(Base):
+    """城市地图资产包；导入与审核状态和城市事实模板分开管理。"""
+    __tablename__ = "town_city_assets"
+    __table_args__ = (UniqueConstraint("city_id", name="uq_town_city_asset_city"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    city_id: Mapped[str] = mapped_column(String(64), index=True)
+    hometown: Mapped[str] = mapped_column(String(64))
+    province: Mapped[str] = mapped_column(String(64), default="")
+    name_en: Mapped[str] = mapped_column(String(64), default="")
+    description: Mapped[str] = mapped_column(Text, default="")
+    source_map_image: Mapped[str] = mapped_column(String(255), default="")
+    map_image: Mapped[str] = mapped_column(String(255), default="")
+    width: Mapped[int] = mapped_column(Integer, default=0)
+    height: Mapped[int] = mapped_column(Integer, default=0)
+    tile_dim: Mapped[int] = mapped_column(Integer, default=0)
+    tiles_w: Mapped[int] = mapped_column(Integer, default=0)
+    tiles_h: Mapped[int] = mapped_column(Integer, default=0)
+    walkable_json: Mapped[str] = mapped_column(Text, default="[]")
+    features_json: Mapped[str] = mapped_column(Text, default="[]")
+    npc_spawns_json: Mapped[str] = mapped_column(Text, default="[]")
+    source_refs_json: Mapped[str] = mapped_column(Text, default="[]")
+    asset_checksum: Mapped[str] = mapped_column(String(128), default="")
+    asset_status: Mapped[int] = mapped_column(Integer, default=0, index=True)
+    rights_status: Mapped[str] = mapped_column(String(32), default="unknown")
+    watermark_status: Mapped[str] = mapped_column(String(32), default="unknown")
+    fact_check_status: Mapped[str] = mapped_column(String(32), default="pending")
+    reviewer_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
+    review_comment: Mapped[str] = mapped_column(Text, default="")
+    submitted_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    published_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
 class TownFoodMemory(Base):
     """用户提交的家乡药膳记录；公开前必须经过人工审核。"""
     __tablename__ = "town_food_memories"

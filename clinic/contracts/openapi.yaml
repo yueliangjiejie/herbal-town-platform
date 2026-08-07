@@ -280,6 +280,49 @@ paths:
       operationId: listTownCityPresets
       security: [{bearerAuth: []}]
       responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/city-assets:
+    get:
+      operationId: listTownCityAssets
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/city-assets/{city_id}:
+    get:
+      operationId: getTownCityAsset
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: city_id, in: path, required: true, schema: {type: string}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/city-assets/{city_id}/governance:
+    post:
+      operationId: updateTownCityAssetGovernance
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: city_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TownCityAssetGovernanceUpdate'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/city-assets/{city_id}/submit:
+    post:
+      operationId: submitTownCityAsset
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: city_id, in: path, required: true, schema: {type: string}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/city-assets/{city_id}/review:
+    post:
+      operationId: reviewTownCityAsset
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: city_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TownCityAssetReviewDecision'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
   /api/town/progress:
     get:
       operationId: getTownProgress
@@ -528,6 +571,20 @@ components:
       required: [decision]
       properties:
         decision: {type: string, enum: [verify, reject]}
+        comment: {type: string, maxLength: 2000}
+    TownCityAssetGovernanceUpdate:
+      type: object
+      properties:
+        rights_status: {type: string, enum: [unknown, pending, approved, rejected]}
+        watermark_status: {type: string, enum: [unknown, present, clear, removed]}
+        fact_check_status: {type: string, enum: [pending, verified, rejected]}
+        source_refs: {type: array, maxItems: 10, items: {type: string, format: uri}}
+        map_image: {type: string, maxLength: 255}
+    TownCityAssetReviewDecision:
+      type: object
+      required: [decision]
+      properties:
+        decision: {type: string, enum: [approve, reject]}
         comment: {type: string, maxLength: 2000}
     TownFoodMemoryCreate:
       type: object
