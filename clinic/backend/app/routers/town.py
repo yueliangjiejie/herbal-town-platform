@@ -6,16 +6,17 @@ from datetime import datetime, timedelta
 import hashlib
 import json
 import secrets
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.core.deps import get_current_user, get_db
-from app.models import KnowledgeItem, TownCityProfile, TownEntryTicket, TownTaskProgress, User
-from app.schemas import TownCityProfileUpsert, TownEntryTicketConsume, TownTaskProgressUpdate, ok
+from app.core.deps import get_current_user, get_db, require_roles
+from app.models import KnowledgeItem, TownCityAsset, TownCityProfile, TownEntryTicket, TownTaskProgress, User
+from app.schemas import TownCityAssetGovernanceUpdate, TownCityAssetReviewDecision, TownCityProfileUpsert, TownEntryTicketConsume, TownTaskProgressUpdate, ok
+from app.services.city_assets import ASSET_STATUS_LABEL, asset_payload
 
 router = APIRouter(prefix="/api/town", tags=["本草药膳小镇"])
 
@@ -147,10 +148,10 @@ TASKS = [
 ]
 
 GUANGXI_FOCUS_CITIES = [
-    {"hometown": "南宁市", "province": "广西壮族自治区", "style": "water-town", "focus": "首府药膳与大健康内容枢纽", "status": "资料待运营补齐"},
-    {"hometown": "防城港市", "province": "广西壮族自治区", "style": "mountain", "focus": "沿海食材、边关与民族药膳", "status": "资料待运营补齐"},
-    {"hometown": "桂林市", "province": "广西壮族自治区", "style": "ancient-city", "focus": "山水文旅与地方药膳故事", "status": "资料待运营补齐"},
-    {"hometown": "玉林市", "province": "广西壮族自治区", "style": "plain", "focus": "中药材流通与药食同源产业", "status": "资料待运营补齐"},
+    {"city_id": "nanning", "hometown": "南宁市", "province": "广西壮族自治区", "style": "water-town", "focus": "首府药膳与大健康内容枢纽", "status": "资料待运营补齐"},
+    {"city_id": "fangchenggang", "hometown": "防城港市", "province": "广西壮族自治区", "style": "mountain", "focus": "沿海食材、边关与民族药膳", "status": "资料待运营补齐"},
+    {"city_id": "guilin", "hometown": "桂林市", "province": "广西壮族自治区", "style": "ancient-city", "focus": "山水文旅与地方药膳故事", "status": "资料待运营补齐"},
+    {"city_id": "yulin", "hometown": "玉林市", "province": "广西壮族自治区", "style": "plain", "focus": "中药材流通与药食同源产业", "status": "资料待运营补齐"},
 ]
 
 SOLAR_TERMS = [(2, 4, "立春"), (2, 19, "雨水"), (3, 5, "惊蛰"), (3, 20, "春分"), (4, 4, "清明"), (4, 20, "谷雨"), (5, 5, "立夏"), (5, 21, "小满"), (6, 5, "芒种"), (6, 21, "夏至"), (7, 7, "小暑"), (7, 22, "大暑"), (8, 7, "立秋"), (8, 23, "处暑"), (9, 7, "白露"), (9, 23, "秋分"), (10, 8, "寒露"), (10, 23, "霜降"), (11, 7, "立冬"), (11, 22, "小雪"), (12, 7, "大雪"), (12, 21, "冬至"), (1, 5, "小寒"), (1, 20, "大寒")]
@@ -231,9 +232,90 @@ def tasks(user: User = Depends(get_current_user)):
 
 
 @router.get("/city-presets")
-def city_presets(user: User = Depends(get_current_user)):
+def city_presets(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     """四城只是运营优先级，不代表事实已核验或模板已发布。"""
-    return ok({"province": "广西壮族自治区", "items": GUANGXI_FOCUS_CITIES, "notice": "城市资料进入小镇 NPC 或公开地图前，必须补充来源并完成运营审核。"})
+    items = []
+    for preset in GUANGXI_FOCUS_CITIES:
+        asset = db.scalar(select(TownCityAsset).where(TownCityAsset.city_id == preset["city_id"]))
+        items.append({**preset, "asset_status": ASSET_STATUS_LABEL.get(asset.asset_status, "未导入") if asset else "未导入", "preview_ready": bool(asset)})
+    return ok({"province": "广西壮族自治区", "items": items, "notice": "城市资料进入小镇 NPC 或公开地图前，必须补充来源并完成运营审核。"})
+
+
+def _city_asset_or_404(db: Session, city_id: str) -> TownCityAsset:
+    asset = db.scalar(select(TownCityAsset).where(TownCityAsset.city_id == city_id.strip().lower()))
+    if not asset:
+        raise HTTPException(404, "城市资产不存在")
+    return asset
+
+
+@router.get("/city-assets")
+def city_assets(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    rows = db.scalars(select(TownCityAsset).order_by(TownCityAsset.hometown.asc())).all()
+    return ok({"items": [asset_payload(row) for row in rows], "total": len(rows), "notice": "城市资产仅在通过事实、版权、去水印和运营审核后才会返回公共地图地址。"})
+
+
+@router.get("/city-assets/{city_id}")
+def city_asset(city_id: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    return ok(asset_payload(_city_asset_or_404(db, city_id)))
+
+
+@router.post("/city-assets/{city_id}/governance")
+def update_city_asset_governance(city_id: str, body: TownCityAssetGovernanceUpdate, db: Session = Depends(get_db), reviewer: User = Depends(require_roles("admin", "operator", "doctor"))):
+    asset = _city_asset_or_404(db, city_id)
+    for source_ref in body.source_refs:
+        parsed = urlparse(source_ref)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            raise HTTPException(422, "城市资产来源必须是 http(s) 链接")
+    if body.map_image and not (body.map_image.startswith("/uploads/") or body.map_image.startswith("/town/assets/")):
+        raise HTTPException(422, "地图地址必须使用本地 /uploads 或 /town/assets 路径")
+    asset.rights_status = body.rights_status
+    asset.watermark_status = body.watermark_status
+    asset.fact_check_status = body.fact_check_status
+    asset.source_refs_json = json.dumps(body.source_refs, ensure_ascii=False)
+    asset.map_image = body.map_image.strip()
+    asset.asset_status = 0
+    asset.review_comment = "运营资料已更新，需重新提交审核。"
+    asset.reviewer_id = reviewer.id
+    asset.reviewed_at = None
+    asset.published_at = None
+    db.commit()
+    db.refresh(asset)
+    return ok(asset_payload(asset), msg="城市资产治理资料已保存，状态已回到草稿")
+
+
+@router.post("/city-assets/{city_id}/submit")
+def submit_city_asset(city_id: str, db: Session = Depends(get_db), reviewer: User = Depends(require_roles("admin", "operator", "doctor"))):
+    asset = _city_asset_or_404(db, city_id)
+    if asset.asset_status not in {0, 3}:
+        raise HTTPException(409, "当前城市资产状态不能提交")
+    asset.asset_status = 1
+    asset.submitted_at = datetime.utcnow()
+    asset.review_comment = ""
+    db.commit()
+    return ok(asset_payload(asset), msg="城市资产已提交运营审核")
+
+
+@router.post("/city-assets/{city_id}/review")
+def review_city_asset(city_id: str, body: TownCityAssetReviewDecision, db: Session = Depends(get_db), reviewer: User = Depends(require_roles("admin", "operator", "doctor"))):
+    asset = _city_asset_or_404(db, city_id)
+    if asset.asset_status != 1:
+        raise HTTPException(409, "只有待审核城市资产可以审核")
+    if body.decision == "approve":
+        payload = asset_payload(asset)
+        blockers = [key for key, passed in payload["publish_gate"].items() if key != "asset_reviewed" and not passed]
+        if blockers:
+            raise HTTPException(409, "城市资产仍缺少发布条件: " + ", ".join(blockers))
+        asset.asset_status = 2
+        asset.published_at = datetime.utcnow()
+    else:
+        asset.asset_status = 3
+        asset.published_at = None
+    asset.reviewer_id = reviewer.id
+    asset.review_comment = body.comment.strip()
+    asset.reviewed_at = datetime.utcnow()
+    db.commit()
+    db.refresh(asset)
+    return ok(asset_payload(asset), msg="城市资产审核结果已保存")
 
 
 @router.get("/progress")

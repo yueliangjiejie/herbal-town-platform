@@ -42,7 +42,16 @@
       "publishRequires": "all_facts_verified",
       "publicDataOnly": true
     },
-    "guangxiFocusCitiesEndpoint": "/api/town/city-presets"
+    "guangxiFocusCitiesEndpoint": "/api/town/city-presets",
+    "cityAssets": {
+      "listEndpoint": "/api/town/city-assets",
+      "detailEndpoint": "/api/town/city-assets/{city_id}",
+      "governanceEndpoint": "/api/town/city-assets/{city_id}/governance",
+      "submitEndpoint": "/api/town/city-assets/{city_id}/submit",
+      "reviewEndpoint": "/api/town/city-assets/{city_id}/review",
+      "previewRule": "网格和特征可用于审核前预览；map_image 只有在事实、版权、去水印和运营审核全部通过后返回",
+      "publicRequires": ["asset_status=approved", "fact_check_status=verified", "rights_status=approved", "watermark_status=clear_or_removed", "source_refs", "map_image"]
+    }
   },
   "foodMemories": {
     "listEndpoint": "/api/town/food-memories",

@@ -112,6 +112,17 @@ class TownCityFactDecision(BaseModel):
     decision: Literal["verify", "reject"]
     comment: str = Field(default="", max_length=2000)
 
+class TownCityAssetGovernanceUpdate(BaseModel):
+    rights_status: Literal["unknown", "pending", "approved", "rejected"] = "unknown"
+    watermark_status: Literal["unknown", "present", "clear", "removed"] = "unknown"
+    fact_check_status: Literal["pending", "verified", "rejected"] = "pending"
+    source_refs: list[str] = Field(default_factory=list, max_length=10)
+    map_image: str = Field(default="", max_length=255)
+
+class TownCityAssetReviewDecision(BaseModel):
+    decision: Literal["approve", "reject"]
+    comment: str = Field(default="", max_length=2000)
+
 class TownFoodMemoryCreate(BaseModel):
     hometown: str = Field(min_length=1, max_length=64)
     province: str = Field(default="", max_length=64)

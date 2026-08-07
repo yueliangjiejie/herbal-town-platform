@@ -16,6 +16,7 @@ import TownPortal from '../views/TownPortal.vue'
 import ClinicEntry from '../views/ClinicEntry.vue'
 import CityTemplates from '../views/CityTemplates.vue'
 import FoodMemories from '../views/FoodMemories.vue'
+import CityAssets from '../views/CityAssets.vue'
 
 const routes = [
   { path: '/', component: Landing, meta: { public: true } },
@@ -32,6 +33,7 @@ const routes = [
     { path: '/users', component: Users, meta: { roles: ['admin'] } },
     { path: '/reviews', component: Reviews, meta: { roles: ['admin','doctor'] } },
     { path: '/city-templates', component: CityTemplates, meta: { roles: ['admin','doctor','operator'] } },
+    { path: '/city-assets', component: CityAssets, meta: { roles: ['admin','doctor','operator'] } },
     { path: '/food-memories', component: FoodMemories, meta: { roles: ['admin','doctor','operator'] } },
   ] },
   { path: '/:pathMatch(.*)*', redirect: '/' },

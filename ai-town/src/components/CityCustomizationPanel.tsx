@@ -10,6 +10,29 @@ type CityProfile = {
   generated_at: string;
 };
 
+type CityAsset = {
+  id: number;
+  city_id: string;
+  hometown: string;
+  province: string;
+  description: string;
+  width: number;
+  height: number;
+  tiles_w: number;
+  tiles_h: number;
+  walkable: number[][];
+  collision_available: boolean;
+  features: string[];
+  npc_spawns: Array<{ id: string; name: string; x: number; y: number }>;
+  asset_status_label: string;
+  rights_status: string;
+  watermark_status: string;
+  fact_check_status: string;
+  public_ready: boolean;
+  map_image: string | null;
+  notice: string;
+};
+
 type Landmark = { label: string; x: number; y: number; icon: string };
 
 const API_BASE = ((import.meta.env as unknown as Record<string, string | undefined>).VITE_TCM_API_URL ?? 'http://127.0.0.1:8000/api').replace(/\/$/, '');
@@ -64,6 +87,9 @@ export default function CityCustomizationPanel() {
   const [profile, setProfile] = useState<CityProfile | null>(() => readLocalProfile());
   const [notice, setNotice] = useState('输入家乡，生成一张只属于你的本草小镇像素名片。');
   const [saving, setSaving] = useState(false);
+  const [cityAssets, setCityAssets] = useState<CityAsset[]>([]);
+  const [assetLoading, setAssetLoading] = useState(false);
+  const [assetNotice, setAssetNotice] = useState('四城地图资产正在等待事实、版权和去水印审核。');
   const cardRef = useRef<SVGSVGElement>(null);
 
   const selectedStyle = STYLE_OPTIONS.find((item) => item.id === (profile?.style ?? style)) ?? STYLE_OPTIONS[0];
@@ -79,6 +105,7 @@ export default function CityCustomizationPanel() {
       setLandmarkDraft(localProfile.landmarks.join('，'));
     }
     if (!localStorage.getItem('token')) return;
+    setAssetLoading(true);
     fetch(`${API_BASE}/town/city-profile`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
       .then((response) => response.ok ? response.json() as Promise<{ data: CityProfile | null }> : Promise.reject(new Error('profile unavailable')))
       .then((payload) => {
@@ -90,7 +117,33 @@ export default function CityCustomizationPanel() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload.data));
       })
       .catch(() => setNotice('暂未连接家乡档案服务，仍可使用本地生成和下载。'));
+    fetch(`${API_BASE}/town/city-assets`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+      .then((response) => response.ok ? response.json() as Promise<{ data?: { items?: CityAsset[] } }> : Promise.reject(new Error('assets unavailable')))
+      .then((payload) => setCityAssets(payload.data?.items ?? []))
+      .catch(() => setAssetNotice('城市资产预览服务暂不可用，仍可生成个人像素名片。'))
+      .finally(() => setAssetLoading(false));
   }, []);
+
+  function useCityAsset(asset: CityAsset) {
+    const styleByCity: Record<string, CityStyle> = { nanning: 'water-town', fangchenggang: 'mountain', guilin: 'ancient-city', yulin: 'plain' };
+    setHometown(asset.hometown);
+    setProvince(asset.province);
+    setStyle(styleByCity[asset.city_id] ?? 'custom');
+    setLandmarkDraft(asset.features.slice(0, 5).join('，'));
+    setNotice(`${asset.hometown}资产已带入名片编辑器；当前仅为审核前预览。`);
+  }
+
+  function renderAssetMiniMap(asset: CityAsset) {
+    if (!asset.walkable.length || !asset.tiles_w || !asset.tiles_h) {
+      return <div className="city-asset-empty-map"><span>◌</span><small>该资产为漫游场景 manifest，尚未提供碰撞网格</small></div>;
+    }
+    const blocked = asset.walkable.flatMap((row, y) => row.map((cell, x) => cell === 1 ? { x, y } : null).filter(Boolean) as Array<{ x: number; y: number }>);
+    return <svg className="city-asset-minimap" viewBox={`0 0 ${asset.tiles_w} ${asset.tiles_h}`} role="img" aria-label={`${asset.hometown}城市网格预览`} preserveAspectRatio="none">
+      <rect width={asset.tiles_w} height={asset.tiles_h} fill="#d9ebca" />
+      {blocked.map((cell) => <rect key={`${cell.x}-${cell.y}`} x={cell.x} y={cell.y} width="1" height="1" fill="#275442" opacity=".82" />)}
+      {asset.npc_spawns.map((spawn) => <g key={spawn.id} transform={`translate(${spawn.x + .5},${spawn.y + .5})`}><circle r=".8" fill="#f4c86c" stroke="#17241d" strokeWidth=".12" /><text y=".25" textAnchor="middle" fontSize=".55" fill="#17241d">人</text></g>)}
+    </svg>;
+  }
 
   async function syncProfile(next: CityProfile) {
     const token = localStorage.getItem('token');
@@ -190,6 +243,14 @@ export default function CityCustomizationPanel() {
               <rect x="566" y="20" width="214" height="420" rx="5" fill="#fffdf2" stroke="#17241d" strokeWidth="4" /><circle cx="730" cy="66" r="26" fill="#f4c64f" stroke="#17241d" strokeWidth="3" /><text x="730" y="71" textAnchor="middle" fontSize="14" fontWeight="700" fill="#17241d">本草</text><text x="592" y="102" fill="#d85b44" fontSize="11" fontFamily="system-ui" letterSpacing="2">HOMETOWN CARD</text><text x="592" y="137" fill="#17241d" fontSize="22" fontWeight="700" fontFamily="serif">{profile.hometown}</text><text x="592" y="164" fill="#66746c" fontSize="12" fontFamily="system-ui">{profile.province || '我的家乡'} · 像素漫游</text><line x1="592" y1="184" x2="754" y2="184" stroke="#17241d" strokeDasharray="2 7" /><text x="592" y="216" fill="#66746c" fontSize="11" fontFamily="system-ui">家乡气质</text><text x="592" y="240" fill="#17241d" fontSize="15" fontWeight="700" fontFamily="system-ui">{selectedStyle.label}</text><text x="592" y="273" fill="#66746c" fontSize="11" fontFamily="system-ui">名片地标</text><text x="592" y="299" fill="#17241d" fontSize="13" fontFamily="system-ui">{landmarks.slice(0, 3).map((item) => item.label).join(' · ')}</text><text x="592" y="350" fill="#d85b44" fontSize="12" fontFamily="system-ui">{formatDate(profile.generated_at)}</text><path d="M592 382h150M592 390h110M592 398h135" stroke="#17241d" strokeWidth="4" strokeDasharray="3 5" /></svg>
           </> : <div className="city-card-empty"><div className="city-card-empty-mark">乡</div><h3>你的家乡，还没有被画出来</h3><p>填写城市并选择一种气质，系统会生成一张可保存、可分享的本草小镇像素名片。</p></div>}
         </div>
+      </div>
+      <div className="city-asset-library" aria-label="广西四城地图资产预览">
+        <div className="city-asset-library-head"><div><span className="town-kicker">WORKBUDDY ASSET BUNDLE · P0</span><h3>广西四城地图资产预览</h3><p>{assetNotice}</p></div>{assetLoading && <span className="city-sync-state">加载中…</span>}</div>
+        {!localStorage.getItem('token') ? <div className="city-asset-auth-note">登录后可加载城市资产包；未登录仍可制作个人家乡像素名片。</div> : <div className="city-asset-grid">{cityAssets.map((asset) => <article key={asset.city_id} className="city-asset-card">
+          <div className="city-asset-map">{renderAssetMiniMap(asset)}<span className={`city-asset-status ${asset.public_ready ? 'is-ready' : ''}`}>{asset.public_ready ? '已发布' : asset.asset_status_label}</span></div>
+          <div className="city-asset-copy"><div className="city-asset-title"><h4>{asset.hometown}</h4><small>{asset.city_id}</small></div><p>{asset.description || '城市漫游资产待补充说明。'}</p><div className="city-asset-tags">{asset.features.slice(0, 4).map((feature) => <span key={feature}>{feature}</span>)}</div><div className="city-asset-gates"><small>事实 {asset.fact_check_status}</small><small>版权 {asset.rights_status}</small><small>水印 {asset.watermark_status}</small></div><button type="button" className="city-asset-use" onClick={() => useCityAsset(asset)}>带入名片编辑</button></div>
+        </article>)}</div>}
+        {!!cityAssets.length && <small className="city-asset-notice">{cityAssets[0].notice} {cityAssets.some((asset) => asset.collision_available) ? '网格可用于后续碰撞/寻路接入。' : ''}</small>}
       </div>
     </section>
   );

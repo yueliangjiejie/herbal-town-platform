@@ -4,6 +4,7 @@ from app.core.security import hash_password
 from app.models import GraphRelation, KnowledgeItem, User
 from app.services.graph_catalog import sync_catalog
 from app.services.formulas import sync_formulas
+from app.services.city_assets import seed_city_assets
 
 USERS = [("admin", "系统管理员", "admin"), ("doctor", "李老中医", "doctor"), ("operator", "知识运营员", "operator"), ("user", "体验用户", "user")]
 KNOWLEDGE = [
@@ -33,6 +34,7 @@ def seed():
                 db.add(GraphRelation(source_item_id=source_id, target_item_id=target_id, relation_type=relation, evidence_source=evidence))
         sync_catalog(db)
         sync_formulas(db)
+        seed_city_assets(db)
         db.commit()
     finally:
         db.close()

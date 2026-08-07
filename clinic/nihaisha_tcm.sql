@@ -83,6 +83,19 @@ CREATE TABLE review_tasks (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE town_city_assets (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT, city_id VARCHAR(64) NOT NULL UNIQUE,
+  hometown VARCHAR(64) NOT NULL, province VARCHAR(64) DEFAULT '', name_en VARCHAR(64) DEFAULT '',
+  description TEXT, source_map_image VARCHAR(255) DEFAULT '', map_image VARCHAR(255) DEFAULT '',
+  width INT DEFAULT 0, height INT DEFAULT 0, tile_dim INT DEFAULT 0, tiles_w INT DEFAULT 0, tiles_h INT DEFAULT 0,
+  walkable_json LONGTEXT, features_json TEXT, npc_spawns_json TEXT, source_refs_json TEXT,
+  asset_checksum VARCHAR(128) DEFAULT '', asset_status INT DEFAULT 0,
+  rights_status VARCHAR(32) DEFAULT 'unknown', watermark_status VARCHAR(32) DEFAULT 'unknown', fact_check_status VARCHAR(32) DEFAULT 'pending',
+  reviewer_id BIGINT NULL, review_comment TEXT, submitted_at DATETIME NULL, reviewed_at DATETIME NULL, published_at DATETIME NULL,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP, updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_city_asset_status(asset_status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- 以下四个账号原始密码均为 123456，已使用 bcrypt 哈希。
 INSERT INTO users(username,password_hash,real_name,role,avatar,status) VALUES
 ('admin','$2b$12$glCPDeDEwaYxV.G9xorSsObBmLo9IHnmEGQHRpjFb2K1ebXQUcNQa','系统管理员','admin','/uploads/avatar-admin.png',1),
