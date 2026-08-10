@@ -1,0 +1,9 @@
+.auth {
+  background:
+    radial-gradient(circle at 18% 24%, rgba(214, 196, 157, 0.18), transparent 30%),
+    linear-gradient(135deg, #173d31 0%, #285746 58%, #e9e4d8 58%, #f5f2e9 100%);
+}
+
+.auth-overlay {
+  background: linear-gradient(90deg, rgba(17, 53, 42, 0.72), rgba(17, 53, 42, 0.12));
+}
