@@ -21,6 +21,7 @@ export default function Home() {
   const [helpModalOpen, setHelpModalOpen] = useState(false);
   const env = import.meta.env as unknown as Record<string, string | undefined>;
   const clinicBaseUrl = (env.VITE_CLINIC_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
+  const canvasTownUrl = `${import.meta.env.BASE_URL}canvas-town/`;
 
   async function handleClinicEntry(sceneId: string) {
     const token = localStorage.getItem('token');
@@ -102,6 +103,13 @@ export default function Home() {
             <br className="block sm:hidden" /> and the conversation!
           </Unauthenticated> */}
         </div>
+
+        <a
+          href={canvasTownUrl}
+          className="mx-auto mb-6 border-2 border-amber-300 bg-amber-300 px-7 py-3 text-lg font-bold text-emerald-950 shadow-lg transition hover:bg-amber-200 focus:outline-none focus:ring-4 focus:ring-amber-100"
+        >
+          进入本草药膳漫游记
+        </a>
 
         <TownAtlasPanel onClinicEntry={(sceneId) => { void handleClinicEntry(sceneId); }} />
 
