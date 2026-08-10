@@ -23,14 +23,16 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.12"
 
       - name: Install dependencies
-        run: |
-          pip install --no-cache-dir fastapi uvicorn[standard] pydantic pydantic-settings sqlalchemy python-multipart PyYAML httpx pytest
+        run: pip install --no-cache-dir -r requirements.txt
 
       - name: Run pytest
         run: python -m pytest tests/ -v --tb=short
+
+      - name: Run integration E2E
+        run: python -m pytest ../../tests/e2e -v --tb=short
 
       - name: Check OpenAPI contract
         run: python -c "
@@ -59,6 +61,32 @@ jobs:
 
       - name: Install dependencies
         run: npm ci || npm install
+
+      - name: Build
+        run: npm run build
+
+  # ── 前端构建 (AI Town) ──────────────────────────────────────────
+  town-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-town
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ai-town/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test -- --runInBand
 
       - name: Build
         run: npm run build
@@ -150,7 +178,7 @@ jobs:
 
   # ── 汇总 ─────────────────────────────────────────────────────────
   all-pass:
-    needs: [backend-test, clinic-build, security-scan, p0-verify]
+    needs: [backend-test, clinic-build, town-build, security-scan, p0-verify]
     runs-on: ubuntu-latest
     if: always()
     steps:
@@ -158,6 +186,7 @@ jobs:
         run: |
           if [ "${{ needs.backend-test.result }}" != "success" ] || \
              [ "${{ needs.clinic-build.result }}" != "success" ] || \
+             [ "${{ needs.town-build.result }}" != "success" ] || \
              [ "${{ needs.security-scan.result }}" != "success" ] || \
              [ "${{ needs.p0-verify.result }}" != "success" ]; then
             echo "::error::One or more CI jobs failed"

@@ -2,18 +2,18 @@
   {
     "name": "李时珍",
     "character": "f1",
-    "x": 7,
-    "y": 4,
-    "pixelX": 224,
-    "pixelY": 128
+    "x": 8,
+    "y": 6,
+    "pixelX": 256,
+    "pixelY": 192
   },
   {
     "name": "老药工",
     "character": "f4",
-    "x": 6,
-    "y": 19,
-    "pixelX": 192,
-    "pixelY": 608
+    "x": 8,
+    "y": 17,
+    "pixelX": 256,
+    "pixelY": 544
   },
   {
     "name": "食养师",
