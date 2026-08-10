@@ -6,6 +6,7 @@ import * as gentlesparkle from '../../data/animations/gentlesparkle.json';
 import * as gentlewaterfall from '../../data/animations/gentlewaterfall.json';
 import * as gentlesplash from '../../data/animations/gentlesplash.json';
 import * as windmill from '../../data/animations/windmill.json';
+import { resolvePublicAssetUrl } from '../lib/publicAsset';
 
 const animations = {
   'campfire.json': { spritesheet: campfire, url: '/ai-town/assets/spritesheets/campfire.png' },
@@ -27,7 +28,7 @@ export const PixiStaticMap = PixiComponent('StaticMap', {
     const map = props.map;
     const numxtiles = Math.floor(map.tileSetDimX / map.tileDim);
     const numytiles = Math.floor(map.tileSetDimY / map.tileDim);
-    const bt = PIXI.BaseTexture.from(map.tileSetUrl, {
+    const bt = PIXI.BaseTexture.from(resolvePublicAssetUrl(map.tileSetUrl), {
       scaleMode: PIXI.SCALE_MODES.NEAREST,
     });
 
@@ -81,7 +82,7 @@ export const PixiStaticMap = PixiComponent('StaticMap', {
         continue;
       }
       const { spritesheet, url } = animation;
-      const texture = PIXI.BaseTexture.from(url, {
+      const texture = PIXI.BaseTexture.from(resolvePublicAssetUrl(url), {
         scaleMode: PIXI.SCALE_MODES.NEAREST,
       });
       const spriteSheet = new PIXI.Spritesheet(texture, spritesheet);

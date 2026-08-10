@@ -78,6 +78,7 @@ export const Player = ({
             ? player.activity?.emoji
             : undefined
         }
+        label={game.playerDescriptions.get(player.id)?.name}
         isViewer={isViewer}
         textureUrl={character.textureUrl}
         spritesheetData={character.spritesheetData}

@@ -2,6 +2,16 @@ import { BaseTexture, ISpritesheetData, Spritesheet } from 'pixi.js';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { AnimatedSprite, Container, Graphics, Text } from '@pixi/react';
 import * as PIXI from 'pixi.js';
+import { resolvePublicAssetUrl } from '../lib/publicAsset.ts';
+
+const nameStyle = new PIXI.TextStyle({
+  fontFamily: 'sans-serif',
+  fontSize: 10,
+  fontWeight: 'bold',
+  fill: 0xfff4cf,
+  stroke: 0x17241d,
+  strokeThickness: 3,
+});
 
 export const Character = ({
   textureUrl,
@@ -13,6 +23,7 @@ export const Character = ({
   isThinking = false,
   isSpeaking = false,
   emoji = '',
+  label,
   isViewer = false,
   speed = 0.1,
   onClick,
@@ -31,6 +42,7 @@ export const Character = ({
   // Shows a speech bubble if true.
   isSpeaking?: boolean;
   emoji?: string;
+  label?: string;
   // Highlights the player.
   isViewer?: boolean;
   // The speed of the animation. Can be tuned depending on the side and speed of the NPC.
@@ -41,7 +53,7 @@ export const Character = ({
   useEffect(() => {
     const parseSheet = async () => {
       const sheet = new Spritesheet(
-        BaseTexture.from(textureUrl, {
+        BaseTexture.from(resolvePublicAssetUrl(textureUrl), {
           scaleMode: PIXI.SCALE_MODES.NEAREST,
         }),
         spritesheetData,
@@ -94,6 +106,7 @@ export const Character = ({
         <Text x={18} y={-10} scale={0.8} text={'💬'} anchor={{ x: 0.5, y: 0.5 }} />
       )}
       {isViewer && <ViewerIndicator />}
+      {label && <Text y={-28} text={label} anchor={{ x: 0.5, y: 0.5 }} style={nameStyle} />}
       <AnimatedSprite
         ref={ref}
         isPlaying={isMoving}

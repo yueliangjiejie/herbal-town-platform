@@ -32,6 +32,9 @@ export default function PlayerDetails({
   });
 
   const players = [...game.world.players.values()];
+  const npcPlayers = [...game.world.agents.values()]
+    .map((agent) => game.world.players.get(agent.playerId))
+    .filter((player): player is Player => !!player);
   const humanPlayer = players.find((p) => p.human === humanTokenIdentifier);
   const humanConversation = humanPlayer ? game.world.playerConversation(humanPlayer) : undefined;
   // Always select the other player if we're in a conversation with them.
@@ -59,8 +62,23 @@ export default function PlayerDetails({
 
   if (!playerId) {
     return (
-      <div className="h-full text-xl flex text-center items-center p-4">
-        点击地图中的 NPC，查看资料与对话记录。
+      <div className="p-4">
+        <h2 className="text-center text-xl font-bold">小镇居民·{npcPlayers.length} 位 NPC</h2>
+        <p className="mt-2 text-center text-sm text-brown-200">
+          点击姓名查看资料，加入实时小镇后可发起交谈。
+        </p>
+        <div className="mt-4 grid grid-cols-2 gap-2 lg:grid-cols-1">
+          {npcPlayers.map((npc) => (
+            <button
+              key={npc.id}
+              type="button"
+              className="border border-amber-300/50 bg-brown-700 px-3 py-2 text-left text-amber-100 hover:bg-clay-700 focus:outline-none focus:ring-2 focus:ring-amber-300"
+              onClick={() => setSelectedElement({ kind: 'player', id: npc.id })}
+            >
+              {game.playerDescriptions.get(npc.id)?.name ?? '未命名居民'}
+            </button>
+          ))}
+        </div>
       </div>
     );
   }

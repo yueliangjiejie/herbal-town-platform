@@ -50,6 +50,11 @@ export default function Game() {
       >
         {/* Game area */}
         <div className="relative overflow-hidden bg-brown-900" ref={gameWrapperRef}>
+          <div className="pointer-events-none absolute left-3 top-3 z-10 border border-amber-300/70 bg-emerald-950/90 px-3 py-2 text-sm font-bold text-amber-100 shadow-lg">
+            实时小镇 · {game.world.agents.size} 位 NPC
+            <span className="ml-2 font-normal text-white/80">拖动地图寻找，或从右侧居民列表选择
+            </span>
+          </div>
           <div className="absolute inset-0">
             <div className="container">
               <Stage width={width} height={height} options={{ backgroundColor: 0x7ab5ff }}>
