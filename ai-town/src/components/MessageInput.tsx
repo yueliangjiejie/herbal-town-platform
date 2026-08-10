@@ -85,7 +85,8 @@ export function MessageInput({
           contentEditable
           style={{ outline: 'none' }}
           tabIndex={0}
-          placeholder="Type here"
+          aria-label="输入交谈内容，按回车发送"
+          data-placeholder="输入内容，按回车发送"
           onKeyDown={(e) => onKeyDown(e)}
         />
       </div>

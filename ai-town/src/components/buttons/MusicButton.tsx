@@ -4,6 +4,7 @@ import { sound } from '@pixi/sound';
 import Button from './Button';
 import { useQuery } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
+import { toast } from 'react-toastify';
 
 export default function MusicButton() {
   const musicUrl = useQuery(api.music.getBackgroundMusic);
@@ -11,17 +12,25 @@ export default function MusicButton() {
 
   useEffect(() => {
     if (musicUrl) {
-      sound.add('background', musicUrl).loop = true;
+      const resolvedUrl = musicUrl.startsWith('/ai-town/')
+        ? `${import.meta.env.BASE_URL}${musicUrl.slice('/ai-town/'.length)}`
+        : musicUrl;
+      if (sound.exists('background')) sound.remove('background');
+      sound.add('background', resolvedUrl).loop = true;
     }
   }, [musicUrl]);
 
   const flipSwitch = async () => {
-    if (isPlaying) {
-      sound.stop('background');
-    } else {
-      await sound.play('background');
+    try {
+      if (isPlaying) {
+        sound.stop('background');
+      } else {
+        await sound.play('background');
+      }
+      setPlaying(!isPlaying);
+    } catch {
+      toast.error('背景音乐加载失败，请稍后重试');
     }
-    setPlaying(!isPlaying);
   };
 
   const handleKeyPress = useCallback(
@@ -43,10 +52,10 @@ export default function MusicButton() {
       <Button
         onClick={() => void flipSwitch()}
         className="hidden lg:block"
-        title="Play AI generated music (press m to play/mute)"
+        title="播放或关闭背景音乐（快捷键 M）"
         imgUrl={volumeImg}
       >
-        {isPlaying ? 'Mute' : 'Music'}
+        {isPlaying ? '关闭音乐' : '开启音乐'}
       </Button>
     </>
   );

@@ -59,6 +59,12 @@ export default function InteractButton() {
       } else {
         await joinInput(worldId);
         toast.success(`已以“${session.name}”加入小镇`);
+        const realtimeTown = document.getElementById('realtime-town');
+        realtimeTown?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        realtimeTown?.focus({ preventScroll: true });
+        toast.info('三步上手：点击地图移动 → 点击 NPC → 发起交谈', {
+          autoClose: 6000,
+        });
       }
     } catch (e: any) {
       toast.error(e instanceof ConvexError ? e.data : e.message ?? '互动操作失败');
@@ -77,9 +83,9 @@ export default function InteractButton() {
     <Button
       imgUrl={interactImg}
       onClick={() => void joinOrLeaveGame()}
-      title={isPlaying ? '离开当前小镇互动角色' : '加入小镇实时互动，与地图中的智能体交流'}
+      title={isPlaying ? '离开当前小镇互动角色' : '进入实时小镇，与地图中的 NPC 交流'}
     >
-      {pending ? '处理中…' : isPlaying ? `离开小镇·${session.name}` : '加入小镇互动'}
+      {pending ? '正在进入…' : isPlaying ? `离开小镇·${session.name}` : '进入实时小镇'}
     </Button>
   );
 }

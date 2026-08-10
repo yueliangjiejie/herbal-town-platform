@@ -343,7 +343,7 @@ body {
 }
 
 p[contenteditable='true']:empty::before {
-  content: attr(placeholder);
+  content: attr(data-placeholder);
   color: #aaa;
 }
 
