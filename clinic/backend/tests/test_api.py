@@ -284,9 +284,7 @@ def test_expanded_compatibility_rules():
 
 def test_contract_paths_match_runtime():
     contract = yaml.safe_load((Path(__file__).parents[2] / "contracts/openapi.yaml").read_text())
-    # CityPack v1 endpoints are new and not yet in the contract
-    new_endpoints = {"/api/town/citypack/schema", "/api/town/citypack/validate", "/api/town/citypack/{city_id}/convert"}
-    runtime_paths = set(app.openapi()["paths"]) - {"/"} - new_endpoints
+    runtime_paths = set(app.openapi()["paths"]) - {"/"}
     assert set(contract["paths"]) == runtime_paths
     assert isinstance(contract["paths"]["/api/consultations"]["get"]["parameters"], list)
 

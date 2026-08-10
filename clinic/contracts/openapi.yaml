@@ -240,6 +240,21 @@ paths:
       operationId: getDashboardMetrics
       security: [{bearerAuth: []}]
       responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/monitor/health:
+    get:
+      operationId: getMonitorHealth
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/users/me/export:
+    get:
+      operationId: exportMyData
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/users/me/delete:
+    post:
+      operationId: deleteMyAccount
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
   /api/town/scenes:
     get:
       operationId: listTownScenes
@@ -322,6 +337,28 @@ paths:
         content:
           application/json:
             schema: {$ref: '#/components/schemas/TownCityAssetReviewDecision'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/citypack/schema:
+    get:
+      operationId: getCityPackSchema
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/citypack/validate:
+    post:
+      operationId: validateCityPack
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/citypack/{city_id}/convert:
+    get:
+      operationId: convertCityAssetToCityPack
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: city_id, in: path, required: true, schema: {type: string}}
       responses: {'200': {$ref: '#/components/responses/Success'}}
   /api/town/progress:
     get:
