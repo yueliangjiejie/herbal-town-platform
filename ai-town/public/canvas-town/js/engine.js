@@ -47,6 +47,13 @@
   const NPC_ICONS={'李时珍':'📜','老药工':'🌿','食养师':'🍲','经方先生':'🏥','药膳掌柜':'🍳','安全巡检官':'⚠️'};
   const NPC_ROLES={'李时珍':'本草书院主人','老药工':'中药房掌柜','食养师':'药膳美食顾问','经方先生':'经方辨证专家','药膳掌柜':'药膳馆掌柜','安全巡检官':'配伍安全巡检'};
 
+  function session(){try{return {token:localStorage.getItem('token')||'',user:JSON.parse(localStorage.getItem('user')||'null')}}catch{return {token:'',user:null}}}
+  function clinicAuthUrl(page='login'){
+    const base=servedUnderTown?'/clinic':CLINIC_ENTRY_URL.replace(/\/$/,'');
+    return `${base}/${page}?redirect=${encodeURIComponent('/town/canvas-town/')}&source=herbal-town`;
+  }
+  function totalScenes(){return Object.values(zones).reduce((sum,zone)=>sum+(zone.scenes?.length||0),0)}
+
   /* ---- city loading ---- */
   async function loadCity(path){
     const res=await fetch(path);
@@ -437,6 +444,16 @@
     g.clearRect(0,0,card.width,card.height);
     if(ticketImage.complete&&ticketImage.naturalWidth){g.drawImage(ticketImage,0,0,card.width,card.height)}else{g.fillStyle='#f5f0e0';g.fillRect(0,0,card.width,card.height);g.fillStyle='#1a2e1a';g.textAlign='center';g.font='800 34px "Microsoft YaHei",sans-serif';g.fillText(city.postcard?city.postcard.loadingText:'加载中...',card.width/2,card.height/2)}
     drawCardOverlay(g,card,uniqueZones,finds);
+    const total=totalScenes(),rate=total?Math.round(finds.length/total*100):0;
+    const badge=rate===100?'本草全城探索家':rate>=50?'药膳寻味达人':finds.length?'本草初探者':'漫游启程者';
+    const palette=['#1f5a45','#9b553b','#496b8a'];
+    const accent=palette[finds.join('|').split('').reduce((sum,ch)=>sum+ch.charCodeAt(0),0)%palette.length];
+    g.save();g.globalAlpha=.94;g.fillStyle='#fffaf0';g.fillRect(70,675,1460,165);g.globalAlpha=1;g.fillStyle=accent;g.fillRect(70,675,18,165);
+    g.fillStyle='#18291f';g.textAlign='left';g.font='800 28px "Microsoft YaHei",sans-serif';g.fillText(`${playerName} · ${badge} · 完成 ${rate}%`,115,720);
+    g.font='600 20px "Microsoft YaHei",sans-serif';g.fillStyle='#4b5c53';
+    const achievement=finds.length?`本次收录：${finds.slice(0,5).join(' · ')}${finds.length>5?` 等 ${finds.length} 处`:''}`:'尚未收录采集点，继续探索可点亮个人成果';
+    fitText(g,achievement,g.font,1370);g.fillText(achievement,115,765);
+    g.font='18px "Microsoft YaHei",sans-serif';g.fillText(`走过 ${uniqueZones.length} 个区域 · ${Math.floor(player.steps)} 步 · 每位旅行者的成果独立生成`,115,810);g.restore();
     $('#resultTitle').textContent=fmt(city.ui.resultTitle,playerName);
     $('#resultZones').textContent=uniqueZones.length;
     $('#resultFinds').textContent=finds.length;
@@ -516,6 +533,12 @@
     $('#npcChatClose').onclick=()=>{$('#npcChat').classList.remove('open');canvas.focus()};
     $('#npcChatSend').onclick=sendNpcMessage;
     $('#npcChatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendNpcMessage()});
+    $('#authLogin').onclick=()=>location.href=clinicAuthUrl('login');
+    $('#npcLogin').onclick=()=>location.href=clinicAuthUrl('login');
+    $('#profileLogin').onclick=()=>location.href=clinicAuthUrl('login');
+    $('#profileOpen').onclick=openProfile;
+    $('#profileClose').onclick=()=>$('#profilePanel').classList.remove('open');
+    $('#profileLogout').onclick=()=>{localStorage.removeItem('token');localStorage.removeItem('user');updateAuthUi();openProfile()};
 
     addEventListener('resize',()=>{fit();draw();applyMapTransform()});
     fit();showOverview();resetMapView();requestAnimationFrame(loop);
@@ -528,6 +551,7 @@
     $('#npcChatRole').textContent=NPC_ROLES[npcName]||'';
     $('#npcChatMessages').innerHTML=`<div class="npc-msg npc-bot">你好，我是${npcName}。${NPC_ROLES[npcName]||'欢迎来到药膳小镇'}。请问你想了解什么？</div>`;
     $('#npcChatSources').innerHTML='';
+    $('#npcAuthHint').hidden=Boolean(session().token);
     $('#npcChat').classList.add('open');
     setTimeout(()=>$('#npcChatInput').focus(),100);
   }
@@ -564,6 +588,7 @@
           if(items.length>0){
             reply = items.map(item=>`📖 ${item.title}\n${item.summary}\n来源：${item.source||'已审核知识卡'}`).join('\n\n');
             refs = items.map(item=>item.source).filter(Boolean);
+            await fetch(`${API_BASE}/api/town/learning-records`,{method:'POST',headers:{'Authorization':`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({city_id:currentCityId,npc_name:npcName,knowledge_titles:items.map(item=>item.title),sources:refs})});
           }else{
             reply = `我是${npcName}。你问的「${msg}」我目前知识库中暂无相关内容。\n你可以试试问我关于药材（如桂枝、甘草）、经方（如桂枝汤、四物汤）、药膳或配伍禁忌的问题。`;
           }
@@ -571,7 +596,7 @@
           throw new Error('Platform API error: '+res.status);
         }
       }else{
-        reply=`我是${npcName}。目前你可以查看我的场景介绍；登录后才能检索已审核知识并保留学习记录。`;
+        reply=`我是${npcName}。点击下方「立即登录 / 注册」后，就能检索已审核知识并在个人中心查看学习记录。`;
       }
 
       const loading=document.getElementById(loadingId);
@@ -590,6 +615,26 @@
       messages.insertAdjacentHTML('beforeend',`<div class="npc-msg npc-bot">（网络不通，请检查 API 服务是否启动）</div>`);
     }
     messages.scrollTop=messages.scrollHeight;
+  }
+
+  function updateAuthUi(){
+    const s=session();$('#authLogin').hidden=Boolean(s.token);$('#profileOpen').hidden=!s.token;
+    $('#profileOpen').textContent=s.user?.real_name?`${s.user.real_name} · 我的小镇`:'我的小镇';
+  }
+
+  async function openProfile(){
+    const s=session(),finds=collectedSceneNames(),total=totalScenes();
+    $('#profileName').textContent=s.user?.real_name?`${s.user.real_name}的小镇档案`:`${playerName}的小镇档案`;
+    $('#profileFinds').textContent=finds.length;$('#profileRate').textContent=(total?Math.round(finds.length/total*100):0)+'%';$('#profileSteps').textContent=Math.floor(player.steps);
+    $('#profileLogin').hidden=Boolean(s.token);$('#profileLogout').hidden=!s.token;
+    const box=$('#learningRecords');
+    if(!s.token)box.textContent='登录后可检索已审核知识，并在这里查看学习记录。';
+    else try{
+      box.textContent='正在加载学习记录…';
+      const res=await fetch(`${API_BASE}/api/town/learning-records`,{headers:{'Authorization':`Bearer ${s.token}`}}),data=await res.json(),items=data.data?.items||[];
+      box.innerHTML=items.length?items.map(item=>`<div class="learning-record"><b>${esc(item.npc_name)}</b> · ${esc(item.knowledge_titles.join('、'))}<br><small>${esc(item.created_at.replace('T',' ').slice(0,16))}</small></div>`).join(''):'还没有 NPC 学习记录。与人物交谈并检索到知识卡后，会自动记在这里。';
+    }catch{box.textContent='学习记录暂时无法加载，请检查服务后重试。'}
+    $('#profilePanel').classList.add('open');
   }
 
   function loop(now){const dt=Math.min(32,now-last);last=now;update(dt);requestAnimationFrame(loop)}
@@ -745,6 +790,7 @@
 
       buildPins();
       bindEvents();
+      updateAuthUi();
       if(saved){
         if(matchMedia('(max-width:850px) and (orientation:portrait)').matches)setMapZoom(1.5);
       }else{

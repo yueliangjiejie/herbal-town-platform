@@ -25,6 +25,8 @@
           <button class="city-btn" data-city="yulin" data-publish-status="pending" title="城市地图正在进行版权、事实与运营审核">玉林 · 筹备中</button>
         </div>
         <div class="top-actions">
+          <button id="authLogin">登录 / 注册</button>
+          <button id="profileOpen" hidden>我的小镇</button>
           <button id="resetTrip" hidden>↺ 重新开始</button>
           <button id="back" hidden>◎ 返回世界地图</button>
           <button id="finishTrip" hidden>✓ 结束漫游</button>
@@ -150,7 +152,25 @@
       <input id="npcChatInput" type="text" placeholder="输入你的问题..." maxlength="200">
       <button id="npcChatSend">发送</button>
     </div>
+    <div id="npcAuthHint" class="npc-auth-hint" hidden>
+      登录后可检索已审核知识并保存学习记录。
+      <button id="npcLogin">立即登录 / 注册</button>
+    </div>
     <div class="npc-chat-sources" id="npcChatSources"></div>
+  </section>
+
+  <section id="profilePanel" class="profile-panel" aria-modal="true" role="dialog">
+    <article>
+      <header><div><small>个人中心</small><h2 id="profileName">我的小镇档案</h2></div><button id="profileClose">✕</button></header>
+      <div class="profile-progress">
+        <div><b id="profileFinds">0</b><span>已收录采集点</span></div>
+        <div><b id="profileRate">0%</b><span>本城完成度</span></div>
+        <div><b id="profileSteps">0</b><span>漫游步数</span></div>
+      </div>
+      <h3>NPC 学习记录</h3>
+      <div id="learningRecords" class="learning-records">登录后可查看学习记录。</div>
+      <div class="profile-actions"><button id="profileLogin">登录 / 注册</button><button id="profileLogout" hidden>退出登录</button></div>
+    </article>
   </section>
 
   <div id="disclaimer" class="disclaimer">

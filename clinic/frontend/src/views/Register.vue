@@ -11,7 +11,7 @@ async function submit(){
   if(!realName.value.trim())return ElMessage.warning('请填写称呼')
   if(password.value.length<6)return ElMessage.warning('密码至少 6 位')
   if(password.value!==confirmPassword.value)return ElMessage.warning('两次密码不一致')
-  try{loading.value=true;await store.register(username.value.trim(),password.value,realName.value.trim());ElMessage.success('注册成功');const redirect=String(route.query.redirect||'');const safe=redirect.startsWith('/')&&!redirect.startsWith('//')?redirect:'/home';router.push(import.meta.env.BASE_URL.startsWith('/clinic')&&safe.startsWith('/clinic/')?safe.slice('/clinic'.length):safe)}
+  try{loading.value=true;await store.register(username.value.trim(),password.value,realName.value.trim());ElMessage.success('注册成功');const redirect=String(route.query.redirect||'');const safe=redirect.startsWith('/')&&!redirect.startsWith('//')?redirect:'/home';if(safe.startsWith('/town/')){window.location.href=safe;return}router.push(import.meta.env.BASE_URL.startsWith('/clinic')&&safe.startsWith('/clinic/')?safe.slice('/clinic'.length):safe)}
   catch(e:any){ElMessage.error(e.response?.data?.msg||'注册失败')}
   finally{loading.value=false}
 }

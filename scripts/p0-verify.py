@@ -136,6 +136,9 @@ def verify_npc_spawns(city_dir: Path, canvas_dir: Path) -> None:
                     record("  Canvas 引擎加载 NPC 数据", "loadNpcSpawns" in engine)
                     record("  Canvas 引擎绘制 NPC", "drawNpcs" in engine)
                     record("  Canvas NPC 可点击交谈", "openNpcChat(npcHit.name)" in engine)
+                    record("  小镇常驻登录入口", "authLogin" in engine and "clinicAuthUrl" in engine)
+                    record("  个人中心与学习记录", "openProfile" in engine and "/api/town/learning-records" in engine)
+                    record("  明信片包含个人成果", "本草全城探索家" in engine and "本次收录" in engine)
     else:
         record("npc-spawns.json 存在", False, f"文件不存在: {spawns_file}")
 

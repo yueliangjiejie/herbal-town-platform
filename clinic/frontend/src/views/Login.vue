@@ -33,6 +33,7 @@ async function submit() {
     if (await handoffToClinic()) return
     const redirect = String(route.query.redirect || '')
     const safeRedirect = redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : ''
+    if (safeRedirect.startsWith('/town/')) { window.location.href = safeRedirect; return }
     router.push(safeRedirect || (store.user?.role === 'user' ? '/home' : '/dashboard'))
   } catch (e: any) {
     ElMessage.error(e.response?.data?.msg || '登录失败，请检查账号和密码')

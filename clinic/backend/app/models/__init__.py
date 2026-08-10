@@ -177,6 +177,17 @@ class TownSceneContent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
+class TownLearningRecord(Base):
+    """NPC 学习足迹，只记录已审核知识卡，不保存用户原始问题或健康资料。"""
+    __tablename__ = "town_learning_records"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    city_id: Mapped[str] = mapped_column(String(64), default="nanning", index=True)
+    npc_name: Mapped[str] = mapped_column(String(64))
+    knowledge_titles_json: Mapped[str] = mapped_column(Text, default="[]")
+    sources_json: Mapped[str] = mapped_column(Text, default="[]")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+
 class TownCityProfile(Base):
     """用户自定义家乡像素名片，只保存城市内容，不保存健康资料。"""
     __tablename__ = "town_city_profiles"

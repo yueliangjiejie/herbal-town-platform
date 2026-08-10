@@ -6,6 +6,19 @@ info:
 servers:
   - url: http://localhost:8000
 paths:
+  /api/town/learning-records:
+    get:
+      tags: [小镇学习记录]
+      summary: 查看当前用户的 NPC 学习记录
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 成功}
+    post:
+      tags: [小镇学习记录]
+      summary: 保存已审核知识卡学习记录
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 已保存}
   /api/auth/login:
     post:
       operationId: login

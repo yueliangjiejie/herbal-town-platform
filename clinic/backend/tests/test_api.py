@@ -57,6 +57,20 @@ def test_herbal_town_gateway_keeps_health_data_separate():
     assert entry["context"]["health_data_shared"] is False
     assert "herbal-town" in entry["url"]
 
+def test_town_learning_records_are_user_scoped_and_do_not_store_question():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    created = client.post("/api/town/learning-records", json={
+        "city_id": "nanning", "npc_name": "李时珍",
+        "knowledge_titles": ["桂枝知识卡"], "sources": ["已审核本草知识"],
+    }, headers=headers)
+    assert created.status_code == 200
+    item = created.json()["data"]
+    assert item["knowledge_titles"] == ["桂枝知识卡"]
+    assert item["health_data_shared"] is False
+    records = client.get("/api/town/learning-records", headers=headers).json()["data"]
+    assert any(row["id"] == item["id"] for row in records["items"])
+    assert "question" not in item
+
 def test_town_map_tasks_progress_and_one_time_clinic_ticket():
     headers = {"Authorization": f"Bearer {token('user')}"}
     town_map = client.get("/api/town/map", headers=headers).json()["data"]

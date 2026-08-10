@@ -85,6 +85,12 @@ class TownEntryTicketConsume(BaseModel):
 class TownTaskProgressUpdate(BaseModel):
     progress: int = Field(ge=0, le=100)
 
+class TownLearningRecordCreate(BaseModel):
+    city_id: str = Field(default="nanning", min_length=1, max_length=64)
+    npc_name: str = Field(min_length=1, max_length=64)
+    knowledge_titles: list[str] = Field(min_length=1, max_length=10)
+    sources: list[str] = Field(default_factory=list, max_length=10)
+
 class TownCityProfileUpsert(BaseModel):
     hometown: str = Field(min_length=1, max_length=64)
     province: str = Field(default="", max_length=64)
