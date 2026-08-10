@@ -1,0 +1,166 @@
+name: CI
+
+on:
+  push:
+    branches: [main, converge/*]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  # ── 后端测试 ──────────────────────────────────────────────────────
+  backend-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clinic/backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          pip install --no-cache-dir fastapi uvicorn[standard] pydantic pydantic-settings sqlalchemy python-multipart PyYAML httpx pytest
+
+      - name: Run pytest
+        run: python -m pytest tests/ -v --tb=short
+
+      - name: Check OpenAPI contract
+        run: python -c "
+          import yaml
+          from pathlib import Path
+          contract = yaml.safe_load(Path('contracts/openapi.yaml').read_text())
+          print(f'Contract has {len(contract[\"paths\"])} paths')
+          "
+
+  # ── 前端构建 (Vue 医馆) ───────────────────────────────────────────
+  clinic-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: clinic/frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: clinic/frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci || npm install
+
+      - name: Build
+        run: npm run build
+
+  # ── 安全扫描 ──────────────────────────────────────────────────────
+  security-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scan for file:// paths
+        run: |
+          echo "Scanning for file:// absolute paths..."
+          FOUND=$(grep -r 'file://' ai-town/public/canvas-town/ --include='*.js' --include='*.html' --include='*.json' --include='*.css' || true)
+          if [ -n "$FOUND" ]; then
+            echo "::error::Found file:// paths in canvas-town"
+            echo "$FOUND"
+            exit 1
+          fi
+          echo "No file:// paths found"
+
+      - name: Scan for absolute OS paths
+        run: |
+          echo "Scanning for absolute OS paths..."
+          FOUND=$(grep -rn '/Users/\|/home/\|C:\\\\' ai-town/public/canvas-town/ --include='*.js' --include='*.html' --include='*.json' || true)
+          if [ -n "$FOUND" ]; then
+            echo "::error::Found absolute OS paths in canvas-town"
+            echo "$FOUND"
+            exit 1
+          fi
+          echo "No absolute OS paths found"
+
+      - name: Scan for hardcoded secrets
+        run: |
+          echo "Scanning for hardcoded secrets..."
+          FOUND=$(grep -rni 'password.*=.*["\x27][^"\x27]\{8,\}["\x27]' clinic/backend/app/ --include='*.py' | grep -v 'hash_password\|password_hash\|verify_password\|change.*password\|body.password\|user.*password' || true)
+          if [ -n "$FOUND" ]; then
+            echo "::warning::Potential hardcoded passwords found"
+            echo "$FOUND"
+          fi
+          echo "Secret scan complete"
+
+      - name: Scan for production default passwords
+        run: |
+          echo "Scanning for production default passwords..."
+          FOUND=$(grep -rn '123456' clinic/backend/app/seed.py || true)
+          if [ -n "$FOUND" ]; then
+            echo "::warning::Default password 123456 found in seed.py — ensure production uses different credentials"
+            echo "$FOUND"
+          fi
+
+      - name: Scan for bare iframe in production code
+        run: |
+          echo "Scanning for bare iframe..."
+          FOUND=$(grep -rn 'createElement.*iframe\|<iframe' ai-town/public/canvas-town/ --include='*.js' --include='*.html' || true)
+          if [ -n "$FOUND" ]; then
+            echo "::error::Found bare iframe in canvas-town"
+            echo "$FOUND"
+            exit 1
+          fi
+          echo "No bare iframe found"
+
+      - name: Scan for health data leakage
+        run: |
+          echo "Scanning for health data leakage in town renderer..."
+          FOUND=$(grep -rn 'health_data_shared.*true\|health_data.*true' ai-town/public/canvas-town/ --include='*.js' || true)
+          if [ -n "$FOUND" ]; then
+            echo "::error::Found health_data_shared=true in canvas-town"
+            echo "$FOUND"
+            exit 1
+          fi
+          echo "No health data leakage found"
+
+  # ── P0-2 验收脚本 ────────────────────────────────────────────────
+  p0-verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Run P0-2 verification
+        run: python3 scripts/p0-verify.py
+
+  # ── 汇总 ─────────────────────────────────────────────────────────
+  all-pass:
+    needs: [backend-test, clinic-build, security-scan, p0-verify]
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Check all jobs
+        run: |
+          if [ "${{ needs.backend-test.result }}" != "success" ] || \
+             [ "${{ needs.clinic-build.result }}" != "success" ] || \
+             [ "${{ needs.security-scan.result }}" != "success" ] || \
+             [ "${{ needs.p0-verify.result }}" != "success" ]; then
+            echo "::error::One or more CI jobs failed"
+            exit 1
+          fi
+          echo "All CI jobs passed"

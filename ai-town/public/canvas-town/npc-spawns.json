@@ -2,42 +2,42 @@
   {
     "name": "李时珍",
     "character": "f1",
-    "x": 29,
-    "y": 27,
-    "pixelX": 928,
-    "pixelY": 864
+    "x": 7,
+    "y": 4,
+    "pixelX": 224,
+    "pixelY": 128
   },
   {
     "name": "老药工",
     "character": "f4",
-    "x": 8,
-    "y": 7,
-    "pixelX": 256,
-    "pixelY": 224
+    "x": 6,
+    "y": 19,
+    "pixelX": 192,
+    "pixelY": 608
   },
   {
     "name": "食养师",
     "character": "f6",
-    "x": 45,
-    "y": 4,
-    "pixelX": 1440,
-    "pixelY": 128
+    "x": 30,
+    "y": 6,
+    "pixelX": 960,
+    "pixelY": 192
   },
   {
     "name": "经方先生",
     "character": "f3",
-    "x": 33,
-    "y": 6,
-    "pixelX": 1056,
-    "pixelY": 192
+    "x": 29,
+    "y": 21,
+    "pixelX": 928,
+    "pixelY": 672
   },
   {
     "name": "药膳掌柜",
     "character": "f7",
-    "x": 40,
-    "y": 39,
-    "pixelX": 1280,
-    "pixelY": 1248
+    "x": 19,
+    "y": 21,
+    "pixelX": 608,
+    "pixelY": 672
   },
   {
     "name": "安全巡检官",

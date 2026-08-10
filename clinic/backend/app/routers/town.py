@@ -17,6 +17,7 @@ from app.core.deps import get_current_user, get_db, require_roles
 from app.models import KnowledgeItem, TownCityAsset, TownCityProfile, TownEntryTicket, TownEntryTicketEvent, TownTaskProgress, User
 from app.schemas import TownCityAssetGovernanceUpdate, TownCityAssetReviewDecision, TownCityProfileUpsert, TownEntryTicketConsume, TownTaskProgressUpdate, ok
 from app.services.city_assets import ASSET_STATUS_LABEL, asset_payload
+from app.services.citypack import validate_citypack, convert_legacy_asset, load_schema
 
 router = APIRouter(prefix="/api/town", tags=["本草药膳小镇"])
 
@@ -327,6 +328,51 @@ def review_city_asset(city_id: str, body: TownCityAssetReviewDecision, db: Sessi
     db.commit()
     db.refresh(asset)
     return ok(asset_payload(asset), msg="城市资产审核结果已保存")
+
+
+# ── CityPack v1 校验与转换 ──────────────────────────────────────────
+
+@router.get("/citypack/schema")
+def citypack_schema(user: User = Depends(get_current_user)):
+    """返回 CityPack v1 JSON Schema。"""
+    return ok(load_schema())
+
+
+@router.post("/citypack/validate")
+def citypack_validate(body: dict, user: User = Depends(get_current_user)):
+    """校验 CityPack v1 数据包。"""
+    result = validate_citypack(body)
+    return ok(result)
+
+
+@router.get("/citypack/{city_id}/convert")
+def citypack_convert(city_id: str, db: Session = Depends(get_db), user: User = Depends(require_roles("admin", "operator"))):
+    """将现有城市资产转换为 CityPack v1 格式并校验。"""
+    asset = _city_asset_or_404(db, city_id)
+    from app.services.city_assets import _json_list
+    raw_asset = {
+        "city_id": asset.city_id,
+        "hometown": asset.hometown,
+        "province": asset.province,
+        "name_en": asset.name_en,
+        "description": asset.description,
+        "map_image": asset.map_image,
+        "width": asset.width,
+        "height": asset.height,
+        "tile_dim": asset.tile_dim,
+        "tiles_w": asset.tiles_w,
+        "tiles_h": asset.tiles_h,
+        "walkable": _json_list(asset.walkable_json),
+        "npc_spawns": _json_list(asset.npc_spawns_json),
+        "source_refs": _json_list(asset.source_refs_json),
+        "landmarks": json.loads(asset.features_json or "[]") if asset.features_json else [],
+        "asset_status": asset.asset_status,
+        "rights_status": asset.rights_status,
+        "watermark_status": asset.watermark_status,
+    }
+    pack = convert_legacy_asset(raw_asset)
+    result = validate_citypack(pack)
+    return ok({"pack": pack, "validation": result})
 
 
 @router.get("/progress")

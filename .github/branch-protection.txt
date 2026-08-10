@@ -1,0 +1,17 @@
+# GitHub 分支保护规则配置
+# 手动在 GitHub 仓库设置中配置，或使用 gh CLI：
+#
+# gh api repos/yueliangjiejie/herbal-town-platform/branches/main/protection \
+#   -H "Accept: application/vnd.github+json" \
+#   --method PUT \
+#   --field required_status_checks='{"strict":true,"contexts":["backend-test","clinic-build","security-scan","p0-verify"]}' \
+#   --field enforce_admins=true \
+#   --field required_pull_request_reviews='{"required_approving_review_count":1,"dismiss_stale_reviews":true}' \
+#   --field restrictions='null'
+#
+# 主要保护规则：
+# 1. main 分支必须通过所有 CI 检查才能合并
+# 2. main 分支必须通过至少 1 个 PR 审查
+# 3. 禁止直接 push 到 main（必须通过 PR）
+# 4. CI 检查包括：backend-test, clinic-build, security-scan, p0-verify
+# 5. 分支保持最新（strict: true — PR 必须基于最新 main）
