@@ -68,8 +68,12 @@ export default function InteractButton() {
   //   );
   // }
   return (
-    <Button imgUrl={interactImg} onClick={joinOrLeaveGame}>
-      {isPlaying ? 'Leave' : 'Interact'}
+    <Button
+      imgUrl={interactImg}
+      onClick={joinOrLeaveGame}
+      title={isPlaying ? '离开当前小镇互动角色' : '加入小镇实时互动，与地图中的智能体交流'}
+    >
+      {isPlaying ? '离开小镇' : '加入小镇互动'}
     </Button>
   );
 }
