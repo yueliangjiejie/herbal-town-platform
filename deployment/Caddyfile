@@ -16,7 +16,7 @@
   redir @townExact /town/ 308
   handle_path /town/* {
     root * "{$TOWN_DIST}"
-    try_files {path} /index.html
+    try_files {path} {path}/index.html /index.html
     file_server
   }
 
@@ -24,7 +24,7 @@
   redir @clinicExact /clinic/ 308
   handle_path /clinic/* {
     root * "{$CLINIC_DIST}"
-    try_files {path} /index.html
+    try_files {path} {path}/index.html /index.html
     file_server
   }
 

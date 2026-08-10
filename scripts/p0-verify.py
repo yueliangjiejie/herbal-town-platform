@@ -132,6 +132,10 @@ def verify_npc_spawns(city_dir: Path, canvas_dir: Path) -> None:
                             all_ok = False
                     if all_ok:
                         record(f"  全部 {len(spawns)} NPC 出生点可行走", True)
+                    engine = (canvas_dir / "js" / "engine.js").read_text(encoding="utf-8")
+                    record("  Canvas 引擎加载 NPC 数据", "loadNpcSpawns" in engine)
+                    record("  Canvas 引擎绘制 NPC", "drawNpcs" in engine)
+                    record("  Canvas NPC 可点击交谈", "openNpcChat(npcHit.name)" in engine)
     else:
         record("npc-spawns.json 存在", False, f"文件不存在: {spawns_file}")
 

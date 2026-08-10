@@ -278,6 +278,40 @@ paths:
         - {name: scene_id, in: query, required: true, schema: {type: string}}
         - {name: keyword, in: query, required: false, schema: {type: string}}
       responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/content/{city_id}:
+    get:
+      operationId: listPublicTownSceneContents
+      parameters:
+        - {name: city_id, in: path, required: true, schema: {type: string}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/content/{city_id}/{zone_id}/{scene_index}:
+    put:
+      operationId: updateTownSceneContent
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: city_id, in: path, required: true, schema: {type: string}}
+        - {name: zone_id, in: path, required: true, schema: {type: string}}
+        - {name: scene_index, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/content/{city_id}/{zone_id}/{scene_index}/review:
+    post:
+      operationId: reviewTownSceneContent
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: city_id, in: path, required: true, schema: {type: string}}
+        - {name: zone_id, in: path, required: true, schema: {type: string}}
+        - {name: scene_index, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
   /api/town/clinic-entry:
     post:
       operationId: createTownClinicEntry

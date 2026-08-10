@@ -10,26 +10,26 @@
   {
     "name": "老药工",
     "character": "f4",
-    "x": 8,
-    "y": 17,
-    "pixelX": 256,
-    "pixelY": 544
+    "x": 18,
+    "y": 6,
+    "pixelX": 576,
+    "pixelY": 192
   },
   {
-    "name": "食养师",
-    "character": "f6",
+    "name": "经方先生",
+    "character": "f3",
     "x": 30,
     "y": 6,
     "pixelX": 960,
     "pixelY": 192
   },
   {
-    "name": "经方先生",
-    "character": "f3",
-    "x": 29,
-    "y": 21,
-    "pixelX": 928,
-    "pixelY": 672
+    "name": "食养师",
+    "character": "f6",
+    "x": 27,
+    "y": 14,
+    "pixelX": 864,
+    "pixelY": 448
   },
   {
     "name": "药膳掌柜",

@@ -288,6 +288,32 @@ def test_contract_paths_match_runtime():
     assert set(contract["paths"]) == runtime_paths
     assert isinstance(contract["paths"]["/api/consultations"]["get"]["parameters"], list)
 
+def test_town_scene_contents_are_database_backed_and_public():
+    response = client.get("/api/town/content/nanning")
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["total"] == 14
+    assert all(item["dish_title"] and item["source"] and item["safety_notice"] for item in data["items"])
+    assert any(item["clinic_entry"] for item in data["items"])
+
+def test_town_scene_content_update_requires_operator():
+    body = {
+        "summary": "测试内容更新权限，不提供医疗建议。", "dish_title": "测试文化卡",
+        "ingredients": ["测试食材"], "preparation": "仅用于测试。",
+        "source": "测试来源", "safety_notice": "不构成医疗建议。", "art": "🍲",
+    }
+    user_headers = {"Authorization": f"Bearer {token('user')}"}
+    operator_headers = {"Authorization": f"Bearer {token('operator')}"}
+    assert client.put("/api/town/content/nanning/shuyuan/0", json=body, headers=user_headers).status_code == 403
+    updated = client.put("/api/town/content/nanning/shuyuan/0", json=body, headers=operator_headers)
+    assert updated.status_code == 200
+    assert updated.json()["data"]["dish_title"] == "测试文化卡"
+    assert updated.json()["data"]["status"] == 0
+    admin_headers = {"Authorization": f"Bearer {token('admin')}"}
+    reviewed = client.post("/api/town/content/nanning/shuyuan/0/review", json={"decision": "approve"}, headers=admin_headers)
+    assert reviewed.status_code == 200
+    assert reviewed.json()["data"]["status"] == 2
+
 def test_complete_is_idempotent():
     headers = {"Authorization": f"Bearer {token('user')}"}
     item = client.post("/api/consultations", json={"chief_complaint": "怕冷无汗但无急症"}, headers=headers).json()["data"]

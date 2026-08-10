@@ -18,13 +18,15 @@ import CityTemplates from '../views/CityTemplates.vue'
 import FoodMemories from '../views/FoodMemories.vue'
 import CityAssets from '../views/CityAssets.vue'
 
+const clinicEntryPath = import.meta.env.BASE_URL.startsWith('/clinic') ? '/entry' : '/clinic/entry'
+
 const routes = [
   { path: '/', component: Landing, meta: { public: true } },
   { path: '/login', component: Login, meta: { public: true } },
   { path: '/register', component: Register, meta: { public: true } },
   { path: '/town', component: TownPortal, meta: { public: true } },
   { path: '/clinic', component: ClinicEntry, meta: { public: true } },
-  { path: '/clinic/entry', component: ClinicEntry, meta: { public: true } },
+  { path: clinicEntryPath, component: ClinicEntry, meta: { public: true } },
   { path: '/app', component: AppLayout, children: [
     { path: '/home', component: Home }, { path: '/consultation', component: Consultation },
     { path: '/diagnostics', component: Diagnostics }, { path: '/knowledge', component: Knowledge },

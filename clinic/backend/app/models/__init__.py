@@ -155,6 +155,28 @@ class TownTaskProgress(Base):
     completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
+class TownSceneContent(Base):
+    """城市采集点公开内容；按城市、区域和采集点序号持久化。"""
+    __tablename__ = "town_scene_contents"
+    __table_args__ = (UniqueConstraint("city_id", "zone_id", "scene_index", name="uq_town_scene_content"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    city_id: Mapped[str] = mapped_column(String(64), index=True)
+    zone_id: Mapped[str] = mapped_column(String(64), index=True)
+    scene_index: Mapped[int] = mapped_column(Integer)
+    name: Mapped[str] = mapped_column(String(160))
+    summary: Mapped[str] = mapped_column(Text)
+    dish_title: Mapped[str] = mapped_column(String(160), default="")
+    ingredients_json: Mapped[str] = mapped_column(Text, default="[]")
+    preparation: Mapped[str] = mapped_column(Text, default="")
+    source: Mapped[str] = mapped_column(Text, default="")
+    safety_notice: Mapped[str] = mapped_column(Text, default="文化学习与饮食记录，不构成医疗建议")
+    art: Mapped[str] = mapped_column(String(16), default="🍲")
+    clinic_entry: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[int] = mapped_column(Integer, default=2, index=True)
+    updated_by: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
 class TownCityProfile(Base):
     """用户自定义家乡像素名片，只保存城市内容，不保存健康资料。"""
     __tablename__ = "town_city_profiles"

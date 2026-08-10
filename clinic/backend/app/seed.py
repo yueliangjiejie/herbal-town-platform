@@ -5,6 +5,7 @@ from app.models import GraphRelation, KnowledgeItem, User
 from app.services.graph_catalog import sync_catalog
 from app.services.formulas import sync_formulas
 from app.services.city_assets import seed_city_assets
+from app.services.town_scene_contents import seed_town_scene_contents
 
 USERS = [("admin", "系统管理员", "admin"), ("doctor", "李老中医", "doctor"), ("operator", "知识运营员", "operator"), ("user", "体验用户", "user")]
 KNOWLEDGE = [
@@ -35,6 +36,7 @@ def seed():
         sync_catalog(db)
         sync_formulas(db)
         seed_city_assets(db)
+        seed_town_scene_contents(db)
         db.commit()
     finally:
         db.close()

@@ -4,7 +4,8 @@
 (function(){
   'use strict';
 
-  let city=null,WORLD={w:1216,h:832},zones={},waters=[],walkable=null,tileDim=32;
+  let city=null,WORLD={w:1216,h:832},zones={},waters=[],walkable=null,tileDim=32,npcSpawns=[],nearNpc=null;
+  const sceneContents=new Map();
   const keys=new Set(),visited=new Set(),route=[];
 
   const worldImage=new Image();
@@ -23,12 +24,14 @@
   let currentZone=null,nearScene=null,activeScene=null,playerName='旅行者',guideIndex=0,mapScale=1,mapX=0,mapY=0,mapDrag=null,last=performance.now(),currentCityId='nanning';
 
   // API 地址：生产环境同源 /api，开发环境可配置
-  const API_BASE = location.origin.startsWith('http://127.0.0.1:') || location.origin.startsWith('http://localhost:')
+  const servedUnderTown = location.pathname.startsWith('/town/');
+  const isLocalDev = location.protocol==='file:' || location.origin.startsWith('http://127.0.0.1:') || location.origin.startsWith('http://localhost:');
+  const API_BASE = servedUnderTown ? '' : isLocalDev
     ? (window.TOWN_API_BASE || 'http://127.0.0.1:8000')  // 开发环境指向 FastAPI
     : '';  // 生产环境同源 /api
   // 医馆入口：只使用一次性票据跳转，不保留嵌入页通道
-  const CLINIC_ENTRY_URL = location.origin.startsWith('http://127.0.0.1:') || location.origin.startsWith('http://localhost:')
-    ? (window.CLINIC_FRONTEND_URL || 'http://127.0.0.1:5173')
+  const CLINIC_ENTRY_URL = servedUnderTown ? '/clinic/' : isLocalDev
+    ? (window.CLINIC_FRONTEND_URL || 'http://127.0.0.1:3000')
     : '/clinic/';  // 生产环境同域
   // HTML 转义
   function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
@@ -49,6 +52,22 @@
     const res=await fetch(path);
     if(!res.ok)throw new Error('city.json '+res.status);
     return res.json();
+  }
+
+  async function loadNpcSpawns(){
+    const res=await fetch('./npc-spawns.json');
+    if(!res.ok)throw new Error('npc-spawns.json '+res.status);
+    npcSpawns=await res.json();
+  }
+
+  async function loadSceneContents(cityId){
+    sceneContents.clear();
+    try{
+      const res=await fetch(`${API_BASE}/api/town/content/${encodeURIComponent(cityId)}`);
+      if(!res.ok)return;
+      const data=await res.json();
+      (data.data?.items||[]).forEach(item=>sceneContents.set(`${item.zone_id}:${item.scene_index}`,item));
+    }catch(err){console.warn('采集点数据库内容不可用，保留城市包内容',err)}
   }
 
   function applyCity(c){
@@ -147,6 +166,22 @@
     ctx.restore();
   }
 
+  function drawNpcs(){
+    npcSpawns.forEach(npc=>{
+      const x=npc.pixelX??npc.x*tileDim+tileDim/2,y=npc.pixelY??npc.y*tileDim+tileDim/2;
+      const active=nearNpc===npc;
+      ctx.save();ctx.translate(x,y);
+      ctx.fillStyle=active?'#fff2a8':'#f5f0e0';ctx.strokeStyle=themeColor('ink','#1a2e1a');ctx.lineWidth=3/camera.zoom;
+      ctx.beginPath();ctx.arc(0,-12/camera.zoom,15/camera.zoom,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.font=`${18/camera.zoom}px sans-serif`;ctx.textAlign='center';ctx.fillText(NPC_ICONS[npc.name]||'🧑',0,-6/camera.zoom);
+      ctx.font=`900 ${10/camera.zoom}px sans-serif`;
+      const label=`${npc.name} · 可交谈`,tw=ctx.measureText(label).width+12/camera.zoom;
+      ctx.fillStyle='#f5f0e0';ctx.fillRect(-tw/2,8/camera.zoom,tw,19/camera.zoom);
+      ctx.strokeRect(-tw/2,8/camera.zoom,tw,19/camera.zoom);ctx.fillStyle=themeColor('ink','#1a2e1a');ctx.fillText(label,0,21/camera.zoom);
+      ctx.restore();
+    });
+  }
+
   function draw(){
     const cw=canvas.clientWidth,ch=canvas.clientHeight;ctx.clearRect(0,0,cw,ch);
     if(!currentZone||!worldImage.complete)return;
@@ -154,6 +189,7 @@
     ctx.drawImage(worldImage,0,0,WORLD.w,WORLD.h);
     ctx.fillStyle='rgba(8,36,23,.05)';ctx.fillRect(0,0,WORLD.w,WORLD.h);
     zones[currentZone].scenes.forEach((s,i)=>drawMarker(s,i));
+    drawNpcs();
     drawPlayer();ctx.restore();
   }
 
@@ -288,16 +324,23 @@
     let best=null,min=Infinity;
     zones[currentZone].scenes.forEach((s,i)=>{const d=Math.hypot(player.x-s.x,player.y-s.y);if(d<min){min=d;best=i}});
     nearScene=min<80?best:null;
+    nearNpc=null;let npcDistance=Infinity;
+    npcSpawns.forEach(npc=>{const x=npc.pixelX??npc.x*tileDim+tileDim/2,y=npc.pixelY??npc.y*tileDim+tileDim/2,d=Math.hypot(player.x-x,player.y-y);if(d<npcDistance){npcDistance=d;nearNpc=npc}});
+    if(npcDistance>=92)nearNpc=null;
     $('#prompt').classList.toggle('show',nearScene!==null);
     $('#look').style.opacity=nearScene!==null?'1':'.45';
+    $('#npcTalk').textContent=nearNpc?`与${nearNpc.name}交谈`:'查看人物';
   }
 
   function openScene(i){
     if(i===null||i===undefined||!currentZone)return;
-    activeScene=i;const s=zones[currentZone].scenes[i];
-    $('#storyTitle').textContent=s.name;$('#storyText').textContent=s.text;
-    $('#factA').textContent=s.a;$('#factAText').textContent=s.at;
-    $('#factB').textContent=s.b;$('#factBText').textContent=s.bt;
+    activeScene=i;const s=zones[currentZone].scenes[i],content=sceneContents.get(`${currentZone}:${i}`);
+    $('#storyTitle').textContent=content?.dish_title?`${s.name}｜${content.dish_title}`:s.name;
+    $('#storyText').textContent=content?.summary||s.text;
+    $('#factA').textContent='食材 / 来源';
+    $('#factAText').textContent=content?(content.ingredients.length?content.ingredients.join('、'):content.source):(s.at||'待运营补充');
+    $('#factB').textContent='做法与边界';
+    $('#factBText').textContent=content?`${content.preparation} ${content.safety_notice}`:(s.bt||'文化学习，不构成医疗建议');
     // story art: 地图裁剪背景 + 药膳 emoji 插图叠加
     const art=$('#storyArt');
     art.style.backgroundSize='300% auto';
@@ -322,7 +365,10 @@
         // 调用平台票据签发接口
         const token = localStorage.getItem('token') || '';
         if(!token){
-          toast('请先登录后再进入医馆');
+          const base=CLINIC_ENTRY_URL.replace(/\/$/,'');
+          const loginUrl=`${base}/login?redirect=${encodeURIComponent('/clinic/entry')}&scene_id=clinic&source=herbal-town`;
+          toast('正在前往登录，完成后继续进入医馆');
+          setTimeout(()=>{location.href=loginUrl},350);
           return;
         }
         try{
@@ -425,7 +471,7 @@
     addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
     addEventListener('blur',()=>keys.clear());
 
-    canvas.addEventListener('pointerdown',e=>{if(!currentZone)return;const r=canvas.getBoundingClientRect(),v=view(),worldX=v.x+(e.clientX-r.left)/camera.zoom,worldY=v.y+(e.clientY-r.top)/camera.zoom,touchRadius=(innerWidth<=850?70:50)/camera.zoom;let hit=null,min=Infinity;zones[currentZone].scenes.forEach((scene,index)=>{const distance=Math.hypot(worldX-scene.x,worldY-scene.y);if(distance<min){min=distance;hit=index}});if(hit!==null&&min<=touchRadius){player.target=null;player.path=[];openScene(hit);return}// 使用 BFS 寻路
+    canvas.addEventListener('pointerdown',e=>{if(!currentZone)return;const r=canvas.getBoundingClientRect(),v=view(),worldX=v.x+(e.clientX-r.left)/camera.zoom,worldY=v.y+(e.clientY-r.top)/camera.zoom,touchRadius=(innerWidth<=850?70:50)/camera.zoom;let npcHit=null,npcMin=Infinity;npcSpawns.forEach(npc=>{const x=npc.pixelX??npc.x*tileDim+tileDim/2,y=npc.pixelY??npc.y*tileDim+tileDim/2,d=Math.hypot(worldX-x,worldY-y);if(d<npcMin){npcMin=d;npcHit=npc}});if(npcHit&&npcMin<=touchRadius){openNpcChat(npcHit.name);return}let hit=null,min=Infinity;zones[currentZone].scenes.forEach((scene,index)=>{const distance=Math.hypot(worldX-scene.x,worldY-scene.y);if(distance<min){min=distance;hit=index}});if(hit!==null&&min<=touchRadius){player.target=null;player.path=[];openScene(hit);return}// 使用 BFS 寻路
       if(walkable&&walkable.length>0){
         setPathTarget(worldX,worldY);
       }else{
@@ -466,7 +512,7 @@
     setTimeout(()=>{disclaimer.classList.add('hidden')},8000);
 
     // NPC chat
-    $('#npcTalk').onclick=openNpcChat;
+    $('#npcTalk').onclick=()=>openNpcChat(nearNpc?.name||'李时珍');
     $('#npcChatClose').onclick=()=>{$('#npcChat').classList.remove('open');canvas.focus()};
     $('#npcChatSend').onclick=sendNpcMessage;
     $('#npcChatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendNpcMessage()});
@@ -476,9 +522,7 @@
   }
 
   /* ---- NPC chat ---- */
-  function openNpcChat(){
-    // "问诊" 按钮始终由李时珍接诊
-    const npcName='李时珍';
+  function openNpcChat(npcName='李时珍'){
     $('#npcChatIcon').textContent=NPC_ICONS[npcName]||'📜';
     $('#npcChatName').textContent=npcName;
     $('#npcChatRole').textContent=NPC_ROLES[npcName]||'';
@@ -507,7 +551,7 @@
       // 开发环境回退到 Ollama 直接对话
       let reply='',refs=[];
       const platformApi = `${API_BASE}/api/town/knowledge-context?scene_id=classic-school&keyword=${encodeURIComponent(msg)}`;
-      const token = localStorage.getItem('herbal-town-jwt') || '';
+      const token = localStorage.getItem('token') || '';
       
       if(token){
         // 生产环境：使用平台受控知识检索
@@ -527,15 +571,7 @@
           throw new Error('Platform API error: '+res.status);
         }
       }else{
-        // 开发环境回退：Ollama 直接对话
-        const res=await fetch(`${API_BASE}/api/npc/chat`,{
-          method:'POST',
-          headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({npc:npcName,message:msg}),
-        });
-        const data=await res.json();
-        reply=data.reply||'暂无回复';
-        refs=data.knowledge_refs||[];
+        reply=`我是${npcName}。目前你可以查看我的场景介绍；登录后才能检索已审核知识并保留学习记录。`;
       }
 
       const loading=document.getElementById(loadingId);
@@ -658,6 +694,7 @@
     try{
       const c=await loadCity(`./cities/${currentCityId}.json`);
       applyCity(c);
+      await Promise.all([loadNpcSpawns(),loadSceneContents(currentCityId)]);
       const ui=c.ui;
       $('#playerGreeting').textContent=`一个像素${c.name}药膳小镇`;
       $('#mapWaitKicker').textContent=ui.mapWaitKicker;

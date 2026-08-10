@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from app.core.config import settings
 from app.core.database import Base, engine
-from app.routers import auth, consultations, diagnostics, food_memories, knowledge, platform, town, town_templates
+from app.routers import auth, consultations, diagnostics, food_memories, knowledge, platform, town, town_content, town_templates
 from app.seed import seed
 
 Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
@@ -15,8 +15,8 @@ Base.metadata.create_all(bind=engine)
 seed()
 
 app = FastAPI(title=settings.app_name, version="1.0.0", description="中医知识学习与辨证辅助，不替代执业医师诊断。")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173", "http://127.0.0.1:5173"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
-for router in (auth.router, consultations.router, diagnostics.router, food_memories.router, knowledge.router, platform.router, town.router, town_templates.router): app.include_router(router)
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8099", "http://127.0.0.1:8099"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+for router in (auth.router, consultations.router, diagnostics.router, food_memories.router, knowledge.router, platform.router, town.router, town_content.router, town_templates.router): app.include_router(router)
 app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
 
 @app.exception_handler(HTTPException)
