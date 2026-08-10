@@ -120,9 +120,11 @@ def test_city_asset_normalizer_supports_manifest_and_grid_bundles():
     assets = {asset["city_id"]: (asset, errors) for asset, _checksum, errors in load_city_asset_files()}
     assert set(assets) == {"nanning", "fangchenggang", "guilin", "yulin"}
     nanning, nanning_errors = assets["nanning"]
-    assert nanning["source_format"] == "manifest"
+    assert nanning["source_format"] == "grid"
+    assert nanning["tiles_w"] == 38
+    assert nanning["tiles_h"] == 26
     assert nanning["features"]
-    assert nanning["npc_spawns"] == []
+    assert len(nanning["npc_spawns"]) == 7
     assert nanning_errors == []
     fangchenggang, fangchenggang_errors = assets["fangchenggang"]
     assert fangchenggang["source_format"] == "grid"

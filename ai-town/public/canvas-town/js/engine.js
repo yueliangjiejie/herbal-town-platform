@@ -566,8 +566,13 @@
   function loop(now){const dt=Math.min(32,now-last);last=now;update(dt);requestAnimationFrame(loop)}
 
   /* ---- city switching ---- */
+  const publishedCities=new Set(['nanning']);
   let switching=false;
   async function switchCity(cityId){
+    if(!publishedCities.has(cityId)){
+      toast('该城市正在进行版权、事实与运营审核，暂未开放');
+      return;
+    }
     if(cityId===currentCityId||switching)return;
     switching=true;
     // 禁用所有城市按钮，防止重复点击
@@ -653,6 +658,10 @@
   async function init(){
     const params=new URLSearchParams(location.search);
     currentCityId=params.get('city')||'nanning';
+    if(!publishedCities.has(currentCityId)){
+      currentCityId='nanning';
+      toast('所选城市尚未通过发布审核，已为你打开南宁');
+    }
     try{
       const c=await loadCity(`./cities/${currentCityId}.json`);
       applyCity(c);

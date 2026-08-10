@@ -14,6 +14,7 @@ button,input{font:inherit;color:inherit}
 .city-btn{border:2px solid var(--ink);background:var(--paper);padding:5px 10px;font-size:10px;font-weight:900;cursor:pointer;transition:.15s}
 .city-btn:hover{background:var(--mint)}
 .city-btn.active{background:var(--jade);color:var(--paper)}
+.city-btn[data-publish-status="pending"]{opacity:.62;cursor:not-allowed}
 .top-actions{display:flex;gap:7px;flex-shrink:0}
 .topbar button{border:3px solid var(--ink);background:var(--paper);padding:7px 10px;font-size:11px;font-weight:900;cursor:pointer}
 .topbar button:hover{background:var(--mint)}

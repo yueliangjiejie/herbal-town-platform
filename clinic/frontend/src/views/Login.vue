@@ -27,7 +27,9 @@ async function submit() {
     loading.value = true
     await store.login(username.value, password.value)
     if (await handoffToClinic()) return
-    router.push(store.user?.role === 'user' ? '/home' : '/dashboard')
+    const redirect = String(route.query.redirect || '')
+    const safeRedirect = redirect.startsWith('/') && !redirect.startsWith('//') ? redirect : ''
+    router.push(safeRedirect || (store.user?.role === 'user' ? '/home' : '/dashboard'))
   } catch (e: any) {
     ElMessage.error(e.response?.data?.msg || '登录失败，请检查账号和密码')
   } finally {
