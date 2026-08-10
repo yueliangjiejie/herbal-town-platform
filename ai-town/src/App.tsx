@@ -91,7 +91,7 @@ export default function Home() {
       </div> */}
 
       <div className="w-full lg:h-screen min-h-screen relative isolate overflow-hidden p-4 pt-8 sm:p-6 sm:pt-10 lg:p-8 lg:pt-10 shadow-2xl flex flex-col justify-start">
-        <h1 className="mx-auto text-4xl sm:text-8xl lg:text-9xl font-bold font-display leading-[1.08] tracking-wide game-title w-full text-left sm:text-center sm:w-auto">
+        <h1 className="mx-auto w-full py-2 text-left text-4xl font-black leading-normal tracking-wide game-title font-system sm:w-auto sm:text-center sm:text-8xl lg:text-9xl">
           本草药膳小镇
         </h1>
 
