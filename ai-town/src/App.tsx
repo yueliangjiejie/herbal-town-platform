@@ -12,7 +12,6 @@ import MusicButton from './components/buttons/MusicButton.tsx';
 import Button from './components/buttons/Button.tsx';
 import InteractButton from './components/buttons/InteractButton.tsx';
 import FreezeButton from './components/FreezeButton.tsx';
-import { MAX_HUMAN_PLAYERS } from '../convex/constants.ts';
 import TownAtlasPanel from './components/TownAtlasPanel.tsx';
 import CityCustomizationPanel from './components/CityCustomizationPanel.tsx';
 import FoodMemoryPanel from './components/FoodMemoryPanel.tsx';
@@ -45,39 +44,30 @@ export default function Home() {
         isOpen={helpModalOpen}
         onRequestClose={() => setHelpModalOpen(false)}
         style={modalStyles}
-        contentLabel="Help modal"
+        contentLabel="药膳小镇使用帮助"
         ariaHideApp={false}
       >
-        <div className="font-body">
-          <h1 className="text-center text-6xl font-bold font-display game-title">Help</h1>
-          <p>
-            Welcome to AI town. AI town supports both anonymous <i>spectators</i> and logged in{' '}
-            <i>interactivity</i>.
-          </p>
-          <h2 className="text-4xl mt-4">Spectating</h2>
-          <p>
-            Click and drag to move around the town, and scroll in and out to zoom. You can click on
-            an individual character to view its chat history.
-          </p>
-          <h2 className="text-4xl mt-4">Interactivity</h2>
-          <p>
-            If you log in, you can join the simulation and directly talk to different agents! After
-            logging in, click the "Interact" button, and your character will appear somewhere on the
-            map with a highlighted circle underneath you.
-          </p>
-          <p className="text-2xl mt-2">Controls:</p>
-          <p className="mt-4">Click to navigate around.</p>
-          <p className="mt-4">
-            To talk to an agent, click on them and then click "Start conversation," which will ask
-            them to start walking towards you. Once they're nearby, the conversation will start, and
-            you can speak to each other. You can leave at any time by closing the conversation pane
-            or moving away. They may propose a conversation to you - you'll see a button to accept
-            in the messages panel.
-          </p>
-          <p className="mt-4">
-            AI town only supports {MAX_HUMAN_PLAYERS} humans at a time. If you're idle for five
-            minutes, you'll be automatically removed from the simulation.
-          </p>
+        <div className="font-system text-base leading-7">
+          <div className="sticky -top-6 z-10 mb-5 flex items-center justify-between border-b border-amber-300/40 bg-[#23263a] py-3">
+            <div><p className="text-xs tracking-[0.25em] text-amber-300">HERBAL TOWN GUIDE</p><h1 className="text-3xl font-black text-amber-200">本草药膳小镇使用帮助</h1></div>
+            <button className="border border-amber-300 px-3 py-2 text-sm text-amber-200 hover:bg-amber-300 hover:text-slate-900" onClick={() => setHelpModalOpen(false)}>关闭帮助</button>
+          </div>
+          <p>这里是百草、节气、药膳与经方知识的互动学习入口。游客可以浏览公开内容；登录后可保留学习进度和 NPC 知识检索记录。</p>
+          <h2 className="mt-6 text-2xl font-bold text-amber-200">一、从哪里开始</h2>
+          <p className="mt-2">总览页提供五处学习地标、家乡像素名片和家乡药膳记录。点击顶部“进入本草药膳漫游记”，可以进入南宁像素地图，操控人物探索采集点。</p>
+          <h2 className="mt-6 text-2xl font-bold text-amber-200">二、漫游与采集</h2>
+          <ul className="mt-2 list-disc space-y-2 pl-6">
+            <li>电脑使用 WASD、方向键或点击地面移动；手机使用方向按钮。</li>
+            <li>靠近闪光采集点后点击“看看”，阅读已审核的药膳与地方文化内容，并收进个人手账。</li>
+            <li>结束漫游后，可生成包含姓名、完成度、收录地点和步数的个人药膳明信片。</li>
+          </ul>
+          <h2 className="mt-6 text-2xl font-bold text-amber-200">三、NPC 与学习记录</h2>
+          <p className="mt-2">靠近李时珍、老药工、食养师、经方先生、药膳掌柜或安全巡检官后，可以发起交谈。登录用户可检索已审核知识卡；个人中心只保存知识标题、来源和学习时间，不保存原始健康问题。</p>
+          <h2 className="mt-6 text-2xl font-bold text-amber-200">四、家乡药膳与内容审核</h2>
+          <p className="mt-2">可以记录家乡菜品、食材、做法和故事。用户上传内容必须确认分享权，并经过运营审核后才能公开；不得填写诊断、疗效保证、处方剂量或个人健康资料。</p>
+          <h2 className="mt-6 text-2xl font-bold text-amber-200">五、进入经方医馆</h2>
+          <p className="mt-2">需要结构化问诊、舌脉体质、知识图谱或配伍校验时，请点击“进入经方医馆”。系统会要求登录并签发一次性入口票据，小镇聊天与健康资料保持隔离。</p>
+          <div className="mt-6 border-l-4 border-amber-300 bg-white/10 p-4 text-sm text-slate-200">本项目用于中医知识学习与辨证辅助，不替代执业医师诊断；出现急症信号时应立即联系急救或前往正规医疗机构。</div>
         </div>
       </ReactModal>
       {/*<div className="p-3 absolute top-0 right-0 z-10 text-2xl">
@@ -157,12 +147,15 @@ const modalStyles = {
     bottom: 'auto',
     marginRight: '-50%',
     transform: 'translate(-50%, -50%)',
-    maxWidth: '50%',
+    width: 'min(720px, calc(100vw - 32px))',
+    maxWidth: '720px',
+    maxHeight: 'calc(100vh - 32px)',
+    overflowY: 'auto' as const,
 
     border: '10px solid rgb(23, 20, 33)',
     borderRadius: '0',
     background: 'rgb(35, 38, 58)',
     color: 'white',
-    fontFamily: '"Upheaval Pro", "sans-serif"',
+    padding: '24px',
   },
 };
