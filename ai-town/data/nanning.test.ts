@@ -10,8 +10,12 @@ describe('nanning realtime map', () => {
   });
 
   test.each([...map.npcSpawns, ...map.humanSpawns])(
-    'keeps spawn $x,$y on a walkable tile',
+    'keeps spawn $x,$y inside a walkable non-water tile',
     ({ x, y }) => {
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(y).toBeGreaterThanOrEqual(0);
+      expect(x).toBeLessThan(map.mapwidth);
+      expect(y).toBeLessThan(map.mapheight);
       expect(map.objmap[0][x][y]).toBe(-1);
     },
   );
