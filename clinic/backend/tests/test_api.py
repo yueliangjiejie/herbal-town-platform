@@ -5,6 +5,7 @@ import yaml
 os.environ["DATABASE_URL"] = "sqlite:///./test_nihaisha.db"
 from fastapi.testclient import TestClient
 from app.main import app
+from app.services.city_assets import load_city_asset_files
 
 client = TestClient(app)
 
@@ -114,6 +115,21 @@ def test_city_asset_bundle_is_validated_and_publish_is_gated():
     assert reviewed.status_code == 200
     assert reviewed.json()["data"]["public_ready"] is True
     assert reviewed.json()["data"]["map_image"] == "/uploads/fangchenggang-approved.png"
+
+def test_city_asset_normalizer_supports_manifest_and_grid_bundles():
+    assets = {asset["city_id"]: (asset, errors) for asset, _checksum, errors in load_city_asset_files()}
+    assert set(assets) == {"nanning", "fangchenggang", "guilin", "yulin"}
+    nanning, nanning_errors = assets["nanning"]
+    assert nanning["source_format"] == "manifest"
+    assert nanning["features"]
+    assert nanning["npc_spawns"] == []
+    assert nanning_errors == []
+    fangchenggang, fangchenggang_errors = assets["fangchenggang"]
+    assert fangchenggang["source_format"] == "grid"
+    assert fangchenggang["tiles_w"] == 38
+    assert fangchenggang["tiles_h"] == 26
+    assert len(fangchenggang["npc_spawns"]) == 2
+    assert fangchenggang_errors == []
 
 def test_city_template_requires_fact_verification_before_publish():
     user_headers = {"Authorization": f"Bearer {token('user')}"}

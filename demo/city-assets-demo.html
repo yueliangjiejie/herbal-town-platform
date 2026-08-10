@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="本草纲目药膳小镇广西四城像素漫游演示">
+  <title>本草药膳漫游记 · 广西像素世界</title>
+  <style>
+    :root { --ink:#17261d; --paper:#f7f0da; --deep:#0d2f20; --jade:#276545; --mint:#82b878; --gold:#e7b84a; --red:#c9503e; font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif; color:var(--ink); }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; overflow:hidden; background:#081d14; }
+    button { color:inherit; font:inherit; }
+    [hidden] { display:none!important; }
+    .app { height:100vh; display:grid; grid-template-rows:62px minmax(0,1fr); background:var(--deep); }
+    .topbar { z-index:20; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 15px; border-bottom:4px solid var(--ink); background:var(--gold); }
+    .brand { display:flex; align-items:center; gap:10px; flex:none; }
+    .brandmark { width:40px; height:40px; display:grid; place-items:center; color:var(--paper); background:var(--jade); border:3px solid var(--ink); font:900 20px serif; }
+    .brand b { display:block; font-size:17px; }
+    .brand small { display:block; margin-top:2px; opacity:.62; font-size:9px; }
+    .city-tabs { display:flex; justify-content:center; gap:5px; min-width:0; }
+    .city-tab { border:2px solid var(--ink); padding:6px 11px; background:var(--paper); font-size:10px; font-weight:900; cursor:pointer; }
+    .city-tab:hover { background:#d8e8c7; }
+    .city-tab.active { color:var(--paper); background:var(--jade); }
+    .top-status { flex:none; border:2px solid var(--ink); padding:6px 9px; background:#fff4c9; font-size:9px; font-weight:900; }
+    .stage { position:relative; min-height:0; overflow:hidden; background:radial-gradient(circle at center,#315d46,#0b291b 73%); }
+    .world-viewport { position:absolute; inset:0; overflow:hidden; touch-action:none; }
+    .world { position:absolute; left:50%; top:50%; width:min(100vw,calc((100vh - 62px) * 1.462)); aspect-ratio:1216/832; transform:translate(-50%,-50%) scale(1); transform-origin:center; transition:transform .28s cubic-bezier(.32,.72,0,1); }
+    .world.dragging { transition:none; }
+    .map-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; image-rendering:pixelated; filter:saturate(.98) contrast(1.04); user-select:none; pointer-events:none; }
+    .world:after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle,transparent 58%,rgba(3,16,10,.31)),repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.035) 3px 4px); }
+    .map-title { position:absolute; z-index:8; left:18px; top:18px; max-width:370px; padding:13px 16px; border:4px solid var(--ink); background:rgba(247,240,218,.96); box-shadow:6px 6px 0 rgba(0,0,0,.3); }
+    .map-title small { color:var(--red); font-size:9px; font-weight:900; letter-spacing:.14em; }
+    .map-title h1 { margin:5px 0 3px; font:700 26px/1.18 serif; }
+    .map-title p { margin:0; color:#5d6b62; font-size:10px; line-height:1.55; }
+    .pin { position:absolute; z-index:5; width:34px; height:34px; display:grid; place-items:center; transform:translate(-50%,-50%); border:2px solid var(--ink); border-radius:50%; background:var(--gold); box-shadow:3px 3px 0 rgba(0,0,0,.36); font-size:9px; font-weight:950; cursor:pointer; transition:transform .16s,background .16s; }
+    .pin:hover,.pin:focus-visible { z-index:12; transform:translate(-50%,-50%) scale(1.12); background:#cbe4ad; outline:none; }
+    .pin.visited { background:#a9d99d; }
+    .pin.is-near { background:#fff1a8; animation:pulse 1s ease-in-out infinite alternate; }
+    .pin-label { position:absolute; min-width:max-content; padding:4px 7px; border:2px solid var(--ink); color:var(--ink); background:rgba(247,240,218,.96); box-shadow:2px 2px 0 rgba(0,0,0,.2); font-size:9px; line-height:1; pointer-events:none; }
+    .pin-label.label-left { right:calc(100% + 6px); top:50%; transform:translateY(-50%); }
+    .pin-label.label-right { left:calc(100% + 6px); top:50%; transform:translateY(-50%); }
+    .pin-label.label-up { left:50%; bottom:calc(100% + 6px); transform:translateX(-50%); }
+    .pin-label.label-down { left:50%; top:calc(100% + 6px); transform:translateX(-50%); }
+    .traveller { position:absolute; z-index:6; width:32px; height:64px; transform:translate(-50%,-88%); background-image:url('file:///Users/yguyg/WorkBuddy/2026-08-06-21-13-05/ai-town/prebaked/renderer/assets/sprites/james.png'); background-size:256px 512px; background-position:0 0; image-rendering:pixelated; filter:drop-shadow(2px 3px 0 rgba(0,0,0,.4)); pointer-events:none; }
+    .traveller.moving { animation:walk-bob .24s steps(2,end) infinite; }
+    .hud { position:absolute; z-index:9; right:16px; top:18px; width:215px; padding:10px 12px; border:3px solid var(--ink); background:rgba(247,240,218,.95); box-shadow:5px 5px 0 rgba(0,0,0,.28); }
+    .hud small { color:#68736c; font-size:8px; }
+    .hud strong { display:block; margin:2px 0 7px; font:700 17px serif; }
+    .hud-line { display:flex; justify-content:space-between; gap:8px; padding-top:7px; border-top:2px dashed #819087; font-size:9px; font-weight:900; }
+    .prompt { position:absolute; z-index:11; left:50%; bottom:70px; transform:translate(-50%,20px); opacity:0; pointer-events:none; padding:8px 11px; border:3px solid var(--ink); background:var(--paper); box-shadow:4px 4px 0 rgba(0,0,0,.3); font-size:10px; font-weight:900; transition:.18s; }
+    .prompt.show { transform:translate(-50%,0); opacity:1; pointer-events:auto; cursor:pointer; }
+    .prompt kbd { margin-right:6px; padding:2px 5px; border:2px solid var(--ink); background:var(--gold); }
+    .dpad { position:absolute; z-index:10; left:17px; bottom:67px; width:104px; height:104px; }
+    .dpad button { position:absolute; width:36px; height:36px; border:2px solid var(--ink); background:rgba(247,240,218,.95); font-size:10px; font-weight:950; cursor:pointer; box-shadow:2px 2px 0 rgba(0,0,0,.3); }
+    .dpad .up { left:34px; }.dpad .left { left:0; top:34px; }.dpad .right { right:0; top:34px; }.dpad .down { left:34px; bottom:0; }
+    .map-controls { position:absolute; z-index:10; right:16px; bottom:66px; display:flex; gap:6px; padding:6px; border:3px solid var(--ink); background:rgba(247,240,218,.95); box-shadow:4px 4px 0 rgba(0,0,0,.3); }
+    .map-controls button { width:39px; height:39px; border:2px solid var(--ink); background:white; font-weight:950; cursor:pointer; }
+    .map-controls button:hover { background:#cbe4ad; }
+    .trip-strip { position:absolute; z-index:9; left:14px; right:14px; bottom:12px; height:43px; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:0 12px; color:var(--paper); background:rgba(10,38,25,.9); border:2px solid rgba(247,240,218,.62); box-shadow:4px 4px 0 rgba(0,0,0,.27); }
+    .trip-strip span { font-size:9px; }
+    .trip-strip b { color:var(--gold); }
+    .trip-actions { display:flex; gap:7px; }
+    .trip-actions button { border:2px solid var(--paper); padding:6px 9px; color:var(--paper); background:transparent; font-size:9px; font-weight:900; cursor:pointer; }
+    .trip-actions button:last-child { color:var(--ink); background:var(--gold); border-color:var(--gold); }
+    .story { position:fixed; z-index:50; inset:0; display:none; place-items:center; padding:20px; background:rgba(3,16,10,.78); backdrop-filter:blur(3px); }
+    .story.open { display:grid; }
+    .story-card { width:min(780px,100%); display:grid; grid-template-columns:1.08fr .92fr; overflow:hidden; border:5px solid var(--ink); background:var(--paper); box-shadow:14px 14px 0 rgba(0,0,0,.48); }
+    .story-art { min-height:410px; background-position:center; background-size:230% auto; image-rendering:pixelated; }
+    .story-copy { display:flex; flex-direction:column; padding:27px; }
+    .story-copy small { color:var(--red); font-size:9px; font-weight:900; letter-spacing:.16em; }
+    .story-copy h2 { margin:8px 0; font:700 30px/1.2 serif; }
+    .story-copy p { margin:0; color:#526058; font-size:12px; line-height:1.8; }
+    .fact-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px; }
+    .fact { padding:9px; border:2px solid var(--ink); background:white; }
+    .fact b,.fact span { display:block; font-size:9px; }
+    .fact span { margin-top:3px; color:#6b766f; }
+    .story-actions { display:flex; gap:8px; margin-top:auto; padding-top:18px; }
+    .story-actions button { flex:1; border:3px solid var(--ink); padding:10px; background:var(--gold); font-size:10px; font-weight:950; cursor:pointer; }
+    .story-actions .ghost { background:white; }
+    .source-note { position:fixed; z-index:30; left:9px; bottom:2px; color:rgba(255,255,255,.65); font-size:7px; pointer-events:none; }
+    .toast { position:fixed; z-index:80; right:18px; bottom:18px; max-width:340px; padding:11px 14px; border:3px solid var(--ink); color:var(--ink); background:var(--gold); box-shadow:5px 5px 0 rgba(0,0,0,.34); font-size:10px; font-weight:850; opacity:0; transform:translateY(12px); transition:.18s; pointer-events:none; }
+    .toast.show { opacity:1; transform:none; }
+    @keyframes pulse { to { transform:translate(-50%,-50%) scale(1.12); } }
+    @keyframes walk-bob { to { margin-top:-3px; } }
+    @media (max-width:850px) {
+      .app { grid-template-rows:56px minmax(0,1fr); }
+      .topbar { padding:0 7px; }
+      .brandmark { width:34px; height:34px; }
+      .brand b { font-size:13px; }
+      .brand small,.top-status { display:none; }
+      .city-tab { padding:5px 7px; font-size:8px; }
+      .world { width:100vw; }
+      .map-title { left:9px; top:9px; max-width:260px; padding:8px 10px; border-width:3px; }
+      .map-title h1 { font-size:19px; }
+      .map-title p { display:none; }
+      .pin { width:30px; height:30px; font-size:8px; }
+      .pin-label { font-size:8px; }
+      .map-controls { right:9px; bottom:61px; }
+      .hud { right:9px; top:9px; width:175px; padding:7px 9px; }
+      .hud strong { font-size:14px; }
+      .story { padding:9px; }
+      .story-card { grid-template-columns:1fr; max-height:96vh; overflow:auto; }
+      .story-art { min-height:220px; }
+      .story-copy { padding:18px; }
+      .story-copy h2 { font-size:24px; }
+    }
+    @media (max-width:560px) {
+      .brand small { display:none; }
+      .city-tabs { gap:2px; }
+      .city-tab { padding:5px; font-size:7px; }
+      .trip-strip { height:auto; min-height:43px; padding:7px 9px; }
+      .trip-strip span { max-width:48vw; }
+      .trip-actions button:first-child { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><div id="brandmark" class="brandmark">药</div><div><b>本草药膳漫游记</b><small id="brandSub">一个可探索的广西像素小镇</small></div></div>
+      <nav id="cityTabs" class="city-tabs" aria-label="选择城市"></nav>
+      <span class="top-status">本地参考预览 · 未发布</span>
+    </header>
+    <section class="stage">
+      <div id="viewport" class="world-viewport">
+        <div id="world" class="world">
+          <img id="mapImage" class="map-image" alt="广西本草药膳像素小镇地图">
+          <div id="pins"></div>
+          <div id="traveller" class="traveller" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="map-title"><small id="mapKicker">南宁 · 绿城本草漫游</small><h1 id="mapTitle">沿南宁地标，寻找本草故事</h1><p>场景取材于南宁真实地标；点击道路或采集点移动，接近后按 E 打卡。</p></div>
+      <div class="hud"><small>当前位置</small><strong id="currentLocation">中央广场</strong><div class="hud-line"><span id="walkState">站立</span><span>采集点 <b id="pointCount">14</b></span><span>步数 <b id="steps">0</b></span></div></div>
+      <button id="prompt" class="prompt"><kbd>E</kbd><span id="promptText">查看场景手账</span></button>
+      <div class="dpad" aria-label="移动控制"><button class="up" data-key="arrowup">▲</button><button class="left" data-key="arrowleft">◀</button><button class="right" data-key="arrowright">▶</button><button class="down" data-key="arrowdown">▼</button></div>
+      <div class="map-controls" aria-label="地图缩放"><button id="zoomOut" aria-label="缩小">−</button><button id="resetZoom" aria-label="复位">◎</button><button id="zoomIn" aria-label="放大">＋</button></div>
+      <div class="trip-strip"><span>当前城市 <b id="currentCity">南宁</b> · 已收录 <b id="visitedCount">0</b> 个场景 · 医馆健康资料保持隔离</span><div class="trip-actions"><button id="resetTrip">重新漫游</button><button id="finishTrip">生成像素游记</button></div></div>
+    </section>
+  </main>
+
+  <section id="story" class="story" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
+    <article class="story-card">
+      <div id="storyArt" class="story-art"></div>
+      <div class="story-copy"><small>本草手账 · 南宁地标灵感</small><h2 id="storyTitle"></h2><p id="storyText"></p><div class="fact-grid"><div class="fact"><b>内容边界</b><span>文化学习与饮食记录</span></div><div class="fact"><b>地标依据</b><span id="sceneSource">官方文旅资料</span></div></div><div class="story-actions"><button id="collect">收进游记</button><button id="clinicEntry" hidden>进入医馆</button><button id="closeStory" class="ghost">继续走走</button></div></div>
+    </article>
+  </section>
+  <div class="source-note">南宁地标仅作像素场景灵感，不代表景区官方合作或真实设置医疗、药膳服务。</div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    const sourceBase='file:///Users/yguyg/WorkBuddy/2026-08-06-21-13-05/ai-town/prebaked/cities/';
+    const nanningGrid='0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011100000000000000000000000000000000000111100000000000000000000000011100000001111100111111100000000000000111100000011111111111111110000000000001111100000001111111111111100000000000011111100011111111111001111000000000000011111111111111111000000000000000000000011111111111111111110000000000000000111111111111111111111111100000000000001111111111000000111111111110000000000011111111000000000001111111111000000000001111111000000000000011111110000000000111111111000000000000001111100000000001111111110000000000000001111000000000011110111110000000000001111110000000000000000111110000011111111111100000000000000000111111111111111111100000000000000000001111111111111111111000000000000000000001111111111000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000';
+    const openInteriorGrid='0000000000000000000000000000000000000000000000000000000000000000000000000000001111111111111111111111111111111111000011111111111111111111111111111111110000111111111111111111111111111111111100001111111111111111111111111111111111000011111111111111111111111111111111110000111111111111111111111111111111111100001111111111111111111111111111111111000011111111111111111111111111111111110000111111111111111111111111111111111100001111111111111111111111111111111111000011111111111111111111111111111111110000111111111111111111111111111111111100001111111111111111111111111111111111000011111111111111111111111111111111110000111111111111111111111111111111111100001111111111111111111111111111111111000011111111111111111111111111111111110000111111111111111111111111111111111100001111111111111111111111111111111111000011111111111111111111111111111111110000111111111111111111111111111111111100001111111111111111111111111111111111000000000000000000000000000000000000000000000000000000000000000000000000000000';
+    const point=(id,name,x,y,text,clinic=false,label,source='城市资料待运营复核')=>({id,name,x,y,text,clinic,label,source});
+    const cities=[
+      {id:'nanning',name:'南宁',mark:'药',subtitle:'原创绿城本草与邕江食养',map:'assets/nanning-original-v1.png',start:[650,350],grid:nanningGrid,points:[
+        point('shuyuan-hall','三街两巷·本草书院',290,230,'从老南宁街巷、骑楼与饮食记忆出发，认识老友粉、药茶等地方文化。',false,'left','广西文旅厅：老南宁·三街两巷历史文化街区'),point('shuyuan-specimen','南宁孔庙·典籍廊',340,290,'以南宁孔庙博物馆为人文灵感，阅读典籍与地方草木故事。',false,'right','广西文旅厅：南宁孔庙博物馆'),
+        point('garden-south','广西药用植物园·南方药圃',620,190,'了解药用植物资源保护、科普教育与南方特色植物；不提供个人用药建议。',false,'up','广西卫健委、广西药用植物园公开资料'),point('garden-food','青秀山·药香径',690,240,'以青秀山珍稀植物与绿城生态为灵感，观察四季草木变化。',false,'right','广西文旅厅：南宁青秀山风景旅游区'),
+        point('clinic-entry','广西民族博物馆·壮乡食养馆',970,245,'从民族饮食文化进入小镇数字医馆；本入口不代表景区设有医疗服务或合作项目。',true,'left','广西文旅厅：广西民族博物馆'),point('clinic-constitution','南宁园博园·八桂膳亭',1030,270,'从八桂园林文化进入体质学习工具；结果仅供学习并需专业人员复核。',true,'right','广西文旅厅：南宁园博园景区'),
+        point('river-gallery','邕江·水岸药膳廊',590,350,'沿百里秀美邕江收集码头、桥梁与城市饮食记忆。',false,'left','广西文旅厅：百里秀美邕江'),point('river-path','民歌湖·草木听歌径',760,270,'把南宁民歌文化、滨水夜景与草木观察写进旅行手账。',false,'right','广西文旅厅：民歌湖文旅活动资料'),
+        point('pharmacy-cabinet','南宁水街·百子柜',900,420,'从水街非遗美食与老南宁生活中认识食材名称、来源和安全边界。',false,'left','广西文旅厅：水街非遗美食节资料'),point('pharmacy-process','建政路·非遗食集',980,450,'记录传统饮食商圈与制作技艺，不展示未经审核的疗效宣传。',false,'right','广西文旅厅：建政路传统特色饮食商圈'),
+        point('food-kitchen','五象湖·四季食养亭',520,620,'以五象湖公园为休憩灵感，按四季记录家常食材与餐桌故事。',false,'left','广西文旅厅：五象湖公园景区名录'),point('food-menu','美丽南方·节气田园',650,690,'以特色种植、乡村休闲为灵感，建立节气食材观察手账。',false,'right','广西文旅厅：美丽南方乡村旅游集聚区'),
+        point('market-noodle','扬美古镇·古埠药膳摊',900,650,'从古镇与古埠饮食记忆中收集家乡菜故事，不虚构历史或功效。',false,'left','广西文旅厅：南宁市江南区扬美古镇景区'),point('market-tea','大明山·山野本草站',1030,650,'以大明山生态景观为灵感认识山野草木，只作自然与文化科普。',false,'right','广西文旅厅：南宁大明山风景旅游区')
+      ]},
+      {id:'fangchenggang',name:'防城港',mark:'港',subtitle:'边海风物与渔港食材',map:sourceBase+'fangchenggang.png',start:[608,416],grid:openInteriorGrid,points:[point('harbor-hall','海鲜药膳厅',290,240,'认识沿海食材与渔港饮食故事。'),point('harbor-tea','渔家凉茶',320,270,'记录渔家日常饮食文化。'),point('lighthouse-herb','海滨药草区',690,290,'观察滨海植物与本草文化。'),point('lighthouse-food','药膳食材区',720,320,'学习食材来源与安全边界。'),point('f-clinic','经方辨证入口',890,590,'进入经方学习系统。',true),point('f-constitution','体质辨识室',920,620,'完成体质学习问卷。',true)]},
+      {id:'guilin',name:'桂林',mark:'桂',subtitle:'山水药膳与桂花文化',map:sourceBase+'guilin.png',start:[608,416],grid:openInteriorGrid,points:[point('river-hall','漓江药膳厅',290,290,'发现桂北食材与山水生活故事。'),point('river-tea','竹筏药茶',320,320,'记录漓江沿岸饮食文化。'),point('osmanthus-food','桂花药膳区',690,390,'认识桂花相关地方饮食。'),point('karst-herb','喀斯特药草区',720,420,'观察山地植物与知识出处。'),point('g-clinic','经方辨证入口',890,590,'进入经方学习系统。',true),point('g-constitution','体质辨识室',920,620,'完成体质学习问卷。',true)]},
+      {id:'yulin',name:'玉林',mark:'玉',subtitle:'南方药都与药材市集',map:sourceBase+'yulin.png',start:[608,416],grid:openInteriorGrid,points:[point('market-main','药材大市场',290,240,'了解药材集散和来源追溯。'),point('market-check','药材鉴别台',320,270,'学习鉴别知识与审核证据。'),point('y-food','玉林药膳厨房',690,490,'记录玉林地方饮食记忆。'),point('y-workshop','药膳作坊',720,520,'了解制作过程与安全提示。'),point('y-clinic','经方辨证入口',890,590,'进入经方学习系统。',true),point('y-constitution','体质辨识室',920,620,'完成体质学习问卷。',true)]}
+    ];
+    const world=document.querySelector('#world');
+    const viewport=document.querySelector('#viewport');
+    const traveller=document.querySelector('#traveller');
+    const keys=new Set();
+    const state={city:cities[0],grid:[],player:{x:650,y:350,target:null,path:[],moving:false,steps:0},active:null,near:null,visited:new Set(),zoom:1,panX:0,panY:0,drag:null};
+
+    function decodeGrid(value){return Array.from({length:26},(_,row)=>value.slice(row*38,(row+1)*38).split('').map(Number));}
+    function toast(message){const node=document.querySelector('#toast');node.textContent=message;node.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('show'),2200);}
+    function applyTransform(){world.style.transform=`translate(calc(-50% + ${state.panX}px),calc(-50% + ${state.panY}px)) scale(${state.zoom})`;}
+    function setZoom(value){state.zoom=Math.max(1,Math.min(2.4,value));if(state.zoom===1){state.panX=0;state.panY=0;}applyTransform();}
+    function canStand(x,y){const radius=9;return [[-radius,-radius],[-radius,radius],[radius,-radius],[radius,radius]].every(([dx,dy])=>{const gx=Math.floor((x+dx)/32),gy=Math.floor((y+dy)/32);return gx>=0&&gx<38&&gy>=0&&gy<26&&state.grid[gy][gx]===1;});}
+    function nearestWalkable(x,y){const gx=Math.floor(x/32),gy=Math.floor(y/32);for(let radius=0;radius<6;radius+=1){for(let dy=-radius;dy<=radius;dy+=1){for(let dx=-radius;dx<=radius;dx+=1){const nx=gx+dx,ny=gy+dy;if(nx>=0&&nx<38&&ny>=0&&ny<26&&state.grid[ny][nx]===1)return{x:nx*32+16,y:ny*32+16};}}}return null;}
+    function updatePlayerNode(){traveller.style.left=`${state.player.x/12.16}%`;traveller.style.top=`${state.player.y/8.32}%`;traveller.classList.toggle('moving',state.player.moving);document.querySelector('#walkState').textContent=state.player.moving?'行走中':'站立';document.querySelector('#steps').textContent=Math.floor(state.player.steps);}
+    function updateVisited(){document.querySelector('#visitedCount').textContent=[...state.visited].filter(key=>key.startsWith(state.city.id+':')).length;}
+    function renderPins(){document.querySelector('#pins').innerHTML=state.city.points.map((item,index)=>`<button class="pin ${state.visited.has(state.city.id+':'+item.id)?'visited':''} ${state.near?.id===item.id?'is-near':''}" data-point="${item.id}" style="left:${item.x/12.16}%;top:${item.y/8.32}%"><span>${String(index+1).padStart(2,'0')}</span><b class="pin-label label-${item.label||(item.x>760?'left':'right')}">${item.name}</b></button>`).join('');document.querySelectorAll('[data-point]').forEach(button=>button.onclick=event=>{event.stopPropagation();const item=state.city.points.find(candidate=>candidate.id===button.dataset.point);setTarget(item.x,item.y);});}
+    function renderCity(){const city=state.city;document.querySelector('#brandmark').textContent=city.mark;document.querySelector('#brandSub').textContent=city.subtitle;document.querySelector('#mapImage').src=city.map;document.querySelector('#mapImage').alt=`${city.name}本草药膳像素小镇地图`;document.querySelector('#mapKicker').textContent=`${city.name} · ${city.subtitle}`;document.querySelector('#currentCity').textContent=city.name;document.querySelector('#pointCount').textContent=city.points.length;document.querySelector('#cityTabs').innerHTML=cities.map(item=>`<button class="city-tab ${item.id===city.id?'active':''}" data-city="${item.id}">${item.name}</button>`).join('');document.querySelectorAll('[data-city]').forEach(button=>button.onclick=()=>switchCity(button.dataset.city));renderPins();updateVisited();updatePlayerNode();}
+    function switchCity(id){state.city=cities.find(city=>city.id===id);state.grid=decodeGrid(state.city.grid);state.player={x:state.city.start[0],y:state.city.start[1],target:null,path:[],moving:false,steps:0};state.active=null;state.near=null;keys.clear();setZoom(1);renderCity();detectNearby();}
+    function findPath(target){const start=nearestWalkable(state.player.x,state.player.y);if(!start)return[];const startX=Math.floor(start.x/32),startY=Math.floor(start.y/32),targetX=Math.floor(target.x/32),targetY=Math.floor(target.y/32);const startIndex=startY*38+startX,targetIndex=targetY*38+targetX,previous=Array(38*26).fill(-2),queue=[startIndex];previous[startIndex]=-1;for(let cursor=0;cursor<queue.length&&previous[targetIndex]===-2;cursor+=1){const index=queue[cursor],x=index%38,y=Math.floor(index/38);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,next=ny*38+nx;if(nx>=0&&nx<38&&ny>=0&&ny<26&&state.grid[ny][nx]===1&&previous[next]===-2){previous[next]=index;queue.push(next);}}}if(previous[targetIndex]===-2)return[];const route=[];for(let index=targetIndex;index!==-1;index=previous[index])route.push({x:(index%38)*32+16,y:Math.floor(index/38)*32+16});return route.reverse();}
+    function setTarget(x,y){const target=nearestWalkable(x,y);if(!target){toast('该位置是障碍区域，请选择道路。');return;}const route=findPath(target);if(!route.length){toast('当前位置与目标之间没有可通行道路。');return;}state.player.path=route.slice(1);state.player.target=state.player.path.shift()||target;}
+    function detectNearby(){let nearest=null,min=Infinity;for(const item of state.city.points){const distance=Math.hypot(state.player.x-item.x,state.player.y-item.y);if(distance<min){min=distance;nearest=item;}}const next=min<54?nearest:null;if(next?.id!==state.near?.id){state.near=next;renderPins();}const prompt=document.querySelector('#prompt');prompt.classList.toggle('show',Boolean(state.near));document.querySelector('#promptText').textContent=state.near?`查看「${state.near.name}」`:'查看场景手账';document.querySelector('#currentLocation').textContent=state.near?.name||(state.player.moving?'小镇道路':'中央广场');}
+    function openPoint(item){if(!item)return;keys.clear();state.player.target=null;state.player.path=[];state.active=item;document.querySelector('#storyTitle').textContent=item.name;document.querySelector('#storyText').textContent=item.text;document.querySelector('#sceneSource').textContent=item.source;document.querySelector('#storyArt').style.backgroundImage=`url('${state.city.map}')`;document.querySelector('#storyArt').style.backgroundPosition=`${item.x/12.16}% ${item.y/8.32}%`;document.querySelector('#collect').textContent=state.visited.has(state.city.id+':'+item.id)?'已收进游记':'收进游记';document.querySelector('#clinicEntry').hidden=!item.clinic;document.querySelector('#story').classList.add('open');}
+    function worldPoint(event){const rect=world.getBoundingClientRect();return{x:(event.clientX-rect.left)/rect.width*1216,y:(event.clientY-rect.top)/rect.height*832};}
+    let previousTime=performance.now();
+    function loop(now){const dt=Math.min(.032,(now-previousTime)/1000);previousTime=now;let dx=0,dy=0;if(!document.querySelector('#story').classList.contains('open')){if(keys.has('w')||keys.has('arrowup'))dy-=1;if(keys.has('s')||keys.has('arrowdown'))dy+=1;if(keys.has('a')||keys.has('arrowleft'))dx-=1;if(keys.has('d')||keys.has('arrowright'))dx+=1;if(!dx&&!dy&&state.player.target){dx=state.player.target.x-state.player.x;dy=state.player.target.y-state.player.y;if(Math.hypot(dx,dy)<7){state.player.target=state.player.path.shift()||null;dx=0;dy=0;}}}state.player.moving=Boolean(dx||dy);if(state.player.moving){const length=Math.hypot(dx,dy);const distance=150*dt;const moveX=dx/length*distance,moveY=dy/length*distance;const nextX=state.player.x+moveX,nextY=state.player.y+moveY;let moved=0;if(canStand(nextX,state.player.y)){state.player.x=nextX;moved+=Math.abs(moveX);}if(canStand(state.player.x,nextY)){state.player.y=nextY;moved+=Math.abs(moveY);}if(!moved){state.player.target=null;state.player.path=[];}state.player.steps+=moved/32;}updatePlayerNode();detectNearby();requestAnimationFrame(loop);}
+
+    document.querySelector('#collect').onclick=()=>{if(!state.active)return;state.visited.add(state.city.id+':'+state.active.id);renderPins();updateVisited();document.querySelector('#collect').textContent='已收进游记';toast(`已收录：${state.active.name}`);};
+    document.querySelector('#clinicEntry').onclick=()=>toast('正式系统将在同域签发一次性医馆入口票据');
+    document.querySelector('#closeStory').onclick=()=>document.querySelector('#story').classList.remove('open');
+    document.querySelector('#story').onclick=event=>{if(event.target.id==='story')document.querySelector('#story').classList.remove('open');};
+    document.querySelector('#prompt').onclick=()=>openPoint(state.near);
+    document.querySelector('#zoomIn').onclick=()=>setZoom(state.zoom+.3);document.querySelector('#zoomOut').onclick=()=>setZoom(state.zoom-.3);document.querySelector('#resetZoom').onclick=()=>setZoom(1);
+    document.querySelector('#resetTrip').onclick=()=>{state.visited.clear();switchCity(state.city.id);toast('本次漫游记录已清空');};
+    document.querySelector('#finishTrip').onclick=()=>toast(`已完成 ${state.city.name} 漫游：收录 ${[...state.visited].filter(key=>key.startsWith(state.city.id+':')).length} 个场景`);
+    addEventListener('keydown',event=>{const key=event.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(key)){keys.add(key);state.player.target=null;state.player.path=[];event.preventDefault();}if(key==='e'&&state.near)openPoint(state.near);});
+    addEventListener('keyup',event=>keys.delete(event.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
+    document.querySelectorAll('.dpad button').forEach(button=>{const key=button.dataset.key;button.onpointerdown=event=>{event.preventDefault();keys.add(key);state.player.target=null;state.player.path=[];};button.onpointerup=button.onpointercancel=button.onpointerleave=()=>keys.delete(key);});
+    viewport.addEventListener('wheel',event=>{event.preventDefault();setZoom(state.zoom+(event.deltaY<0?.2:-.2));},{passive:false});
+    viewport.addEventListener('pointerdown',event=>{if(event.target.closest('button'))return;state.drag={id:event.pointerId,x:event.clientX,y:event.clientY,startX:state.panX,startY:state.panY,moved:false};viewport.setPointerCapture(event.pointerId);});
+    viewport.addEventListener('pointermove',event=>{if(!state.drag||state.drag.id!==event.pointerId||state.zoom===1)return;const dx=event.clientX-state.drag.x,dy=event.clientY-state.drag.y;if(Math.hypot(dx,dy)>3)state.drag.moved=true;state.panX=state.drag.startX+dx;state.panY=state.drag.startY+dy;world.classList.add('dragging');applyTransform();});
+    function endDrag(event){if(!state.drag||state.drag.id!==event.pointerId)return;const wasMoved=state.drag.moved;state.drag=null;world.classList.remove('dragging');if(!wasMoved){const target=worldPoint(event);setTarget(target.x,target.y);}}
+    viewport.addEventListener('pointerup',endDrag);viewport.addEventListener('pointercancel',event=>{if(state.drag?.id===event.pointerId){state.drag=null;world.classList.remove('dragging');}});
+    switchCity('nanning');requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

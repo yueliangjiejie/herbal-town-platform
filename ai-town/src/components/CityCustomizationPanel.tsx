@@ -90,11 +90,14 @@ export default function CityCustomizationPanel() {
   const [cityAssets, setCityAssets] = useState<CityAsset[]>([]);
   const [assetLoading, setAssetLoading] = useState(false);
   const [assetNotice, setAssetNotice] = useState('四城地图资产正在等待事实、版权和去水印审核。');
+  const [selectedCityId, setSelectedCityId] = useState<string | null>(null);
+  const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
   const cardRef = useRef<SVGSVGElement>(null);
 
   const selectedStyle = STYLE_OPTIONS.find((item) => item.id === (profile?.style ?? style)) ?? STYLE_OPTIONS[0];
   const landmarks = useMemo(() => profile ? profileLandmarks(profile) : [], [profile]);
   const cityLabel = profile ? (profile.province ? `${profile.province} · ${profile.hometown}` : profile.hometown) : '我的家乡';
+  const selectedAsset = useMemo(() => cityAssets.find((asset) => asset.city_id === selectedCityId) ?? cityAssets[0] ?? null, [cityAssets, selectedCityId]);
 
   useEffect(() => {
     const localProfile = readLocalProfile();
@@ -119,7 +122,11 @@ export default function CityCustomizationPanel() {
       .catch(() => setNotice('暂未连接家乡档案服务，仍可使用本地生成和下载。'));
     fetch(`${API_BASE}/town/city-assets`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
       .then((response) => response.ok ? response.json() as Promise<{ data?: { items?: CityAsset[] } }> : Promise.reject(new Error('assets unavailable')))
-      .then((payload) => setCityAssets(payload.data?.items ?? []))
+      .then((payload) => {
+        const items = payload.data?.items ?? [];
+        setCityAssets(items);
+        if (items.length) setSelectedCityId(items[0].city_id);
+      })
       .catch(() => setAssetNotice('城市资产预览服务暂不可用，仍可生成个人像素名片。'))
       .finally(() => setAssetLoading(false));
   }, []);
@@ -133,6 +140,12 @@ export default function CityCustomizationPanel() {
     setNotice(`${asset.hometown}资产已带入名片编辑器；当前仅为审核前预览。`);
   }
 
+  function selectCityAsset(asset: CityAsset) {
+    setSelectedCityId(asset.city_id);
+    setSelectedFeature(null);
+    setAssetNotice(`${asset.hometown}已载入漫游预览；点击场景标签查看可用的运营入口。`);
+  }
+
   function renderAssetMiniMap(asset: CityAsset) {
     if (!asset.walkable.length || !asset.tiles_w || !asset.tiles_h) {
       return <div className="city-asset-empty-map"><span>◌</span><small>该资产为漫游场景 manifest，尚未提供碰撞网格</small></div>;
@@ -142,6 +155,18 @@ export default function CityCustomizationPanel() {
       <rect width={asset.tiles_w} height={asset.tiles_h} fill="#d9ebca" />
       {blocked.map((cell) => <rect key={`${cell.x}-${cell.y}`} x={cell.x} y={cell.y} width="1" height="1" fill="#275442" opacity=".82" />)}
       {asset.npc_spawns.map((spawn) => <g key={spawn.id} transform={`translate(${spawn.x + .5},${spawn.y + .5})`}><circle r=".8" fill="#f4c86c" stroke="#17241d" strokeWidth=".12" /><text y=".25" textAnchor="middle" fontSize=".55" fill="#17241d">人</text></g>)}
+    </svg>;
+  }
+
+  function renderAssetJourneyMap(asset: CityAsset) {
+    if (!asset.walkable.length || !asset.tiles_w || !asset.tiles_h) {
+      return <div className="city-asset-journey-empty"><span>◌</span><strong>漫游场景 manifest</strong><small>当前只有场景目录，没有可验证的碰撞网格；不会伪造 NPC 坐标。</small></div>;
+    }
+    const blocked = asset.walkable.flatMap((row, y) => row.map((cell, x) => cell === 1 ? { x, y } : null).filter(Boolean) as Array<{ x: number; y: number }>);
+    return <svg className="city-asset-journey-svg" viewBox={`0 0 ${asset.tiles_w} ${asset.tiles_h}`} role="img" aria-label={`${asset.hometown}漫游预览`} preserveAspectRatio="none">
+      <rect width={asset.tiles_w} height={asset.tiles_h} fill="#d9ebca" />
+      {blocked.map((cell) => <rect key={`journey-${cell.x}-${cell.y}`} x={cell.x} y={cell.y} width="1" height="1" fill="#275442" opacity=".82" />)}
+      {asset.npc_spawns.map((spawn) => <g key={spawn.id} transform={`translate(${spawn.x + .5},${spawn.y + .5})`} role="button" tabIndex={0} onClick={() => setAssetNotice(`已选择 NPC：${spawn.name}。对话入口需通过经方医馆的鉴权流程。`)}><circle r="1.15" fill="#f4c86c" stroke="#17241d" strokeWidth=".16" /><text y=".3" textAnchor="middle" fontSize=".65" fill="#17241d">人</text></g>)}
     </svg>;
   }
 
@@ -246,10 +271,11 @@ export default function CityCustomizationPanel() {
       </div>
       <div className="city-asset-library" aria-label="广西四城地图资产预览">
         <div className="city-asset-library-head"><div><span className="town-kicker">WORKBUDDY ASSET BUNDLE · P0</span><h3>广西四城地图资产预览</h3><p>{assetNotice}</p></div>{assetLoading && <span className="city-sync-state">加载中…</span>}</div>
-        {!localStorage.getItem('token') ? <div className="city-asset-auth-note">登录后可加载城市资产包；未登录仍可制作个人家乡像素名片。</div> : <div className="city-asset-grid">{cityAssets.map((asset) => <article key={asset.city_id} className="city-asset-card">
+        {!localStorage.getItem('token') ? <div className="city-asset-auth-note">登录后可加载城市资产包；未登录仍可制作个人家乡像素名片。</div> : <div className="city-asset-grid">{cityAssets.map((asset) => <article key={asset.city_id} className={`city-asset-card ${selectedAsset?.city_id === asset.city_id ? 'is-selected' : ''}`}>
           <div className="city-asset-map">{renderAssetMiniMap(asset)}<span className={`city-asset-status ${asset.public_ready ? 'is-ready' : ''}`}>{asset.public_ready ? '已发布' : asset.asset_status_label}</span></div>
-          <div className="city-asset-copy"><div className="city-asset-title"><h4>{asset.hometown}</h4><small>{asset.city_id}</small></div><p>{asset.description || '城市漫游资产待补充说明。'}</p><div className="city-asset-tags">{asset.features.slice(0, 4).map((feature) => <span key={feature}>{feature}</span>)}</div><div className="city-asset-gates"><small>事实 {asset.fact_check_status}</small><small>版权 {asset.rights_status}</small><small>水印 {asset.watermark_status}</small></div><button type="button" className="city-asset-use" onClick={() => useCityAsset(asset)}>带入名片编辑</button></div>
+          <div className="city-asset-copy"><div className="city-asset-title"><h4>{asset.hometown}</h4><small>{asset.city_id}</small></div><p>{asset.description || '城市漫游资产待补充说明。'}</p><div className="city-asset-tags">{asset.features.slice(0, 4).map((feature) => <span key={feature}>{feature}</span>)}</div><div className="city-asset-gates"><small>事实 {asset.fact_check_status}</small><small>版权 {asset.rights_status}</small><small>水印 {asset.watermark_status}</small></div><button type="button" className="city-asset-explore" onClick={() => selectCityAsset(asset)}>打开漫游预览</button><button type="button" className="city-asset-use" onClick={() => useCityAsset(asset)}>带入名片编辑</button></div>
         </article>)}</div>}
+        {selectedAsset && <div className="city-asset-journey" aria-label={`${selectedAsset.hometown}漫游预览`}><div className="city-asset-journey-map">{renderAssetJourneyMap(selectedAsset)}</div><div className="city-asset-journey-copy"><span className="town-kicker">CITY JOURNEY PREVIEW · 只读</span><h4>{selectedAsset.hometown} · {selectedAsset.collision_available ? '网格可碰撞预览' : '场景目录预览'}</h4><p>{selectedFeature ? `已选择场景：${selectedFeature}。发布前仍需完成事实、版权、水印和运营审核。` : '选择一个场景标签，查看它未来可以承载的学习入口；本预览不会发布未审核的城市事实。'}</p><div className="city-asset-scene-list">{selectedAsset.features.map((feature) => <button type="button" key={feature} className={selectedFeature === feature ? 'is-selected' : ''} onClick={() => setSelectedFeature(feature)}>{feature}</button>)}</div><small>{selectedAsset.npc_spawns.length ? `已载入 ${selectedAsset.npc_spawns.length} 个可验证 NPC 出生点。` : '该资产没有可验证 NPC 坐标，避免生成虚假出生点。'} 进入医馆时使用同域一次性票据。</small></div></div>}
         {!!cityAssets.length && <small className="city-asset-notice">{cityAssets[0].notice} {cityAssets.some((asset) => asset.collision_available) ? '网格可用于后续碰撞/寻路接入。' : ''}</small>}
       </div>
     </section>
