@@ -1,6 +1,5 @@
 {
   email {$ACME_EMAIL}
-  auto_https prefer_wildcard
 }
 
 {$APP_HOST} {
@@ -16,7 +15,7 @@
   @townExact path /town
   redir @townExact /town/ 308
   handle_path /town/* {
-    root * {$TOWN_DIST}
+    root * "{$TOWN_DIST}"
     try_files {path} /index.html
     file_server
   }
@@ -24,7 +23,7 @@
   @clinicExact path /clinic
   redir @clinicExact /clinic/ 308
   handle_path /clinic/* {
-    root * {$CLINIC_DIST}
+    root * "{$CLINIC_DIST}"
     try_files {path} /index.html
     file_server
   }

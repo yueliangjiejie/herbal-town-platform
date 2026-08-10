@@ -28,6 +28,7 @@ set +a
 将 `Caddyfile` 中的环境变量注入 Caddy，并把 `TOWN_DIST`、`CLINIC_DIST` 指向构建产物目录：
 
 ```bash
+caddy validate --config deployment/Caddyfile --adapter caddyfile
 caddy run --config deployment/Caddyfile --adapter caddyfile
 ```
 
@@ -41,3 +42,22 @@ Caddy 会负责 HTTPS、静态 SPA fallback、FastAPI 反向代理和 Convex Web
 4. 登录后 `/api/town/clinic-entry` 能签发一次性票据。
 5. 浏览器 Network 中 Convex 的 WebSocket 状态为 101/connected。
 6. 医馆 API 与小镇 NPC 仍保持健康资料隔离。
+
+验收账号和密码只能通过环境变量传入，不得写入脚本或提交到仓库。`DEPLOY_VERIFY_WS_URL` 需要填写完整的 Convex sync URL，并与当前前端 Convex 客户端协议版本一致：
+
+```bash
+DEPLOY_VERIFY_USERNAME='<验收账号>' \
+DEPLOY_VERIFY_PASSWORD='<验收密码>' \
+DEPLOY_VERIFY_WS_URL='https://convex.example.com/api/<客户端版本>/sync' \
+./deployment/verify-deployment.sh https://herbal.example.com
+```
+
+脚本的生产模式还会检查 HTTPS 和公网端口 3000、5173、8000、3210 均不可连接。本机生产等价验收需显式设置 `DEPLOY_VERIFY_MODE=local`；本地通过不能替代真实域名验收。
+
+## 发布与回滚
+
+1. 每次发布把两套构建产物复制到独立的只读版本目录，例如 `/srv/ben-cao-herbal-town/releases/<版本>/town` 与 `clinic`。
+2. 验证新目录后，再原子更新 `current` 软链接，并让 `TOWN_DIST`、`CLINIC_DIST` 指向 `current` 下的目录。
+3. 运行本文件的全部验收项；失败时把 `current` 恢复到上一版本并执行 `caddy reload --config deployment/Caddyfile`。
+4. 数据库迁移必须先备份，并使用单独的回滚方案；回滚前端文件不能替代数据库恢复。
+5. 验收记录保存版本、提交、域名、时间、执行人、检查结果和回滚目标，但不得记录密码、Token 或票据。
