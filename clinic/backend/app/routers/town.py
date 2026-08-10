@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.deps import get_current_user, get_db, require_roles
-from app.models import KnowledgeItem, TownCityAsset, TownCityProfile, TownEntryTicket, TownTaskProgress, User
+from app.models import KnowledgeItem, TownCityAsset, TownCityProfile, TownEntryTicket, TownEntryTicketEvent, TownTaskProgress, User
 from app.schemas import TownCityAssetGovernanceUpdate, TownCityAssetReviewDecision, TownCityProfileUpsert, TownEntryTicketConsume, TownTaskProgressUpdate, ok
 from app.services.city_assets import ASSET_STATUS_LABEL, asset_payload
 
@@ -159,6 +159,17 @@ SOLAR_TERMS = [(2, 4, "立春"), (2, 19, "雨水"), (3, 5, "惊蛰"), (3, 20, "�
 
 def _hash_ticket(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def _record_ticket_event(db: Session, token_hash: str, event_type: str, ticket: TownEntryTicket | None = None, detail: str = "") -> None:
+    db.add(TownEntryTicketEvent(
+        ticket_id=ticket.id if ticket else None,
+        user_id=ticket.user_id if ticket else None,
+        token_hash=token_hash,
+        event_type=event_type,
+        scene_id=ticket.scene_id if ticket else "clinic",
+        detail=detail[:255],
+    ))
 
 
 def _solar_term(now: datetime | None = None) -> str:
@@ -384,7 +395,11 @@ def clinic_entry(scene_id: str = Query("clinic"), db: Session = Depends(get_db),
         raise HTTPException(404, "小镇场景不存在")
     raw_token = secrets.token_urlsafe(32)
     expires_at = datetime.utcnow() + timedelta(seconds=settings.town_ticket_ttl_seconds)
-    db.add(TownEntryTicket(token_hash=_hash_ticket(raw_token), user_id=user.id, scene_id=scene_id, expires_at=expires_at))
+    token_hash = _hash_ticket(raw_token)
+    ticket = TownEntryTicket(token_hash=token_hash, user_id=user.id, scene_id=scene_id, expires_at=expires_at)
+    db.add(ticket)
+    db.flush()
+    _record_ticket_event(db, token_hash, "issued", ticket)
     db.commit()
     params = urlencode({"ticket": raw_token, "redirect": "/home", "source": "herbal-town", "scene": scene_id})
     clinic_base = settings.clinic_frontend_url.rstrip("/")
@@ -393,12 +408,22 @@ def clinic_entry(scene_id: str = Query("clinic"), db: Session = Depends(get_db),
 
 @router.post("/clinic-entry/consume")
 def consume_clinic_entry(body: TownEntryTicketConsume, db: Session = Depends(get_db)):
-    ticket = db.scalar(select(TownEntryTicket).where(TownEntryTicket.token_hash == _hash_ticket(body.ticket)))
+    token_hash = _hash_ticket(body.ticket)
+    ticket = db.scalar(select(TownEntryTicket).where(TownEntryTicket.token_hash == token_hash))
     now = datetime.utcnow()
-    if not ticket or ticket.used_at is not None:
-        raise HTTPException(410, "医馆入口票据已使用或不存在")
+    if not ticket:
+        _record_ticket_event(db, token_hash, "invalid", detail="票据不存在或已被伪造")
+        db.commit()
+        raise HTTPException(410, "医馆入口票据不存在或已失效")
+    if ticket.used_at is not None:
+        _record_ticket_event(db, token_hash, "replayed", ticket, "重复消费")
+        db.commit()
+        raise HTTPException(410, "医馆入口票据已经使用")
     if ticket.expires_at <= now:
+        _record_ticket_event(db, token_hash, "expired", ticket, "超过有效期")
+        db.commit()
         raise HTTPException(410, "医馆入口票据已过期")
     ticket.used_at = now
+    _record_ticket_event(db, token_hash, "consumed", ticket)
     db.commit()
     return ok({"status": "accepted", "redirect": "/home", "scene_id": ticket.scene_id, "user_id": ticket.user_id, "health_data_shared": False, "consumed_at": now.isoformat(), "notice": "入口已确认，请在经方医馆独立完成问诊；小镇 NPC 不会读取健康资料。"})

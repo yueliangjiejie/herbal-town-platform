@@ -1059,21 +1059,48 @@
   "npcSpawns": [
     {
       "name": "药膳掌柜",
-      "x": 15,
-      "y": 15,
-      "pixelX": 480,
-      "pixelY": 480
+      "x": 13,
+      "y": 14,
+      "pixelX": 432,
+      "pixelY": 464
     },
     {
       "name": "老药工",
-      "x": 26,
-      "y": 10,
-      "pixelX": 832,
-      "pixelY": 320
+      "x": 28,
+      "y": 9,
+      "pixelX": 912,
+      "pixelY": 304
     }
   ],
   "npcs": [
     "药膳掌柜",
     "老药工"
-  ]
+  ],
+  "landmarks": [
+    {
+      "id": "yulin-medicine-market",
+      "name": "玉林中药材市场",
+      "type": "commercial",
+      "statement": "玉林市是中国南方重要的中药材集散地之一。",
+      "source_url": "https://baike.baidu.com/item/玉林市",
+      "source_title": "玉林市 - 百度百科",
+      "pixel_inspiration_note": "像素取景灵感来自中药材流通和药食同源产业。"
+    },
+    {
+      "id": "yulin-baishun",
+      "name": "百顺堂",
+      "type": "historic",
+      "statement": "玉林有深厚的中医药传统，百顺堂是当地知名老字号。",
+      "source_url": "https://baike.baidu.com/item/玉林市",
+      "source_title": "玉林市 - 百度百科",
+      "pixel_inspiration_note": "像素取景灵感来自传统药铺文化。"
+    }
+  ],
+  "source_refs": [
+    "https://baike.baidu.com/item/玉林市"
+  ],
+  "rights_status": "pending",
+  "watermark_status": "pending-removal",
+  "fact_check_status": "pending",
+  "asset_status_note": "玉林原创地图尚未生成；当前为结构化草稿，显示审核占位状态。"
 }

@@ -31,6 +31,49 @@ AI Town 负责让用户进入、探索和长期停留；经方系统负责知识
 
 已导入 WorkBuddy 四城 JSON 资产的结构化部分：可行走网格、候选 NPC 出生点和城市特色标签。小镇会以网格预览方式展示草稿资产；原始 PNG 因带水印且未完成版权授权，没有进入生产资源目录。地图资产必须在事实、版权、去水印、来源和运营审核全部通过后，才会返回公共地图地址。
 
-## 来源
+## 快速开始
 
-`ai-town/` 来源于 `/Users/yguyg/WorkBuddy/2026-08-06-21-13-05/ai-town`，复制时保留原 MIT 许可证和第三方素材声明。正式发布前需要逐项复核素材授权、模型服务条款和用户健康数据合规要求。
+```bash
+# 一键启动开发环境（FastAPI + Vue 医馆 + Canvas 漫游 + Ollama 检测）
+./dev.sh start
+
+# 查看服务状态
+./dev.sh status
+
+# 查看日志
+./dev.sh logs api      # FastAPI 后端日志
+./dev.sh logs clinic   # Vue 医馆前端日志
+./dev.sh logs canvas   # Canvas 漫游日志
+
+# 停止所有服务
+./dev.sh stop
+```
+
+启动后访问：
+- 小镇漫游: http://127.0.0.1:8099/
+- 医馆前端: http://127.0.0.1:5173/
+- API 健康检查: http://127.0.0.1:8000/health
+
+### 演示账号
+
+| 用户名 | 密码 | 角色 |
+|--------|------|------|
+| admin | 123456 | 系统管理员 |
+| doctor | 123456 | 老中医 |
+| operator | 123456 | 知识运营员 |
+| user | 123456 | 体验用户 |
+
+### 依赖
+
+- Python 3.12+ (FastAPI 后端)
+- Node.js 22+ (Vue 医馆 + AI Town 前端)
+- Ollama (NPC 对话，可选，不可用时降级为知识库回退)
+
+## 目录结构
+
+- `ai-town/`：AI Town 源码 + Canvas 漫游渲染器 (`public/canvas-town/`)
+- `clinic/`：经方医馆前端 (Vue) + 后端 (FastAPI) + 数据库 + 审核
+- `deployment/`：Caddy 配置 + 生产构建脚本
+- `docs/`：需求分析、功能设计、开发收敛计划
+- `integration/`：AI Town 与经方系统的集成契约
+- `demo/`：冻结的视觉参考，不再扩展

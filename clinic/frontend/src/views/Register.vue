@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { useUserStore } from '../stores/user'
 const username=ref(''), realName=ref(''), password=ref(''), confirmPassword=ref(''), loading=ref(false)
-const store=useUserStore(), router=useRouter()
+const store=useUserStore(), router=useRouter(), route=useRoute()
 async function submit(){
   if(username.value.trim().length<3)return ElMessage.warning('用户名至少 3 个字符')
   if(!realName.value.trim())return ElMessage.warning('请填写称呼')
   if(password.value.length<6)return ElMessage.warning('密码至少 6 位')
   if(password.value!==confirmPassword.value)return ElMessage.warning('两次密码不一致')
-  try{loading.value=true;await store.register(username.value.trim(),password.value,realName.value.trim());ElMessage.success('注册成功');router.push('/home')}
+  try{loading.value=true;await store.register(username.value.trim(),password.value,realName.value.trim());ElMessage.success('注册成功');const redirect=String(route.query.redirect||'');router.push(redirect.startsWith('/')&&!redirect.startsWith('//')?redirect:'/home')}
   catch(e:any){ElMessage.error(e.response?.data?.msg||'注册失败')}
   finally{loading.value=false}
 }

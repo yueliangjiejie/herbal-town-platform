@@ -1059,21 +1059,49 @@
   "npcSpawns": [
     {
       "name": "经方先生",
-      "x": 11,
-      "y": 14,
-      "pixelX": 352,
-      "pixelY": 448
+      "x": 13,
+      "y": 11,
+      "pixelX": 432,
+      "pixelY": 368
     },
     {
       "name": "李时珍",
-      "x": 19,
-      "y": 7,
-      "pixelX": 608,
-      "pixelY": 224
+      "x": 20,
+      "y": 9,
+      "pixelX": 656,
+      "pixelY": 304
     }
   ],
   "npcs": [
     "经方先生",
     "李时珍"
-  ]
+  ],
+  "landmarks": [
+    {
+      "id": "li-river",
+      "name": "漓江",
+      "type": "geographic",
+      "statement": "漓江是珠江流域西江水系桂江上游河段，流经桂林市区。",
+      "source_url": "https://baike.baidu.com/item/漓江",
+      "source_title": "漓江 - 百度百科",
+      "pixel_inspiration_note": "像素取景灵感来自山水景观。"
+    },
+    {
+      "id": "elephant-trunk-hill",
+      "name": "象鼻山",
+      "type": "scenic",
+      "statement": "象鼻山是桂林市城徽标志，位于漓江西岸。",
+      "source_url": "https://baike.baidu.com/item/象鼻山",
+      "source_title": "象鼻山 - 百度百科",
+      "pixel_inspiration_note": "像素取景灵感来自喀斯特地貌。"
+    }
+  ],
+  "source_refs": [
+    "https://baike.baidu.com/item/漓江",
+    "https://baike.baidu.com/item/象鼻山"
+  ],
+  "rights_status": "pending",
+  "watermark_status": "pending-removal",
+  "fact_check_status": "pending",
+  "asset_status_note": "桂林原创地图尚未生成；当前为结构化草稿，显示审核占位状态。"
 }

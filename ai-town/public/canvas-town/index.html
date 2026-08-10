@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="本草纲目药膳小镇 — 在像素地图上漫步广西四城，发现药膳知识，生成本地像素明信片。">
+  <title>本草药膳漫游记 · 南宁像素世界</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main class="app">
+    <section class="frame">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brandmark">药</div>
+          <div>
+            <b>本草药膳漫游记</b>
+            <small id="playerGreeting">一个像素本草药膳小镇</small>
+          </div>
+        </div>
+        <div class="city-selector">
+          <button class="city-btn" data-city="nanning">南宁</button>
+          <button class="city-btn" data-city="fangchenggang" data-publish-status="pending" title="城市地图正在进行版权、事实与运营审核">防城港 · 筹备中</button>
+          <button class="city-btn" data-city="guilin" data-publish-status="pending" title="城市地图正在进行版权、事实与运营审核">桂林 · 筹备中</button>
+          <button class="city-btn" data-city="yulin" data-publish-status="pending" title="城市地图正在进行版权、事实与运营审核">玉林 · 筹备中</button>
+        </div>
+        <div class="top-actions">
+          <button id="resetTrip" hidden>↺ 重新开始</button>
+          <button id="back" hidden>◎ 返回世界地图</button>
+          <button id="finishTrip" hidden>✓ 结束漫游</button>
+        </div>
+      </header>
+      <section class="stage">
+        <canvas id="game" class="game" tabindex="0"></canvas>
+        <div class="scanlines"></div>
+        <div class="hud">
+          <div class="hud-line">
+            <div><small>当前地点</small><br><strong id="zoneName">等待出发</strong></div>
+            <span id="zoneIcon" style="font-size:27px">🗺️</span>
+          </div>
+          <div class="hud-state"><span id="walkState">站立</span> · <b id="steps">0</b> 步 · 帧 <b id="frameNo">1</b>/4</div>
+        </div>
+        <div class="hint">
+          <span class="desktop-control">点击地面 / WASD / 方向键移动</span>
+          <span class="mobile-control">点闪光景点，直接查看介绍</span>
+        </div>
+        <div id="prompt" class="prompt">
+          <kbd class="desktop-control">E</kbd><span id="promptLabel">查看药膳介绍</span>
+        </div>
+        <button id="npcTalk" class="npc-talk">问诊</button>
+        <div class="dpad">
+          <button class="up" data-key="w">▲</button>
+          <button class="left" data-key="a">◀</button>
+          <button class="right" data-key="d">▶</button>
+          <button class="down" data-key="s">▼</button>
+        </div>
+        <button id="look" class="look">看看</button>
+      </section>
+      <section id="overview" class="overview">
+        <div id="mapViewport" class="world-map">
+          <div id="mapCanvas" class="map-canvas">
+            <img src="cities/nanning.png" alt="像素本草药膳小镇地图">
+            <div id="pins"></div>
+          </div>
+          <div class="map-title">
+            <small id="mapWaitKicker">李时珍正在等你出发</small>
+            <h1 id="mapWelcome">今天从哪里开始逛？</h1>
+            <p id="mapWaitHint">点击金色地标；放大后可拖动地图查看细节。</p>
+          </div>
+          <div class="map-controls" aria-label="地图缩放">
+            <button id="mapZoomOut" aria-label="缩小地图">−</button>
+            <button id="mapReset" aria-label="复位地图">◎</button>
+            <button id="mapZoomIn" aria-label="放大地图">＋</button>
+          </div>
+          <div class="map-drag-tip">放大后，用手指拖动地图</div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <section id="onboarding" class="onboarding open" aria-modal="true" role="dialog">
+    <article class="intro-card">
+      <div class="npc-panel">
+        <div class="npc-sprite" aria-hidden="true"></div>
+        <div><b id="npcName">李时珍</b><br><span id="npcRole">本草书院主人</span></div>
+      </div>
+      <div class="intro-copy">
+        <div id="nameStep">
+          <small id="welcomeKicker">欢迎来到本草药膳小镇</small>
+          <h1 id="welcomeTitle">你好，我是李时珍。<br>先告诉我你叫什么？</h1>
+          <p id="welcomeText">欢迎来到绿城南宁的药膳小镇。我将带你走访药铺、药膳馆和百草园，了解本草纲目中的药膳智慧。</p>
+          <form id="nameForm" class="name-form">
+            <input id="playerName" maxlength="12" autocomplete="nickname" placeholder="输入你的名字" aria-label="你的名字" required>
+            <button class="primary" type="submit" id="nameSubmit">认识一下</button>
+          </form>
+        </div>
+        <div id="guideStep" hidden>
+          <small id="guideKicker">李时珍的话</small>
+          <h1 id="guideTitle"></h1>
+          <p id="guideText"></p>
+          <div id="guideProgress" class="guide-progress"></div>
+          <div class="guide-actions"><button id="guideNext" class="primary" type="button">继续</button></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="rotateHint" class="rotate-hint" aria-modal="true" role="dialog">
+    <article class="rotate-card">
+      <div class="phone-turn" aria-hidden="true"></div>
+      <small id="rotateKicker">手机体验提示</small>
+      <h2 id="rotateTitle">横过手机，地图会更清楚</h2>
+      <p id="rotateText">横屏可以看到更完整的药膳小镇地图。进入后还可以使用右下角的「＋」放大，再用手指拖动查看细节。</p>
+      <button id="continuePortrait" type="button">我知道了，继续体验</button>
+    </article>
+  </section>
+
+  <section id="story" class="story">
+    <article class="story-card">
+      <div id="storyArt" class="story-art"></div>
+      <div class="story-copy">
+        <small id="storyKicker">本草手账 · 新发现</small>
+        <h2 id="storyTitle"></h2>
+        <p id="storyText"></p>
+        <div class="facts">
+          <div><b id="factA"></b><span id="factAText"></span></div>
+          <div><b id="factB"></b><span id="factBText"></span></div>
+        </div>
+        <div class="story-actions">
+          <button id="collect">收进手账</button>
+          <button id="clinicEnter" hidden>进入医馆</button>
+          <button id="close" class="ghost">继续走走</button>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="npcChat" class="npc-chat-panel" aria-modal="true" role="dialog">
+    <div class="npc-chat-header">
+      <div class="npc-chat-identity">
+        <span id="npcChatIcon" class="npc-chat-icon">📜</span>
+        <div><b id="npcChatName">李时珍</b><br><small id="npcChatRole">本草书院主人</small></div>
+      </div>
+      <button id="npcChatClose">✕</button>
+    </div>
+    <div id="npcChatMessages" class="npc-chat-messages">
+      <div class="npc-msg npc-bot">你好，我是李时珍。请问你想了解什么本草知识？</div>
+    </div>
+    <div class="npc-chat-input-row">
+      <input id="npcChatInput" type="text" placeholder="输入你的问题..." maxlength="200">
+      <button id="npcChatSend">发送</button>
+    </div>
+    <div class="npc-chat-sources" id="npcChatSources"></div>
+  </section>
+
+  <div id="disclaimer" class="disclaimer">
+    ⚠️ 本草药膳小镇仅供学习参考，不构成医疗诊断或处方建议。如有健康问题请咨询执业中医师。
+    <button id="disclaimerClose">我知道了</button>
+  </div>
+
+  <section id="tripEnd" class="trip-end" aria-modal="true" role="dialog">
+    <article class="trip-result">
+      <div class="card-wrap"><canvas id="travelCard" width="1600" height="900"></canvas></div>
+      <div class="result-copy">
+        <small id="resultKicker">本次南宁药膳漫游完成</small>
+        <h2 id="resultTitle">你的像素明信片做好了</h2>
+        <p id="resultDesc">这张药膳旅行票根记录了你走访的景点和药膳知识。可以原样下载保存，也可以回到地图继续逛。</p>
+        <div class="result-stats">
+          <div><b id="resultZones">0</b><span id="statZonesLabel">走过区域</span></div>
+          <div><b id="resultFinds">0</b><span id="statFindsLabel">收录药膳</span></div>
+        </div>
+        <div class="result-actions">
+          <button id="downloadCard" class="download">下载我的药膳明信片</button>
+          <button id="continueTrip" class="continue">继续漫游</button>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section id="serverWarning" class="server-warning" aria-modal="true" role="dialog">
+    <article class="card">
+      <small>无法加载城市数据</small>
+      <h2>请用静态服务器打开</h2>
+      <p>本项目需要通过 HTTP 访问才能加载城市数据包。直接双击 index.html 打开会因浏览器安全限制而无法运行。</p>
+      <p>请在项目目录下运行：</p>
+      <p><code>python3 -m http.server 8090</code></p>
+      <p>然后访问 <code>http://127.0.0.1:8090/</code></p>
+    </article>
+  </section>
+
+  <div class="asset-credit">地图：AI 生成 · 角色：OpenGameArt（CC0） · 本草药膳小镇</div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="js/engine.js"></script>
+</body>
+</html>

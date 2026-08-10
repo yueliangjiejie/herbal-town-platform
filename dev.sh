@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 本草药膳小镇 — 统一开发环境启动脚本
+# 用法: ./dev.sh start|stop|status|logs
+
+ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PID_DIR="$ROOT_DIR/.dev-pids"
+LOG_DIR="$ROOT_DIR/.dev-logs"
+PYTHON="${PYTHON:-/Users/yguyg/.workbuddy/binaries/python/envs/tcm-backend/bin/python3}"
+NODE_BIN="${NODE_BIN:-/Users/yguyg/.workbuddy/binaries/node/versions/22.22.2/bin}"
+NPM="$NODE_BIN/npm"
+NPX="$NODE_BIN/npx"
+
+mkdir -p "$PID_DIR" "$LOG_DIR"
+
+# 端口定义
+PORT_API=8000       # FastAPI 后端
+PORT_CLINIC=5173    # Vue 医馆前端
+PORT_TOWN=5174      # AI Town 前端 (Vite)
+PORT_CANVAS=8099    # Canvas 漫游 (静态)
+PORT_OLLAMA=11434   # Ollama
+
+check_port() {
+  local port=$1 name=$2
+  if curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/" 2>/dev/null | grep -qE '^[2345]'; then
+    echo "  ✓ $name (:$port) — 运行中"
+    return 0
+  else
+    echo "  ✗ $name (:$port) — 未响应"
+    return 1
+  fi
+}
+
+check_ollama() {
+  if curl -s http://127.0.0.1:$PORT_OLLAMA/api/version 2>/dev/null | grep -q version; then
+    local models
+    models=$(curl -s http://127.0.0.1:$PORT_OLLAMA/api/tags 2>/dev/null | "$PYTHON" -c "import sys,json; d=json.load(sys.stdin); print(len(d.get('models',[])))" 2>/dev/null || echo "0")
+    echo "  ✓ Ollama (:$PORT_OLLAMA) — 运行中, $models 个模型"
+  else
+    echo "  ✗ Ollama (:$PORT_OLLAMA) — 未运行 (NPC对话将降级为知识库回退)"
+  fi
+}
+
+cmd_start() {
+  echo "🚀 启动本草药膳小镇开发环境..."
+  echo ""
+
+  # 1. FastAPI 后端
+  if [ -f "$PID_DIR/api.pid" ] && kill -0 "$(cat "$PID_DIR/api.pid")" 2>/dev/null; then
+    echo "  ℹ FastAPI 已在运行"
+  else
+    echo "  → 启动 FastAPI 后端 (:$PORT_API)..."
+    cd "$ROOT_DIR/clinic/backend"
+    "$PYTHON" -c "from app.seed import seed; seed()" 2>/dev/null || true
+    "$PYTHON" -m uvicorn app.main:app --host 0.0.0.0 --port "$PORT_API" > "$LOG_DIR/api.log" 2>&1 &
+    echo $! > "$PID_DIR/api.pid"
+    sleep 2
+  fi
+
+  # 2. Vue 医馆前端
+  if [ -f "$PID_DIR/clinic.pid" ] && kill -0 "$(cat "$PID_DIR/clinic.pid")" 2>/dev/null; then
+    echo "  ℹ Vue 医馆已在运行"
+  else
+    echo "  → 启动 Vue 医馆前端 (:$PORT_CLINIC)..."
+    cd "$ROOT_DIR/clinic/frontend"
+    "$NPM" run dev -- --port "$PORT_CLINIC" > "$LOG_DIR/clinic.log" 2>&1 &
+    echo $! > "$PID_DIR/clinic.pid"
+    sleep 1
+  fi
+
+  # 3. Canvas 漫游 (静态)
+  if [ -f "$PID_DIR/canvas.pid" ] && kill -0 "$(cat "$PID_DIR/canvas.pid")" 2>/dev/null; then
+    echo "  ℹ Canvas 漫游已在运行"
+  else
+    echo "  → 启动 Canvas 漫游 (:$PORT_CANVAS)..."
+    cd "$ROOT_DIR/ai-town/public/canvas-town"
+    "$PYTHON" -m http.server "$PORT_CANVAS" > "$LOG_DIR/canvas.log" 2>&1 &
+    echo $! > "$PID_DIR/canvas.pid"
+    sleep 1
+  fi
+
+  echo ""
+  sleep 3
+  cmd_status
+}
+
+cmd_stop() {
+  echo "🛑 停止开发环境..."
+  for name in api clinic canvas; do
+    if [ -f "$PID_DIR/$name.pid" ]; then
+      local pid
+      pid=$(cat "$PID_DIR/$name.pid")
+      if kill -0 "$pid" 2>/dev/null; then
+        kill "$pid" 2>/dev/null || true
+        echo "  ✓ 停止 $name (PID $pid)"
+      fi
+      rm -f "$PID_DIR/$name.pid"
+    fi
+  done
+  echo ""
+}
+
+cmd_status() {
+  echo "📊 服务状态:"
+  echo ""
+  check_port $PORT_API "FastAPI 后端"
+  check_port $PORT_CLINIC "Vue 医馆前端"
+  check_port $PORT_CANVAS "Canvas 漫游"
+  check_ollama
+  echo ""
+  echo "🔗 入口地址:"
+  echo "  小镇漫游:  http://127.0.0.1:$PORT_CANVAS/"
+  echo "  医馆前端:  http://127.0.0.1:$PORT_CLINIC/"
+  echo "  API 网关:  http://127.0.0.1:$PORT_API/health"
+  echo ""
+}
+
+cmd_logs() {
+  local name=${1:-api}
+  local log_file="$LOG_DIR/$name.log"
+  if [ -f "$log_file" ]; then
+    tail -50 "$log_file"
+  else
+    echo "无 $name 日志文件。可用: api, clinic, canvas"
+  fi
+}
+
+case "${1:-}" in
+  start)  cmd_start ;;
+  stop)   cmd_stop ;;
+  status) cmd_status ;;
+  logs)   cmd_logs "${2:-}" ;;
+  *)      echo "用法: $0 {start|stop|status|logs [name]}"; exit 1 ;;
+esac

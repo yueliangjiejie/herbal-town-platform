@@ -2,7 +2,7 @@
 
 这里保存从 WorkBuddy `prebaked/cities` 导入的结构化地图数据，当前只导入 JSON：
 
-- `walkable`：可行走网格，`0` 为可走、`1` 为障碍；
+- `walkable`：可行走网格，`1` 为可走、`0` 为障碍；
 - `npcSpawns`：候选 NPC 出生点；
 - `features`：城市视觉/学习场景标签。
 

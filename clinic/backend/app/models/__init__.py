@@ -133,6 +133,18 @@ class TownEntryTicket(Base):
     used_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
+class TownEntryTicketEvent(Base):
+    """入口票据安全事件；仅记录摘要和结果，不保存原始票据或健康资料。"""
+    __tablename__ = "town_entry_ticket_events"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    ticket_id: Mapped[Optional[int]] = mapped_column(ForeignKey("town_entry_tickets.id"), nullable=True, index=True)
+    user_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
+    token_hash: Mapped[str] = mapped_column(String(128), index=True)
+    event_type: Mapped[str] = mapped_column(String(32), index=True)
+    scene_id: Mapped[str] = mapped_column(String(64), default="clinic")
+    detail: Mapped[str] = mapped_column(String(255), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+
 class TownTaskProgress(Base):
     __tablename__ = "town_task_progress"
     __table_args__ = (UniqueConstraint("user_id", "task_id", name="uq_town_task_user"),)

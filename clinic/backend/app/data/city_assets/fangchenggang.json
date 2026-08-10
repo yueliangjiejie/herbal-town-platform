@@ -1059,21 +1059,49 @@
   "npcSpawns": [
     {
       "name": "老药工",
-      "x": 26,
-      "y": 8,
-      "pixelX": 832,
-      "pixelY": 256
+      "x": 24,
+      "y": 7,
+      "pixelX": 784,
+      "pixelY": 240
     },
     {
       "name": "安全巡检官",
-      "x": 14,
+      "x": 12,
       "y": 3,
-      "pixelX": 448,
-      "pixelY": 96
+      "pixelX": 400,
+      "pixelY": 112
     }
   ],
   "npcs": [
     "老药工",
     "安全巡检官"
-  ]
+  ],
+  "landmarks": [
+    {
+      "id": "fangcheng-port",
+      "name": "防城港",
+      "type": "geographic",
+      "statement": "防城港是中国广西壮族自治区防城港市的主要港口，面向北部湾。",
+      "source_url": "https://baike.baidu.com/item/防城港",
+      "source_title": "防城港 - 百度百科",
+      "pixel_inspiration_note": "像素取景灵感来自渔港和海滨元素。"
+    },
+    {
+      "id": "wanwei-border",
+      "name": "万尾金滩",
+      "type": "scenic",
+      "statement": "万尾金滩位于防城港市东兴市京族三岛，是京族聚居地。",
+      "source_url": "https://baike.baidu.com/item/万尾金滩",
+      "source_title": "万尾金滩 - 百度百科",
+      "pixel_inspiration_note": "像素取景灵感来自边关和民族药膳文化。"
+    }
+  ],
+  "source_refs": [
+    "https://baike.baidu.com/item/防城港",
+    "https://baike.baidu.com/item/万尾金滩"
+  ],
+  "rights_status": "pending",
+  "watermark_status": "pending-removal",
+  "fact_check_status": "pending",
+  "asset_status_note": "防城港原创地图尚未生成；当前为结构化草稿，显示审核占位状态。"
 }

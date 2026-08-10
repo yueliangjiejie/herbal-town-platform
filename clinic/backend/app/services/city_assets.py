@@ -51,15 +51,16 @@ def normalize_city_asset(path: Path) -> dict[str, Any]:
     raw = _read_json(path)
     city_id = str(raw.get("id") or path.stem).strip().lower()
     if "walkable" in raw:
-        width = int(raw.get("width", 0))
-        height = int(raw.get("height", 0))
+        world = raw.get("world") or {}
+        width = int(raw.get("width", world.get("w", 0)))
+        height = int(raw.get("height", world.get("h", 0)))
         tiles_w = int(raw.get("tilesW", 0))
         tiles_h = int(raw.get("tilesH", 0))
         walkable = raw.get("walkable", [])
         features = raw.get("features", [])
         npc_spawns = raw.get("npcSpawns", [])
-        description = str(raw.get("description", ""))
-        source_map_image = str(raw.get("mapImage", ""))
+        description = str(raw.get("description", raw.get("subtitle", "")))
+        source_map_image = str(raw.get("mapImage", (raw.get("assets") or {}).get("map", "")))
         name_en = str(raw.get("nameEn", ""))
         source_format = "grid"
     else:
@@ -67,14 +68,14 @@ def normalize_city_asset(path: Path) -> dict[str, Any]:
         zones = raw.get("zones") or {}
         width = int(world.get("w", 0))
         height = int(world.get("h", 0))
-        tiles_w = tiles_h = 0
-        walkable = []
+        tiles_w = int(raw.get("tilesW", 0))
+        tiles_h = int(raw.get("tilesH", 0))
+        walkable = raw.get("walkable", [])
         features = [str(zone.get("name", key)) for key, zone in zones.items() if isinstance(zone, dict)]
-        # 漫游 manifest 只有 NPC 文案，没有可验证的地图坐标；不伪造出生点。
-        npc_spawns = []
+        npc_spawns = raw.get("npcSpawns", [])
         description = str(raw.get("subtitle", ""))
         source_map_image = str((raw.get("assets") or {}).get("map", ""))
-        name_en = ""
+        name_en = str(raw.get("nameEn", ""))
         source_format = "manifest"
 
     return {
@@ -93,7 +94,8 @@ def normalize_city_asset(path: Path) -> dict[str, Any]:
         "walkable": walkable if isinstance(walkable, list) else [],
         "features": [str(item)[:64] for item in features if str(item).strip()][:20],
         "npc_spawns": [_normalize_spawn(item) for item in npc_spawns if isinstance(item, dict)][:20],
-        "source_refs": [],
+        "source_refs": [str(r) for r in raw.get("source_refs", []) if str(r).strip()][:10],
+        "landmarks": raw.get("landmarks", [])[:20],
         "source_format": source_format,
     }
 
@@ -116,7 +118,7 @@ def validate_city_asset(asset: dict[str, Any]) -> list[str]:
             x, y = spawn["x"], spawn["y"]
             if not (0 <= x < tiles_w and 0 <= y < tiles_h):
                 errors.append(f"NPC {spawn['name']} 出生点越界")
-            elif grid[y][x] != 0:
+            elif grid[y][x] != 1:
                 errors.append(f"NPC {spawn['name']} 出生点位于障碍格")
     elif asset["source_format"] == "grid":
         errors.append("网格型资产缺少 walkable")
@@ -158,7 +160,7 @@ def seed_city_assets(db: Session) -> None:
         row.walkable_json = json.dumps(asset["walkable"], ensure_ascii=False)
         row.features_json = json.dumps(asset["features"], ensure_ascii=False)
         row.npc_spawns_json = json.dumps(asset["npc_spawns"], ensure_ascii=False)
-        row.source_refs_json = "[]"
+        row.source_refs_json = json.dumps(asset.get("source_refs", []), ensure_ascii=False)
         row.asset_checksum = checksum
         row.asset_status = 0
         row.rights_status = "unknown"

@@ -1,0 +1,15 @@
+{
+  "mapName": "gentle (ai-town original)",
+  "tileDim": 32,
+  "mapWidthTiles": 64,
+  "mapHeightTiles": 48,
+  "mapWidthPx": 2048,
+  "mapHeightPx": 1536,
+  "bgTilesLayers": 2,
+  "objectTilesLayers": 2,
+  "animatedSprites": 49,
+  "npcCount": 6,
+  "tilesetPath": "/ai-town/assets/gentle-obj.png",
+  "tilesetSize": "1440x1024",
+  "prebakedAt": null
+}
