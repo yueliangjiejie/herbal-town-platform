@@ -15,7 +15,6 @@ import Button from './components/buttons/Button.tsx';
 import InteractButton from './components/buttons/InteractButton.tsx';
 import FreezeButton from './components/FreezeButton.tsx';
 import { MAX_HUMAN_PLAYERS } from '../convex/constants.ts';
-import PoweredByConvex from './components/PoweredByConvex.tsx';
 import TownAtlasPanel from './components/TownAtlasPanel.tsx';
 import CityCustomizationPanel from './components/CityCustomizationPanel.tsx';
 import FoodMemoryPanel from './components/FoodMemoryPanel.tsx';
@@ -43,8 +42,6 @@ export default function Home() {
   }
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-between font-body game-background">
-      <PoweredByConvex />
-
       <ReactModal
         isOpen={helpModalOpen}
         onRequestClose={() => setHelpModalOpen(false)}
