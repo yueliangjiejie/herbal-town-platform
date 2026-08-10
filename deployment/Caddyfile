@@ -22,6 +22,9 @@
 
   @clinicExact path /clinic
   redir @clinicExact /clinic/ 308
+  redir /login /clinic/login 308
+  redir /register /clinic/register 308
+  redir /home /clinic/home 308
   handle_path /clinic/* {
     root * "{$CLINIC_DIST}"
     try_files {path} {path}/index.html /index.html

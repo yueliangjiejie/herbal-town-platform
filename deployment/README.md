@@ -34,6 +34,8 @@ caddy run --config deployment/Caddyfile --adapter caddyfile
 
 Caddy 会负责 HTTPS、静态 SPA fallback、FastAPI 反向代理和 Convex WebSocket 转发。生产环境不再暴露 3000、5173、8000、3210 到公网。
 
+本机演示必须在站点变量中显式保留 `http://`，例如 `APP_HOST=http://127.0.0.1:8088`、`CONVEX_HOST=http://127.0.0.1:8089`；只写 `127.0.0.1:8088` 会被 Caddy 识别为 HTTPS 站点，使用 HTTP 访问时返回 400。根路径 `/login`、`/register`、`/home` 会兼容跳转到 `/clinic/` 下对应页面。
+
 FastAPI 的 `CLINIC_FRONTEND_URL` 必须填写站点源地址（例如 `https://herbal.example.com`，不要追加 `/clinic`）。票据接口会在该地址后拼接 `/clinic/entry`；缺少此配置会错误跳回本机开发端口。
 
 ## 验收
