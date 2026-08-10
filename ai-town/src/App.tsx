@@ -90,26 +90,27 @@ export default function Home() {
         </Unauthenticated>
       </div> */}
 
-      <div className="w-full lg:h-screen min-h-screen relative isolate overflow-hidden lg:p-8 shadow-2xl flex flex-col justify-start">
-        <h1 className="mx-auto text-4xl p-3 sm:text-8xl lg:text-9xl font-bold font-display leading-none tracking-wide game-title w-full text-left sm:text-center sm:w-auto">
+      <div className="w-full lg:h-screen min-h-screen relative isolate overflow-hidden p-4 pt-8 sm:p-6 sm:pt-10 lg:p-8 lg:pt-10 shadow-2xl flex flex-col justify-start">
+        <h1 className="mx-auto text-4xl sm:text-8xl lg:text-9xl font-bold font-display leading-[1.08] tracking-wide game-title w-full text-left sm:text-center sm:w-auto">
           本草药膳小镇
         </h1>
 
-        <div className="max-w-xs md:max-w-xl lg:max-w-none mx-auto my-4 text-center text-base sm:text-xl md:text-2xl text-white leading-tight shadow-solid">
-          百草、节气、药膳与经方学习的互动小镇。
+        <div className="mx-auto my-4 flex max-w-4xl flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-5">
+          <div className="text-base sm:text-xl md:text-2xl text-white leading-tight shadow-solid">
+            百草、节气、药膳与经方学习的互动小镇。
           {/* <Unauthenticated>
             <div className="my-1.5 sm:my-0" />
             Log in to join the town
             <br className="block sm:hidden" /> and the conversation!
           </Unauthenticated> */}
+          </div>
+          <a
+            href={canvasTownUrl}
+            className="shrink-0 border-2 border-amber-300 bg-emerald-950/85 px-5 py-2 text-sm font-bold tracking-wide text-amber-200 shadow-[4px_4px_0_rgba(240,190,80,.45)] transition hover:-translate-y-0.5 hover:bg-emerald-900 focus:outline-none focus:ring-4 focus:ring-amber-100/60"
+          >
+            进入本草药膳漫游记 →
+          </a>
         </div>
-
-        <a
-          href={canvasTownUrl}
-          className="mx-auto mb-6 border-2 border-amber-300 bg-amber-300 px-7 py-3 text-lg font-bold text-emerald-950 shadow-lg transition hover:bg-amber-200 focus:outline-none focus:ring-4 focus:ring-amber-100"
-        >
-          进入本草药膳漫游记
-        </a>
 
         <TownAtlasPanel onClinicEntry={(sceneId) => { void handleClinicEntry(sceneId); }} />
 
