@@ -266,6 +266,24 @@ export const conversationInputs = {
       if (!invitee) {
         throw new Error(`Invalid player ID: ${inviteeId}`);
       }
+      const inviteeConversation = game.world.playerConversation(invitee);
+      const inviteeIsTalkingToHuman =
+        inviteeConversation &&
+        [...inviteeConversation.participants.keys()].some(
+          (participantId) => Boolean(game.world.players.get(participantId)?.human),
+        );
+      if (player.human && inviteeConversation && !inviteeIsTalkingToHuman) {
+        inviteeConversation.stop(game, now);
+      }
+      if (player.human) {
+        const inviteeAgent = [...game.world.agents.values()].find(
+          (agent) => agent.playerId === invitee.id,
+        );
+        if (inviteeAgent) {
+          delete inviteeAgent.inProgressOperation;
+          delete inviteeAgent.toRemember;
+        }
+      }
       console.log(`Starting ${playerId} ${inviteeId}...`);
       const { conversationId, error } = Conversation.start(game, now, player, invitee);
       if (!conversationId) {

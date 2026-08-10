@@ -86,7 +86,13 @@ export default function PlayerDetails({
     return null;
   }
   const isMe = humanPlayer && player.id === humanPlayer.id;
-  const canInvite = !isMe && !playerConversation && humanPlayer && !humanConversation;
+  const playerConversationHasHuman =
+    playerConversation &&
+    [...playerConversation.participants.keys()].some(
+      (participantId) => Boolean(game.world.players.get(participantId)?.human),
+    );
+  const canInvite =
+    !isMe && humanPlayer && !humanConversation && (!playerConversation || !playerConversationHasHuman);
   const sameConversation =
     !isMe &&
     humanPlayer &&
