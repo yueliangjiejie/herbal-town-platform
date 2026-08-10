@@ -51,7 +51,7 @@ export default function Home() {
             <div><p className="text-xs tracking-[0.25em] text-amber-300">HERBAL TOWN GUIDE</p><h1 className="text-3xl font-black text-amber-200">本草药膳小镇使用帮助</h1></div>
             <button className="border border-amber-300 px-3 py-2 text-sm text-amber-200 hover:bg-amber-300 hover:text-slate-900" onClick={() => setHelpModalOpen(false)}>关闭帮助</button>
           </div>
-          <p>这里是百草、节气、药膳与经方知识的互动学习入口。游客可以浏览公开内容；登录后可保留学习进度和 NPC 知识检索记录。</p>
+          <p>这里是百草、节气、药膳与经方知识的互动学习入口。游客可以浏览公开内容；登录经方医馆账号后可保留学习进度和 NPC 知识检索记录。</p>
           <h2 className="mt-6 text-2xl font-bold text-amber-200">一、从哪里开始</h2>
           <p className="mt-2">总览页提供五处学习地标、家乡像素名片和家乡药膳记录。点击顶部“进入本草药膳漫游记”，可以进入南宁像素地图，操控人物探索采集点。</p>
           <h2 className="mt-6 text-2xl font-bold text-amber-200">二、漫游与采集</h2>
