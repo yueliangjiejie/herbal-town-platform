@@ -8,7 +8,7 @@ if [[ ! -d "$TCM_ROOT/frontend" ]]; then
 fi
 TOWN_BASE_PATH="${TOWN_BASE_PATH:-/town/}"
 CLINIC_BASE_PATH="${CLINIC_BASE_PATH:-/clinic/}"
-CONVEX_URL="${VITE_CONVEX_URL:-https://convex.example.com}"
+CONVEX_URL="${VITE_CONVEX_URL:?VITE_CONVEX_URL is required, for example https://convex.example.com}"
 
 echo "[1/2] building AI Town at ${TOWN_BASE_PATH}"
 (cd "$ROOT_DIR/ai-town" && \

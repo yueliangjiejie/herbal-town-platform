@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   frontend:
     build: .
@@ -13,7 +11,7 @@ services:
     networks:
       - ai-town-network
   backend:
-    image: ghcr.io/get-convex/convex-backend:latest
+    image: ghcr.io/get-convex/convex-backend@sha256:01eb88b7eb9a1f3224f12f5f62423a9d83522a8db286bf2d45f1962fadbe958a
     ports:
       - '${PORT:-3210}:3210'
       - '${SITE_PROXY_PORT:-3211}:3211'
@@ -36,7 +34,7 @@ services:
       - ai-town-network
 
   dashboard:
-    image: ghcr.io/get-convex/convex-dashboard:latest
+    image: ghcr.io/get-convex/convex-dashboard@sha256:a3b196240f9d3b2f0f48630b08755cdab5c56965daa31416cc1602debee1464f
     ports:
       - '${DASHBOARD_PORT:-6791}:6791'
     environment:

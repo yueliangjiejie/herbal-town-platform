@@ -6,16 +6,22 @@ import { api } from '../../../convex/_generated/api';
 // import { SignInButton } from '@clerk/clerk-react';
 import { ConvexError } from 'convex/values';
 import { Id } from '../../../convex/_generated/dataModel';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { waitForInput } from '../../hooks/sendInput';
 import { useServerGame } from '../../hooks/serverGame';
+import { getHumanSession } from '../../lib/humanSession';
 
 export default function InteractButton() {
+  const [session] = useState(getHumanSession);
+  const [pending, setPending] = useState(false);
   // const { isAuthenticated } = useConvexAuth();
   const worldStatus = useQuery(api.world.defaultWorldStatus);
   const worldId = worldStatus?.worldId;
   const game = useServerGame(worldId);
-  const humanTokenIdentifier = useQuery(api.world.userStatus, worldId ? { worldId } : 'skip');
+  const humanTokenIdentifier = useQuery(
+    api.world.userStatus,
+    worldId ? { worldId, tokenIdentifier: session.tokenIdentifier } : 'skip',
+  );
   const userPlayerId =
     game && [...game.world.players.values()].find((p) => p.human === humanTokenIdentifier)?.id;
   const join = useMutation(api.world.joinWorld);
@@ -27,37 +33,37 @@ export default function InteractButton() {
     async (worldId: Id<'worlds'>) => {
       let inputId;
       try {
-        inputId = await join({ worldId });
+        inputId = await join({ worldId, ...session });
       } catch (e: any) {
         if (e instanceof ConvexError) {
           toast.error(e.data);
-          return;
+          throw e;
         }
         throw e;
       }
-      try {
-        await waitForInput(convex, inputId);
-      } catch (e: any) {
-        toast.error(e.message);
-      }
+      await waitForInput(convex, inputId);
     },
-    [convex],
+    [convex, join, session],
   );
 
-  const joinOrLeaveGame = () => {
-    if (
-      !worldId ||
-      // || !isAuthenticated
-      game === undefined
-    ) {
+  const joinOrLeaveGame = async () => {
+    if (!worldId || game === undefined || pending) {
+      if (!pending) toast.info('实时世界正在连接，请稍候');
       return;
     }
-    if (isPlaying) {
-      console.log(`Leaving game for player ${userPlayerId}`);
-      void leave({ worldId });
-    } else {
-      console.log(`Joining game`);
-      void joinInput(worldId);
+    setPending(true);
+    try {
+      if (isPlaying) {
+        await leave({ worldId, tokenIdentifier: session.tokenIdentifier });
+        toast.success('已离开小镇互动');
+      } else {
+        await joinInput(worldId);
+        toast.success(`已以“${session.name}”加入小镇`);
+      }
+    } catch (e: any) {
+      toast.error(e instanceof ConvexError ? e.data : e.message ?? '互动操作失败');
+    } finally {
+      setPending(false);
     }
   };
   // if (!isAuthenticated || game === undefined) {
@@ -70,10 +76,10 @@ export default function InteractButton() {
   return (
     <Button
       imgUrl={interactImg}
-      onClick={joinOrLeaveGame}
+      onClick={() => void joinOrLeaveGame()}
       title={isPlaying ? '离开当前小镇互动角色' : '加入小镇实时互动，与地图中的智能体交流'}
     >
-      {isPlaying ? '离开小镇' : '加入小镇互动'}
+      {pending ? '处理中…' : isPlaying ? `离开小镇·${session.name}` : '加入小镇互动'}
     </Button>
   );
 }
