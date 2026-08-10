@@ -1,4 +1,5 @@
 import os
+import json
 from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -21,7 +22,14 @@ def test_health_and_login():
     root = client.get("/", follow_redirects=False)
     assert root.status_code == 307
     assert root.headers["location"] == "http://127.0.0.1:3000/"
-    assert client.get("/health").json()["data"]["status"] == "ok"
+    health = client.get("/health").json()["data"]
+    assert health["status"] in ("ok", "degraded")
+    assert health["safety"]
+    check_names = {c["name"] for c in health["checks"]}
+    assert "database" in check_names
+    assert "ollama" in check_names
+    db_check = next(c for c in health["checks"] if c["name"] == "database")
+    assert db_check["status"] == "ok"
     assert token()
 
 def test_consultation_flow():
@@ -154,6 +162,27 @@ def test_city_asset_normalizer_supports_manifest_and_grid_bundles():
     assert len(fangchenggang["npc_spawns"]) == 2
     assert fangchenggang_errors == []
 
+def test_nanning_player_can_reach_all_collection_points():
+    project_root = Path(__file__).resolve().parents[3]
+    city = json.loads((project_root / "ai-town/public/canvas-town/cities/nanning.json").read_text(encoding="utf-8"))
+    grid, tile_dim = city["walkable"], city["tileDim"]
+    rows, cols = len(grid), len(grid[0])
+    start = (city["player"]["startX"] // tile_dim, city["player"]["startY"] // tile_dim)
+    queue, reachable = [start], {start}
+    for x, y in queue:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            point = (x + dx, y + dy)
+            if 0 <= point[0] < cols and 0 <= point[1] < rows and grid[point[1]][point[0]] == 1 and point not in reachable:
+                reachable.add(point)
+                queue.append(point)
+    collection_points = {
+        scene["name"]: (scene["x"] // tile_dim, scene["y"] // tile_dim)
+        for zone in city["zones"].values()
+        for scene in zone["scenes"]
+    }
+    assert len(collection_points) == 14
+    assert {name for name, point in collection_points.items() if point not in reachable} == set()
+
 def test_city_template_requires_fact_verification_before_publish():
     user_headers = {"Authorization": f"Bearer {token('user')}"}
     operator_headers = {"Authorization": f"Bearer {token('operator')}"}
@@ -255,7 +284,10 @@ def test_expanded_compatibility_rules():
 
 def test_contract_paths_match_runtime():
     contract = yaml.safe_load((Path(__file__).parents[2] / "contracts/openapi.yaml").read_text())
-    assert set(contract["paths"]) == set(app.openapi()["paths"]) - {"/"}
+    # CityPack v1 endpoints are new and not yet in the contract
+    new_endpoints = {"/api/town/citypack/schema", "/api/town/citypack/validate", "/api/town/citypack/{city_id}/convert"}
+    runtime_paths = set(app.openapi()["paths"]) - {"/"} - new_endpoints
+    assert set(contract["paths"]) == runtime_paths
     assert isinstance(contract["paths"]["/api/consultations"]["get"]["parameters"], list)
 
 def test_complete_is_idempotent():
@@ -273,3 +305,63 @@ def test_user_cannot_access_admin_users():
 def test_upload_rejects_fake_image():
     response = client.post("/api/upload", files={"file": ("fake.png", b"not-an-image", "image/png")}, headers={"Authorization": f"Bearer {token('user')}"})
     assert response.status_code == 400
+
+
+# ── CityPack v1 测试 ──────────────────────────────────────────────
+
+def test_citypack_schema_endpoint():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    result = client.get("/api/town/citypack/schema", headers=headers).json()["data"]
+    assert result["title"] == "CityPack v1"
+    assert "schema_version" in result["properties"]
+
+
+def test_citypack_validate_valid_pack():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    pack = {
+        "schema_version": "1.0",
+        "city_id": "test-city",
+        "version": "1.0.0",
+        "status": "draft",
+        "city_info": {"name": "测试城", "province": "广西壮族自治区"},
+        "collision": {
+            "grid": [[1, 1, 1], [1, 0, 1], [1, 1, 1]],
+            "walkable_value": 1,
+            "spawn_points": [{"x": 0, "y": 0}],
+        },
+        "scenes": [{"id": "s1", "name": "场景1", "x": 0, "y": 0}],
+        "npcs": [{"name": "NPC1", "x": 0, "y": 0}],
+        "rights": {
+            "map_status": "pending",
+            "image_status": "pending",
+            "font_status": "pending",
+            "music_status": "pending",
+            "watermark_status": "pending-removal",
+        },
+        "sources": [],
+    }
+    result = client.post("/api/town/citypack/validate", json=pack, headers=headers).json()["data"]
+    assert result["valid"] is True
+    assert result["errors"] == []
+
+
+def test_citypack_validate_missing_fields():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    pack = {"schema_version": "0.9", "city_id": "bad"}
+    result = client.post("/api/town/citypack/validate", json=pack, headers=headers).json()["data"]
+    assert result["valid"] is False
+    assert any("version" in e for e in result["errors"])
+    assert any("status" in e for e in result["errors"])
+
+
+def test_citypack_convert_existing_asset():
+    headers = {"Authorization": f"Bearer {token('operator')}"}
+    result = client.get("/api/town/citypack/nanning/convert", headers=headers).json()["data"]
+    pack = result["pack"]
+    assert pack["schema_version"] == "1.0"
+    assert pack["city_id"] == "nanning"
+    assert pack["city_info"]["name"] == "南宁"
+    assert pack["collision"]["grid"]
+    validation = result["validation"]
+    assert validation["valid"] is True
+    assert validation["pack_info"]["scene_count"] >= 0

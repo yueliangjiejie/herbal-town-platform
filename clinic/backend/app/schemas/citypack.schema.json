@@ -1,0 +1,170 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CityPack v1",
+  "description": "本草纲目药膳小镇城市资产包标准 v1",
+  "type": "object",
+  "required": ["schema_version", "city_id", "version", "status"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "city_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "城市编号，小写字母+数字+连字符"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "语义化版本号"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "pending", "published", "archived"]
+    },
+    "published_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "city_info": {
+      "type": "object",
+      "required": ["name", "province"],
+      "properties": {
+        "name": {"type": "string", "maxLength": 64},
+        "province": {"type": "string", "maxLength": 64},
+        "name_en": {"type": "string", "maxLength": 64},
+        "description": {"type": "string", "maxLength": 2000}
+      }
+    },
+    "map": {
+      "type": "object",
+      "properties": {
+        "image": {"type": "string", "maxLength": 255},
+        "width": {"type": "integer", "minimum": 1},
+        "height": {"type": "integer", "minimum": 1},
+        "tile_dim": {"type": "integer", "minimum": 1, "default": 32},
+        "tiles_w": {"type": "integer", "minimum": 1},
+        "tiles_h": {"type": "integer", "minimum": 1}
+      }
+    },
+    "collision": {
+      "type": "object",
+      "required": ["grid", "walkable_value"],
+      "properties": {
+        "grid": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {"type": "integer", "enum": [0, 1]}
+          },
+          "description": "0=障碍, 1=可行走"
+        },
+        "walkable_value": {"type": "integer", "const": 1},
+        "spawn_points": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["x", "y"],
+            "properties": {
+              "x": {"type": "integer", "minimum": 0},
+              "y": {"type": "integer", "minimum": 0}
+            }
+          }
+        }
+      }
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "x", "y"],
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string", "maxLength": 64},
+          "x": {"type": "integer"},
+          "y": {"type": "integer"},
+          "landmark": {"type": "string"},
+          "fact_id": {"type": "string", "description": "关联已审核城市事实 ID"},
+          "interaction_radius": {"type": "integer", "default": 80},
+          "is_virtual": {"type": "boolean", "default": false, "description": "虚构数字入口标记"}
+        }
+      }
+    },
+    "npcs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "x", "y"],
+        "properties": {
+          "name": {"type": "string", "maxLength": 64},
+          "x": {"type": "integer"},
+          "y": {"type": "integer"},
+          "knowledge_scope": {"type": "array", "items": {"type": "string"}},
+          "medical_boundary": {"type": "string", "default": "不诊断、不处方、不输出个体化剂量"}
+        }
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title"],
+        "properties": {
+          "id": {"type": "string"},
+          "title": {"type": "string"},
+          "source": {"type": "string"},
+          "review_version": {"type": "string"},
+          "completion_condition": {"type": "string"},
+          "learning_points": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "content": {
+      "type": "object",
+      "properties": {
+        "stories": {"type": "array"},
+        "knowledge_cards": {"type": "array"},
+        "food_culture": {"type": "array"}
+      }
+    },
+    "postcard": {
+      "type": "object",
+      "properties": {
+        "template": {"type": "string"},
+        "public_fields": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "theme": {
+      "type": "object",
+      "properties": {
+        "colors": {"type": "object"},
+        "music": {"type": "string"},
+        "ui_theme": {"type": "string"}
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["url", "title"],
+        "properties": {
+          "url": {"type": "string", "format": "uri"},
+          "title": {"type": "string"},
+          "type": {"type": "string", "enum": ["government", "tourism", "museum", "industry", "academic"]}
+        }
+      }
+    },
+    "rights": {
+      "type": "object",
+      "required": ["map_status", "image_status", "font_status", "music_status"],
+      "properties": {
+        "map_status": {"type": "string", "enum": ["original", "licensed", "pending", "rejected"]},
+        "image_status": {"type": "string", "enum": ["original", "licensed", "pending", "rejected"]},
+        "font_status": {"type": "string", "enum": ["licensed", "free", "pending"]},
+        "music_status": {"type": "string", "enum": ["licensed", "free", "pending"]},
+        "watermark_status": {"type": "string", "enum": ["clear", "removed", "present", "pending-removal"]}
+      }
+    }
+  }
+}

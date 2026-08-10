@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.exceptions import HTTPException
@@ -27,6 +28,38 @@ def root():
     """本地开发入口：访问后端根地址时直接进入 Vue 应用。"""
     return RedirectResponse(url="http://127.0.0.1:3000/", status_code=307)
 
+def _check_db() -> dict:
+    try:
+        from sqlalchemy import text
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        return {"name": "database", "status": "ok"}
+    except Exception as exc:
+        return {"name": "database", "status": "error", "detail": str(exc)[:200]}
+
+def _check_ollama() -> dict:
+    try:
+        import urllib.request
+        req = urllib.request.Request("http://127.0.0.1:11434/api/tags", method="GET")
+        with urllib.request.urlopen(req, timeout=3) as resp:
+            data = json.loads(resp.read())
+            models = [m.get("name", "") for m in data.get("models", [])]
+        return {"name": "ollama", "status": "ok", "models": models, "degraded": False}
+    except Exception:
+        return {"name": "ollama", "status": "unavailable", "models": [], "degraded": True}
+
 @app.get("/health", include_in_schema=False)
 def health():
-    return {"code": 200, "msg": "success", "data": {"name": settings.app_name, "status": "ok", "safety": "仅用于学习与辨证辅助"}}
+    checks = [_check_db(), _check_ollama()]
+    all_ok = all(c["status"] == "ok" or c.get("degraded") for c in checks)
+    return {
+        "code": 200,
+        "msg": "success",
+        "data": {
+            "name": settings.app_name,
+            "status": "ok" if all_ok else "degraded",
+            "environment": settings.environment,
+            "safety": "仅用于学习与辨证辅助，不替代执业医师诊断",
+            "checks": checks,
+        },
+    }
