@@ -27,3 +27,7 @@ ai-town/.vite/
 *.log
 .idea/
 .vscode/
+
+# Dev environment runtime
+.dev-pids/
+.dev-logs/

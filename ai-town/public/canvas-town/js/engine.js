@@ -26,7 +26,7 @@
   const API_BASE = location.origin.startsWith('http://127.0.0.1:') || location.origin.startsWith('http://localhost:')
     ? (window.TOWN_API_BASE || 'http://127.0.0.1:8000')  // 开发环境指向 FastAPI
     : '';  // 生产环境同源 /api
-  // 医馆入口：使用一次性票据跳转，不再使用裸 iframe
+  // 医馆入口：只使用一次性票据跳转，不保留嵌入页通道
   const CLINIC_ENTRY_URL = location.origin.startsWith('http://127.0.0.1:') || location.origin.startsWith('http://localhost:')
     ? (window.CLINIC_FRONTEND_URL || 'http://127.0.0.1:5173')
     : '/clinic/';  // 生产环境同域
@@ -313,14 +313,14 @@
     artOverlay.textContent=s.art||'🏥';
     $('#collect').textContent=visited.has(currentZone+':'+i)?(city&&city.ui?city.ui.collectedLabel:'已收集'):(city&&city.ui?city.ui.collectLabel:'收藏');
 
-    // 医馆入口：使用一次性票据跳转，不再使用裸 iframe
-    const iframeBtn=$('#iframeEnter');
-    if(s.clinic||s.iframe){
-      iframeBtn.hidden=false;
-      iframeBtn.textContent=s.iframeLabel||'进入医馆';
-      iframeBtn.onclick=async()=>{
+    // 医馆入口：只使用一次性票据跳转
+    const clinicBtn=$('#clinicEnter');
+    if(s.clinic){
+      clinicBtn.hidden=false;
+      clinicBtn.textContent=s.clinicLabel||'进入医馆';
+      clinicBtn.onclick=async()=>{
         // 调用平台票据签发接口
-        const token = localStorage.getItem('herbal-town-jwt') || '';
+        const token = localStorage.getItem('token') || '';
         if(!token){
           toast('请先登录后再进入医馆');
           return;
@@ -341,7 +341,7 @@
         }
       };
     }else{
-      iframeBtn.hidden=true;
+      clinicBtn.hidden=true;
     }
 
     $('#story').classList.add('open');
@@ -459,13 +459,6 @@
     document.querySelectorAll('.city-btn').forEach(b=>{
       b.onclick=()=>switchCity(b.dataset.city);
     });
-
-    // iframe modal close
-    $('#iframeClose').onclick=()=>{
-      $('#iframeModal').classList.remove('open');
-      $('#iframeContent').src='';
-      canvas.focus();
-    };
 
     // disclaimer dismiss
     const disclaimer=$('#disclaimer');

@@ -83,6 +83,21 @@ CREATE TABLE review_tasks (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE town_entry_tickets (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT, token_hash VARCHAR(128) NOT NULL UNIQUE,
+  user_id BIGINT NOT NULL, scene_id VARCHAR(64) DEFAULT 'clinic', source VARCHAR(64) DEFAULT 'herbal-town',
+  expires_at DATETIME NOT NULL, used_at DATETIME NULL, created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_town_ticket_user(user_id), INDEX idx_town_ticket_expires(expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE town_entry_ticket_events (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT, ticket_id BIGINT NULL, user_id BIGINT NULL,
+  token_hash VARCHAR(128) NOT NULL, event_type VARCHAR(32) NOT NULL, scene_id VARCHAR(64) DEFAULT 'clinic',
+  detail VARCHAR(255) DEFAULT '', created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_ticket_event_ticket(ticket_id), INDEX idx_ticket_event_user(user_id),
+  INDEX idx_ticket_event_hash(token_hash), INDEX idx_ticket_event_type(event_type), INDEX idx_ticket_event_created(created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE town_city_assets (
   id BIGINT PRIMARY KEY AUTO_INCREMENT, city_id VARCHAR(64) NOT NULL UNIQUE,
   hometown VARCHAR(64) NOT NULL, province VARCHAR(64) DEFAULT '', name_en VARCHAR(64) DEFAULT '',

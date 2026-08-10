@@ -20,14 +20,6 @@ button,input{font:inherit;color:inherit}
 .topbar button:hover{background:var(--mint)}
 [hidden]{display:none!important}
 
-.iframe-modal{position:fixed;z-index:80;inset:0;display:none;flex-direction:column;background:rgba(3,14,9,.92)}
-.iframe-modal.open{display:flex}
-.iframe-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--deep);color:var(--paper);border-bottom:3px solid var(--gold)}
-.iframe-header strong{font-size:14px;font-weight:900}
-.iframe-header button{border:2px solid var(--paper);background:var(--red);color:var(--paper);padding:6px 12px;font-size:11px;font-weight:900;cursor:pointer}
-.iframe-header button:hover{background:var(--gold);color:var(--ink)}
-#iframeContent{flex:1;width:100%;border:none;background:white}
-
 .disclaimer{position:fixed;z-index:90;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 16px;background:rgba(200,75,61,.95);color:white;font-size:10px;font-weight:700;line-height:1.5}
 .disclaimer button{border:2px solid white;background:transparent;color:white;padding:4px 10px;font-size:10px;font-weight:900;cursor:pointer;white-space:nowrap}
 .disclaimer button:hover{background:white;color:var(--red)}

@@ -1,10 +1,13 @@
 import os
+from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 import yaml
 os.environ["DATABASE_URL"] = "sqlite:///./test_nihaisha.db"
 from fastapi.testclient import TestClient
 from app.main import app
+from app.core.database import SessionLocal
+from app.models import TownEntryTicket, TownEntryTicketEvent
 from app.services.city_assets import load_city_asset_files
 
 client = TestClient(app)
@@ -65,6 +68,24 @@ def test_town_map_tasks_progress_and_one_time_clinic_ticket():
     assert consumed.status_code == 200
     assert consumed.json()["data"]["health_data_shared"] is False
     assert client.post("/api/town/clinic-entry/consume", json={"ticket": ticket}).status_code == 410
+
+def test_town_clinic_ticket_expiry_invalid_and_audit_events():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    entry = client.post("/api/town/clinic-entry?scene_id=clinic", headers=headers).json()["data"]
+    ticket = parse_qs(urlparse(entry["url"]).query)["ticket"][0]
+    with SessionLocal() as db:
+        row = db.query(TownEntryTicket).order_by(TownEntryTicket.id.desc()).first()
+        assert row is not None
+        row.expires_at = datetime.utcnow() - timedelta(seconds=1)
+        db.commit()
+    expired = client.post("/api/town/clinic-entry/consume", json={"ticket": ticket})
+    assert expired.status_code == 410
+    assert expired.json()["msg"] == "医馆入口票据已过期"
+    invalid = client.post("/api/town/clinic-entry/consume", json={"ticket": "invalid-ticket-value"})
+    assert invalid.status_code == 410
+    with SessionLocal() as db:
+        event_types = {row.event_type for row in db.query(TownEntryTicketEvent).all()}
+    assert {"issued", "consumed", "replayed", "expired", "invalid"}.issubset(event_types)
 
 def test_town_city_profile_is_user_scoped_and_health_data_free():
     headers = {"Authorization": f"Bearer {token('user')}"}
