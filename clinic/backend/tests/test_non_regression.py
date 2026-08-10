@@ -406,3 +406,96 @@ class TestHealthDataIsolation:
         h = _h()
         entry = client.post("/api/town/clinic-entry?scene_id=clinic", headers=h).json()["data"]
         assert entry["context"]["health_data_shared"] is False
+
+
+# ── 运行监控 ─────────────────────────────────────────────────────────
+
+class TestMonitor:
+    def test_monitor_health_admin(self):
+        """管理员可以查看运行监控"""
+        h = _h("admin")
+        r = client.get("/api/monitor/health", headers=h)
+        assert r.status_code == 200
+        data = r.json()["data"]
+        assert data["status"] in ("healthy", "degraded", "critical")
+        assert "services" in data
+        assert "database" in data["services"]
+        assert "tickets_24h" in data
+        assert "alerts" in data
+
+    def test_monitor_health_operator(self):
+        """运营员可以查看运行监控"""
+        h = _h("operator")
+        assert client.get("/api/monitor/health", headers=h).status_code == 200
+
+    def test_monitor_health_user_blocked(self):
+        """普通用户不能查看运行监控"""
+        assert client.get("/api/monitor/health", headers=_h()).status_code == 403
+
+    def test_monitor_alerts_structure(self):
+        """告警结构正确"""
+        h = _h("admin")
+        data = client.get("/api/monitor/health", headers=h).json()["data"]
+        for alert in data["alerts"]:
+            assert "level" in alert
+            assert "message" in alert
+
+
+# ── 数据生命周期 ─────────────────────────────────────────────────────
+
+class TestDataLifecycle:
+    def test_export_my_data(self):
+        """用户可以导出自己的数据"""
+        h = _h("user")
+        # Create some data first
+        client.post("/api/consultations", json={"chief_complaint": "导出测试"}, headers=h)
+        r = client.get("/api/users/me/export", headers=h)
+        assert r.status_code == 200
+        data = r.json()["data"]
+        assert "user" in data
+        assert "consultations" in data
+        assert "exported_at" in data
+        assert "隐私" in data["notice"]
+
+    def test_export_no_password_hash(self):
+        """导出数据不含密码哈希"""
+        h = _h("user")
+        data = client.get("/api/users/me/export", headers=h).json()["data"]
+        assert "password_hash" not in str(data)
+        assert "password" not in str(data["user"])
+
+    def test_delete_account_anonymizes(self):
+        """注销账号后数据被匿名化"""
+        import uuid as uuid_mod
+        from app.core.database import SessionLocal
+        from app.models import User, Consultation
+        from sqlalchemy import select as sel
+        # Register a temp user
+        unique = f"lifecycle_{uuid_mod.uuid4().hex[:8]}"
+        client.post("/api/auth/register", json={"username": unique, "password": "test123456", "real_name": "测试用户"})
+        h = {"Authorization": "Bearer " + client.post("/api/auth/login", json={"username": unique, "password": "test123456"}).json()["data"]["token"]}
+        # Create data
+        client.post("/api/consultations", json={"chief_complaint": "注销前问诊"}, headers=h)
+        # Delete account
+        r = client.post("/api/users/me/delete", headers=h)
+        assert r.status_code == 200
+        assert r.json()["data"]["status"] == "deleted"
+        # Verify data is anonymized by querying DB directly (user is now disabled, can't use API)
+        with SessionLocal() as db:
+            from sqlalchemy import select as sel2
+            users = db.scalars(sel2(User).where(User.username.like("deleted_%"))).all()
+            deleted_user = next((u for u in users if u.real_name == "已注销用户"), None)
+            assert deleted_user is not None
+            assert deleted_user.status == 0
+            # Check consultation data is anonymized
+            consultations = db.scalars(sel2(Consultation).where(Consultation.user_id == deleted_user.id)).all()
+            for c in consultations:
+                assert c.chief_complaint == "[已删除]"
+
+    def test_export_requires_auth(self):
+        """导出数据需要认证"""
+        assert client.get("/api/users/me/export").status_code == 401
+
+    def test_delete_requires_auth(self):
+        """注销账号需要认证"""
+        assert client.post("/api/users/me/delete").status_code == 401

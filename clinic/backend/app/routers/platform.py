@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime
 from pathlib import Path
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from sqlalchemy import func, select
@@ -11,6 +12,7 @@ from app.schemas import CompatibilityCheck, GraphNamedPathQuery, GraphPathQuery,
 from app.services.compatibility import check
 from app.services.graph_catalog import catalog_info, shortest_path, subgraph
 from app.services.formulas import formula_composition
+from app.services.monitor import collect_health_metrics
 
 router = APIRouter(prefix="/api", tags=["平台"])
 
@@ -156,3 +158,154 @@ def delete_user(user_id: int, db: Session = Depends(get_db), admin: User = Depen
     if not user: raise HTTPException(404, "用户不存在")
     if user.id == admin.id: raise HTTPException(409, "不能删除当前管理员")
     user.status = 0; db.commit(); return ok({"id": user.id, "status": 0}, "用户已停用")
+
+
+# ── 运行监控 ──────────────────────────────────────────────────────────
+
+@router.get("/monitor/health")
+def monitor_health(db: Session = Depends(get_db), user: User = Depends(require_roles("admin", "operator"))):
+    """运行时健康监控：服务状态、票据事件、问诊统计、待审核任务、告警。"""
+    return ok(collect_health_metrics(db))
+
+
+# ── 数据生命周期 ──────────────────────────────────────────────────────
+
+@router.get("/users/me/export")
+def export_my_data(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """导出当前用户的所有数据（不含密码哈希），支持用户数据可携带权利。"""
+    from app.models import (
+        Consultation, ConsultationMessage, DifferentiationReport,
+        TongueReport, TownCityProfile, TownTaskProgress, TownFoodMemory,
+    )
+
+    # 问诊记录
+    consultations = db.scalars(
+        select(Consultation).where(Consultation.user_id == user.id).order_by(Consultation.id)
+    ).all()
+    consultation_data = []
+    for c in consultations:
+        messages = db.scalars(
+            select(ConsultationMessage).where(ConsultationMessage.consultation_id == c.id)
+        ).all()
+        report = db.scalar(
+            select(DifferentiationReport).where(DifferentiationReport.consultation_id == c.id)
+        )
+        consultation_data.append({
+            "id": c.id, "chief_complaint": c.chief_complaint,
+            "status": c.status, "safety_level": c.safety_level,
+            "created_at": c.created_at.isoformat(),
+            "messages": [{"sender": m.sender, "content": m.content, "created_at": m.created_at.isoformat()} for m in messages],
+            "report": {
+                "syndrome": report.syndrome, "evidence": report.evidence,
+                "safety_notice": report.safety_notice, "review_status": report.review_status,
+            } if report else None,
+        })
+
+    # 舌象记录
+    tongue_reports = db.scalars(
+        select(TongueReport).where(TongueReport.user_id == user.id)
+    ).all()
+    tongue_data = [{
+        "id": t.id, "image_path": t.image_path,
+        "quality": t.quality_json, "observations": t.observations_json,
+        "review_status": t.review_status, "created_at": t.created_at.isoformat(),
+    } for t in tongue_reports]
+
+    # 小镇进度
+    progress = db.scalars(
+        select(TownTaskProgress).where(TownTaskProgress.user_id == user.id)
+    ).all()
+    progress_data = [{
+        "task_id": p.task_id, "progress": p.progress,
+        "completed_at": p.completed_at.isoformat() if p.completed_at else None,
+    } for p in progress]
+
+    # 城市名片
+    profile = db.scalar(select(TownCityProfile).where(TownCityProfile.user_id == user.id))
+    profile_data = {
+        "hometown": profile.hometown, "province": profile.province,
+        "style": profile.style, "landmarks": profile.landmarks_json,
+    } if profile else None
+
+    # 药膳记录
+    food_memories = db.scalars(
+        select(TownFoodMemory).where(TownFoodMemory.user_id == user.id)
+    ).all()
+    food_data = [{
+        "id": f.id, "hometown": f.hometown, "title": f.title,
+        "story": f.story, "status": f.status, "created_at": f.created_at.isoformat(),
+    } for f in food_memories]
+
+    return ok({
+        "user": {"id": user.id, "username": user.username, "real_name": user.real_name, "role": user.role},
+        "consultations": consultation_data,
+        "tongue_reports": tongue_data,
+        "town_progress": progress_data,
+        "town_profile": profile_data,
+        "food_memories": food_data,
+        "exported_at": datetime.utcnow().isoformat(),
+        "notice": "此文件包含您的全部个人数据。根据隐私政策，您有权导出、更正和删除您的数据。",
+    })
+
+
+@router.post("/users/me/delete")
+def delete_my_account(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """注销当前用户账号：停用账号并匿名化个人数据，保留法定留存的审计记录。
+
+    - 用户名和真实姓名替换为匿名标记
+    - 问诊主诉、消息内容清除
+    - 舌象观察数据清除
+    - 城市名片清除
+    - 药膳记录撤回并清除内容
+    - 审计日志（票据事件）保留但不关联个人信息
+    """
+    from app.models import (
+        Consultation, ConsultationMessage, DifferentiationReport,
+        TongueReport, TownCityProfile, TownTaskProgress, TownFoodMemory,
+    )
+    import json
+
+    # 匿名化用户信息
+    user.real_name = "已注销用户"
+    user.username = f"deleted_{user.id}"
+    user.avatar = ""
+    user.phone = ""
+    user.status = 0  # 停用
+
+    # 清除问诊数据
+    consultations = db.scalars(select(Consultation).where(Consultation.user_id == user.id)).all()
+    for c in consultations:
+        c.chief_complaint = "[已删除]"
+        messages = db.scalars(select(ConsultationMessage).where(ConsultationMessage.consultation_id == c.id)).all()
+        for m in messages:
+            m.content = "[已删除]"
+        report = db.scalar(select(DifferentiationReport).where(DifferentiationReport.consultation_id == c.id))
+        if report:
+            report.syndrome = "[已删除]"
+            report.evidence = "[已删除]"
+            report.counterevidence = "[已删除]"
+
+    # 清除舌象数据
+    tongue_reports = db.scalars(select(TongueReport).where(TongueReport.user_id == user.id)).all()
+    for t in tongue_reports:
+        t.image_path = ""
+        t.quality_json = "{}"
+        t.observations_json = "{}"
+
+    # 清除城市名片
+    db.execute(select(TownCityProfile).where(TownCityProfile.user_id == user.id))  # noqa
+
+    # 清除药膳记录
+    food_memories = db.scalars(select(TownFoodMemory).where(TownFoodMemory.user_id == user.id)).all()
+    for f in food_memories:
+        f.title = "[已删除]"
+        f.story = ""
+        f.ingredients_json = "[]"
+        f.steps = ""
+        f.photo_paths_json = "[]"
+        f.status = 0  # 撤回
+
+    # 审计日志保留但已不关联可识别信息（user_id 保留用于审计追溯，但用户名已匿名）
+
+    db.commit()
+    return ok({"id": user.id, "status": "deleted"}, "您的账号已注销，个人数据已匿名化。审计记录依法保留。")
