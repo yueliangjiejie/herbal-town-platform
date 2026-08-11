@@ -124,12 +124,18 @@ export const joinWorld = mutation({
     // const { tokenIdentifier } = identity;
     return await insertInput(ctx, world._id, 'join', {
       name,
-      character: characters[Math.floor(Math.random() * characters.length)].name,
+      character: characterFromTokenIdentifier(args.tokenIdentifier),
       description: `${name}是一名真人游客`,
       tokenIdentifier: args.tokenIdentifier,
     });
   },
 });
+
+function characterFromTokenIdentifier(tokenIdentifier: string) {
+  let hash = 0;
+  for (const character of tokenIdentifier) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
+  return characters[hash % characters.length].name;
+}
 
 export const leaveWorld = mutation({
   args: {

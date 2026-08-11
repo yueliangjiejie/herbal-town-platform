@@ -10,7 +10,7 @@
   "assets": {
     "map": "cities/guilin.png",
     "ticketBase": "cities/guilin.png",
-    "sprite": "assets/sprites/james.png"
+    "sprite": "../assets/chinese-town-characters.png"
   },
   "theme": {
     "ink": "#1a2e1a",

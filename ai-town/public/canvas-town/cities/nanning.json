@@ -10,7 +10,7 @@
   "assets": {
     "map": "cities/nanning.png",
     "ticketBase": "cities/nanning.png",
-    "sprite": "assets/sprites/james.png"
+    "sprite": "../assets/chinese-town-characters.png"
   },
   "theme": {
     "ink": "#1a2e1a",

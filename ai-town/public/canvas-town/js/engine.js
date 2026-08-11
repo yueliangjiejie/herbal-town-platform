@@ -19,7 +19,7 @@
   const mapViewport=document.querySelector('#mapViewport');
   const mapCanvas=document.querySelector('#mapCanvas');
 
-  const player={x:608,y:416,dir:'down',frame:1,anim:0,steps:0,moving:false,target:null,path:[]};
+  const player={x:608,y:416,dir:'down',frame:1,anim:0,steps:0,moving:false,target:null,path:[],character:'f5'};
   const camera={x:0,y:0,zoom:1.65};
   let currentZone=null,nearScene=null,activeScene=null,playerName='旅行者',guideIndex=0,mapScale=1,mapX=0,mapY=0,mapDrag=null,last=performance.now(),currentCityId='nanning';
 
@@ -48,6 +48,25 @@
   const NPC_ROLES={'李时珍':'本草书院主人','老药工':'中药房掌柜','食养师':'药膳美食顾问','经方先生':'经方辨证专家','药膳掌柜':'药膳馆掌柜','安全巡检官':'配伍安全巡检'};
 
   function session(){try{return {token:localStorage.getItem('token')||'',user:JSON.parse(localStorage.getItem('user')||'null')}}catch{return {token:'',user:null}}}
+  function characterFromToken(token){let hash=0;for(const char of token)hash=(hash*31+char.charCodeAt(0))>>>0;return `f${hash%8+1}`}
+  function humanSession(){
+    const key='herbal-town-human-session';
+    try{
+      const saved=JSON.parse(localStorage.getItem(key)||'null');
+      if(saved&&saved.tokenIdentifier&&saved.name){
+        saved.character=saved.character||characterFromToken(saved.tokenIdentifier);
+        localStorage.setItem(key,JSON.stringify(saved));
+        return saved;
+      }
+      const id=crypto.randomUUID();
+      const created={tokenIdentifier:`browser:${id}`,name:playerName,character:characterFromToken(`browser:${id}`)};
+      localStorage.setItem(key,JSON.stringify(created));
+      return created;
+    }catch{return {name:playerName,character:'f5'}}
+  }
+  function syncHumanSessionName(name){
+    try{const current=humanSession();localStorage.setItem('herbal-town-human-session',JSON.stringify({...current,name}))}catch{}
+  }
   function clinicAuthUrl(page='login'){
     const base=servedUnderTown?'/clinic':CLINIC_ENTRY_URL.replace(/\/$/,'');
     return `${base}/${page}?redirect=${encodeURIComponent('/town/canvas-town/')}&source=herbal-town`;
@@ -90,7 +109,8 @@
     player.x=c.player&&c.player.startX||608;player.y=c.player&&c.player.startY||416;
     camera.zoom=c.camera&&c.camera.zoom||1.65;
     worldImage.src=c.assets.map;ticketImage.src=c.assets.ticketBase||c.assets.map;
-    sprite.src=c.assets.sprite||'assets/sprites/james.png';
+    sprite.src=c.assets.sprite||'../assets/chinese-town-characters.png';
+    player.character=humanSession().character;
 
     const root=document.documentElement,t=c.theme,set=(k,v)=>root.style.setProperty(k,v);
     set('--ink',t.ink);set('--paper',t.paper);set('--deep',t.deep);
@@ -155,16 +175,21 @@
     ctx.fillStyle=ink;ctx.fillText(s.name,s.x,s.y+32/camera.zoom);
   }
 
+  function atlasFrame(character,dir,frame){
+    const index=Math.max(0,Math.min(7,(Number(character?.slice(1))||1)-1));
+    const directionRow={down:0,left:1,right:2,up:3}[dir]??0;
+    return {sx:index%4*96+frame%3*32,sy:Math.floor(index/4)*128+directionRow*32};
+  }
+
   function drawPlayer(){
-    const row=player.moving?(player.dir==='down'?1:player.dir==='up'?2:3):0;
-    const frame=player.moving?player.frame:0;
-    const spriteW=24/camera.zoom,spriteH=48/camera.zoom,bob=player.moving&&frame%2===0?-1/camera.zoom:0;
+    const frame=player.moving?player.frame%3:0;
+    const source=atlasFrame(player.character,player.dir,frame);
+    const spriteW=46/camera.zoom,spriteH=46/camera.zoom,bob=player.moving&&frame%2===0?-1/camera.zoom:0;
     ctx.save();ctx.translate(Math.round(player.x),Math.round(player.y+bob));
-    if(player.dir==='left')ctx.scale(-1,1);
     ctx.fillStyle='rgba(3,12,8,.3)';ctx.beginPath();ctx.ellipse(0,8/camera.zoom,8/camera.zoom,3/camera.zoom,0,0,Math.PI*2);ctx.fill();
     ctx.imageSmoothingEnabled=false;
     if(sprite.complete&&sprite.naturalWidth){
-      ctx.drawImage(sprite,frame*8,row*16,8,16,-spriteW/2,-spriteH+9/camera.zoom,spriteW,spriteH);
+      ctx.drawImage(sprite,source.sx,source.sy,32,32,-spriteW/2,-spriteH+9/camera.zoom,spriteW,spriteH);
     }else{
       // fallback: draw a simple colored rect
       ctx.fillStyle=themeColor('jade','#2d8048');
@@ -178,9 +203,11 @@
       const x=npc.pixelX??npc.x*tileDim+tileDim/2,y=npc.pixelY??npc.y*tileDim+tileDim/2;
       const active=nearNpc===npc;
       ctx.save();ctx.translate(x,y);
-      ctx.fillStyle=active?'#fff2a8':'#f5f0e0';ctx.strokeStyle=themeColor('ink','#1a2e1a');ctx.lineWidth=3/camera.zoom;
-      ctx.beginPath();ctx.arc(0,-12/camera.zoom,15/camera.zoom,0,Math.PI*2);ctx.fill();ctx.stroke();
-      ctx.font=`${18/camera.zoom}px sans-serif`;ctx.textAlign='center';ctx.fillText(NPC_ICONS[npc.name]||'🧑',0,-6/camera.zoom);
+      const size=44/camera.zoom,source=atlasFrame(npc.character||'f1','down',Math.floor(performance.now()/450)%3);
+      ctx.fillStyle='rgba(3,12,8,.3)';ctx.beginPath();ctx.ellipse(0,8/camera.zoom,8/camera.zoom,3/camera.zoom,0,0,Math.PI*2);ctx.fill();
+      if(active){ctx.strokeStyle='#fff2a8';ctx.lineWidth=4/camera.zoom;ctx.beginPath();ctx.arc(0,-10/camera.zoom,24/camera.zoom,0,Math.PI*2);ctx.stroke()}
+      if(sprite.complete&&sprite.naturalWidth)ctx.drawImage(sprite,source.sx,source.sy,32,32,-size/2,-size+9/camera.zoom,size,size);
+      ctx.textAlign='center';
       ctx.font=`900 ${10/camera.zoom}px sans-serif`;
       const label=`${npc.name} · 可交谈`,tw=ctx.measureText(label).width+12/camera.zoom;
       ctx.fillStyle='#f5f0e0';ctx.fillRect(-tw/2,8/camera.zoom,tw,19/camera.zoom);
@@ -498,7 +525,7 @@
 
     document.querySelectorAll('.dpad button').forEach(b=>{const k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();keys.add(k);player.target=null;player.path=[]};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>keys.delete(k)});
 
-    $('#nameForm').onsubmit=e=>{e.preventDefault();playerName=$('#playerName').value.trim()||'旅行者';$('#nameStep').hidden=true;$('#guideStep').hidden=false;$('#playerGreeting').textContent=playerName+city.ui.greetingSuffix;$('#mapWelcome').textContent=fmt(city.ui.mapWaitTitle,playerName);saveProgress();renderGuide()};
+    $('#nameForm').onsubmit=e=>{e.preventDefault();playerName=$('#playerName').value.trim()||'旅行者';syncHumanSessionName(playerName);$('#nameStep').hidden=true;$('#guideStep').hidden=false;$('#playerGreeting').textContent=playerName+city.ui.greetingSuffix;$('#mapWelcome').textContent=fmt(city.ui.mapWaitTitle,playerName);saveProgress();renderGuide()};
 
     const portraitPhone=matchMedia('(max-width:850px) and (orientation:portrait)');
     function beginMapExperience(){$('#rotateHint').classList.remove('open');if(portraitPhone.matches)setMapZoom(1.5);else resetMapView();setTimeout(()=>{fit();canvas.focus()},80)}

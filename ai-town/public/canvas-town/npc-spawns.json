@@ -17,7 +17,7 @@
   },
   {
     "name": "经方先生",
-    "character": "f3",
+    "character": "f7",
     "x": 30,
     "y": 6,
     "pixelX": 960,
@@ -33,7 +33,7 @@
   },
   {
     "name": "药膳掌柜",
-    "character": "f7",
+    "character": "f3",
     "x": 19,
     "y": 21,
     "pixelX": 608,
@@ -41,7 +41,7 @@
   },
   {
     "name": "安全巡检官",
-    "character": "f8",
+    "character": "f2",
     "x": 33,
     "y": 18,
     "pixelX": 1056,

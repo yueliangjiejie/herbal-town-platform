@@ -6,13 +6,14 @@ import { api } from '../../../convex/_generated/api';
 // import { SignInButton } from '@clerk/clerk-react';
 import { ConvexError } from 'convex/values';
 import { Id } from '../../../convex/_generated/dataModel';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { waitForInput } from '../../hooks/sendInput';
 import { useServerGame } from '../../hooks/serverGame';
 import {
   getHumanSession,
   getPreferredHumanName,
   HumanSession,
+  updateHumanSessionCharacter,
   updateHumanSessionName,
 } from '../../lib/humanSession';
 
@@ -29,16 +30,28 @@ export default function InteractButton() {
   );
   const userPlayerId =
     game && [...game.world.players.values()].find((p) => p.human === humanTokenIdentifier)?.id;
+  const assignedCharacter =
+    userPlayerId && game ? game.playerDescriptions.get(userPlayerId)?.character : undefined;
   const join = useMutation(api.world.joinWorld);
   const leave = useMutation(api.world.leaveWorld);
   const isPlaying = !!userPlayerId;
+
+  useEffect(() => {
+    if (assignedCharacter && assignedCharacter !== session.character) {
+      setSession(updateHumanSessionCharacter(assignedCharacter));
+    }
+  }, [assignedCharacter, session.character]);
 
   const convex = useConvex();
   const joinInput = useCallback(
     async (worldId: Id<'worlds'>, activeSession: HumanSession) => {
       let inputId;
       try {
-        inputId = await join({ worldId, ...activeSession });
+        inputId = await join({
+          worldId,
+          tokenIdentifier: activeSession.tokenIdentifier,
+          name: activeSession.name,
+        });
       } catch (e: any) {
         if (e instanceof ConvexError) {
           toast.error(e.data);

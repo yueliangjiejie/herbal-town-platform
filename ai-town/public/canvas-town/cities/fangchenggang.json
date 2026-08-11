@@ -10,7 +10,7 @@
   "assets": {
     "map": "cities/fangchenggang.png",
     "ticketBase": "cities/fangchenggang.png",
-    "sprite": "assets/sprites/james.png"
+    "sprite": "../assets/chinese-town-characters.png"
   },
   "theme": {
     "ink": "#1a2a38",

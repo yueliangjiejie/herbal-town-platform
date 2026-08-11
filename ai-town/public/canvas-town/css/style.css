@@ -1,4 +1,4 @@
-:root{--ink:#1a2e1a;--paper:#f5f0e0;--deep:#0d3318;--jade:#2d8048;--mint:#7dc890;--gold:#e8b84f;--red:#c84b3d;--water:#3db8c4;--shadow:rgba(2,12,8,.38);--city-map-url:url('../cities/nanning.png');--sprite-url:url('assets/sprites/james.png');font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink)}
+:root{--ink:#1a2e1a;--paper:#f5f0e0;--deep:#0d3318;--jade:#2d8048;--mint:#7dc890;--gold:#e8b84f;--red:#c84b3d;--water:#3db8c4;--shadow:rgba(2,12,8,.38);--city-map-url:url('../cities/nanning.png');--sprite-url:url('../../assets/chinese-town-characters.png');font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink)}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;overflow:hidden;background:#0c2018}
 button,input{font:inherit;color:inherit}
@@ -131,7 +131,7 @@ button,input{font:inherit;color:inherit}
 .intro-card{width:min(760px,100%);min-height:390px;display:grid;grid-template-columns:230px minmax(0,1fr);border:5px solid var(--ink);background:var(--paper);box-shadow:14px 14px 0 rgba(0,0,0,.45);overflow:hidden}
 .npc-panel{position:relative;display:grid;place-items:center;align-content:center;gap:18px;padding:22px;background:linear-gradient(#2d8048,#0d3318);border-right:5px solid var(--ink);color:white;text-align:center}
 .npc-panel:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(0,0,0,.04) 5px 6px);pointer-events:none}
-.npc-sprite{width:64px;height:128px;background:var(--sprite-url) 0 0/512px 1024px no-repeat;image-rendering:pixelated;transform:scale(1.15);transform-origin:center bottom}
+.npc-sprite{width:96px;height:96px;background:var(--sprite-url) 0 0/1152px 768px no-repeat;image-rendering:pixelated;transform:scale(1.15);transform-origin:center bottom}
 .npc-panel b{position:relative;font-size:22px;color:var(--gold)}
 .npc-panel span{position:relative;font-size:11px;opacity:.8}
 .intro-copy{padding:34px;display:flex;flex-direction:column;justify-content:center}
@@ -206,7 +206,7 @@ button,input{font:inherit;color:inherit}
   .story{padding:10px}.story-card{grid-template-columns:1fr;max-height:96vh;overflow:auto}.story-art{min-height:180px}.story-copy{padding:16px}
   .intro-card{grid-template-columns:1fr;min-height:0}
   .npc-panel{grid-template-columns:auto 1fr;border-right:0;border-bottom:4px solid var(--ink);padding:14px}
-  .npc-sprite{width:48px;height:96px;background-size:384px 768px}
+  .npc-sprite{width:72px;height:72px;background-size:864px 576px}
   .npc-panel b,.npc-panel span{text-align:left}
   .intro-copy{padding:24px}.intro-copy h1{font-size:24px}.name-form{display:grid}
   .pin{width:42px;height:42px;border-width:3px}.pin span{font-size:17px}.pin b{left:34px;top:34px;border-width:2px;padding:3px 5px;font-size:8px}
@@ -232,7 +232,7 @@ button,input{font:inherit;color:inherit}
   .prompt{bottom:10px;padding:6px 9px;font-size:9px}
   .story-card{grid-template-columns:1fr 1fr}.story-art{min-height:300px}.story-copy h2{font-size:22px}.facts{gap:5px}.story-actions button{padding:7px}
   .onboarding{padding:7px}.intro-card{grid-template-columns:150px minmax(0,1fr);min-height:300px;max-height:96vh}
-  .npc-panel{display:grid;grid-template-columns:1fr;border-right:4px solid var(--ink);border-bottom:0;padding:8px}.npc-sprite{width:40px;height:80px;background-size:320px 640px}
+  .npc-panel{display:grid;grid-template-columns:1fr;border-right:4px solid var(--ink);border-bottom:0;padding:8px}.npc-sprite{width:60px;height:60px;background-size:720px 480px}
   .intro-copy{padding:17px}.intro-copy h1{font-size:21px;margin:5px 0}.intro-copy p{font-size:10px;margin-bottom:10px}.guide-progress{margin-bottom:10px}.name-form{display:flex}.primary{padding:8px 11px}
   .rotate-hint{display:none!important}
   .trip-result{grid-template-columns:minmax(260px,440px) minmax(230px,1fr);max-height:96vh}.card-wrap{padding:8px}.card-wrap canvas{height:auto;max-height:86vh}.result-copy{padding:15px}.result-copy h2{font-size:20px}.result-copy p{font-size:10px}.result-stats{margin-bottom:10px}
