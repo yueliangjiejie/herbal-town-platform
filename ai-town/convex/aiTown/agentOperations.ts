@@ -8,6 +8,7 @@ import {
   leaveConversationMessage,
   startConversationMessage,
 } from '../agent/conversation';
+import { enforceNpcSafety } from '../agent/safety';
 import { assertNever } from '../util/assertNever';
 import { serializedAgent } from './agent';
 import { ACTIVITIES, ACTIVITY_COOLDOWN, CONVERSATION_COOLDOWN } from '../constants';
@@ -88,7 +89,7 @@ export const agentGenerateMessage = internalAction({
       conversationId: args.conversationId,
       agentId: args.agentId,
       playerId: args.playerId,
-      text,
+      text: enforceNpcSafety(text),
       messageUuid: args.messageUuid,
       leaveConversation: args.type === 'leave',
       operationId: args.operationId,

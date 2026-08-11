@@ -44,6 +44,13 @@ export async function startConversationMessage(
   const prompt = [
     `You are ${player.name}, and you just started a conversation with ${otherPlayer.name}.`,
   ];
+  if (otherPlayer.human) {
+    prompt.push(
+      '请使用自然、简洁的中文交流。一次只回答一个问题，并用一个友好的短问题引导访客继续探索。',
+      '不得诊断、开方、给出具体克数或个体化用量；涉及个人健康时引导访客进入经方医馆。',
+      '访客未主动点击结束交谈前，不要主动结束对话。',
+    );
+  }
   prompt.push(...agentPrompts(otherPlayer, agent, otherAgent ?? null));
   prompt.push(...previousConversationPrompt(otherPlayer, lastConversation));
   prompt.push(...relatedMemoriesPrompt(memories));
@@ -102,6 +109,13 @@ export async function continueConversationMessage(
     `You are ${player.name}, and you're currently in a conversation with ${otherPlayer.name}.`,
     `The conversation started at ${started.toLocaleString()}. It's now ${now.toLocaleString()}.`,
   ];
+  if (otherPlayer.human) {
+    prompt.push(
+      '请使用自然、简洁的中文直接回应访客当前问题，并在结尾给出一个可选的下一步问题。',
+      '不得诊断、开方、给出具体克数或个体化用量；涉及个人健康时引导访客进入经方医馆。',
+      '访客未主动点击结束交谈前，不要主动结束对话，也不要输出告别语。',
+    );
+  }
   prompt.push(...agentPrompts(otherPlayer, agent, otherAgent ?? null));
   prompt.push(...relatedMemoriesPrompt(memories));
   prompt.push(

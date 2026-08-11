@@ -6,6 +6,7 @@ import {
   PATHFINDING_TIMEOUT,
   PATHFINDING_BACKOFF,
   HUMAN_IDLE_TOO_LONG,
+  HUMAN_CONVERSATION_IDLE_TOO_LONG,
   MAX_HUMAN_PLAYERS,
   MAX_PATHFINDS_PER_STEP,
 } from '../constants';
@@ -82,7 +83,10 @@ export class Player {
   }
 
   tick(game: Game, now: number) {
-    if (this.human && this.lastInput < now - HUMAN_IDLE_TOO_LONG) {
+    const idleTimeout = game.world.playerConversation(this)
+      ? HUMAN_CONVERSATION_IDLE_TOO_LONG
+      : HUMAN_IDLE_TOO_LONG;
+    if (this.human && this.lastInput < now - idleTimeout) {
       this.leave(game, now);
     }
   }

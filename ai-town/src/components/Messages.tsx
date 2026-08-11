@@ -119,18 +119,15 @@ export function Messages({
         ),
         time: started,
       });
-      const ended = conversation.doc.ended;
-      membershipNodes.push({
-        node: (
-          <div key={`left-${playerId}`} className="leading-tight mb-6">
-            <p className="text-brown-700 text-center">{playerName} 结束了交谈。</p>
-          </div>
-        ),
-        // Always sort all "left" messages after the last message.
-        // TODO: We can remove this once we want to support more than two participants per conversation.
-        time: Math.max(lastMessageTs + 1, ended),
-      });
     }
+    membershipNodes.push({
+      node: (
+        <div key="conversation-ended" className="leading-tight mb-6">
+          <p className="text-brown-700 text-center">交谈已结束，需要时可以重新发起。</p>
+        </div>
+      ),
+      time: Math.max(lastMessageTs + 1, conversation.doc.ended),
+    });
   }
   const nodes = [...messageNodes, ...membershipNodes];
   nodes.sort((a, b) => a.time - b.time);

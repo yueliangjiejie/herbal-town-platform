@@ -189,8 +189,7 @@ export class Agent {
           }
         }
         // See if the conversation has been going on too long and decide to leave.
-        const tooLongDeadline = started + MAX_CONVERSATION_DURATION;
-        if (tooLongDeadline < now || conversation.numMessages > MAX_CONVERSATION_MESSAGES) {
+        if (shouldAgentLeaveConversation(started, now, conversation.numMessages, !!otherPlayer.human)) {
           console.log(`${player.id} leaving conversation with ${otherPlayer.id}.`);
           const messageUuid = crypto.randomUUID();
           conversation.setIsTyping(now, player, messageUuid);
@@ -266,6 +265,16 @@ export class Agent {
       inProgressOperation: this.inProgressOperation,
     };
   }
+}
+
+export function shouldAgentLeaveConversation(
+  started: number,
+  now: number,
+  numMessages: number,
+  talkingToHuman: boolean,
+) {
+  if (talkingToHuman) return false;
+  return started + MAX_CONVERSATION_DURATION < now || numMessages > MAX_CONVERSATION_MESSAGES;
 }
 
 export const serializedAgent = {

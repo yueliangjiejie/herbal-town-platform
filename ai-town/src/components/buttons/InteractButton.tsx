@@ -9,10 +9,15 @@ import { Id } from '../../../convex/_generated/dataModel';
 import { useCallback, useState } from 'react';
 import { waitForInput } from '../../hooks/sendInput';
 import { useServerGame } from '../../hooks/serverGame';
-import { getHumanSession } from '../../lib/humanSession';
+import {
+  getHumanSession,
+  getPreferredHumanName,
+  HumanSession,
+  updateHumanSessionName,
+} from '../../lib/humanSession';
 
 export default function InteractButton() {
-  const [session] = useState(getHumanSession);
+  const [session, setSession] = useState(getHumanSession);
   const [pending, setPending] = useState(false);
   // const { isAuthenticated } = useConvexAuth();
   const worldStatus = useQuery(api.world.defaultWorldStatus);
@@ -30,10 +35,10 @@ export default function InteractButton() {
 
   const convex = useConvex();
   const joinInput = useCallback(
-    async (worldId: Id<'worlds'>) => {
+    async (worldId: Id<'worlds'>, activeSession: HumanSession) => {
       let inputId;
       try {
-        inputId = await join({ worldId, ...session });
+        inputId = await join({ worldId, ...activeSession });
       } catch (e: any) {
         if (e instanceof ConvexError) {
           toast.error(e.data);
@@ -43,7 +48,7 @@ export default function InteractButton() {
       }
       await waitForInput(convex, inputId);
     },
-    [convex, join, session],
+    [convex, join],
   );
 
   const joinOrLeaveGame = async () => {
@@ -57,8 +62,20 @@ export default function InteractButton() {
         await leave({ worldId, tokenIdentifier: session.tokenIdentifier });
         toast.success('已离开小镇互动');
       } else {
-        await joinInput(worldId);
-        toast.success(`已以“${session.name}”加入小镇`);
+        const chosenName = window.prompt(
+          '请输入你在实时小镇中显示的名字（1至32个字符）',
+          getPreferredHumanName() ?? session.name,
+        );
+        if (chosenName === null) return;
+        const name = chosenName.trim();
+        if (!name || name.length > 32) {
+          toast.error('显示名称需为1至32个字符');
+          return;
+        }
+        const activeSession = updateHumanSessionName(name);
+        setSession(activeSession);
+        await joinInput(worldId, activeSession);
+        toast.success(`已以“${activeSession.name}”加入小镇`);
         const realtimeTown = document.getElementById('realtime-town');
         realtimeTown?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         realtimeTown?.focus({ preventScroll: true });
