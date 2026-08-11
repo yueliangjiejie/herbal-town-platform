@@ -16,8 +16,9 @@ button,input{font:inherit;color:inherit}
 .city-btn.active{background:var(--jade);color:var(--paper)}
 .city-btn[data-publish-status="pending"]{opacity:.62;cursor:not-allowed}
 .top-actions{display:flex;gap:7px;flex-shrink:0}
-.topbar button{border:3px solid var(--ink);background:var(--paper);padding:7px 10px;font-size:11px;font-weight:900;cursor:pointer}
-.topbar button:hover{background:var(--mint)}
+.topbar button,.top-home{border:3px solid var(--ink);background:var(--paper);padding:7px 10px;font-size:11px;font-weight:900;cursor:pointer}
+.top-home{color:var(--ink);text-decoration:none;white-space:nowrap}
+.topbar button:hover,.top-home:hover{background:var(--mint)}
 [hidden]{display:none!important}
 
 .disclaimer{position:fixed;z-index:90;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 16px;background:rgba(200,75,61,.95);color:white;font-size:10px;font-weight:700;line-height:1.5}
@@ -210,7 +211,7 @@ button,input{font:inherit;color:inherit}
   .npc-panel b,.npc-panel span{text-align:left}
   .intro-copy{padding:24px}.intro-copy h1{font-size:24px}.name-form{display:grid}
   .pin{width:42px;height:42px;border-width:3px}.pin span{font-size:17px}.pin b{left:34px;top:34px;border-width:2px;padding:3px 5px;font-size:8px}
-  .topbar{padding:0 7px}.topbar button{padding:6px;font-size:9px}
+  .topbar{padding:0 7px}.topbar button,.top-home{padding:6px;font-size:9px}
   .brand small{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .city-selector{gap:3px}.city-btn{padding:4px 6px;font-size:8px}
   .trip-result{grid-template-columns:1fr}.card-wrap canvas{height:auto;max-height:55vh}.result-copy{padding:20px}.result-copy h2{font-size:22px}
