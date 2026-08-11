@@ -112,7 +112,7 @@ export default function Home() {
         <footer className="justify-end bottom-0 left-0 w-full flex items-center mt-4 gap-3 p-6 flex-wrap pointer-events-none">
           <div className="flex gap-4 flex-grow pointer-events-none">
             <MusicButton />
-            <Button href="https://github.com/a16z-infra/ai-town" imgUrl={starImg}>
+            <Button href="https://github.com/yueliangjiejie/herbal-town-platform" imgUrl={starImg}>
               Star
             </Button>
             <Button imgUrl={helpImg} onClick={() => { void handleClinicEntry('clinic'); }}>
