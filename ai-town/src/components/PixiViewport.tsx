@@ -5,6 +5,7 @@ import { PixiComponent, useApp } from '@pixi/react';
 import { Viewport } from 'pixi-viewport';
 import { Application } from 'pixi.js';
 import { MutableRefObject, ReactNode } from 'react';
+import { minimumViewportScale } from '../lib/viewportScale';
 
 export type ViewportProps = {
   app: Application;
@@ -16,6 +17,24 @@ export type ViewportProps = {
   worldHeight: number;
   children?: ReactNode;
 };
+
+function updateBounds(viewport: Viewport, props: ViewportProps) {
+  const minScale = minimumViewportScale(
+    props.screenWidth,
+    props.screenHeight,
+    props.worldWidth,
+    props.worldHeight,
+  );
+  if (!minScale) return;
+
+  viewport.resize(props.screenWidth, props.screenHeight, props.worldWidth, props.worldHeight);
+  viewport.plugins.remove('clamp-zoom');
+  viewport.clampZoom({ minScale, maxScale: 3 });
+  if (viewport.scale.x < minScale) {
+    viewport.setZoom(minScale, true);
+  }
+  viewport.clamp({ direction: 'all', underflow: 'center' });
+}
 
 // https://davidfig.github.io/pixi-viewport/jsdoc/Viewport.html
 export default PixiComponent('Viewport', {
@@ -31,17 +50,8 @@ export default PixiComponent('Viewport', {
       viewportRef.current = viewport;
     }
     // Activate plugins
-    viewport
-      .drag()
-      .pinch({})
-      .wheel()
-      .decelerate()
-      .clamp({ direction: 'all', underflow: 'center' })
-      .setZoom(-10)
-      .clampZoom({
-        minScale: (1.04 * props.screenWidth) / (props.worldWidth / 2),
-        maxScale: 3.0,
-      });
+    viewport.drag().pinch({}).wheel().decelerate();
+    updateBounds(viewport, props);
     return viewport;
   },
   applyProps(viewport, oldProps: any, newProps: any) {
@@ -52,5 +62,13 @@ export default PixiComponent('Viewport', {
         viewport[p] = newProps[p];
       }
     });
+    if (
+      oldProps.screenWidth !== newProps.screenWidth ||
+      oldProps.screenHeight !== newProps.screenHeight ||
+      oldProps.worldWidth !== newProps.worldWidth ||
+      oldProps.worldHeight !== newProps.worldHeight
+    ) {
+      updateBounds(viewport, newProps);
+    }
   },
 });
