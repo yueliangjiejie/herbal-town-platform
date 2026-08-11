@@ -51,7 +51,6 @@ export default function MusicButton() {
     <>
       <Button
         onClick={() => void flipSwitch()}
-        className="hidden lg:block"
         title="播放或关闭背景音乐（快捷键 M）"
         imgUrl={volumeImg}
       >
