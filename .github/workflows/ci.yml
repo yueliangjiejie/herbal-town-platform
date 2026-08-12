@@ -35,12 +35,7 @@ jobs:
         run: python -m pytest ../../tests/e2e -v --tb=short
 
       - name: Check OpenAPI contract
-        run: python -c "
-          import yaml
-          from pathlib import Path
-          contract = yaml.safe_load(Path('contracts/openapi.yaml').read_text())
-          print(f'Contract has {len(contract[\"paths\"])} paths')
-          "
+        run: python -c "import yaml; from pathlib import Path; contract = yaml.safe_load(Path('../contracts/openapi.yaml').read_text()); print(f'Contract has {len(contract[\"paths\"])} paths')"
 
   # ── 前端构建 (Vue 医馆) ───────────────────────────────────────────
   clinic-build:

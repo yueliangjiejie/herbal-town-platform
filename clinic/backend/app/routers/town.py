@@ -5,7 +5,9 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 import hashlib
 import json
+from pathlib import Path
 import secrets
+from zoneinfo import ZoneInfo
 from urllib.parse import urlencode, urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -18,6 +20,7 @@ from app.models import KnowledgeItem, TownCityAsset, TownCityProfile, TownEntryT
 from app.schemas import TownCityAssetGovernanceUpdate, TownCityAssetReviewDecision, TownCityProfileUpsert, TownEntryTicketConsume, TownTaskProgressUpdate, ok
 from app.services.city_assets import ASSET_STATUS_LABEL, asset_payload
 from app.services.citypack import validate_citypack, convert_legacy_asset, load_schema
+from app.services.npc_guard import precheck_risk, check_scene_authority, format_response_with_sources
 
 router = APIRouter(prefix="/api/town", tags=["本草药膳小镇"])
 
@@ -155,7 +158,18 @@ GUANGXI_FOCUS_CITIES = [
     {"city_id": "yulin", "hometown": "玉林市", "province": "广西壮族自治区", "style": "plain", "focus": "中药材流通与药食同源产业", "status": "资料待运营补齐"},
 ]
 
-SOLAR_TERMS = [(2, 4, "立春"), (2, 19, "雨水"), (3, 5, "惊蛰"), (3, 20, "春分"), (4, 4, "清明"), (4, 20, "谷雨"), (5, 5, "立夏"), (5, 21, "小满"), (6, 5, "芒种"), (6, 21, "夏至"), (7, 7, "小暑"), (7, 22, "大暑"), (8, 7, "立秋"), (8, 23, "处暑"), (9, 7, "白露"), (9, 23, "秋分"), (10, 8, "寒露"), (10, 23, "霜降"), (11, 7, "立冬"), (11, 22, "小雪"), (12, 7, "大雪"), (12, 21, "冬至"), (1, 5, "小寒"), (1, 20, "大寒")]
+SOLAR_TERMS_DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "solar_terms_2026.json"
+SOLAR_TERMS_FALLBACK = [(1, 5, "小寒"), (1, 20, "大寒"), (2, 4, "立春"), (2, 19, "雨水"), (3, 5, "惊蛰"), (3, 20, "春分"), (4, 4, "清明"), (4, 20, "谷雨"), (5, 5, "立夏"), (5, 21, "小满"), (6, 5, "芒种"), (6, 21, "夏至"), (7, 7, "小暑"), (7, 23, "大暑"), (8, 7, "立秋"), (8, 23, "处暑"), (9, 7, "白露"), (9, 23, "秋分"), (10, 8, "寒露"), (10, 23, "霜降"), (11, 7, "立冬"), (11, 22, "小雪"), (12, 7, "大雪"), (12, 22, "冬至")]
+
+
+def _load_solar_terms(year: int) -> list[tuple[int, int, str]]:
+    if year == 2026:
+        try:
+            payload = json.loads(SOLAR_TERMS_DATA_PATH.read_text(encoding="utf-8"))
+            return [(item["month"], item["day"], item["name"]) for item in payload["terms"]]
+        except (OSError, KeyError, TypeError, ValueError):
+            pass
+    return SOLAR_TERMS_FALLBACK
 
 
 def _hash_ticket(value: str) -> str:
@@ -174,15 +188,15 @@ def _record_ticket_event(db: Session, token_hash: str, event_type: str, ticket: 
 
 
 def _solar_term(now: datetime | None = None) -> str:
-    current = (now or datetime.utcnow()).date()
+    current = (now or datetime.now(ZoneInfo("Asia/Shanghai"))).date()
     candidates = []
-    for month, day, name in SOLAR_TERMS:
+    for month, day, name in _load_solar_terms(current.year):
         date = current.replace(month=month, day=day)
         if date <= current:
             candidates.append((date, name))
     if candidates:
         return max(candidates, key=lambda item: item[0])[1]
-    return "大寒"
+    return "冬至"
 
 
 def _progress_payload(db: Session, user: User):
@@ -224,18 +238,39 @@ def knowledge_context(scene_id: str = Query(...), keyword: str = Query("", max_l
     scene = next((item for item in SCENES if item["id"] == scene_id), None)
     if not scene:
         raise HTTPException(404, "小镇场景不存在")
-    if scene_id == "clinic":
-        return ok({"scene": scene, "items": [], "notice": "个人健康资料不会注入小镇 NPC 记忆，请进入经方医馆完成独立问诊。"})
+
+    # 医馆场景不通过 NPC 检索
+    auth = check_scene_authority(scene_id)
+    if not auth["authorized"]:
+        return ok({"scene": scene, "items": [], "sources": [], "notice": auth["reason"], "safety": "个人健康资料不会注入小镇 NPC 记忆。"})
+
+    # 风险预检
+    if keyword:
+        risk = precheck_risk(keyword)
+        if risk["has_risk"]:
+            return ok({
+                "scene": scene,
+                "items": [],
+                "sources": [],
+                "risk": {"type": risk["risk_type"], "redirect": risk["redirect"]},
+                "notice": risk["message"],
+                "safety": "越界医疗问题被安全引导。",
+            })
+
     scopes = set(scene["knowledge_scopes"])
     approved = [item for item in APPROVED_KNOWLEDGE if scopes.intersection(item["scopes"])]
     if keyword:
         approved = [item for item in approved if keyword in item["title"] or keyword in item["summary"]]
-    query = select(KnowledgeItem).where(KnowledgeItem.status == 2)
+    query = select(KnowledgeItem).where(KnowledgeItem.status == 2, KnowledgeItem.item_type.in_(sorted(scopes)))
     if keyword:
         query = query.where(KnowledgeItem.title.contains(keyword) | KnowledgeItem.content.contains(keyword))
     items = db.scalars(query.order_by(KnowledgeItem.id.desc()).limit(20)).all()
     db_items = [{"id": str(item.id), "type": item.item_type, "title": item.title, "summary": item.summary, "source": item.source, "version": item.version, "review_status": "approved"} for item in items]
-    return ok({"scene": scene, "items": approved + db_items, "notice": "仅返回已审核知识；不构成个体诊断或用药建议。"})
+    all_items = approved + db_items
+
+    # 格式化响应，附引用来源和安全声明
+    response = format_response_with_sources(all_items, scene["name"])
+    return ok({"scene": scene, **response})
 
 
 @router.get("/tasks")
