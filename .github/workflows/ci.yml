@@ -38,7 +38,7 @@ jobs:
         run: python -c "
           import yaml
           from pathlib import Path
-          contract = yaml.safe_load(Path('contracts/openapi.yaml').read_text())
+          contract = yaml.safe_load(Path('../contracts/openapi.yaml').read_text())
           print(f'Contract has {len(contract[\"paths\"])} paths')
           "
 
