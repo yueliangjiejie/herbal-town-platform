@@ -55,7 +55,6 @@ onMounted(consume)
 <template>
   <div class="clinic-entry-page">
     <el-card class="clinic-entry-card">
-      <el-button class="full secondary" size="large" @click="backToTown">← 返回药膳小镇首页</el-button>
       <span class="seal large">经</span>
       <span class="eyebrow">同域入口 · /clinic</span>
       <h1>经方医馆</h1>
