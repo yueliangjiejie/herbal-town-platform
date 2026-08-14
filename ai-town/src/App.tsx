@@ -103,11 +103,11 @@ export default function Home() {
 
         <TownAtlasPanel onClinicEntry={(sceneId) => { void handleClinicEntry(sceneId); }} />
 
+        <Game />
+
         <CityCustomizationPanel />
 
         <FoodMemoryPanel />
-
-        <Game />
 
         <footer className="fixed z-40 justify-end bottom-0 left-0 w-full flex items-center gap-3 border-t border-amber-300/30 bg-slate-950/90 p-3 sm:p-4 flex-wrap pointer-events-auto backdrop-blur-sm">
           <div className="flex gap-4 flex-grow pointer-events-auto">

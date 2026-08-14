@@ -37,6 +37,12 @@ type Landmark = { label: string; x: number; y: number; icon: string };
 
 const API_BASE = ((import.meta.env as unknown as Record<string, string | undefined>).VITE_TCM_API_URL ?? 'http://127.0.0.1:8000/api').replace(/\/$/, '');
 const STORAGE_KEY = 'herbal-town-city-profile-v1';
+const CITY_MAP_PREVIEWS: Record<string, string> = {
+  nanning: `${import.meta.env.BASE_URL}canvas-town/cities/nanning.png`,
+  fangchenggang: `${import.meta.env.BASE_URL}canvas-town/cities/fangchenggang.png`,
+  guilin: `${import.meta.env.BASE_URL}canvas-town/cities/guilin.png`,
+  yulin: `${import.meta.env.BASE_URL}canvas-town/cities/yulin.png`,
+};
 
 const STYLE_OPTIONS: Array<{ id: CityStyle; label: string; description: string; colors: [string, string] }> = [
   { id: 'water-town', label: '水乡清润', description: '河流、湖泊与桥巷', colors: ['#3d9da1', '#d8e8cb'] },
@@ -148,6 +154,8 @@ export default function CityCustomizationPanel() {
   }
 
   function renderAssetMiniMap(asset: CityAsset) {
+    const preview = CITY_MAP_PREVIEWS[asset.city_id];
+    if (preview) return <img className="city-asset-minimap" src={preview} alt={`${asset.hometown}像素地图预览`} />;
     if (!asset.walkable.length || !asset.tiles_w || !asset.tiles_h) {
       return <div className="city-asset-empty-map"><span>◌</span><small>该资产为漫游场景 manifest，尚未提供碰撞网格</small></div>;
     }
@@ -160,6 +168,8 @@ export default function CityCustomizationPanel() {
   }
 
   function renderAssetJourneyMap(asset: CityAsset) {
+    const preview = CITY_MAP_PREVIEWS[asset.city_id];
+    if (preview) return <img className="city-asset-journey-svg" src={preview} alt={`${asset.hometown}像素漫游地图`} />;
     if (!asset.walkable.length || !asset.tiles_w || !asset.tiles_h) {
       return <div className="city-asset-journey-empty"><span>◌</span><strong>漫游场景 manifest</strong><small>当前只有场景目录，没有可验证的碰撞网格；不会伪造 NPC 坐标。</small></div>;
     }
