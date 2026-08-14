@@ -15,6 +15,8 @@ type FoodMemory = {
   safety_notice: string;
 };
 
+type ProvinceCount = { name: string; count: number };
+
 const API_BASE = ((import.meta.env as unknown as Record<string, string | undefined>).VITE_TCM_API_URL ?? 'http://127.0.0.1:8000/api').replace(/\/$/, '');
 const CLINIC_BASE = ((import.meta.env as unknown as Record<string, string | undefined>).VITE_CLINIC_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
 const MEDIA_BASE = API_BASE.endsWith('/api') ? API_BASE.slice(0, -4) : API_BASE;
@@ -38,6 +40,8 @@ function formatDate(value?: string | null) {
 
 export default function FoodMemoryPanel() {
   const [items, setItems] = useState<FoodMemory[]>([]);
+  const [provinces, setProvinces] = useState<ProvinceCount[]>([]);
+  const [selectedProvince, setSelectedProvince] = useState('');
   const [hometown, setHometown] = useState('');
   const [province, setProvince] = useState('广西壮族自治区');
   const [title, setTitle] = useState('');
@@ -51,10 +55,11 @@ export default function FoodMemoryPanel() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    readEnvelope<{ items: FoodMemory[] }>('/town/food-memories/published')
-      .then((data) => setItems(data.items))
+    const query = selectedProvince ? `?province=${encodeURIComponent(selectedProvince)}` : '';
+    readEnvelope<{ items: FoodMemory[]; provinces: ProvinceCount[] }>(`/town/food-memories/published${query}`)
+      .then((data) => { setItems(data.items); setProvinces(data.provinces ?? []); })
       .catch(() => setNotice('公开记录暂时无法加载，请稍后再试。'));
-  }, []);
+  }, [selectedProvince]);
 
   function requireLogin() {
     if (localStorage.getItem('token')) return true;
@@ -156,6 +161,11 @@ export default function FoodMemoryPanel() {
         </form>
         <div className="food-memory-feed">
           <div className="food-memory-feed-title"><span>已审核记录</span><small>{items.length} 条公开内容</small></div>
+          <div className="food-memory-provinces" aria-label="按省份浏览">
+            <button type="button" className={!selectedProvince ? 'active' : ''} onClick={() => setSelectedProvince('')}>全部</button>
+            {provinces.map((item) => <button type="button" className={selectedProvince === item.name ? 'active' : ''} key={item.name} onClick={() => setSelectedProvince(item.name)}>{item.name} · {item.count}</button>)}
+          </div>
+          <div className="food-memory-feed-list" aria-live="polite">
           {items.length ? items.map((item) => (
             <article key={item.id} className="food-memory-card">
               <div className="food-memory-card-meta"><span>{item.province ? `${item.province} · ` : ''}{item.hometown}</span><small>{formatDate(item.published_at)}</small></div>
@@ -166,6 +176,7 @@ export default function FoodMemoryPanel() {
               <small className="food-memory-safety">{item.safety_notice}</small>
             </article>
           )) : <div className="food-memory-empty"><strong>第一道家乡药膳，等你来记录</strong><p>审核通过后，内容才会进入公开小镇和后续城市像素名片。</p></div>}
+          </div>
         </div>
       </div>
     </section>

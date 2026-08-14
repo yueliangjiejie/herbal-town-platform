@@ -310,6 +310,19 @@ class TownFoodMemory(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
+class TownSeasonalChallengeIntent(Base):
+    """季节主题挑战付费意向；不代表订单，不保存额外联系方式或健康资料。"""
+    __tablename__ = "town_seasonal_challenge_intents"
+    __table_args__ = (UniqueConstraint("user_id", "challenge_id", name="uq_town_seasonal_challenge_user"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    challenge_id: Mapped[str] = mapped_column(String(64), index=True)
+    title: Mapped[str] = mapped_column(String(120))
+    price_cents: Mapped[int] = mapped_column(Integer, default=3900)
+    consent_version: Mapped[str] = mapped_column(String(32), default="intent-v1")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
 class TongueReport(Base):
     __tablename__ = "tongue_reports"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

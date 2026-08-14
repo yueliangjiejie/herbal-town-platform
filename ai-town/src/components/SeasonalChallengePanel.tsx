@@ -1,0 +1,81 @@
+import { useEffect, useState } from 'react';
+
+type Challenge = {
+  challenge_id: 'autumn-2026';
+  title: string;
+  price_label: string;
+  benefits: string[];
+  notice: string;
+  registered?: boolean;
+};
+
+const env = import.meta.env as unknown as Record<string, string | undefined>;
+const API_BASE = (env.VITE_TCM_API_URL ?? 'http://127.0.0.1:8000/api').replace(/\/$/, '');
+const CLINIC_BASE = (env.VITE_CLINIC_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = localStorage.getItem('token');
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...init,
+    headers: { ...(init?.body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+  });
+  const payload = await response.json().catch(() => ({})) as { data?: T; msg?: string };
+  if (!response.ok) throw new Error(payload.msg ?? `请求失败（${response.status}）`);
+  return payload.data as T;
+}
+
+export default function SeasonalChallengePanel() {
+  const [challenge, setChallenge] = useState<Challenge | null>(null);
+  const [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    const path = localStorage.getItem('token') ? '/town/seasonal-challenge/intent' : '/town/seasonal-challenge';
+    request<Challenge>(path).then(setChallenge).catch(() => setNotice('意向登记暂时不可用，请稍后再试。'));
+  }, []);
+
+  async function register() {
+    if (!localStorage.getItem('token')) {
+      window.location.href = `${CLINIC_BASE}/login?redirect=${encodeURIComponent('/town/')}&source=seasonal-challenge`;
+      return;
+    }
+    if (!consent) {
+      setNotice('请先确认：本次仅登记意向，不会扣款。');
+      return;
+    }
+    setBusy(true);
+    try {
+      const data = await request<Challenge>('/town/seasonal-challenge/intent', {
+        method: 'POST',
+        body: JSON.stringify({ challenge_id: 'autumn-2026', consent: true }),
+      });
+      setChallenge(data);
+      setNotice('已登记。正式开放前，我们会在站内再次邀请你确认。');
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : '登记失败，请稍后再试。');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="seasonal-challenge" aria-label="季节主题挑战意向测试">
+      <div>
+        <span className="town-kicker">SEASONAL CHALLENGE · 意向测试</span>
+        <h2>{challenge?.title ?? '2026 秋季本草药膳漫游挑战'}</h2>
+        <p>首发面向中国大陆中文用户。用一季时间完成城市漫游、节气学习与个人记录。</p>
+        <ul>{(challenge?.benefits ?? ['季节主题城市漫游任务', '已审核节气与药膳学习卡', '个人挑战记录与数字纪念卡']).map((item) => <li key={item}>{item}</li>)}</ul>
+      </div>
+      <div className="seasonal-challenge-cta">
+        <strong>{challenge?.price_label ?? '¥39/季'}</strong>
+        <small>{challenge?.notice ?? '当前仅登记付费意向，不扣款、不创建订单。'}</small>
+        {!challenge?.registered && <label><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />我理解这是意向测试，当前不会扣款</label>}
+        <button type="button" disabled={busy || challenge?.registered} onClick={() => { void register(); }}>
+          {challenge?.registered ? '已登记意向' : busy ? '登记中…' : localStorage.getItem('token') ? '登记付费意向' : '登录后登记'}
+        </button>
+        {notice && <p role="status">{notice}</p>}
+      </div>
+    </section>
+  );
+}

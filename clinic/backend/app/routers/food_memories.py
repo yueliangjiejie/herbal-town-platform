@@ -7,12 +7,13 @@ import json
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.deps import get_current_user, get_db, require_roles
 from app.models import TownFoodMemory, User
 from app.schemas import TownFoodMemoryCreate, TownFoodMemoryReviewDecision, ok
+from app.services.food_memory_review import pre_review_food_memory
 
 router = APIRouter(prefix="/api/town/food-memories", tags=["本草小镇药膳记录"])
 
@@ -51,6 +52,19 @@ def _clean_list(values: list[str], limit: int) -> list[str]:
     return result
 
 
+def _review_input(item: TownFoodMemory):
+    return type("FoodMemoryReviewInput", (), {
+        "province": item.province,
+        "hometown": item.hometown,
+        "title": item.title,
+        "story": item.story,
+        "ingredients": _json_list(item.ingredients_json),
+        "steps": item.steps,
+        "source_note": item.source_note,
+        "share_consent": bool(item.share_consent),
+    })()
+
+
 def _payload(item: TownFoodMemory, include_owner: bool = False) -> dict:
     result = {
         "id": item.id,
@@ -70,6 +84,7 @@ def _payload(item: TownFoodMemory, include_owner: bool = False) -> dict:
         "published_at": item.published_at.isoformat() if item.published_at else None,
         "created_at": item.created_at.isoformat(),
         "safety_notice": SAFETY_NOTICE,
+        "agent_review": pre_review_food_memory(_review_input(item)),
     }
     if include_owner:
         result["user_id"] = item.user_id
@@ -84,14 +99,24 @@ def _is_manager(user: User) -> bool:
 @router.get("/published")
 def published_food_memories(
     hometown: str = Query("", max_length=64),
+    province: str = Query("", max_length=64),
     limit: int = Query(24, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
     query = select(TownFoodMemory).where(TownFoodMemory.status == 2).order_by(TownFoodMemory.published_at.desc(), TownFoodMemory.id.desc())
     if hometown.strip():
         query = query.where(TownFoodMemory.hometown.contains(hometown.strip()))
+    if province.strip():
+        query = query.where(TownFoodMemory.province == province.strip())
     items = db.scalars(query.limit(limit)).all()
-    return ok({"items": [_payload(item) for item in items], "total": len(items), "notice": SAFETY_NOTICE})
+    province_rows = db.execute(
+        select(TownFoodMemory.province, func.count(TownFoodMemory.id))
+        .where(TownFoodMemory.status == 2)
+        .group_by(TownFoodMemory.province)
+        .order_by(TownFoodMemory.province)
+    ).all()
+    provinces = [{"name": name or "未标注地区", "count": count} for name, count in province_rows]
+    return ok({"items": [_payload(item) for item in items], "total": len(items), "provinces": provinces, "notice": SAFETY_NOTICE})
 
 
 @router.get("")
@@ -194,6 +219,9 @@ def review_food_memory(
         raise HTTPException(404, "药膳记录不存在")
     if item.status != 1:
         raise HTTPException(409, "只有待审核记录可以审核")
+    agent_review = pre_review_food_memory(_review_input(item))
+    if body.decision == "approve" and agent_review["blockers"]:
+        raise HTTPException(422, "规则预审存在发布阻断项，请先驳回并由投稿人修改")
     item.reviewer_id = reviewer.id
     item.review_comment = body.comment.strip()
     item.reviewed_at = datetime.utcnow()
