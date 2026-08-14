@@ -359,7 +359,7 @@ p[contenteditable='true']:empty::before {
 .city-asset-card { min-width: 0; overflow: hidden; background: rgba(255, 253, 242, .07); border: 1px solid rgba(236, 202, 125, .18); }
 .city-asset-card.is-selected { border-color: #f4c86c; box-shadow: 0 0 0 2px rgba(244, 200, 108, .18); }
 .city-asset-map { position: relative; height: 142px; padding: 10px; background: #b6d09e; }
-.city-asset-minimap { display: block; width: 100%; height: 100%; image-rendering: pixelated; border: 2px solid #17241d; background: #d9ebca; }
+.city-asset-minimap { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; border: 2px solid #17241d; background: #d9ebca; }
 .city-asset-empty-map { display: grid; height: 100%; place-items: center; align-content: center; gap: 7px; color: #17241d; text-align: center; background: linear-gradient(135deg, #d9ebca, #e9c17b); }
 .city-asset-empty-map span { font-size: 32px; }
 .city-asset-empty-map small { max-width: 150px; font: 10px/1.5 system-ui, sans-serif; }
@@ -379,7 +379,7 @@ p[contenteditable='true']:empty::before {
 .city-asset-explore:hover, .city-asset-explore:focus-visible { color: #17241d; background: #f7de95; }
 .city-asset-journey { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr); gap: 18px; margin-top: 16px; padding: 14px; background: rgba(255, 253, 242, .06); border: 1px solid rgba(236, 202, 125, .25); }
 .city-asset-journey-map { min-height: 240px; padding: 10px; background: #b6d09e; }
-.city-asset-journey-svg { display: block; width: 100%; height: 100%; min-height: 220px; image-rendering: pixelated; border: 2px solid #17241d; background: #d9ebca; }
+.city-asset-journey-svg { display: block; width: 100%; height: 100%; min-height: 220px; max-height: 520px; object-fit: cover; image-rendering: pixelated; border: 2px solid #17241d; background: #d9ebca; }
 .city-asset-journey-svg g { cursor: pointer; }
 .city-asset-journey-empty { display: grid; height: 100%; min-height: 220px; place-items: center; align-content: center; gap: 8px; color: #17241d; text-align: center; background: linear-gradient(135deg, #d9ebca, #e9c17b); }
 .city-asset-journey-empty span { font-size: 42px; }

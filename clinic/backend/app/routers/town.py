@@ -35,6 +35,20 @@ NPC_CHAT_SCENES = {
     "safety-inspector": "herb-market",
 }
 
+NPC_CASUAL_FALLBACKS = {
+    "li-shizhen": "欢迎来本草书院。你可以告诉我想认识哪味药材、哪张已审核知识卡，或者想先了解小镇怎么逛。",
+    "old-herbalist": "欢迎来百草园。我们可以从药材名称、产地与炮制记录聊起；具体应用仍以已审核资料为准。",
+    "seasonal-dietitian": "欢迎来四时食坊。你可以问我当前节气有哪些已审核学习任务，或从一种常见食材开始。",
+    "diet-kitchenkeeper": "欢迎来药膳食坊。想先看看小镇收录了哪些地方药膳，还是了解投稿与审核流程？",
+    "clinic-guide": "欢迎来到经方医馆入口。我可以介绍问诊、舌脉体质、知识图谱等功能，但不会在小镇里代替医师诊疗。",
+    "safety-inspector": "你好，我负责资料来源、配伍规则和发布边界。你可以让我核对一条已审核规则，或了解为什么某些回答需要转到医馆。",
+}
+
+
+def _is_casual_npc_message(message: str) -> bool:
+    normalized = message.lower().strip(" \t\r\n，,。.!！?？呀啊哦呢嘛～~")
+    return normalized in {"你好", "您好", "嗨", "哈喽", "hello", "hi", "你是谁", "你能做什么", "谢谢", "多谢"}
+
 SCENES = [
     {
         "id": "herb-garden",
@@ -316,8 +330,8 @@ def npc_chat(body: TownNpcChatRequest, db: Session = Depends(get_db)):
         "source": str(item.get("source", "未标注来源")), "version": str(item.get("version", "未标注")),
     } for item in context.get("items", [])[:8]]
     knowledge_titles = [item["title"] for item in evidence]
-    greeting = message.rstrip("！!?？。. ") in {"你好", "您好", "嗨", "hello", "hi"}
-    if not evidence and not greeting:
+    casual = _is_casual_npc_message(message)
+    if not evidence and not casual:
         return ok({
             "reply": "我理解你的问题，但当前没有检索到能够支撑回答的已审核知识卡。我不会用模型常识补写药膳、功效或做法；你可以换用药材名、方剂名或条文标题查询，也可请运营人员先补充与审核相关资料。",
             "sources": [], "knowledge_titles": [], "model_generated": False,
@@ -356,7 +370,7 @@ def npc_chat(body: TownNpcChatRequest, db: Session = Depends(get_db)):
         })
     except (httpx.HTTPError, ValueError, RuntimeError, KeyError):
         grounded = context.get("grounded_output")
-        reply = grounded["text"] if grounded else context.get("notice", "暂时无法查阅已审核知识，请稍后重试。")
+        reply = NPC_CASUAL_FALLBACKS[body.npc_id] if casual else (grounded["text"] if grounded else context.get("notice", "暂时无法查阅已审核知识，请稍后重试。"))
         return ok({
             "reply": reply, "sources": context.get("sources", []),
             "knowledge_titles": knowledge_titles,

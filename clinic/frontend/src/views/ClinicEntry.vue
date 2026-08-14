@@ -10,6 +10,11 @@ const loading = ref(true)
 const accepted = ref(false)
 const needsLogin = ref(false)
 const message = ref('正在验证一次性医馆入口…')
+const townUrl = ((import.meta.env.VITE_TOWN_URL as string | undefined) || '/town').replace(/\/$/, '')
+
+function backToTown() {
+  window.location.href = `${townUrl}/`
+}
 
 async function consume() {
   const ticket = String(route.query.ticket || '')
@@ -50,6 +55,7 @@ onMounted(consume)
 <template>
   <div class="clinic-entry-page">
     <el-card class="clinic-entry-card">
+      <el-button class="full secondary" size="large" @click="backToTown">← 返回药膳小镇首页</el-button>
       <span class="seal large">经</span>
       <span class="eyebrow">同域入口 · /clinic</span>
       <h1>经方医馆</h1>
@@ -63,11 +69,11 @@ onMounted(consume)
       <template v-else-if="needsLogin">
         <el-alert title="需要登录" type="info" :closable="false" show-icon />
         <el-button type="primary" class="full" size="large" @click="router.push({ path: '/login', query: { redirect: '/clinic', source: 'herbal-town' } })">登录后进入医馆</el-button>
-        <el-button class="full secondary" size="large" @click="router.push('/town')">返回小镇入口</el-button>
+        <el-button class="full secondary" size="large" @click="backToTown">返回药膳小镇首页</el-button>
       </template>
       <template v-else>
         <el-alert title="入口未能确认" type="warning" :closable="false" show-icon />
-        <el-button class="full" size="large" @click="router.push('/town')">返回小镇入口</el-button>
+        <el-button class="full" size="large" @click="backToTown">返回药膳小镇首页</el-button>
       </template>
     </el-card>
   </div>

@@ -180,6 +180,19 @@ def test_canvas_npc_chat_does_not_answer_knowledge_without_evidence(monkeypatch)
     assert data["model_generated"] is False
     assert "没有检索到" in data["reply"]
 
+def test_canvas_npc_chat_allows_natural_greeting_and_role_fallback(monkeypatch):
+    def unavailable(*_args, **_kwargs):
+        raise httpx.ConnectError("offline")
+    monkeypatch.setattr("app.routers.town.httpx.post", unavailable)
+    response = client.post("/api/town/npc-chat", json={
+        "npc_id": "seasonal-dietitian", "message": "你好呀！", "history": [],
+    })
+    data = response.json()["data"]
+    assert response.status_code == 200
+    assert data["degraded"] is True
+    assert "四时食坊" in data["reply"]
+    assert "没有检索到" not in data["reply"]
+
 def test_town_map_tasks_progress_and_one_time_clinic_ticket():
     headers = {"Authorization": f"Bearer {token('user')}"}
     town_map = client.get("/api/town/map", headers=headers).json()["data"]
