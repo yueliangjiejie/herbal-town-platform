@@ -35,8 +35,9 @@ export function detectMismatchedLLMProvider() {
 }
 
 export interface LLMConfig {
-  provider: 'openai' | 'together' | 'deepseek' | 'ollama' | 'custom';
+  provider: 'openai' | 'together' | 'deepseek' | 'zhipu' | 'ollama' | 'custom';
   url: string; // Should not have a trailing slash
+  chatPath: string;
   chatModel: string;
   embeddingModel: string;
   stopWords: string[];
@@ -52,19 +53,21 @@ export function getLLMConfig(): LLMConfig {
     return {
       provider: 'openai',
       url: 'https://api.openai.com',
+      chatPath: '/v1/chat/completions',
       chatModel: process.env.OPENAI_CHAT_MODEL ?? 'gpt-4o-mini',
       embeddingModel: process.env.OPENAI_EMBEDDING_MODEL ?? 'text-embedding-ada-002',
       stopWords: [],
       apiKey: process.env.OPENAI_API_KEY,
     };
   }
-  if (process.env.TOGETHER_API_KEY) {
+  if (provider ? provider === 'together' : process.env.TOGETHER_API_KEY) {
     if (EMBEDDING_DIMENSION !== TOGETHER_EMBEDDING_DIMENSION) {
       throw new Error('EMBEDDING_DIMENSION must be 768 for Together.ai');
     }
     return {
       provider: 'together',
       url: 'https://api.together.xyz',
+      chatPath: '/v1/chat/completions',
       chatModel: process.env.TOGETHER_CHAT_MODEL ?? 'meta-llama/Llama-3-8b-chat-hf',
       embeddingModel:
         process.env.TOGETHER_EMBEDDING_MODEL ?? 'togethercomputer/m2-bert-80M-8k-retrieval',
@@ -72,17 +75,32 @@ export function getLLMConfig(): LLMConfig {
       apiKey: process.env.TOGETHER_API_KEY,
     };
   }
-  if (provider === 'deepseek' || process.env.DEEPSEEK_API_KEY) {
+  if (provider === 'deepseek' || (!provider && process.env.DEEPSEEK_API_KEY)) {
     if (!process.env.DEEPSEEK_API_KEY) {
       throw new Error('DEEPSEEK_API_KEY is required when LLM_PROVIDER=deepseek');
     }
     return {
       provider: 'deepseek',
       url: process.env.DEEPSEEK_API_URL ?? 'https://api.deepseek.com',
+      chatPath: '/v1/chat/completions',
       chatModel: process.env.DEEPSEEK_CHAT_MODEL ?? 'deepseek-v4-flash',
       embeddingModel: 'local-hash-1024',
       stopWords: [],
       apiKey: process.env.DEEPSEEK_API_KEY,
+    };
+  }
+  if (provider === 'zhipu' || (!provider && process.env.ZHIPU_API_KEY)) {
+    if (!process.env.ZHIPU_API_KEY) {
+      throw new Error('ZHIPU_API_KEY is required when LLM_PROVIDER=zhipu');
+    }
+    return {
+      provider: 'zhipu',
+      url: process.env.ZHIPU_API_URL ?? 'https://open.bigmodel.cn/api/paas/v4',
+      chatPath: '/chat/completions',
+      chatModel: process.env.ZHIPU_CHAT_MODEL ?? 'glm-4.7-flash',
+      embeddingModel: 'local-hash-1024',
+      stopWords: [],
+      apiKey: process.env.ZHIPU_API_KEY,
     };
   }
   if (process.env.LLM_API_URL) {
@@ -95,6 +113,7 @@ export function getLLMConfig(): LLMConfig {
     return {
       provider: 'custom',
       url,
+      chatPath: '/v1/chat/completions',
       chatModel,
       embeddingModel,
       stopWords: [],
@@ -115,6 +134,7 @@ export function getLLMConfig(): LLMConfig {
   return {
     provider: 'ollama',
     url: process.env.OLLAMA_HOST ?? 'http://127.0.0.1:11434',
+    chatPath: '/v1/chat/completions',
     chatModel: process.env.OLLAMA_MODEL ?? 'llama3',
     embeddingModel: process.env.OLLAMA_EMBEDDING_MODEL ?? 'mxbai-embed-large',
     stopWords: ['<|eot_id|>'],
@@ -155,7 +175,7 @@ export async function chatCompletion(
   const stopWords = body.stop ? (typeof body.stop === 'string' ? [body.stop] : body.stop) : [];
   if (config.stopWords) stopWords.push(...config.stopWords);
   const requestBody =
-    config.provider === 'deepseek'
+    config.provider === 'deepseek' || config.provider === 'zhipu'
       ? { ...body, thinking: { type: 'disabled' as const } }
       : body;
   console.log({
@@ -169,7 +189,7 @@ export async function chatCompletion(
     retries,
     ms,
   } = await retryWithBackoff(async () => {
-    const result = await fetch(config.url + '/v1/chat/completions', {
+    const result = await fetch(config.url + config.chatPath, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -225,7 +245,7 @@ export async function tryPullOllama(model: string, error: string) {
 
 export async function fetchEmbeddingBatch(texts: string[]) {
   const config = getLLMConfig();
-  if (config.provider === 'deepseek') {
+  if (config.provider === 'deepseek' || config.provider === 'zhipu') {
     return {
       ollama: false as const,
       embeddings: texts.map(localHashEmbedding),
@@ -284,7 +304,7 @@ export async function fetchEmbeddingBatch(texts: string[]) {
 
 /**
  * A deterministic lexical embedding used only for AI Town's conversational
- * memory when DeepSeek supplies chat completions but no embedding endpoint.
+ * memory when the selected chat provider does not supply the embedding endpoint used here.
  * Approved knowledge retrieval remains a separate, source-backed workflow.
  */
 export function localHashEmbedding(text: string): number[] {

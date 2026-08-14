@@ -155,7 +155,7 @@ export default function CityCustomizationPanel() {
 
   function renderAssetMiniMap(asset: CityAsset) {
     const preview = CITY_MAP_PREVIEWS[asset.city_id];
-    if (preview) return <img className="city-asset-minimap" src={preview} alt={`${asset.hometown}像素地图预览`} />;
+    if (preview) return <img className="city-asset-minimap" src={preview} alt={`${asset.hometown}像素地图预览`} draggable={false} onContextMenu={(event) => event.preventDefault()} />;
     if (!asset.walkable.length || !asset.tiles_w || !asset.tiles_h) {
       return <div className="city-asset-empty-map"><span>◌</span><small>该资产为漫游场景 manifest，尚未提供碰撞网格</small></div>;
     }
@@ -169,7 +169,7 @@ export default function CityCustomizationPanel() {
 
   function renderAssetJourneyMap(asset: CityAsset) {
     const preview = CITY_MAP_PREVIEWS[asset.city_id];
-    if (preview) return <img className="city-asset-journey-svg" src={preview} alt={`${asset.hometown}像素漫游地图`} />;
+    if (preview) return <img className="city-asset-journey-svg" src={preview} alt={`${asset.hometown}像素漫游地图`} draggable={false} onContextMenu={(event) => event.preventDefault()} />;
     if (!asset.walkable.length || !asset.tiles_w || !asset.tiles_h) {
       return <div className="city-asset-journey-empty"><span>◌</span><strong>漫游场景 manifest</strong><small>当前只有场景目录，没有可验证的碰撞网格；不会伪造 NPC 坐标。</small></div>;
     }

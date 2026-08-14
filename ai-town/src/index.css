@@ -359,6 +359,7 @@ p[contenteditable='true']:empty::before {
 .city-asset-card { min-width: 0; overflow: hidden; background: rgba(255, 253, 242, .07); border: 1px solid rgba(236, 202, 125, .18); }
 .city-asset-card.is-selected { border-color: #f4c86c; box-shadow: 0 0 0 2px rgba(244, 200, 108, .18); }
 .city-asset-map { position: relative; height: 142px; padding: 10px; background: #b6d09e; }
+.city-asset-map::after, .city-asset-journey-map::after { position: absolute; right: 16px; bottom: 14px; content: '本草药膳小镇 · 预览'; color: rgba(255, 247, 220, .88); font: 700 10px/1 system-ui, sans-serif; letter-spacing: 1px; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); pointer-events: none; }
 .city-asset-minimap { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; border: 2px solid #17241d; background: #d9ebca; }
 .city-asset-empty-map { display: grid; height: 100%; place-items: center; align-content: center; gap: 7px; color: #17241d; text-align: center; background: linear-gradient(135deg, #d9ebca, #e9c17b); }
 .city-asset-empty-map span { font-size: 32px; }
@@ -378,7 +379,7 @@ p[contenteditable='true']:empty::before {
 .city-asset-explore { width: 100%; margin-bottom: 6px; border: 1px solid rgba(244, 200, 108, .65); padding: 6px 8px; color: #fff2c9; background: transparent; font: 11px system-ui, sans-serif; cursor: pointer; }
 .city-asset-explore:hover, .city-asset-explore:focus-visible { color: #17241d; background: #f7de95; }
 .city-asset-journey { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, .75fr); gap: 18px; margin-top: 16px; padding: 14px; background: rgba(255, 253, 242, .06); border: 1px solid rgba(236, 202, 125, .25); }
-.city-asset-journey-map { min-height: 240px; padding: 10px; background: #b6d09e; }
+.city-asset-journey-map { position: relative; min-height: 240px; padding: 10px; background: #b6d09e; }
 .city-asset-journey-svg { display: block; width: 100%; height: 100%; min-height: 220px; max-height: 520px; object-fit: cover; image-rendering: pixelated; border: 2px solid #17241d; background: #d9ebca; }
 .city-asset-journey-svg g { cursor: pointer; }
 .city-asset-journey-empty { display: grid; height: 100%; min-height: 220px; place-items: center; align-content: center; gap: 8px; color: #17241d; text-align: center; background: linear-gradient(135deg, #d9ebca, #e9c17b); }

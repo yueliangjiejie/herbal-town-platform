@@ -63,6 +63,17 @@ DEPLOY_SSH_IDENTITY=/absolute/path/to/server-key ./deployment/set-deepseek-key.s
 VERIFY_ONLY=1 DEPLOY_SSH_TARGET=ubuntu@43.135.177.122 ./deployment/set-deepseek-key.sh
 ```
 
+如果 DeepSeek 因余额或服务状态不可用，可切换到智谱 OpenAI 兼容接口。智谱 Key 同样只允许
+在当前可见交互式终端中隐藏输入；脚本会先保存原提供商名称，智谱连通测试失败时恢复原提供商：
+
+```bash
+DEPLOY_SSH_TARGET=ubuntu@43.135.177.122 ./deployment/set-zhipu-key.sh
+VERIFY_ONLY=1 DEPLOY_SSH_TARGET=ubuntu@43.135.177.122 ./deployment/set-zhipu-key.sh
+```
+
+默认使用 `glm-4.7-flash` 和 `https://open.bigmodel.cn/api/paas/v4`。不得把智谱 Key
+写入命令参数、前端变量、仓库、部署日志或聊天记录。
+
 本机演示必须在站点变量中显式保留 `http://`，例如 `APP_HOST=http://127.0.0.1:8088`、`CONVEX_HOST=http://127.0.0.1:8089`；只写 `127.0.0.1:8088` 会被 Caddy 识别为 HTTPS 站点，使用 HTTP 访问时返回 400。根路径 `/login`、`/register`、`/home` 会兼容跳转到 `/clinic/` 下对应页面。
 
 本机预览使用 `deployment/Caddyfile.local`，它显式绑定 IPv4 `127.0.0.1`；不要用生产 `Caddyfile` 直接启动本机预览，否则部分 macOS 环境会只监听 IPv6，导致 `127.0.0.1:8088` 拒绝连接：

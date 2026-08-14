@@ -7,3 +7,18 @@
 .auth-overlay {
   background: linear-gradient(90deg, rgba(17, 53, 42, 0.72), rgba(17, 53, 42, 0.12));
 }
+
+.global-town-return {
+  position: fixed;
+  top: 18px;
+  left: 18px;
+  z-index: 1000;
+  border-color: #d6b36d !important;
+  color: #fff7dc !important;
+  background: #275442 !important;
+  box-shadow: 0 4px 16px rgba(17, 53, 42, 0.25);
+}
+
+.global-town-return:hover {
+  background: #356b55 !important;
+}
