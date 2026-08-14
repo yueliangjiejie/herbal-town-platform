@@ -1,0 +1,28 @@
+<view class="page">
+  <view class="hero">
+    <text class="eyebrow">南宁 · 百草与节气</text>
+    <text class="title">与小镇 NPC 学本草</text>
+    <text class="subtitle">完整像素地图、采集点、NPC 互动与明信片请进入网页版漫游记；本页保留审核知识检索入口。</text>
+  </view>
+  <view class="card"><text class="card-title">进入完整本草药膳漫游记</text><text class="muted">与网页版共用地图资产、登录身份、学习进度和知识记录。</text><button class="button-primary" bindtap="enterFullTown">进入漫游记</button></view>
+  <view wx:if="{{notice}}" class="notice">{{notice}}</view>
+  <view class="card">
+    <text class="card-title">本地 NPC</text>
+    <block wx:for="{{npcs}}" wx:key="id">
+      <view class="npc-row" data-npc="{{item.name}}" bindtap="selectNpc">
+        <view class="npc-badge">{{item.initial}}</view>
+        <view class="npc-main"><text class="npc-name">{{item.name}}</text><text class="npc-role">{{item.role}}</text></view>
+        <text class="arrow">›</text>
+      </view>
+    </block>
+    <button class="button-primary" bindtap="refresh">刷新已审核 NPC</button>
+  </view>
+  <view wx:if="{{selectedNpc}}" class="card">
+    <text class="card-title">与 {{selectedNpc}} 对话</text>
+    <text class="muted">请输入药材、药膳、节气或经典学习问题。</text>
+    <input class="input" placeholder="例如：桂枝的来源与性味" value="{{keyword}}" bindinput="onKeyword" bindconfirm="ask" confirm-type="search" />
+    <button class="button-primary" loading="{{loading}}" bindtap="ask">检索已审核知识</button>
+    <view wx:if="{{answer}}" class="notice">{{answer}}</view>
+    <block wx:for="{{items}}" wx:key="id"><view class="card"><text class="card-title">{{item.title}}</text><text class="muted">{{item.summary}}</text><text class="source">来源：{{item.source}} · 审核状态：{{item.review_status || 'approved'}}</text></view></block>
+  </view>
+</view>

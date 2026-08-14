@@ -1,0 +1,4 @@
+interface:
+  display_name: "安全配置 API Key"
+  short_description: "安全录入、传输、存储、轮换和处置模型 API Key"
+  default_prompt: "Use $manage-api-key-safely to configure this API key without exposing it in chat, shell history, logs, or frontend storage."

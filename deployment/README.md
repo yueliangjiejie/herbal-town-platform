@@ -1,6 +1,6 @@
 # 生产入口与路径构建
 
-本目录把两个前端统一到一个 HTTPS 站点：
+本目录把两个前端统一到一个 HTTPS 站点（当前域名示例为 `healgardens.com`）：
 
 | 路径 | 上游 |
 | --- | --- |
@@ -34,7 +34,44 @@ caddy run --config deployment/Caddyfile --adapter caddyfile
 
 Caddy 会负责 HTTPS、静态 SPA fallback、FastAPI 反向代理和 Convex WebSocket 转发。生产环境不再暴露 3000、5173、8000、3210 到公网。
 
+## NPC 对话模型
+
+测试服务器使用 DeepSeek V4 Flash 处理实时 NPC 对话；思考模式由服务端适配层关闭，
+会话向量仅用于小镇对话记忆，不替代已审核知识检索。密钥只写入 Convex 服务端环境：
+
+```bash
+npx convex env set LLM_PROVIDER deepseek
+npx convex env set DEEPSEEK_CHAT_MODEL deepseek-v4-flash
+npx convex env set DEEPSEEK_API_URL https://api.deepseek.com
+./deployment/set-deepseek-key.sh
+```
+
+最后一条命令必须在当前可见的交互式终端中运行；脚本会隐藏输入，并从 stdin
+将 Key 传给 Convex CLI。不得把 Key 写入仓库、前端 `.env`、命令参数、命令历史或部署日志。
+脚本默认仅尝试一次服务器密码，避免连续失败触发 SSH 封禁。若服务器使用专用私钥，显式指定：
+
+```bash
+DEPLOY_SSH_IDENTITY=/absolute/path/to/server-key ./deployment/set-deepseek-key.sh
+```
+
+远程账号还必须能够直接访问 Docker，或已配置无交互 `sudo -n docker`。脚本不接收、
+传递或保存远程 sudo 密码。若使用 `ubuntu` 账号，可由管理员在腾讯云终端将其加入
+`docker` 组，再退出并重新登录使权限生效。
+已完成密钥写入后，可只做模型连通验证，不再输入或修改 Key：
+
+```bash
+VERIFY_ONLY=1 DEPLOY_SSH_TARGET=ubuntu@43.135.177.122 ./deployment/set-deepseek-key.sh
+```
+
 本机演示必须在站点变量中显式保留 `http://`，例如 `APP_HOST=http://127.0.0.1:8088`、`CONVEX_HOST=http://127.0.0.1:8089`；只写 `127.0.0.1:8088` 会被 Caddy 识别为 HTTPS 站点，使用 HTTP 访问时返回 400。根路径 `/login`、`/register`、`/home` 会兼容跳转到 `/clinic/` 下对应页面。
+
+本机预览使用 `deployment/Caddyfile.local`，它显式绑定 IPv4 `127.0.0.1`；不要用生产 `Caddyfile` 直接启动本机预览，否则部分 macOS 环境会只监听 IPv6，导致 `127.0.0.1:8088` 拒绝连接：
+
+```bash
+TOWN_DIST="$PWD/ai-town/dist" CLINIC_DIST="$PWD/clinic/frontend/dist" \
+TCM_API_UPSTREAM=http://127.0.0.1:8000 \
+caddy run --config deployment/Caddyfile.local --adapter caddyfile
+```
 
 FastAPI 的 `CLINIC_FRONTEND_URL` 必须填写站点源地址（例如 `https://herbal.example.com`，不要追加 `/clinic`）。票据接口会在该地址后拼接 `/clinic/entry`；缺少此配置会错误跳回本机开发端口。
 

@@ -1,0 +1,29 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/town/town",
+    "pages/clinic/clinic",
+    "pages/profile/profile",
+    "pages/auth/auth",
+    "pages/webview/webview"
+  ],
+  "window": {
+    "navigationBarTitleText": "本草纲目药膳小镇",
+    "navigationBarBackgroundColor": "#173f35",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f4f0e5",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "color": "#6f776d",
+    "selectedColor": "#1f624c",
+    "backgroundColor": "#fffdf5",
+    "borderStyle": "white",
+    "list": [
+      {"pagePath": "pages/home/home", "text": "首页"},
+      {"pagePath": "pages/town/town", "text": "药膳小镇"},
+      {"pagePath": "pages/profile/profile", "text": "我的"}
+    ]
+  },
+  "sitemapLocation": "sitemap.json"
+}

@@ -46,8 +46,16 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
   const sceneTasks = progress.items.filter((task) => task.sceneId === activeScene.id);
 
   useEffect(() => {
-    if (!localStorage.getItem('token')) return;
-    apiData<ProgressState>('/town/progress').then(setProgress).catch(() => setNotice('当前未连接学习进度服务，已切换为本地演示进度。'));
+    const refresh = () => {
+      if (!localStorage.getItem('token')) {
+        setProgress(demoProgress());
+        return;
+      }
+      apiData<ProgressState>('/town/progress').then(setProgress).catch(() => setNotice('学习进度暂未同步，已保留本机进度。'));
+    };
+    refresh();
+    window.addEventListener('town-progress-updated', refresh);
+    return () => window.removeEventListener('town-progress-updated', refresh);
   }, []);
 
   function selectScene(sceneId: string) {
@@ -72,7 +80,11 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
       }
       setNotice(`已完成「${task.title}」，学习记录只用于进度统计，不构成诊断结论。`);
     } catch {
-      setNotice('学习进度暂时无法同步，请稍后重试。');
+      const values = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, number>;
+      values[taskId] = task.target;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
+      setProgress(demoProgress());
+      setNotice(`已在本机完成「${task.title}」；登录状态恢复后再同步云端进度。`);
     } finally {
       setBusyTask(undefined);
     }

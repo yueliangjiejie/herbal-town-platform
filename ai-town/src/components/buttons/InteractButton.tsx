@@ -7,6 +7,7 @@ import { api } from '../../../convex/_generated/api';
 import { ConvexError } from 'convex/values';
 import { Id } from '../../../convex/_generated/dataModel';
 import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { waitForInput } from '../../hooks/sendInput';
 import { useServerGame } from '../../hooks/serverGame';
 import {
@@ -22,6 +23,7 @@ export default function InteractButton() {
   const [pending, setPending] = useState(false);
   const [nameDialogOpen, setNameDialogOpen] = useState(false);
   const [draftName, setDraftName] = useState('');
+  const [draftCharacter, setDraftCharacter] = useState(session.character);
   // const { isAuthenticated } = useConvexAuth();
   const worldStatus = useQuery(api.world.defaultWorldStatus);
   const worldId = worldStatus?.worldId;
@@ -37,6 +39,7 @@ export default function InteractButton() {
   const join = useMutation(api.world.joinWorld);
   const leave = useMutation(api.world.leaveWorld);
   const isPlaying = !!userPlayerId;
+  const realtimeReady = !!worldId && game !== undefined;
 
   useEffect(() => {
     if (assignedCharacter && assignedCharacter !== session.character) {
@@ -53,6 +56,7 @@ export default function InteractButton() {
           worldId,
           tokenIdentifier: activeSession.tokenIdentifier,
           name: activeSession.name,
+          character: activeSession.character,
         });
       } catch (e: any) {
         if (e instanceof ConvexError) {
@@ -72,10 +76,15 @@ export default function InteractButton() {
       toast.error('显示名称需为1至32个字符');
       return;
     }
-    if (!worldId || game === undefined || pending) return;
+    if (!worldId || game === undefined) {
+      toast.info('实时世界正在连接，请稍候');
+      return;
+    }
+    if (pending) return;
     setPending(true);
     setNameDialogOpen(false);
     try {
+      updateHumanSessionCharacter(draftCharacter);
       const activeSession = updateHumanSessionName(name);
       setSession(activeSession);
       await joinInput(worldId, activeSession);
@@ -94,13 +103,15 @@ export default function InteractButton() {
   };
 
   const joinOrLeaveGame = async () => {
-    if (!worldId || game === undefined || pending) {
-      if (!pending) toast.info('实时世界正在连接，请稍候');
-      return;
-    }
+    if (pending) return;
     if (!isPlaying) {
       setDraftName(getPreferredHumanName() ?? session.name);
+      setDraftCharacter(session.character);
       setNameDialogOpen(true);
+      return;
+    }
+    if (!worldId || game === undefined) {
+      toast.info('实时世界正在连接，请稍候');
       return;
     }
     setPending(true);
@@ -129,7 +140,7 @@ export default function InteractButton() {
       >
         {pending ? '正在进入…' : isPlaying ? `离开小镇·${session.name}` : '进入实时小镇'}
       </Button>
-      {nameDialogOpen && (
+      {nameDialogOpen && createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4">
           <form
             className="w-full max-w-md border-4 border-brown-900 bg-amber-50 p-6 text-brown-900 shadow-[10px_10px_0_rgba(0,0,0,.45)]"
@@ -143,6 +154,11 @@ export default function InteractButton() {
           >
             <h2 id="town-name-title" className="mb-2 text-2xl font-bold">进入实时小镇</h2>
             <p className="mb-4 text-sm">请设置其他游客和 NPC 能看到的名字（1至32个字符）。</p>
+            {!realtimeReady && (
+              <p className="mb-4 border-l-4 border-amber-500 bg-amber-100 px-3 py-2 text-sm">
+                实时世界正在连接，连接完成后即可确认进入。
+              </p>
+            )}
             <label className="mb-2 block font-bold" htmlFor="realtime-player-name">小镇名称</label>
             <input
               id="realtime-player-name"
@@ -152,18 +168,47 @@ export default function InteractButton() {
               onChange={(event) => setDraftName(event.target.value)}
               className="w-full border-3 border-brown-900 bg-white px-3 py-2 text-lg outline-none focus:ring-4 focus:ring-amber-300"
             />
+            <fieldset className="mt-4">
+              <legend className="mb-2 font-bold">选择小镇形象</legend>
+              <div className="grid grid-cols-4 gap-2">
+                {Array.from({ length: 8 }, (_, index) => {
+                  const character = `f${index + 1}`;
+                  return (
+                    <button
+                      key={character}
+                      type="button"
+                      aria-label={`选择形象 ${index + 1}`}
+                      aria-pressed={draftCharacter === character}
+                      onClick={() => setDraftCharacter(character)}
+                      className={`flex h-16 items-center justify-center border-3 bg-amber-100 ${draftCharacter === character ? 'border-emerald-800 ring-4 ring-amber-300' : 'border-brown-900'}`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="block h-8 w-8 scale-150 bg-no-repeat [image-rendering:pixelated]"
+                        style={{
+                          backgroundImage: `url(${import.meta.env.BASE_URL}assets/chinese-town-characters.png)`,
+                          backgroundPosition: `${-(index % 4) * 96}px ${-Math.floor(index / 4) * 128}px`,
+                        }}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
             <div className="mt-5 flex justify-end gap-3">
               <button type="button" className="border-3 border-brown-900 bg-white px-4 py-2 font-bold" onClick={() => setNameDialogOpen(false)}>取消</button>
               <button
                 type="button"
-                className="border-3 border-brown-900 bg-emerald-800 px-4 py-2 font-bold text-white"
+                disabled={!realtimeReady || pending}
+                className="border-3 border-brown-900 bg-emerald-800 px-4 py-2 font-bold text-white disabled:cursor-wait disabled:opacity-50"
                 onClick={() => void joinWithName()}
               >
-                确认进入
+                {realtimeReady ? '确认进入' : '正在连接…'}
               </button>
             </div>
           </form>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

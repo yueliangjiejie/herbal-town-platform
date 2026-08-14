@@ -15,7 +15,8 @@ Base.metadata.create_all(bind=engine)
 seed()
 
 app = FastAPI(title=settings.app_name, version="1.0.0", description="中医知识学习与辨证辅助，不替代执业医师诊断。")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8099", "http://127.0.0.1:8099"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+cors_origins = [origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=cors_origins, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 for router in (auth.router, consultations.router, diagnostics.router, food_memories.router, knowledge.router, platform.router, town.router, town_content.router, town_learning.router, town_templates.router): app.include_router(router)
 app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
 

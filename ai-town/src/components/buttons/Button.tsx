@@ -9,16 +9,12 @@ export default function Button(props: {
   title?: string;
   children: ReactNode;
 }) {
-  return (
-    <a
-      className={clsx(
-        'button text-white shadow-solid text-xl pointer-events-auto',
-        props.className,
-      )}
-      href={props.href}
-      title={props.title}
-      onClick={props.onClick}
-    >
+  const className = clsx(
+    'button text-white shadow-solid text-xl pointer-events-auto',
+    props.className,
+  );
+  const content = (
+    <>
       <div className="inline-block bg-clay-700">
         <span>
           <div className="inline-flex h-full items-center gap-4">
@@ -27,6 +23,16 @@ export default function Button(props: {
           </div>
         </span>
       </div>
-    </a>
+    </>
+  );
+
+  if (props.href) {
+    return <a className={className} href={props.href} title={props.title}>{content}</a>;
+  }
+
+  return (
+    <button type="button" className={className} title={props.title} onClick={props.onClick}>
+      {content}
+    </button>
   );
 }

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 import hashlib
+import httpx
 import json
 from pathlib import Path
 import secrets
@@ -17,12 +18,22 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.deps import get_current_user, get_db, require_roles
 from app.models import KnowledgeItem, TownCityAsset, TownCityProfile, TownEntryTicket, TownEntryTicketEvent, TownTaskProgress, User
-from app.schemas import TownCityAssetGovernanceUpdate, TownCityAssetReviewDecision, TownCityProfileUpsert, TownEntryTicketConsume, TownTaskProgressUpdate, ok
+from app.schemas import TownCityAssetGovernanceUpdate, TownCityAssetReviewDecision, TownCityProfileUpsert, TownEntryTicketConsume, TownNpcChatRequest, TownTaskProgressUpdate, ok
 from app.services.city_assets import ASSET_STATUS_LABEL, asset_payload
 from app.services.citypack import validate_citypack, convert_legacy_asset, load_schema
-from app.services.npc_guard import precheck_risk, check_scene_authority, format_response_with_sources
+from app.services.npc_guard import precheck_risk, check_scene_authority, format_response_with_sources, compose_grounded_output
+from app.core.security import create_token
 
 router = APIRouter(prefix="/api/town", tags=["本草药膳小镇"])
+
+NPC_CHAT_SCENES = {
+    "li-shizhen": "classic-school",
+    "old-herbalist": "herb-garden",
+    "seasonal-dietitian": "food-kitchen",
+    "diet-kitchenkeeper": "food-kitchen",
+    "clinic-guide": "classic-school",
+    "safety-inspector": "herb-market",
+}
 
 SCENES = [
     {
@@ -234,7 +245,7 @@ def npcs(user: User = Depends(get_current_user)):
 
 
 @router.get("/knowledge-context")
-def knowledge_context(scene_id: str = Query(...), keyword: str = Query("", max_length=80), db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+def knowledge_context(scene_id: str = Query(...), keyword: str = Query("", max_length=80), db: Session = Depends(get_db)):
     scene = next((item for item in SCENES if item["id"] == scene_id), None)
     if not scene:
         raise HTTPException(404, "小镇场景不存在")
@@ -260,7 +271,14 @@ def knowledge_context(scene_id: str = Query(...), keyword: str = Query("", max_l
     scopes = set(scene["knowledge_scopes"])
     approved = [item for item in APPROVED_KNOWLEDGE if scopes.intersection(item["scopes"])]
     if keyword:
-        approved = [item for item in approved if keyword in item["title"] or keyword in item["summary"]]
+        keyword_pairs = {keyword[index:index + 2] for index in range(len(keyword) - 1)}
+        approved = [
+            item for item in approved
+            if keyword in item["title"]
+            or keyword in item["summary"]
+            or any(pair in item["title"] for pair in keyword_pairs)
+            or any(len(term) >= 2 and term in keyword for term in item["title"].replace("：", " ").replace(":", " ").split())
+        ]
     query = select(KnowledgeItem).where(KnowledgeItem.status == 2, KnowledgeItem.item_type.in_(sorted(scopes)))
     if keyword:
         query = query.where(KnowledgeItem.title.contains(keyword) | KnowledgeItem.content.contains(keyword))
@@ -270,7 +288,81 @@ def knowledge_context(scene_id: str = Query(...), keyword: str = Query("", max_l
 
     # 格式化响应，附引用来源和安全声明
     response = format_response_with_sources(all_items, scene["name"])
+    response["grounded_output"] = compose_grounded_output(all_items)
     return ok({"scene": scene, **response})
+
+
+@router.post("/npc-chat")
+def npc_chat(body: TownNpcChatRequest, db: Session = Depends(get_db)):
+    """漫游记 NPC 问答：先做风险与已审核知识检索，再由 Convex 服务端模型按角色生成回答。"""
+    message = body.message.strip()
+    scene_id = NPC_CHAT_SCENES[body.npc_id]
+    context = knowledge_context(scene_id=scene_id, keyword=message, db=db)["data"]
+    if not context.get("items"):
+        previous_user_message = next(
+            (item.text.strip() for item in reversed(body.history) if item.role == "user" and item.text.strip()),
+            "",
+        )
+        if previous_user_message:
+            context = knowledge_context(scene_id=scene_id, keyword=previous_user_message[:80], db=db)["data"]
+    if context.get("risk"):
+        return ok({
+            "reply": context["notice"], "sources": [], "model_generated": False,
+            "degraded": False, "risk": context["risk"], "safety": context["safety"],
+        })
+
+    evidence = [{
+        "title": str(item.get("title", "")), "summary": str(item.get("summary", "")),
+        "source": str(item.get("source", "未标注来源")), "version": str(item.get("version", "未标注")),
+    } for item in context.get("items", [])[:8]]
+    knowledge_titles = [item["title"] for item in evidence]
+    greeting = message.rstrip("！!?？。. ") in {"你好", "您好", "嗨", "hello", "hi"}
+    if not evidence and not greeting:
+        return ok({
+            "reply": "我理解你的问题，但当前没有检索到能够支撑回答的已审核知识卡。我不会用模型常识补写药膳、功效或做法；你可以换用药材名、方剂名或条文标题查询，也可请运营人员先补充与审核相关资料。",
+            "sources": [], "knowledge_titles": [], "model_generated": False,
+            "degraded": False, "risk": None, "safety": "无已审核证据时不生成知识性结论。",
+        })
+    index_only = evidence and all(item["summary"].startswith("用于认识") for item in evidence)
+    if index_only:
+        titles = "、".join(knowledge_titles)
+        return ok({
+            "reply": f"我查到了已审核卡片“{titles}”，但当前摘要只标明了可学习的字段，没有收录具体原文和字段值。此时继续讲具体来源、性味或归经会变成无依据补写；请先由运营人员补齐并审核原文，之后我再按你的问题逐项讲解。",
+            "sources": context.get("sources", []), "knowledge_titles": knowledge_titles,
+            "model_generated": False, "degraded": False, "risk": None,
+            "safety": context.get("safety", "证据摘要未收录的事实不由模型补写。"),
+        })
+    request_body = {
+        "path": "npcChat:reply", "format": "convex_encoded_json",
+        "args": [{
+            "agentId": body.npc_id, "message": message,
+            "history": [item.model_dump() for item in body.history[-6:]], "evidence": evidence,
+        }],
+    }
+    try:
+        response = httpx.post(
+            f"{settings.convex_url.rstrip('/')}/api/action", json=request_body,
+            headers={"Convex-Client": "herbal-town-fastapi"}, timeout=60.0, trust_env=False,
+        )
+        response.raise_for_status()
+        payload = response.json()
+        if payload.get("status") != "success" or not payload.get("value", {}).get("reply"):
+            raise RuntimeError(payload.get("errorMessage", "Convex NPC action failed"))
+        return ok({
+            "reply": payload["value"]["reply"], "sources": context.get("sources", []),
+            "knowledge_titles": knowledge_titles,
+            "model_generated": True, "degraded": False, "risk": None,
+            "safety": context.get("safety", "仅用于文化学习，不构成诊断或处方。"),
+        })
+    except (httpx.HTTPError, ValueError, RuntimeError, KeyError):
+        grounded = context.get("grounded_output")
+        reply = grounded["text"] if grounded else context.get("notice", "暂时无法查阅已审核知识，请稍后重试。")
+        return ok({
+            "reply": reply, "sources": context.get("sources", []),
+            "knowledge_titles": knowledge_titles,
+            "model_generated": False, "degraded": True, "risk": None,
+            "safety": context.get("safety", "模型不可用时仅返回已审核知识。"),
+        })
 
 
 @router.get("/tasks")
@@ -299,6 +391,19 @@ def _city_asset_or_404(db: Session, city_id: str) -> TownCityAsset:
 def city_assets(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     rows = db.scalars(select(TownCityAsset).order_by(TownCityAsset.hometown.asc())).all()
     return ok({"items": [asset_payload(row) for row in rows], "total": len(rows), "notice": "城市资产仅在通过事实、版权、去水印和运营审核后才会返回公共地图地址。"})
+
+
+@router.get("/public/city-assets")
+def public_city_assets(db: Session = Depends(get_db)):
+    """首页可匿名读取审核状态与预览网格；未通过发布门禁的原图地址仍不返回。"""
+    rows = db.scalars(select(TownCityAsset).order_by(TownCityAsset.hometown.asc())).all()
+    items = []
+    for row in rows:
+        payload = asset_payload(row)
+        for key in ("source_map_image", "source_refs", "review_comment", "reviewer_id"):
+            payload.pop(key, None)
+        items.append(payload)
+    return ok({"items": items, "total": len(items), "notice": "未通过事实、版权、去水印和运营审核的资产仅供内容结构预览。"})
 
 
 @router.get("/city-assets/{city_id}")
@@ -485,6 +590,51 @@ def clinic_entry(scene_id: str = Query("clinic"), db: Session = Depends(get_db),
     params = urlencode({"ticket": raw_token, "redirect": "/home", "source": "herbal-town", "scene": scene_id})
     clinic_base = settings.clinic_frontend_url.rstrip("/")
     return ok({"status": "handoff", "target": "tcm-clinic", "url": f"{clinic_base}/clinic/entry?{params}", "ticket_expires_at": expires_at.isoformat(), "one_time": True, "context": {"scene_id": scene_id, "user_id": user.id, "health_data_shared": False}, "notice": "票据仅可消费一次，健康资料不会从小镇传入 NPC 记忆。"})
+
+
+@router.post("/town-entry")
+def town_entry(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    """签发小程序进入网页版漫游记的一次性票据，仅交接身份，不交接健康资料。"""
+    raw_token = secrets.token_urlsafe(32)
+    expires_at = datetime.utcnow() + timedelta(seconds=settings.town_ticket_ttl_seconds)
+    token_hash = _hash_ticket(raw_token)
+    ticket = TownEntryTicket(token_hash=token_hash, user_id=user.id, scene_id="town", expires_at=expires_at)
+    db.add(ticket)
+    db.flush()
+    _record_ticket_event(db, token_hash, "issued", ticket, "mini-program-town-handoff")
+    db.commit()
+    town_base = settings.town_frontend_url.rstrip("/")
+    params = urlencode({"ticket": raw_token, "source": "wechat-miniprogram", "scene": "town"})
+    return ok({"status": "handoff", "target": "herbal-town", "url": f"{town_base}/town/canvas-town/?{params}", "ticket_expires_at": expires_at.isoformat(), "one_time": True, "context": {"user_id": user.id, "health_data_shared": False}})
+
+
+@router.post("/town-entry/consume")
+def consume_town_entry(body: TownEntryTicketConsume, db: Session = Depends(get_db)):
+    """消费小程序漫游票据并签发同一用户的短期网页 JWT。"""
+    token_hash = _hash_ticket(body.ticket)
+    ticket = db.scalar(select(TownEntryTicket).where(TownEntryTicket.token_hash == token_hash))
+    now = datetime.utcnow()
+    if not ticket or ticket.scene_id != "town":
+        _record_ticket_event(db, token_hash, "invalid", detail="漫游票据不存在或类型不符")
+        db.commit()
+        raise HTTPException(410, "小镇入口票据不存在或已失效")
+    if ticket.used_at is not None:
+        _record_ticket_event(db, token_hash, "replayed", ticket, "重复消费")
+        db.commit()
+        raise HTTPException(410, "小镇入口票据已经使用")
+    if ticket.expires_at <= now:
+        _record_ticket_event(db, token_hash, "expired", ticket, "超过有效期")
+        db.commit()
+        raise HTTPException(410, "小镇入口票据已过期")
+    user = db.get(User, ticket.user_id)
+    if not user or user.status != 1:
+        _record_ticket_event(db, token_hash, "invalid", ticket, "用户不可用")
+        db.commit()
+        raise HTTPException(401, "用户不可用")
+    ticket.used_at = now
+    _record_ticket_event(db, token_hash, "consumed", ticket, "mini-program-town-handoff")
+    db.commit()
+    return ok({"status": "accepted", "token": create_token(user.id, user.role), "user": {"id": user.id, "username": user.username, "real_name": user.real_name, "role": user.role, "avatar": user.avatar}, "scene_id": "town", "health_data_shared": False})
 
 
 @router.post("/clinic-entry/consume")

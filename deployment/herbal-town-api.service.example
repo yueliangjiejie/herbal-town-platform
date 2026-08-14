@@ -1,0 +1,17 @@
+[Unit]
+Description=Ben Cao Herbal Town FastAPI API
+After=network.target
+
+[Service]
+Type=simple
+User=herbal-town
+WorkingDirectory=/srv/herbal-town-platform/clinic/backend
+EnvironmentFile=/srv/herbal-town-platform/clinic/backend/.env
+ExecStart=/srv/herbal-town-platform/clinic/backend/.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

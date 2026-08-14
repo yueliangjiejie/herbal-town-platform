@@ -27,6 +27,7 @@ ai-town/.vite/
 *.log
 .idea/
 .vscode/
+miniprogram/project.private.config.json
 
 # Dev environment runtime
 .dev-pids/

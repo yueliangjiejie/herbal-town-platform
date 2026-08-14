@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.deps import get_current_user, get_db, require_admin, require_roles
 from app.core.security import hash_password
-from app.models import Consultation, GraphRelation, KnowledgeItem, ReviewTask, TownCityAsset, TownCityFact, TownCityTemplate, TownFoodMemory, User
+from app.models import Consultation, GraphRelation, KnowledgeItem, KnowledgeOutputCandidate, ReviewTask, TownCityAsset, TownCityFact, TownCityTemplate, TownFoodMemory, User
 from app.schemas import CompatibilityCheck, GraphNamedPathQuery, GraphPathQuery, ReviewDecision, UserCreate, UserUpdate, ok
 from app.services.compatibility import check
 from app.services.graph_catalog import catalog_info, shortest_path, subgraph
@@ -122,6 +122,9 @@ def decide_review(review_id: int, status: int, comment: str, user: User, db: Ses
     if item.resource_type == "knowledge":
         knowledge = db.get(KnowledgeItem, item.resource_id)
         if knowledge: knowledge.status = 2 if status == 1 else 0
+    elif item.resource_type == "knowledge-output":
+        candidate = db.get(KnowledgeOutputCandidate, item.resource_id)
+        if candidate: candidate.status = 2 if status == 1 else 3
     db.commit(); return ok({"id": item.id, "status": item.status})
 
 @router.get("/dashboard/metrics")

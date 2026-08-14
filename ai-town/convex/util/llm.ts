@@ -35,7 +35,7 @@ export function detectMismatchedLLMProvider() {
 }
 
 export interface LLMConfig {
-  provider: 'openai' | 'together' | 'ollama' | 'custom';
+  provider: 'openai' | 'together' | 'deepseek' | 'ollama' | 'custom';
   url: string; // Should not have a trailing slash
   chatModel: string;
   embeddingModel: string;
@@ -70,6 +70,19 @@ export function getLLMConfig(): LLMConfig {
         process.env.TOGETHER_EMBEDDING_MODEL ?? 'togethercomputer/m2-bert-80M-8k-retrieval',
       stopWords: ['<|eot_id|>'],
       apiKey: process.env.TOGETHER_API_KEY,
+    };
+  }
+  if (provider === 'deepseek' || process.env.DEEPSEEK_API_KEY) {
+    if (!process.env.DEEPSEEK_API_KEY) {
+      throw new Error('DEEPSEEK_API_KEY is required when LLM_PROVIDER=deepseek');
+    }
+    return {
+      provider: 'deepseek',
+      url: process.env.DEEPSEEK_API_URL ?? 'https://api.deepseek.com',
+      chatModel: process.env.DEEPSEEK_CHAT_MODEL ?? 'deepseek-v4-flash',
+      embeddingModel: 'local-hash-1024',
+      stopWords: [],
+      apiKey: process.env.DEEPSEEK_API_KEY,
     };
   }
   if (process.env.LLM_API_URL) {
@@ -141,7 +154,16 @@ export async function chatCompletion(
   body.model = body.model ?? config.chatModel;
   const stopWords = body.stop ? (typeof body.stop === 'string' ? [body.stop] : body.stop) : [];
   if (config.stopWords) stopWords.push(...config.stopWords);
-  console.log(body);
+  const requestBody =
+    config.provider === 'deepseek'
+      ? { ...body, thinking: { type: 'disabled' as const } }
+      : body;
+  console.log({
+    provider: config.provider,
+    model: requestBody.model,
+    messageCount: requestBody.messages.length,
+    stream: Boolean(requestBody.stream),
+  });
   const {
     result: content,
     retries,
@@ -154,7 +176,7 @@ export async function chatCompletion(
         ...AuthHeaders(),
       },
 
-      body: JSON.stringify(body),
+      body: JSON.stringify(requestBody),
     });
     if (!result.ok) {
       const error = await result.text();
@@ -175,7 +197,6 @@ export async function chatCompletion(
       if (content === undefined) {
         throw new Error('Unexpected result from OpenAI: ' + JSON.stringify(json));
       }
-      console.log(content);
       return content;
     }
   });
@@ -204,6 +225,15 @@ export async function tryPullOllama(model: string, error: string) {
 
 export async function fetchEmbeddingBatch(texts: string[]) {
   const config = getLLMConfig();
+  if (config.provider === 'deepseek') {
+    return {
+      ollama: false as const,
+      embeddings: texts.map(localHashEmbedding),
+      usage: 0,
+      retries: 0,
+      ms: 0,
+    };
+  }
   if (config.provider === 'ollama') {
     return {
       ollama: true as const,
@@ -250,6 +280,34 @@ export async function fetchEmbeddingBatch(texts: string[]) {
     retries,
     ms,
   };
+}
+
+/**
+ * A deterministic lexical embedding used only for AI Town's conversational
+ * memory when DeepSeek supplies chat completions but no embedding endpoint.
+ * Approved knowledge retrieval remains a separate, source-backed workflow.
+ */
+export function localHashEmbedding(text: string): number[] {
+  const normalized = text.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+  const vector = new Array<number>(OLLAMA_EMBEDDING_DIMENSION).fill(0);
+  if (!normalized) return vector;
+
+  const features = [...normalized];
+  for (let index = 0; index < normalized.length - 1; index += 1) {
+    features.push(normalized.slice(index, index + 2));
+  }
+  for (const feature of features) {
+    let hash = 2166136261;
+    for (let index = 0; index < feature.length; index += 1) {
+      hash ^= feature.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+    const slot = (hash >>> 0) % vector.length;
+    vector[slot] += (hash & 1) === 0 ? 1 : -1;
+  }
+
+  const magnitude = Math.sqrt(vector.reduce((sum, value) => sum + value * value, 0));
+  return magnitude === 0 ? vector : vector.map((value) => value / magnitude);
 }
 
 export async function fetchEmbedding(text: string) {

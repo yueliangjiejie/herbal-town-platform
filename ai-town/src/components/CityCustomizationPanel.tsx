@@ -107,9 +107,8 @@ export default function CityCustomizationPanel() {
       setStyle(localProfile.style);
       setLandmarkDraft(localProfile.landmarks.join('，'));
     }
-    if (!localStorage.getItem('token')) return;
-    setAssetLoading(true);
-    fetch(`${API_BASE}/town/city-profile`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+    const token = localStorage.getItem('token');
+    if (token) fetch(`${API_BASE}/town/city-profile`, { headers: { Authorization: `Bearer ${token}` } })
       .then((response) => response.ok ? response.json() as Promise<{ data: CityProfile | null }> : Promise.reject(new Error('profile unavailable')))
       .then((payload) => {
         if (!payload.data) return;
@@ -119,15 +118,17 @@ export default function CityCustomizationPanel() {
         setStyle(payload.data.style);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload.data));
       })
-      .catch(() => setNotice('暂未连接家乡档案服务，仍可使用本地生成和下载。'));
-    fetch(`${API_BASE}/town/city-assets`, { headers: { Authorization: `Bearer ${localStorage.getItem('token')}` } })
+      .catch(() => setNotice('家乡档案暂未同步，已保留本机生成和下载功能。'));
+    setAssetLoading(true);
+    fetch(`${API_BASE}/town/public/city-assets`)
       .then((response) => response.ok ? response.json() as Promise<{ data?: { items?: CityAsset[] } }> : Promise.reject(new Error('assets unavailable')))
       .then((payload) => {
         const items = payload.data?.items ?? [];
         setCityAssets(items);
         if (items.length) setSelectedCityId(items[0].city_id);
       })
-      .catch(() => setAssetNotice('城市资产预览服务暂不可用，仍可生成个人像素名片。'))
+      .then(() => setAssetNotice('已载入广西四城资产目录；未过审内容仅供结构预览。'))
+      .catch(() => setAssetNotice('城市资产目录加载失败；请刷新后重试，个人像素名片仍可使用。'))
       .finally(() => setAssetLoading(false));
   }, []);
 

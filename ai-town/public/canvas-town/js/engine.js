@@ -46,6 +46,8 @@
   };
   const NPC_ICONS={'李时珍':'📜','老药工':'🌿','食养师':'🍲','经方先生':'🏥','药膳掌柜':'🍳','安全巡检官':'⚠️'};
   const NPC_ROLES={'李时珍':'本草书院主人','老药工':'中药房掌柜','食养师':'药膳美食顾问','经方先生':'经方辨证专家','药膳掌柜':'药膳馆掌柜','安全巡检官':'配伍安全巡检'};
+  const NPC_AGENT_IDS={'李时珍':'li-shizhen','老药工':'old-herbalist','食养师':'seasonal-dietitian','经方先生':'clinic-guide','药膳掌柜':'diet-kitchenkeeper','安全巡检官':'safety-inspector'};
+  let npcChatHistory=[];
 
   function session(){try{return {token:localStorage.getItem('token')||'',user:JSON.parse(localStorage.getItem('user')||'null')}}catch{return {token:'',user:null}}}
   function characterFromToken(token){let hash=0;for(const char of token)hash=(hash*31+char.charCodeAt(0))>>>0;return `f${hash%8+1}`}
@@ -66,6 +68,13 @@
   }
   function syncHumanSessionName(name){
     try{const current=humanSession();localStorage.setItem('herbal-town-human-session',JSON.stringify({...current,name}))}catch{}
+  }
+  function npcHistoryKey(npcName){return `herbal-town:npc-history:${humanSession().tokenIdentifier}:${NPC_AGENT_IDS[npcName]||'li-shizhen'}`}
+  function loadNpcHistory(npcName){
+    try{const saved=JSON.parse(localStorage.getItem(npcHistoryKey(npcName))||'[]');return Array.isArray(saved)?saved.slice(-6):[]}catch{return []}
+  }
+  function saveNpcHistory(npcName){
+    try{localStorage.setItem(npcHistoryKey(npcName),JSON.stringify(npcChatHistory.slice(-6)))}catch{}
   }
   function clinicAuthUrl(page='login'){
     const base=servedUnderTown?'/clinic':CLINIC_ENTRY_URL.replace(/\/$/,'');
@@ -94,6 +103,19 @@
       const data=await res.json();
       (data.data?.items||[]).forEach(item=>sceneContents.set(`${item.zone_id}:${item.scene_index}`,item));
     }catch(err){console.warn('采集点数据库内容不可用，保留城市包内容',err)}
+  }
+
+  async function consumeMiniProgramEntry(){
+    const ticket=new URLSearchParams(location.search).get('ticket');
+    if(!ticket||session().token)return;
+    try{
+      const res=await fetch(`${API_BASE}/api/town/town-entry/consume`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket})});
+      if(!res.ok)throw new Error(`ticket ${res.status}`);
+      const payload=await res.json();
+      const data=payload.data||{};
+      if(data.token){localStorage.setItem('token',data.token);if(data.user)localStorage.setItem('user',JSON.stringify(data.user));}
+      history.replaceState({},'',location.pathname+location.hash);
+    }catch(err){console.warn('小程序入口票据兑换失败，继续游客模式',err);}
   }
 
   function applyCity(c){
@@ -573,10 +595,12 @@
 
   /* ---- NPC chat ---- */
   function openNpcChat(npcName='李时珍'){
+    npcChatHistory=loadNpcHistory(npcName);
     $('#npcChatIcon').textContent=NPC_ICONS[npcName]||'📜';
     $('#npcChatName').textContent=npcName;
     $('#npcChatRole').textContent=NPC_ROLES[npcName]||'';
-    $('#npcChatMessages').innerHTML=`<div class="npc-msg npc-bot">你好，我是${npcName}。${NPC_ROLES[npcName]||'欢迎来到药膳小镇'}。请问你想了解什么？</div>`;
+    const prior=npcChatHistory.map(item=>`<div class="npc-msg ${item.role==='user'?'npc-user':'npc-bot'}">${esc(item.text)}</div>`).join('');
+    $('#npcChatMessages').innerHTML=prior||`<div class="npc-msg npc-bot">你好，我是${npcName}。${NPC_ROLES[npcName]||'欢迎来到药膳小镇'}。请问你想了解什么？</div>`;
     $('#npcChatSources').innerHTML='';
     $('#npcAuthHint').hidden=Boolean(session().token);
     $('#npcChat').classList.add('open');
@@ -598,33 +622,19 @@
     messages.scrollTop=messages.scrollHeight;
 
     try{
-      // 优先使用平台受控知识 API（生产同源 /api/town/knowledge-context）
-      // 开发环境回退到 Ollama 直接对话
       let reply='',refs=[];
-      const platformApi = `${API_BASE}/api/town/knowledge-context?scene_id=classic-school&keyword=${encodeURIComponent(msg)}`;
       const token = localStorage.getItem('token') || '';
-      
-      if(token){
-        // 生产环境：使用平台受控知识检索
-        const res=await fetch(platformApi,{
-          headers:{'Authorization':`Bearer ${token}`},
-        });
-        if(res.ok){
-          const data=await res.json();
-          const items=data.data?.items||[];
-          if(items.length>0){
-            reply = items.map(item=>`📖 ${item.title}\n${item.summary}\n来源：${item.source||'已审核知识卡'}`).join('\n\n');
-            refs = items.map(item=>item.source).filter(Boolean);
-            await fetch(`${API_BASE}/api/town/learning-records`,{method:'POST',headers:{'Authorization':`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({city_id:currentCityId,npc_name:npcName,knowledge_titles:items.map(item=>item.title),sources:refs})});
-          }else{
-            reply = `我是${npcName}。你问的「${msg}」我目前知识库中暂无相关内容。\n你可以试试问我关于药材（如桂枝、甘草）、经方（如桂枝汤、四物汤）、药膳或配伍禁忌的问题。`;
-          }
-        }else{
-          throw new Error('Platform API error: '+res.status);
-        }
-      }else{
-        reply=`我是${npcName}。点击下方「立即登录 / 注册」后，就能检索已审核知识并在个人中心查看学习记录。`;
+      const res=await fetch(`${API_BASE}/api/town/npc-chat`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({npc_id:NPC_AGENT_IDS[npcName]||'li-shizhen',message:msg,history:npcChatHistory.slice(-6)})});
+      if(!res.ok)throw new Error('NPC chat API error: '+res.status);
+      const data=(await res.json()).data||{};
+      reply=data.reply||'暂时没有可展示的回答。';
+      refs=data.sources||[];
+      if(token&&data.knowledge_titles?.length){
+        await fetch(`${API_BASE}/api/town/learning-records`,{method:'POST',headers:{'Authorization':`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({city_id:currentCityId,npc_name:npcName,knowledge_titles:data.knowledge_titles,sources:refs})});
       }
+      npcChatHistory.push({role:'user',text:msg},{role:'assistant',text:reply});
+      npcChatHistory=npcChatHistory.slice(-6);
+      saveNpcHistory(npcName);
 
       const loading=document.getElementById(loadingId);
       if(loading)loading.remove();
@@ -637,9 +647,10 @@
         $('#npcChatSources').innerHTML='';
       }
     }catch(err){
+      console.warn('NPC 已审核知识查询失败',err);
       const loading=document.getElementById(loadingId);
       if(loading)loading.remove();
-      messages.insertAdjacentHTML('beforeend',`<div class="npc-msg npc-bot">（网络不通，请检查 API 服务是否启动）</div>`);
+      messages.insertAdjacentHTML('beforeend',`<div class="npc-msg npc-bot">暂时无法查阅已审核知识，请稍后重试。</div>`);
     }
     messages.scrollTop=messages.scrollHeight;
   }
@@ -757,6 +768,7 @@
 
   /* ---- bootstrap ---- */
   async function init(){
+    await consumeMiniProgramEntry();
     const params=new URLSearchParams(location.search);
     currentCityId=params.get('city')||'nanning';
     if(!publishedCities.has(currentCityId)){
