@@ -271,11 +271,16 @@ def test_town_food_memory_requires_review_before_public_and_blocks_claims():
     memory_id = created.json()["data"]["id"]
     assert not any(item["id"] == memory_id for item in client.get("/api/town/food-memories/published", params={"hometown": "南宁测试城"}).json()["data"]["items"])
     assert client.post(f"/api/town/food-memories/{memory_id}/submit", headers=user_headers).status_code == 200
+    pending = client.get("/api/town/food-memories", params={"status": 1}, headers=operator_headers).json()["data"]["items"]
+    assert next(item for item in pending if item["id"] == memory_id)["agent_review"]["recommendation"] == "manual_review"
     assert not any(item["id"] == memory_id for item in client.get("/api/town/food-memories/published", params={"hometown": "南宁测试城"}).json()["data"]["items"])
     reviewed = client.post(f"/api/town/food-memories/{memory_id}/review", json={"decision": "approve", "comment": "内容为饮食记忆，无疗效宣称。"}, headers=operator_headers)
     assert reviewed.status_code == 200
     public_items = client.get("/api/town/food-memories/published").json()["data"]["items"]
     assert any(item["id"] == memory_id and item["title"] == "外婆的八角鸡汤测试" for item in public_items)
+    province_data = client.get("/api/town/food-memories/published", params={"province": "广西壮族自治区"}).json()["data"]
+    assert any(item["id"] == memory_id for item in province_data["items"])
+    assert any(item["name"] == "广西壮族自治区" for item in province_data["provinces"])
 
 def test_city_asset_bundle_is_validated_and_publish_is_gated():
     user_headers = {"Authorization": f"Bearer {token('user')}"}
@@ -445,6 +450,27 @@ def test_contract_paths_match_runtime():
     runtime_paths = set(app.openapi()["paths"]) - {"/"}
     assert set(contract["paths"]) == runtime_paths
     assert isinstance(contract["paths"]["/api/consultations"]["get"]["parameters"], list)
+
+def test_seasonal_challenge_intent_is_authenticated_and_idempotent():
+    detail = client.get("/api/town/seasonal-challenge")
+    assert detail.status_code == 200
+    assert detail.json()["data"]["price_cents"] == 3900
+    assert detail.json()["data"]["status"] == "intent_test"
+    assert client.post("/api/town/seasonal-challenge/intent", json={"consent": True}).status_code == 401
+
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    assert client.post("/api/town/seasonal-challenge/intent", json={"consent": False}, headers=headers).status_code == 422
+    first = client.post("/api/town/seasonal-challenge/intent", json={"consent": True}, headers=headers)
+    second = client.post("/api/town/seasonal-challenge/intent", json={"consent": True}, headers=headers)
+    assert first.status_code == second.status_code == 200
+    assert first.json()["data"]["intent_id"] == second.json()["data"]["intent_id"]
+    assert first.json()["data"]["registered"] is True
+
+    assert client.get("/api/town/seasonal-challenge/intents/summary", headers=headers).status_code == 403
+    admin_headers = {"Authorization": f"Bearer {token('admin')}"}
+    summary = client.get("/api/town/seasonal-challenge/intents/summary", headers=admin_headers)
+    assert summary.status_code == 200
+    assert summary.json()["data"]["intent_count"] >= 1
 
 def test_town_scene_contents_are_database_backed_and_public():
     response = client.get("/api/town/content/nanning")

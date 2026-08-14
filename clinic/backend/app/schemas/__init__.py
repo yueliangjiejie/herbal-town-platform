@@ -162,5 +162,9 @@ class TownFoodMemoryReviewDecision(BaseModel):
     decision: Literal["approve", "reject"]
     comment: str = Field(default="", max_length=2000)
 
+class TownSeasonalChallengeIntentCreate(BaseModel):
+    challenge_id: Literal["autumn-2026"] = "autumn-2026"
+    consent: bool
+
 def ok(data=None, msg="success"):
     return {"code": 200, "msg": msg, "data": data}

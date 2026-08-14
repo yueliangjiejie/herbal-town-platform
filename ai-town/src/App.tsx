@@ -14,6 +14,7 @@ import InteractButton from './components/buttons/InteractButton.tsx';
 import TownAtlasPanel from './components/TownAtlasPanel.tsx';
 import CityCustomizationPanel from './components/CityCustomizationPanel.tsx';
 import FoodMemoryPanel from './components/FoodMemoryPanel.tsx';
+import SeasonalChallengePanel from './components/SeasonalChallengePanel.tsx';
 
 export default function Home() {
   const [helpModalOpen, setHelpModalOpen] = useState(false);
@@ -102,6 +103,8 @@ export default function Home() {
         </div>
 
         <TownAtlasPanel onClinicEntry={(sceneId) => { void handleClinicEntry(sceneId); }} />
+
+        <SeasonalChallengePanel />
 
         <Game />
 

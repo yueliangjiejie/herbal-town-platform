@@ -6,6 +6,32 @@ info:
 servers:
   - url: http://localhost:8000
 paths:
+  /api/town/seasonal-challenge:
+    get:
+      tags: [季节主题挑战]
+      summary: 查看季节主题挑战意向测试说明
+      responses:
+        '200': {description: 成功}
+  /api/town/seasonal-challenge/intent:
+    get:
+      tags: [季节主题挑战]
+      summary: 查看当前用户的意向登记状态
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 成功}
+    post:
+      tags: [季节主题挑战]
+      summary: 登记季节主题挑战付费意向，不扣款
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 已登记}
+  /api/town/seasonal-challenge/intents/summary:
+    get:
+      tags: [季节主题挑战]
+      summary: 管理员查看意向登记数量
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 成功}
   /api/town/learning-records:
     get:
       tags: [小镇学习记录]
