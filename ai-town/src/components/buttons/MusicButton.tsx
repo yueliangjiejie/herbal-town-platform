@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import volumeImg from '../../../assets/volume.svg';
-import { sound } from '@pixi/sound';
 import Button from './Button';
 import { useQuery } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
@@ -8,6 +7,7 @@ import { toast } from 'react-toastify';
 
 export default function MusicButton() {
   const musicUrl = useQuery(api.music.getBackgroundMusic);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setPlaying] = useState(false);
   const fallbackMusicUrl = `${import.meta.env.BASE_URL}assets/background.mp3`;
 
@@ -17,21 +17,28 @@ export default function MusicButton() {
         ? `${import.meta.env.BASE_URL}${musicUrl.slice('/ai-town/'.length)}`
         : musicUrl
       : fallbackMusicUrl;
-    if (sound.exists('background')) sound.remove('background');
-    sound.add('background', resolvedUrl).loop = true;
+    const audio = new Audio(resolvedUrl);
+    audio.loop = true;
+    audio.preload = 'auto';
+    audio.volume = 0.45;
+    audio.addEventListener('play', () => setPlaying(true));
+    audio.addEventListener('pause', () => setPlaying(false));
+    audioRef.current = audio;
+    return () => {
+      audio.pause();
+      audioRef.current = null;
+    };
   }, [musicUrl]);
 
   const flipSwitch = async () => {
     try {
+      const audio = audioRef.current;
+      if (!audio) throw new Error('audio not ready');
       if (isPlaying) {
-        sound.stop('background');
+        audio.pause();
       } else {
-        if (!sound.exists('background')) {
-          sound.add('background', fallbackMusicUrl).loop = true;
-        }
-        await sound.play('background');
+        await audio.play();
       }
-      setPlaying(!isPlaying);
     } catch {
       toast.error('背景音乐加载失败，请稍后重试');
     }
