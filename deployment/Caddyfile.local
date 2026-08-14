@@ -1,0 +1,33 @@
+{
+  auto_https off
+}
+
+http://127.0.0.1:8088 {
+  bind 127.0.0.1
+  encode gzip zstd
+
+  handle_path /town/* {
+    root * "{$TOWN_DIST}"
+    header Cache-Control "no-cache"
+    try_files {path} {path}/index.html /index.html
+    file_server
+  }
+
+  handle_path /clinic/* {
+    root * "{$CLINIC_DIST}"
+    try_files {path} {path}/index.html /index.html
+    file_server
+  }
+
+  handle /api/* {
+    reverse_proxy {$TCM_API_UPSTREAM}
+  }
+  handle /uploads/* {
+    reverse_proxy {$TCM_API_UPSTREAM}
+  }
+  handle /health {
+    reverse_proxy {$TCM_API_UPSTREAM}
+  }
+  redir / /town/ 302
+  respond 404
+}

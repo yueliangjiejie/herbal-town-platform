@@ -7,6 +7,7 @@ import { api, internal } from '../_generated/api';
 import * as embeddingsCache from './embeddingsCache';
 import { GameId, conversationId, playerId } from '../aiTown/ids';
 import { NUM_MEMORIES_TO_SEARCH } from '../constants';
+import { npcAgentPrompts } from '../npcAgents.generated';
 
 const selfInternal = internal.agent.conversation;
 
@@ -51,7 +52,7 @@ export async function startConversationMessage(
       '访客未主动点击结束交谈前，不要主动结束对话。',
     );
   }
-  prompt.push(...agentPrompts(otherPlayer, agent, otherAgent ?? null));
+  prompt.push(...agentPrompts(player, otherPlayer, agent, otherAgent ?? null));
   prompt.push(...previousConversationPrompt(otherPlayer, lastConversation));
   prompt.push(...relatedMemoriesPrompt(memories));
   if (memoryWithOtherPlayer) {
@@ -116,7 +117,7 @@ export async function continueConversationMessage(
       '访客未主动点击结束交谈前，不要主动结束对话，也不要输出告别语。',
     );
   }
-  prompt.push(...agentPrompts(otherPlayer, agent, otherAgent ?? null));
+  prompt.push(...agentPrompts(player, otherPlayer, agent, otherAgent ?? null));
   prompt.push(...relatedMemoriesPrompt(memories));
   prompt.push(
     `Below is the current chat history between you and ${otherPlayer.name}.`,
@@ -167,7 +168,7 @@ export async function leaveConversationMessage(
     `You are ${player.name}, and you're currently in a conversation with ${otherPlayer.name}.`,
     `You've decided to leave the question and would like to politely tell them you're leaving the conversation.`,
   ];
-  prompt.push(...agentPrompts(otherPlayer, agent, otherAgent ?? null));
+  prompt.push(...agentPrompts(player, otherPlayer, agent, otherAgent ?? null));
   prompt.push(
     `Below is the current chat history between you and ${otherPlayer.name}.`,
     `How would you like to tell them that you're leaving? Your response should be brief and within 200 characters.`,
@@ -197,6 +198,7 @@ export async function leaveConversationMessage(
 }
 
 function agentPrompts(
+  player: { name: string },
   otherPlayer: { name: string },
   agent: { identity: string; plan: string } | null,
   otherAgent: { identity: string; plan: string } | null,
@@ -205,11 +207,23 @@ function agentPrompts(
   if (agent) {
     prompt.push(`About you: ${agent.identity}`);
     prompt.push(`Your goals for the conversation: ${agent.plan}`);
+    const sharedProfile = sharedNpcProfile(player.name);
+    if (sharedProfile) prompt.push(`Shared NPC profile used by every town entrance:\n${sharedProfile}`);
   }
   if (otherAgent) {
     prompt.push(`About ${otherPlayer.name}: ${otherAgent.identity}`);
   }
   return prompt;
+}
+
+function sharedNpcProfile(name: string): string | undefined {
+  const idByName: Record<string, keyof typeof npcAgentPrompts> = {
+    '李时珍': 'li-shizhen', '老药工': 'old-herbalist', '节气食养师': 'seasonal-dietitian',
+    '食养师': 'seasonal-dietitian', '药膳掌柜': 'diet-kitchenkeeper',
+    '经方医馆先生': 'clinic-guide', '经方先生': 'clinic-guide', '安全巡检官': 'safety-inspector',
+  };
+  const id = idByName[name];
+  return id ? npcAgentPrompts[id] : undefined;
 }
 
 function previousConversationPrompt(

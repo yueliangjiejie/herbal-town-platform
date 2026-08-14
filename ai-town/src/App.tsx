@@ -79,7 +79,7 @@ export default function Home() {
         </Unauthenticated>
       </div> */}
 
-      <div className="w-full min-h-screen relative isolate overflow-x-hidden p-4 pt-8 sm:p-6 sm:pt-10 lg:p-8 lg:pt-10 shadow-2xl flex flex-col justify-start">
+      <div className="w-full min-h-screen relative isolate overflow-x-hidden p-4 pb-28 pt-8 sm:p-6 sm:pb-28 sm:pt-10 lg:p-8 lg:pb-28 lg:pt-10 shadow-2xl flex flex-col justify-start">
         <h1 className="mx-auto w-full py-2 text-left text-4xl font-black leading-normal tracking-wide game-title font-system sm:w-auto sm:text-center sm:text-8xl lg:text-9xl">
           本草药膳小镇
         </h1>
@@ -109,8 +109,8 @@ export default function Home() {
 
         <Game />
 
-        <footer className="justify-end bottom-0 left-0 w-full flex items-center mt-4 gap-3 p-6 flex-wrap pointer-events-none">
-          <div className="flex gap-4 flex-grow pointer-events-none">
+        <footer className="fixed z-40 justify-end bottom-0 left-0 w-full flex items-center gap-3 border-t border-amber-300/30 bg-slate-950/90 p-3 sm:p-4 flex-wrap pointer-events-auto backdrop-blur-sm">
+          <div className="flex gap-4 flex-grow pointer-events-auto">
             <MusicButton />
             <Button href="https://github.com/yueliangjiejie/herbal-town-platform" imgUrl={starImg}>
               Star

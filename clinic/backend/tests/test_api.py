@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 import yaml
+import httpx
 os.environ["DATABASE_URL"] = "sqlite:///./test_nihaisha.db"
 from fastapi.testclient import TestClient
 from app.main import app
@@ -71,6 +72,114 @@ def test_town_learning_records_are_user_scoped_and_do_not_store_question():
     assert any(row["id"] == item["id"] for row in records["items"])
     assert "question" not in item
 
+def test_npc_output_is_grounded_and_enters_reviewable_knowledge_loop():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    context = client.get("/api/town/knowledge-context", params={"scene_id": "classic-school", "keyword": "桂枝"}, headers=headers)
+    assert context.status_code == 200
+    grounded = context.json()["data"]["grounded_output"]
+    assert grounded["generated"] is True
+    assert grounded["knowledge_ids"]
+    assert "不构成诊断" in grounded["safety_notice"]
+    public_context = client.get("/api/town/knowledge-context", params={"scene_id": "classic-school", "keyword": "桂枝有哪些已审核的学习内容？"})
+    assert public_context.status_code == 200
+    assert public_context.json()["data"]["grounded_output"]["knowledge_ids"]
+    created = client.post("/api/town/learning-records/knowledge-output-candidates", json={
+        "city_id": "nanning", "npc_name": "李时珍", "title": grounded["title"],
+        "output_text": grounded["text"], "knowledge_ids": grounded["knowledge_ids"],
+    }, headers=headers)
+    assert created.status_code == 200
+    candidate = created.json()["data"]
+    assert candidate["status"] == 0
+    assert candidate["health_data_shared"] is False
+    assert "question" not in candidate
+    submitted = client.post(f"/api/town/learning-records/knowledge-output-candidates/{candidate['id']}/submit", headers=headers)
+    assert submitted.status_code == 200
+    assert submitted.json()["data"]["status"] == 1
+    reviews = client.get("/api/reviews", headers={"Authorization": f"Bearer {token('admin')}"}).json()["data"]["items"]
+    assert any(item["resource_type"] == "knowledge-output" and item["resource_id"] == candidate["id"] for item in reviews)
+
+def test_npc_output_never_generates_without_approved_evidence():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    context = client.get("/api/town/knowledge-context", params={"scene_id": "classic-school", "keyword": "不存在的草药"}, headers=headers)
+    assert context.status_code == 200
+    data = context.json()["data"]
+    assert data["items"] == []
+    assert data["grounded_output"] is None
+    rejected = client.post("/api/town/learning-records/knowledge-output-candidates", json={
+        "city_id": "nanning", "npc_name": "李时珍", "title": "无证据成果",
+        "output_text": "这是一份没有证据的成果，不应保存为知识。", "knowledge_ids": ["not-approved"],
+    }, headers=headers)
+    assert rejected.status_code == 422
+
+def test_canvas_npc_chat_uses_role_model_with_approved_evidence(monkeypatch):
+    captured = {}
+    class Response:
+        def raise_for_status(self): pass
+        def json(self): return {"status": "success", "value": {"reply": "已审核卡片中，桂枝可用于学习来源与性味字段。你想先看来源还是版本？"}}
+    def fake_post(url, **kwargs):
+        captured.update({"url": url, **kwargs})
+        return Response()
+    monkeypatch.setattr("app.routers.town.httpx.post", fake_post)
+    response = client.post("/api/town/npc-chat", json={"npc_id": "li-shizhen", "message": "经方条文阅读方法", "history": []})
+    assert response.status_code == 200
+    assert response.json()["data"]["model_generated"] is True
+    assert response.json()["data"]["sources"] == ["经方学习导读 · 已审核"]
+    action_args = captured["json"]["args"][0]
+    assert action_args["agentId"] == "li-shizhen"
+    assert action_args["evidence"][0]["title"].startswith("经方")
+
+def test_canvas_npc_chat_degrades_to_grounded_output(monkeypatch):
+    def unavailable(*_args, **_kwargs):
+        raise httpx.ConnectError("offline")
+    monkeypatch.setattr("app.routers.town.httpx.post", unavailable)
+    response = client.post("/api/town/npc-chat", json={"npc_id": "li-shizhen", "message": "经方条文阅读方法", "history": []})
+    assert response.status_code == 200
+    assert response.json()["data"]["degraded"] is True
+    assert "经方条文阅读方法" in response.json()["data"]["reply"]
+
+def test_canvas_npc_chat_follow_up_reuses_previous_topic(monkeypatch):
+    captured = {}
+    class Response:
+        def raise_for_status(self): pass
+        def json(self): return {"status": "success", "value": {"reply": "上一轮的桂枝内容来自审核本草卡片。"}}
+    def fake_post(_url, **kwargs):
+        captured.update(kwargs)
+        return Response()
+    monkeypatch.setattr("app.routers.town.httpx.post", fake_post)
+    response = client.post("/api/town/npc-chat", json={
+        "npc_id": "li-shizhen", "message": "那应该怎么读呢？",
+        "history": [
+            {"role": "user", "text": "经方条文阅读方法"},
+            {"role": "assistant", "text": "先区分原文、注家与后世医案。"},
+        ],
+    })
+    assert response.status_code == 200
+    assert captured["json"]["args"][0]["evidence"][0]["title"].startswith("经方")
+
+def test_canvas_npc_chat_does_not_expand_index_only_evidence(monkeypatch):
+    def should_not_call_model(*_args, **_kwargs):
+        raise AssertionError("目录卡不应交给模型补写事实")
+    monkeypatch.setattr("app.routers.town.httpx.post", should_not_call_model)
+    response = client.post("/api/town/npc-chat", json={
+        "npc_id": "li-shizhen", "message": "桂枝的来源是什么？", "history": [],
+    })
+    data = response.json()["data"]
+    assert response.status_code == 200
+    assert data["model_generated"] is False
+    assert "没有收录具体原文和字段值" in data["reply"]
+
+def test_canvas_npc_chat_does_not_answer_knowledge_without_evidence(monkeypatch):
+    def should_not_call_model(*_args, **_kwargs):
+        raise AssertionError("无审核证据的知识问题不应交给模型")
+    monkeypatch.setattr("app.routers.town.httpx.post", should_not_call_model)
+    response = client.post("/api/town/npc-chat", json={
+        "npc_id": "seasonal-dietitian", "message": "夏天如何减肥？", "history": [],
+    })
+    data = response.json()["data"]
+    assert response.status_code == 200
+    assert data["model_generated"] is False
+    assert "没有检索到" in data["reply"]
+
 def test_town_map_tasks_progress_and_one_time_clinic_ticket():
     headers = {"Authorization": f"Bearer {token('user')}"}
     town_map = client.get("/api/town/map", headers=headers).json()["data"]
@@ -90,6 +199,22 @@ def test_town_map_tasks_progress_and_one_time_clinic_ticket():
     assert consumed.status_code == 200
     assert consumed.json()["data"]["health_data_shared"] is False
     assert client.post("/api/town/clinic-entry/consume", json={"ticket": ticket}).status_code == 410
+
+def test_mini_program_town_handoff_reuses_user_identity_without_health_data():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    entry = client.post("/api/town/town-entry", headers=headers)
+    assert entry.status_code == 200
+    data = entry.json()["data"]
+    assert "/town/canvas-town/" in data["url"]
+    assert data["context"]["health_data_shared"] is False
+    ticket = parse_qs(urlparse(data["url"]).query)["ticket"][0]
+    consumed = client.post("/api/town/town-entry/consume", json={"ticket": ticket})
+    assert consumed.status_code == 200
+    consumed_data = consumed.json()["data"]
+    assert consumed_data["token"]
+    assert consumed_data["user"]["username"] == "user"
+    assert consumed_data["health_data_shared"] is False
+    assert client.post("/api/town/town-entry/consume", json={"ticket": ticket}).status_code == 410
 
 def test_town_clinic_ticket_expiry_invalid_and_audit_events():
     headers = {"Authorization": f"Bearer {token('user')}"}
@@ -151,6 +276,12 @@ def test_city_asset_bundle_is_validated_and_publish_is_gated():
     assert len(item["walkable"]) == 26
     assert item["public_ready"] is False
     assert item["map_image"] is None
+    public_assets = client.get("/api/town/public/city-assets")
+    assert public_assets.status_code == 200
+    public_item = next(row for row in public_assets.json()["data"]["items"] if row["city_id"] == "fangchenggang")
+    assert public_item["map_image"] is None
+    assert "source_map_image" not in public_item
+    assert "source_refs" not in public_item
     governance = client.post("/api/town/city-assets/fangchenggang/governance", json={"rights_status": "approved", "watermark_status": "clear", "fact_check_status": "verified", "source_refs": ["https://example.com/fangchenggang"], "map_image": "/uploads/fangchenggang-approved.png"}, headers=operator_headers)
     assert governance.status_code == 200
     assert client.post("/api/town/city-assets/fangchenggang/submit", headers=operator_headers).status_code == 200

@@ -1,0 +1,44 @@
+# 知识库迭代日志
+
+## [2026-08-13] health_check | 夜间知识库迭代 | nightly-2026-08-13
+
+- changed: 无新增或变更信源；12 条 manifest 来源及 6 个 PNG 工件哈希均与 2026-08-12 基线一致；仅新增本轮审查报告并更新最新审查入口
+- evidence: A/C/D；本轮为增量与健康检查，不新增知识主张，不将运行时文案或数据库状态当作审核证据
+- review: pending_review；`knowledge_output_candidates` 表为空，无已通过 NPC 成果候选
+- conflicts: 既有三城疗效表述、`town_scene_contents.py` 默认 `status=2`、城市事实来源和 PNG 授权/水印缺口均未解除
+- unstructured: 收件箱目录说明、未变更的生产数据与 service 代码不结构化，原因是没有新增信源、候选成果或新的再加工价值
+- verification: 见 [reviews/2026-08-13-nightly-knowledge-review.md](reviews/2026-08-13-nightly-knowledge-review.md)
+- next: 老中医复核疗效表述；管理员确认公开暴露和地图权利；城市运营补充官方一手来源
+
+## [2026-08-12] health_check | 夜间知识库迭代 | nightly-2026-08-12
+
+- changed: 为既有 8 个来源补齐版本、SHA-256 和获取日期；登记四城 `ai-town` 运行时 JSON/PNG 内容包；更新 `city-guangxi-four-cities` 至 v2
+- evidence: C/D；本轮为项目内部资料和运行时内容审计，不将项目文案当作原始医疗或城市事实证据
+- review: pending_review；无新收件箱资料，无已通过 NPC 成果候选
+- conflicts: 公开运行时内容含未审核疗效表述；`town_scene_contents.py` 默认 `status=2` 与来源 `pending_review` 冲突；PNG 授权/水印待审
+- unstructured: 收件箱 README、generated README 和通用 service 代码不结构化，原因是没有新知识信源或明确再加工价值
+- verification: 见 [reviews/2026-08-12-nightly-knowledge-review.md](reviews/2026-08-12-nightly-knowledge-review.md)
+- next: 老中医复核疗效表述；管理员确认公开暴露和地图权利；城市运营补充官方一手来源
+
+## [2026-08-12] policy | 结构化价值准入门禁
+
+- changed: 将“重要概念、可复用方法、典型案例、常用工具、未来再加工价值”写入 AGENTS.md、knowledge/README.md 和 `knowledge/scripts/value_gate.py`
+- decision: 满足至少一项才进入 wiki/数据库/图谱/NPC；否则只记本日志，不生成低价值笔记
+- verification: `PYTHONPATH=knowledge/scripts clinic/backend/.venv/bin/pytest -q knowledge/scripts/test_value_gate.py` → 2 passed
+- next: 夜间 Agent 报告中区分结构化条目和仅记日志条目
+
+## [2026-08-12] implement | NPC 知识成果闭环
+
+- changed: `knowledge_output_candidates`、受控成果编排、NPC 学习成果接口、审核任务接入、OpenAPI 契约和前端展示
+- evidence: 仅接受 `KnowledgeItem.status == 2` 或内置已审核卡片；成果保留 source_ids、版本和安全声明
+- review: 生成成果默认 `draft`，提交后 `pending_review`；不自动进入公开 NPC、图谱或 KnowledgeItem
+- safety: 不保存原始提问或健康资料；无证据返回无成果；急症/孕期/儿童/过敏/处方请求继续走安全分流
+- next: 运营审核已通过成果，夜间任务将脱敏摘要写入 `knowledge/inbox/generated/`，再按来源/冲突/安全门禁编译
+
+## [2026-08-12] bootstrap | 建立项目知识库工作区
+
+- changed: 建立 `knowledge/inbox`、`knowledge/raw`、`knowledge/manifests`、`knowledge/wiki`
+- indexed: graph catalog、2026 节气、南宁药膳采集点、广西四城城市资产、种子知识
+- review: pending_review；2026 节气日期的官方 UTC+8 基线已登记
+- conflicts: 种子知识和城市地标仍需补充原文/官方来源；地图资源版权与水印状态分开治理
+- next: 逐条补齐药膳和地标来源，建立数据库 KnowledgeItem 与 wiki 页面的版本映射

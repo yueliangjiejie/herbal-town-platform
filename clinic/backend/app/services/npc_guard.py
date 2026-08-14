@@ -139,6 +139,39 @@ def format_response_with_sources(items: list[dict[str, Any]], scene_name: str) -
     }
 
 
+def compose_grounded_output(items: list[dict[str, Any]], npc_name: str = "小镇 NPC") -> dict[str, Any] | None:
+    """只用检索到的已审核卡片编排学习成果，不进行无证据补写。"""
+    if not items:
+        return None
+    rows = []
+    for item in items[:10]:
+        title = str(item.get("title", "")).strip()
+        summary = str(item.get("summary", "")).strip()
+        if title and summary:
+            rows.append(f"- {title}：{summary}")
+    if not rows:
+        return None
+    ids = [str(item.get("id")) for item in items[:10] if item.get("id") is not None]
+    titles = [str(item.get("title")) for item in items[:10] if item.get("title")]
+    sources = list(dict.fromkeys(str(item.get("source")) for item in items[:10] if item.get("source")))
+    versions = [str(item.get("version", "未标注")) for item in items[:10]]
+    return {
+        "generated": True,
+        "title": f"{titles[0]}｜学习成果" if titles else "小镇知识学习成果",
+        "text": (
+            f"这是 {npc_name} 根据已审核知识卡整理的学习成果，仅用于文化学习。\n"
+            "核心认识：\n" + "\n".join(rows) +
+            "\n\n下一步：请回到对应知识卡核对原文、来源和适用边界；不据此进行自我诊断、处方或剂量决定。"
+        ),
+        "knowledge_ids": ids,
+        "source_ids": ids,
+        "source_titles": titles,
+        "sources": sources,
+        "knowledge_versions": versions,
+        "safety_notice": "内容来自已审核知识卡，不构成诊断、处方或个体化用药建议。",
+    }
+
+
 def build_degraded_response(reason: str) -> dict[str, Any]:
     """无模型/无网络/无检索结果时的可解释降级提示。"""
     messages = {

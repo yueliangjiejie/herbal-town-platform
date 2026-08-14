@@ -108,6 +108,7 @@ export const joinWorld = mutation({
     worldId: v.id('worlds'),
     tokenIdentifier: v.string(),
     name: v.string(),
+    character: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const name = args.name.trim();
@@ -117,6 +118,10 @@ export const joinWorld = mutation({
     if (!name || name.length > 32) {
       throw new ConvexError('玩家名称需为 1至32 个字符');
     }
+    const character = args.character ?? characterFromTokenIdentifier(args.tokenIdentifier);
+    if (!characters.some((item) => item.name === character)) {
+      throw new ConvexError('无效的游客形象');
+    }
     const world = await ctx.db.get(args.worldId);
     if (!world) {
       throw new ConvexError(`Invalid world ID: ${args.worldId}`);
@@ -124,7 +129,7 @@ export const joinWorld = mutation({
     // const { tokenIdentifier } = identity;
     return await insertInput(ctx, world._id, 'join', {
       name,
-      character: characterFromTokenIdentifier(args.tokenIdentifier),
+      character,
       description: `${name}是一名真人游客`,
       tokenIdentifier: args.tokenIdentifier,
     });

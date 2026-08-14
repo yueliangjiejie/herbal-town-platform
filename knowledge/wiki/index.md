@@ -1,0 +1,27 @@
+# 本草纲目药膳小镇知识索引
+
+> 首版索引：2026-08-12。这里列出当前生产资料的编译入口；状态以来源清单和数据库审核状态为准。
+
+## 主题索引
+
+| 主题 | 编译页 | 当前状态 | 主要来源 |
+|---|---|---|---|
+| 经方与药材 | [entities/经方与药材.md](entities/经方与药材.md) | pending_review | `src-seed-knowledge`、`src-graph-catalog` |
+| 28 脉 | [entities/二十八脉.md](entities/二十八脉.md) | pending_review | `src-seed-knowledge` |
+| 2026 节气 | [concepts/节气-2026.md](concepts/节气-2026.md) | date approved / editorial pending | `src-solar-terms-2026` |
+| 南宁药膳小镇 | [city/nanning.md](city/nanning.md) | pending_review | `src-town-scene-catalog`、`src-city-assets-nanning` |
+| 广西四城资产 | [city/guangxi-four-cities.md](city/guangxi-four-cities.md) | pending_review | 四城城市资产 manifest |
+| 知识图谱 | [concepts/知识图谱.md](concepts/知识图谱.md) | pending_review | `src-graph-catalog` |
+
+## 迭代入口
+
+- 新资料：`knowledge/inbox/`
+- 来源登记：`knowledge/manifests/sources.json`
+- 原始资料说明：`knowledge/raw/README.md`
+- 迭代日志：[log.md](log.md)
+- 待处理冲突与审核说明：`knowledge/wiki/reviews/`
+- 最新夜间审查：[reviews/2026-08-13-nightly-knowledge-review.md](reviews/2026-08-13-nightly-knowledge-review.md)
+
+## 发布规则
+
+本索引中的 `pending_review` 页面不得直接作为 NPC 事实、公共 API 或图谱发布内容。发布前必须有来源位置、证据等级、审核人、审核时间和回滚版本。

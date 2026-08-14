@@ -91,6 +91,23 @@ class TownLearningRecordCreate(BaseModel):
     knowledge_titles: list[str] = Field(min_length=1, max_length=10)
     sources: list[str] = Field(default_factory=list, max_length=10)
 
+class KnowledgeOutputCandidateCreate(BaseModel):
+    city_id: str = Field(default="nanning", min_length=1, max_length=64)
+    npc_name: str = Field(min_length=1, max_length=64)
+    title: str = Field(min_length=2, max_length=255)
+    output_text: str = Field(min_length=20, max_length=6000)
+    knowledge_ids: list[str] = Field(min_length=1, max_length=10)
+
+class TownNpcChatHistoryItem(BaseModel):
+    role: Literal["user", "assistant"]
+    text: str = Field(min_length=1, max_length=1000)
+
+class TownNpcChatRequest(BaseModel):
+    npc_id: Literal["li-shizhen", "old-herbalist", "seasonal-dietitian", "diet-kitchenkeeper", "clinic-guide", "safety-inspector"]
+    message: str = Field(min_length=1, max_length=500)
+    history: list[TownNpcChatHistoryItem] = Field(default_factory=list, max_length=6)
+
+
 class TownCityProfileUpsert(BaseModel):
     hometown: str = Field(min_length=1, max_length=64)
     province: str = Field(default="", max_length=64)

@@ -1,0 +1,4 @@
+interface:
+  display_name: "建设地区药膳小镇"
+  short_description: "按统一标准收集核验并发布城市药膳小镇资料包与验收报告"
+  default_prompt: "使用 $build-herbal-town 为指定城市建立药膳小镇资料包，完成信源核验、药膳与地标整理、地图资产、NPC、审核和验收。"

@@ -1,0 +1,21 @@
+services:
+  backend:
+    image: ghcr.io/get-convex/convex-backend@sha256:01eb88b7eb9a1f3224f12f5f62423a9d83522a8db286bf2d45f1962fadbe958a
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3210:3210"
+      - "127.0.0.1:3211:3211"
+    volumes:
+      - convex-data:/convex/data
+    environment:
+      CONVEX_CLOUD_ORIGIN: https://convex.healgardens.com
+      CONVEX_SITE_ORIGIN: https://convex.healgardens.com/http
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3210/version"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+volumes:
+  convex-data:

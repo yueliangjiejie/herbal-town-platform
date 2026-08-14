@@ -25,8 +25,9 @@ async function readEnvelope<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: { ...(init?.body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(init?.headers ?? {}) },
   });
-  const payload = await response.json() as { data?: T; msg?: string };
-  if (!response.ok) throw new Error(payload.msg ?? '请求失败');
+  const payload = await response.json().catch(() => ({})) as { data?: T; msg?: string };
+  if (response.status === 401) throw new Error('登录已失效，请重新登录后提交');
+  if (!response.ok) throw new Error(payload.msg ?? `请求失败（${response.status}）`);
   return payload.data as T;
 }
 
@@ -58,7 +59,7 @@ export default function FoodMemoryPanel() {
   function requireLogin() {
     if (localStorage.getItem('token')) return true;
     setNotice('发布药膳记录需要先登录；你仍可浏览已审核记录。');
-    window.setTimeout(() => { window.location.href = `${CLINIC_BASE}/login?redirect=${encodeURIComponent('/home')}`; }, 350);
+    window.setTimeout(() => { window.location.href = `${CLINIC_BASE}/login?redirect=${encodeURIComponent('/town/')}`; }, 350);
     return false;
   }
 
@@ -113,8 +114,13 @@ export default function FoodMemoryPanel() {
         }),
       });
       await readEnvelope<FoodMemory>(`/town/food-memories/${created.id}/submit`, { method: 'POST' });
-      await readEnvelope(`/town/tasks/food-memory-share/progress`, { method: 'POST', body: JSON.stringify({ progress: 1 }) });
-      setNotice('已提交运营审核；审核通过后会出现在公开药膳记录中。');
+      try {
+        await readEnvelope(`/town/tasks/food-memory-share/progress`, { method: 'POST', body: JSON.stringify({ progress: 1 }) });
+        window.dispatchEvent(new CustomEvent('town-progress-updated'));
+        setNotice('已提交运营审核，并记入“家乡药膳”学习任务。');
+      } catch {
+        setNotice('已提交运营审核；学习积分暂未同步，不影响本次提交。');
+      }
       setHometown(''); setTitle(''); setStory(''); setIngredients(''); setSteps(''); setSeasonTerm(''); setShareConsent(false); setPhotoPaths([]);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : '提交失败，请检查内容。');

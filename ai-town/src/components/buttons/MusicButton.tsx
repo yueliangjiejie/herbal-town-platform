@@ -9,15 +9,16 @@ import { toast } from 'react-toastify';
 export default function MusicButton() {
   const musicUrl = useQuery(api.music.getBackgroundMusic);
   const [isPlaying, setPlaying] = useState(false);
+  const fallbackMusicUrl = `${import.meta.env.BASE_URL}assets/background.mp3`;
 
   useEffect(() => {
-    if (musicUrl) {
-      const resolvedUrl = musicUrl.startsWith('/ai-town/')
+    const resolvedUrl = musicUrl
+      ? musicUrl.startsWith('/ai-town/')
         ? `${import.meta.env.BASE_URL}${musicUrl.slice('/ai-town/'.length)}`
-        : musicUrl;
-      if (sound.exists('background')) sound.remove('background');
-      sound.add('background', resolvedUrl).loop = true;
-    }
+        : musicUrl
+      : fallbackMusicUrl;
+    if (sound.exists('background')) sound.remove('background');
+    sound.add('background', resolvedUrl).loop = true;
   }, [musicUrl]);
 
   const flipSwitch = async () => {
@@ -25,6 +26,9 @@ export default function MusicButton() {
       if (isPlaying) {
         sound.stop('background');
       } else {
+        if (!sound.exists('background')) {
+          sound.add('background', fallbackMusicUrl).loop = true;
+        }
         await sound.play('background');
       }
       setPlaying(!isPlaying);
