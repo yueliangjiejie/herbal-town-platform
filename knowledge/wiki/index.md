@@ -20,7 +20,7 @@
 - 原始资料说明：`knowledge/raw/README.md`
 - 迭代日志：[log.md](log.md)
 - 待处理冲突与审核说明：`knowledge/wiki/reviews/`
-- 最新夜间审查：[reviews/2026-08-13-nightly-knowledge-review.md](reviews/2026-08-13-nightly-knowledge-review.md)
+- 最新夜间审查：[reviews/2026-08-14-nightly-knowledge-review.md](reviews/2026-08-14-nightly-knowledge-review.md)
 
 ## 发布规则
 

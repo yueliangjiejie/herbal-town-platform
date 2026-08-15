@@ -1,5 +1,16 @@
 # 知识库迭代日志
 
+## [2026-08-14] health_check | 夜间知识库迭代 | nightly-2026-08-14
+
+- changed: 无新增或变更知识信源；12 条 manifest 主文件及实际登记的 5 个 PNG 工件哈希均与基线一致；仅新增本轮审查报告并更新最新审查入口
+- evidence: A/C/D；`npc_guard.py` 新增成果编排属于实现代码，不作为知识证据或新来源
+- review: pending_review；生产 `knowledge_output_candidates` 为 0 条；测试库 14 条候选均为 `status=1`，不摄取
+- conflicts: 既有疗效表述、默认 `status=2`、城市事实来源、PNG 授权/水印及页面证据缺口未解除；新增 `source_ids` 与 `knowledge_ids` 字段语义待后端核对
+- unstructured: 收件箱说明、未变更生产资料、NPC 成果编排代码和测试库待审核候选不结构化；原因是没有新信源或已通过成果，代码与测试数据也不构成知识事实
+- correction: 2026-08-13 报告中的“6 个 PNG 工件”为计数笔误；manifest 实际登记 5 个 PNG 文件，本次按实数核验，不改写历史记录
+- verification: 见 [reviews/2026-08-14-nightly-knowledge-review.md](reviews/2026-08-14-nightly-knowledge-review.md)
+- next: 老中医复核疗效表述；管理员确认公开暴露和地图权利；城市运营补充官方来源；后端核对成果来源字段契约
+
 ## [2026-08-13] health_check | 夜间知识库迭代 | nightly-2026-08-13
 
 - changed: 无新增或变更信源；12 条 manifest 来源及 6 个 PNG 工件哈希均与 2026-08-12 基线一致；仅新增本轮审查报告并更新最新审查入口

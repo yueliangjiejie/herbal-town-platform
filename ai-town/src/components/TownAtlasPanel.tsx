@@ -15,12 +15,38 @@ type ProgressState = { solar_term: string; completed_count: number; total_count:
 const API_BASE = (import.meta.env.VITE_TCM_API_URL as string | undefined) ?? 'http://127.0.0.1:8000/api';
 const STORAGE_KEY = 'herbal-town-learning-progress-v1';
 
+// 2026 年二十四节气（UTC+8 近似日期），用于显示真实"当前节气"
+const SOLAR_TERMS_2026: Array<{ date: string; name: string }> = [
+  { date: '2026-01-05', name: '小寒' }, { date: '2026-01-20', name: '大寒' },
+  { date: '2026-02-04', name: '立春' }, { date: '2026-02-18', name: '雨水' },
+  { date: '2026-03-05', name: '惊蛰' }, { date: '2026-03-20', name: '春分' },
+  { date: '2026-04-04', name: '清明' }, { date: '2026-04-20', name: '谷雨' },
+  { date: '2026-05-05', name: '立夏' }, { date: '2026-05-21', name: '小满' },
+  { date: '2026-06-05', name: '芒种' }, { date: '2026-06-21', name: '夏至' },
+  { date: '2026-07-07', name: '小暑' }, { date: '2026-07-22', name: '大暑' },
+  { date: '2026-08-07', name: '立秋' }, { date: '2026-08-23', name: '处暑' },
+  { date: '2026-09-07', name: '白露' }, { date: '2026-09-23', name: '秋分' },
+  { date: '2026-10-08', name: '寒露' }, { date: '2026-10-23', name: '霜降' },
+  { date: '2026-11-07', name: '立冬' }, { date: '2026-11-22', name: '小雪' },
+  { date: '2026-12-07', name: '大雪' }, { date: '2026-12-22', name: '冬至' },
+];
+
+function currentSolarTerm(): string {
+  const now = new Date();
+  let current = SOLAR_TERMS_2026[0].name;
+  for (const term of SOLAR_TERMS_2026) {
+    if (now >= new Date(term.date)) current = term.name;
+    else break;
+  }
+  return current;
+}
+
 const demoProgress = (): ProgressState => {
   const saved = localStorage.getItem(STORAGE_KEY);
   const values = saved ? (JSON.parse(saved) as Record<string, number>) : {};
   const items = TOWN_TASKS.map((task) => ({ ...task, progress: Math.min(values[task.id] ?? 0, task.target), completed: (values[task.id] ?? 0) >= task.target }));
   const completed = items.filter((item) => item.completed).length;
-  return { solar_term: '当前节气', completed_count: completed, total_count: items.length, percent: Math.round((completed / items.length) * 100), points: items.filter((item) => item.completed).reduce((total, item) => total + item.points, 0), items };
+  return { solar_term: currentSolarTerm(), completed_count: completed, total_count: items.length, percent: Math.round((completed / items.length) * 100), points: items.filter((item) => item.completed).reduce((total, item) => total + item.points, 0), items };
 };
 
 async function apiData<T>(path: string, init?: RequestInit): Promise<T> {
