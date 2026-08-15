@@ -1,6 +1,6 @@
 import { PixiComponent, applyDefaultProps } from '@pixi/react';
 import * as PIXI from 'pixi.js';
-import { WorldMap } from '../../convex/aiTown/worldMap';
+import type { WorldMap } from '../../convex/aiTown/worldMap';
 import { resolvePublicAssetUrl } from '../lib/publicAsset';
 
 export const PixiStaticMap = PixiComponent('StaticMap', {

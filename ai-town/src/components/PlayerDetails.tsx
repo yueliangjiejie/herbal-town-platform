@@ -1,14 +1,14 @@
 import { useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
-import { Id } from '../../convex/_generated/dataModel';
+import type { Id } from '../../convex/_generated/dataModel';
 import closeImg from '../../assets/close.svg';
 import { SelectElement } from './Player';
 import { Messages } from './Messages';
 import { toastOnError } from '../toasts';
 import { useSendInput } from '../hooks/sendInput';
 import { getHumanSession } from '../lib/humanSession';
-import { Player } from '../../convex/aiTown/player';
-import { GameId } from '../../convex/aiTown/ids';
+import type { Player } from '../../convex/aiTown/player';
+import type { GameId } from '../../convex/aiTown/ids';
 import { ServerGame } from '../hooks/serverGame';
 
 export default function PlayerDetails({

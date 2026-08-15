@@ -15,6 +15,7 @@ import { ACTIVITIES, ACTIVITY_COOLDOWN, CONVERSATION_COOLDOWN } from '../constan
 import { api, internal } from '../_generated/api';
 import { sleep } from '../util/sleep';
 import { serializedPlayer } from './player';
+import { autonomousNpcMessage, shouldUsePaidModel } from '../agent/autonomousConversation';
 
 export const agentRememberConversation = internalAction({
   args: {
@@ -56,6 +57,12 @@ export const agentGenerateMessage = internalAction({
     messageUuid: v.string(),
   },
   handler: async (ctx, args) => {
+    const promptData = await ctx.runQuery(internal.agent.conversation.queryPromptData, {
+      worldId: args.worldId,
+      playerId: args.playerId,
+      otherPlayerId: args.otherPlayerId,
+      conversationId: args.conversationId,
+    });
     let completionFn;
     switch (args.type) {
       case 'start':
@@ -71,17 +78,28 @@ export const agentGenerateMessage = internalAction({
         assertNever(args.type);
     }
     let text: string;
-    try {
-      text = await completionFn(
-        ctx,
-        args.worldId,
-        args.conversationId as GameId<'conversations'>,
-        args.playerId as GameId<'players'>,
-        args.otherPlayerId as GameId<'players'>,
+    if (!shouldUsePaidModel(promptData.otherPlayer.human)) {
+      text = autonomousNpcMessage(
+        promptData.player.name,
+        promptData.otherPlayer.name,
+        args.type,
+        args.messageUuid,
       );
-    } catch (error) {
-      console.error('NPC message generation failed', error);
-      text = '知识服务暂时没有响应，请稍后再试。你仍可以继续浏览小镇中的已审核内容。';
+      console.log({ event: 'npc_local_message', purpose: 'npc_to_npc', type: args.type });
+    } else {
+      console.log({ event: 'npc_llm_call', purpose: 'npc_to_human', type: args.type });
+      try {
+        text = await completionFn(
+          ctx,
+          args.worldId,
+          args.conversationId as GameId<'conversations'>,
+          args.playerId as GameId<'players'>,
+          args.otherPlayerId as GameId<'players'>,
+        );
+      } catch (error) {
+        console.error('NPC message generation failed', error);
+        text = '知识服务暂时没有响应，请稍后再试。你仍可以继续浏览小镇中的已审核内容。';
+      }
     }
 
     await ctx.runMutation(internal.aiTown.agent.agentSendMessage, {
