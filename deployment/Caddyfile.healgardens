@@ -43,6 +43,14 @@ healgardens.com, www.healgardens.com {
   }
 
   redir / /town/ 302
+  handle /robots.txt {
+    root * /srv/herbal-town-platform/ai-town/dist
+    file_server
+  }
+  handle /sitemap.xml {
+    root * /srv/herbal-town-platform/ai-town/dist
+    file_server
+  }
   respond 404
 }
 
