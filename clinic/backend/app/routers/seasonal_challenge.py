@@ -36,7 +36,7 @@ def challenge_detail():
 @router.get("/intent")
 def current_intent(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     row = _intent(db, user.id)
-    return ok({"registered": bool(row), "intent_id": row.id if row else None, **CHALLENGE})
+    return ok({"registered": bool(row and row.contact), "intent_id": row.id if row else None, **CHALLENGE})
 
 
 @router.post("/intent")
@@ -51,10 +51,15 @@ def register_intent(body: TownSeasonalChallengeIntentCreate, db: Session = Depen
             title=CHALLENGE["title"],
             price_cents=CHALLENGE["price_cents"],
             consent_version="intent-v1",
+            contact=body.contact,
+            contact_consent_version="contact-v1",
         )
         db.add(row)
-        db.commit()
-        db.refresh(row)
+    else:
+        row.contact = body.contact
+        row.contact_consent_version = "contact-v1"
+    db.commit()
+    db.refresh(row)
     return ok({"registered": True, "intent_id": row.id, **CHALLENGE}, msg="已登记季节主题挑战付费意向")
 
 
@@ -64,3 +69,16 @@ def intent_summary(db: Session = Depends(get_db), _: User = Depends(require_role
         TownSeasonalChallengeIntent.challenge_id == CHALLENGE["challenge_id"]
     )) or 0
     return ok({"challenge_id": CHALLENGE["challenge_id"], "price_cents": CHALLENGE["price_cents"], "intent_count": total})
+
+
+@router.get("/intents")
+def intent_list(db: Session = Depends(get_db), _: User = Depends(require_roles("admin", "operator"))):
+    rows = db.scalars(select(TownSeasonalChallengeIntent).where(
+        TownSeasonalChallengeIntent.challenge_id == CHALLENGE["challenge_id"]
+    ).order_by(TownSeasonalChallengeIntent.created_at.desc())).all()
+    return ok({"items": [{
+        "id": row.id,
+        "contact": row.contact,
+        "created_at": row.created_at.isoformat(),
+        "price_cents": row.price_cents,
+    } for row in rows if row.contact], "total": len(rows)})

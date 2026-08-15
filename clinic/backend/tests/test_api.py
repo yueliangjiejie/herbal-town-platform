@@ -456,12 +456,13 @@ def test_seasonal_challenge_intent_is_authenticated_and_idempotent():
     assert detail.status_code == 200
     assert detail.json()["data"]["price_cents"] == 3900
     assert detail.json()["data"]["status"] == "intent_test"
-    assert client.post("/api/town/seasonal-challenge/intent", json={"consent": True}).status_code == 401
+    assert client.post("/api/town/seasonal-challenge/intent", json={"consent": True, "contact": "13800138000"}).status_code == 401
 
     headers = {"Authorization": f"Bearer {token('user')}"}
-    assert client.post("/api/town/seasonal-challenge/intent", json={"consent": False}, headers=headers).status_code == 422
-    first = client.post("/api/town/seasonal-challenge/intent", json={"consent": True}, headers=headers)
-    second = client.post("/api/town/seasonal-challenge/intent", json={"consent": True}, headers=headers)
+    assert client.post("/api/town/seasonal-challenge/intent", json={"consent": False, "contact": "13800138000"}, headers=headers).status_code == 422
+    assert client.post("/api/town/seasonal-challenge/intent", json={"consent": True, "contact": "not-a-contact"}, headers=headers).status_code == 422
+    first = client.post("/api/town/seasonal-challenge/intent", json={"consent": True, "contact": "Test@Example.com"}, headers=headers)
+    second = client.post("/api/town/seasonal-challenge/intent", json={"consent": True, "contact": "13800138000"}, headers=headers)
     assert first.status_code == second.status_code == 200
     assert first.json()["data"]["intent_id"] == second.json()["data"]["intent_id"]
     assert first.json()["data"]["registered"] is True
@@ -471,6 +472,9 @@ def test_seasonal_challenge_intent_is_authenticated_and_idempotent():
     summary = client.get("/api/town/seasonal-challenge/intents/summary", headers=admin_headers)
     assert summary.status_code == 200
     assert summary.json()["data"]["intent_count"] >= 1
+    contacts = client.get("/api/town/seasonal-challenge/intents", headers=admin_headers)
+    assert contacts.status_code == 200
+    assert any(item["contact"] == "13800138000" for item in contacts.json()["data"]["items"])
 
 def test_town_scene_contents_are_database_backed_and_public():
     response = client.get("/api/town/content/nanning")

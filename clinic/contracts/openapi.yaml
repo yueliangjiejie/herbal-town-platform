@@ -32,6 +32,13 @@ paths:
       security: [{bearerAuth: []}]
       responses:
         '200': {description: 成功}
+  /api/town/seasonal-challenge/intents:
+    get:
+      tags: [季节主题挑战]
+      summary: 管理员查看意向登记联系方式
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {description: 成功}
   /api/town/learning-records:
     get:
       tags: [小镇学习记录]
