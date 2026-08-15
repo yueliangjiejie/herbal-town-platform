@@ -1,5 +1,5 @@
-import { FieldConfig } from '../engine/historicalObject';
-import { Player } from './player';
+import type { FieldConfig } from '../engine/historicalObject';
+import type { Player } from './player';
 
 export type Location = {
   // Unpacked player position.

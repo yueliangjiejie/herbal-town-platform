@@ -3,7 +3,7 @@ import { COLLISION_THRESHOLD } from '../constants';
 import { compressPath, distance, manhattanDistance, pointsEqual } from '../util/geometry';
 import { MinHeap } from '../util/minheap';
 import { Point, Vector } from '../util/types';
-import { Game } from './game';
+import type { Game } from './game';
 import { GameId } from './ids';
 import { Player } from './player';
 import { WorldMap } from './worldMap';

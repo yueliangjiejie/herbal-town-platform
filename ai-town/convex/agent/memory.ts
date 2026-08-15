@@ -34,6 +34,11 @@ export async function rememberConversation(
     conversationId,
   });
   const { player, otherPlayer } = data;
+  if (!otherPlayer.human) {
+    console.log({ event: 'npc_memory_skipped', purpose: 'npc_to_npc' });
+    return;
+  }
+  console.log({ event: 'npc_llm_call', purpose: 'npc_to_human_memory' });
   const messages = await ctx.runQuery(selfInternal.loadMessages, { worldId, conversationId });
   if (!messages.length) {
     return;

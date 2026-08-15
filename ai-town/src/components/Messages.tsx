@@ -1,10 +1,10 @@
 import clsx from 'clsx';
-import { Doc, Id } from '../../convex/_generated/dataModel';
+import type { Doc, Id } from '../../convex/_generated/dataModel';
 import { useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { MessageInput } from './MessageInput';
-import { Player } from '../../convex/aiTown/player';
-import { Conversation } from '../../convex/aiTown/conversation';
+import type { Player } from '../../convex/aiTown/player';
+import type { Conversation } from '../../convex/aiTown/conversation';
 import { useEffect, useRef } from 'react';
 
 export function Messages({
