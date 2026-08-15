@@ -47,6 +47,14 @@
   }
 
   redir / /town/ 302
+  handle /robots.txt {
+    root * "{$TOWN_DIST}"
+    file_server
+  }
+  handle /sitemap.xml {
+    root * "{$TOWN_DIST}"
+    file_server
+  }
   respond 404
 }
 

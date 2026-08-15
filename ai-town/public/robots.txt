@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /town/
+Disallow: /clinic/
+Disallow: /api/
+Disallow: /uploads/
+
+Sitemap: https://healgardens.com/sitemap.xml
