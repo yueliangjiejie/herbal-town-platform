@@ -13,6 +13,10 @@ const env = import.meta.env as unknown as Record<string, string | undefined>;
 const API_BASE = (env.VITE_TCM_API_URL ?? 'http://127.0.0.1:8000/api').replace(/\/$/, '');
 const CLINIC_BASE = (env.VITE_CLINIC_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
 
+class ApiError extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const token = localStorage.getItem('token');
   const response = await fetch(`${API_BASE}${path}`, {
@@ -20,7 +24,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers: { ...(init?.body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
   });
   const payload = await response.json().catch(() => ({})) as { data?: T; msg?: string };
-  if (!response.ok) throw new Error(payload.msg ?? `请求失败（${response.status}）`);
+  if (!response.ok) throw new ApiError(payload.msg ?? `请求失败（${response.status}）`, response.status);
   return payload.data as T;
 }
 
@@ -32,7 +36,15 @@ export default function SeasonalChallengePanel() {
 
   useEffect(() => {
     const path = localStorage.getItem('token') ? '/town/seasonal-challenge/intent' : '/town/seasonal-challenge';
-    request<Challenge>(path).then(setChallenge).catch(() => setNotice('意向登记暂时不可用，请稍后再试。'));
+    request<Challenge>(path).then(setChallenge).catch((error) => {
+      if (error instanceof ApiError && error.status === 401) {
+        localStorage.removeItem('token'); localStorage.removeItem('user');
+        request<Challenge>('/town/seasonal-challenge').then(setChallenge).catch(() => setNotice('意向登记暂时不可用，请稍后再试。'));
+        setNotice('登录已过期，请重新登录后登记。');
+        return;
+      }
+      setNotice('意向登记暂时不可用，请稍后再试。');
+    });
   }, []);
 
   async function register() {
@@ -53,6 +65,12 @@ export default function SeasonalChallengePanel() {
       setChallenge(data);
       setNotice('已登记。正式开放前，我们会在站内再次邀请你确认。');
     } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        localStorage.removeItem('token'); localStorage.removeItem('user');
+        setNotice('登录已过期，正在前往登录页。');
+        window.setTimeout(() => { window.location.href = `${CLINIC_BASE}/login?redirect=${encodeURIComponent('/town/')}&source=seasonal-challenge`; }, 500);
+        return;
+      }
       setNotice(error instanceof Error ? error.message : '登记失败，请稍后再试。');
     } finally {
       setBusy(false);

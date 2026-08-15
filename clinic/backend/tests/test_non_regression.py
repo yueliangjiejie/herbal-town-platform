@@ -372,6 +372,8 @@ class TestDashboard:
         assert "cards" in data
         assert "users" in data["cards"]
         assert "consultations" in data["cards"]
+        assert "seasonal_challenge_intents" in data["cards"]
+        assert isinstance(data["cards"]["seasonal_challenge_intents"], int)
 
 # ── 文件上传 ─────────────────────────────────────────────────────────
 
