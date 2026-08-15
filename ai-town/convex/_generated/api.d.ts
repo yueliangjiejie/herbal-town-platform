@@ -8,12 +8,14 @@
  * @module
  */
 
+import type * as agent_autonomousConversation from "../agent/autonomousConversation.js";
 import type * as agent_conversation from "../agent/conversation.js";
 import type * as agent_embeddingsCache from "../agent/embeddingsCache.js";
 import type * as agent_memory from "../agent/memory.js";
 import type * as agent_safety from "../agent/safety.js";
 import type * as aiTown_agent from "../aiTown/agent.js";
 import type * as aiTown_agentDescription from "../aiTown/agentDescription.js";
+import type * as aiTown_agentEntity from "../aiTown/agentEntity.js";
 import type * as aiTown_agentInputs from "../aiTown/agentInputs.js";
 import type * as aiTown_agentOperations from "../aiTown/agentOperations.js";
 import type * as aiTown_conversation from "../aiTown/conversation.js";
@@ -62,12 +64,14 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "agent/autonomousConversation": typeof agent_autonomousConversation;
   "agent/conversation": typeof agent_conversation;
   "agent/embeddingsCache": typeof agent_embeddingsCache;
   "agent/memory": typeof agent_memory;
   "agent/safety": typeof agent_safety;
   "aiTown/agent": typeof aiTown_agent;
   "aiTown/agentDescription": typeof aiTown_agentDescription;
+  "aiTown/agentEntity": typeof aiTown_agentEntity;
   "aiTown/agentInputs": typeof aiTown_agentInputs;
   "aiTown/agentOperations": typeof aiTown_agentOperations;
   "aiTown/conversation": typeof aiTown_conversation;
