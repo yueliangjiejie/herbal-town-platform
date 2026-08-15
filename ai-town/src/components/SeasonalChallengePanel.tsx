@@ -33,6 +33,7 @@ export default function SeasonalChallengePanel() {
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const [contact, setContact] = useState('');
 
   useEffect(() => {
     const path = localStorage.getItem('token') ? '/town/seasonal-challenge/intent' : '/town/seasonal-challenge';
@@ -56,14 +57,18 @@ export default function SeasonalChallengePanel() {
       setNotice('请先确认：本次仅登记意向，不会扣款。');
       return;
     }
+    if (!contact.trim()) {
+      setNotice('请填写手机号或邮箱，以便正式开放前通知你确认。');
+      return;
+    }
     setBusy(true);
     try {
       const data = await request<Challenge>('/town/seasonal-challenge/intent', {
         method: 'POST',
-        body: JSON.stringify({ challenge_id: 'autumn-2026', consent: true }),
+        body: JSON.stringify({ challenge_id: 'autumn-2026', consent: true, contact: contact.trim() }),
       });
       setChallenge(data);
-      setNotice('已登记。正式开放前，我们会在站内再次邀请你确认。');
+      setNotice('已登记。正式开放前，我们会通过你留下的手机号或邮箱邀请你确认。');
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         localStorage.removeItem('token'); localStorage.removeItem('user');
@@ -88,7 +93,8 @@ export default function SeasonalChallengePanel() {
       <div className="seasonal-challenge-cta">
         <strong>{challenge?.price_label ?? '¥39/季'}</strong>
         <small>{challenge?.notice ?? '当前仅登记付费意向，不扣款、不创建订单。'}</small>
-        {!challenge?.registered && <label><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />我理解这是意向测试，当前不会扣款</label>}
+        {!challenge?.registered && <input type="text" value={contact} onChange={(event) => setContact(event.target.value)} placeholder="中国大陆手机号或邮箱" aria-label="通知联系方式" />}
+        {!challenge?.registered && <label><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />我理解当前不会扣款，并同意仅用此联系方式接收本挑战开放通知</label>}
         <button type="button" disabled={busy || challenge?.registered} onClick={() => { void register(); }}>
           {challenge?.registered ? '已登记意向' : busy ? '登记中…' : localStorage.getItem('token') ? '登记付费意向' : '登录后登记'}
         </button>

@@ -1,5 +1,5 @@
 from typing import Literal, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 class LoginRequest(BaseModel):
     username: str
@@ -165,6 +165,18 @@ class TownFoodMemoryReviewDecision(BaseModel):
 class TownSeasonalChallengeIntentCreate(BaseModel):
     challenge_id: Literal["autumn-2026"] = "autumn-2026"
     consent: bool
+    contact: str = Field(min_length=5, max_length=120)
+
+    @field_validator("contact")
+    @classmethod
+    def validate_contact(cls, value: str) -> str:
+        value = value.strip().lower()
+        if "@" in value and "." in value.rsplit("@", 1)[-1]:
+            return value
+        digits = "".join(character for character in value if character.isdigit())
+        if len(digits) == 11 and digits.startswith("1"):
+            return digits
+        raise ValueError("请填写有效的中国大陆手机号或邮箱")
 
 def ok(data=None, msg="success"):
     return {"code": 200, "msg": msg, "data": data}
