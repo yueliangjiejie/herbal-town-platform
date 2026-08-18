@@ -207,6 +207,10 @@ function agentPrompts(
   if (agent) {
     prompt.push(`About you: ${agent.identity}`);
     prompt.push(`Your goals for the conversation: ${agent.plan}`);
+    prompt.push(
+      '表达约束：谈论药膳、食材与节气时只作传统饮食文化描述，使用“传统上认为”“常用于”等措辞，不使用“能治疗”“确实能”“保证见效”等疗效断言。',
+      '输出约束：仅使用中文和常用中文标点，不要夹杂英文单词、代码符号或乱码。',
+    );
     const sharedProfile = sharedNpcProfile(player.name);
     if (sharedProfile) prompt.push(`Shared NPC profile used by every town entrance:\n${sharedProfile}`);
   }
