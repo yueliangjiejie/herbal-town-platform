@@ -120,4 +120,5 @@ DEPLOY_VERIFY_WS_URL='https://convex.example.com/api/<客户端版本>/sync' \
 2. 验证新目录后，再原子更新 `current` 软链接，并让 `TOWN_DIST`、`CLINIC_DIST` 指向 `current` 下的目录。
 3. 运行本文件的全部验收项；失败时把 `current` 恢复到上一版本并执行 `caddy reload --config deployment/Caddyfile`。
 4. 数据库迁移必须先备份，并使用单独的回滚方案；回滚前端文件不能替代数据库恢复。
+5. 静态城市页/知识卡页与 sitemap 依赖重新构建发布：发布完成后必须在 Cloudflare 执行 Purge Cache（Caching → Configuration，按 URL 清除 `/town/city/*`、`/town/knowledge/*` 与 `/sitemap.xml`），否则边缘最长 1 个月不更新。源站对这些路径已发送 `Cache-Control: public, max-age=3600` 作为兜底。
 5. 验收记录保存版本、提交、域名、时间、执行人、检查结果和回滚目标，但不得记录密码、Token 或票据。
