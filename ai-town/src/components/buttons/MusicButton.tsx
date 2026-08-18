@@ -19,7 +19,7 @@ export default function MusicButton() {
       : fallbackMusicUrl;
     const audio = new Audio(resolvedUrl);
     audio.loop = true;
-    audio.preload = 'auto';
+    audio.preload = 'none';
     audio.volume = 0.45;
     audio.addEventListener('play', () => setPlaying(true));
     audio.addEventListener('pause', () => setPlaying(false));
