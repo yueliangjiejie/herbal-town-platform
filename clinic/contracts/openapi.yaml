@@ -447,6 +447,10 @@ paths:
     get:
       operationId: listPublicTownCityAssets
       responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/public/knowledge-cards:
+    get:
+      operationId: listPublicTownKnowledgeCards
+      responses: {'200': {$ref: '#/components/responses/Success'}}
   /api/town/city-assets/{city_id}:
     get:
       operationId: getTownCityAsset
