@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+
+# Cloudflare 一次性配套设置：浏览器缓存策略 + 静态SEO页缓存规则 + Bot Fight Mode
+#
+# 用法（在你自己的终端运行，token 不经过聊天记录/命令历史/仓库）：
+#   ./deployment/cloudflare-setup.sh
+# 脚本会提示输入 Cloudflare API Token（隐藏输入）。
+#
+# Token 创建：dash.cloudflare.com → 右上角头像 → My Profile → API Tokens
+#   → Create Token → Custom token，权限勾选（Zone 资源选 healgardens.com）：
+#   - Zone → Zone → Read
+#   - Zone → Zone Settings → Edit
+#   - Zone → Cache Rules → Edit
+#   - Zone → Bot Management → Edit（若列表没有此项，先跑脚本，403 报错会提示缺的权限名）
+#
+# 完成后如不再需要，建议在控制台删除该 token。
+
+set -euo pipefail
+
+ZONE_NAME="${CF_ZONE_NAME:-healgardens.com}"
+API="https://api.cloudflare.com/client/v4"
+RULE_DESCRIPTION="herbal-town static SEO pages"
+
+if [ ! -t 0 ]; then
+  echo "错误：必须在交互式终端中运行本脚本。" >&2
+  exit 1
+fi
+
+printf '请输入 Cloudflare API Token（输入内容不显示）：'
+IFS= read -r -s CF_API_TOKEN
+printf '\n'
+if [ -z "$CF_API_TOKEN" ]; then
+  echo "未输入 token，已停止。" >&2
+  exit 1
+fi
+trap 'unset CF_API_TOKEN' EXIT INT TERM
+
+cf() {
+  local method="$1" path="$2" body="${3:-}"
+  if [ -n "$body" ]; then
+    curl -fsS -X "$method" -H "Authorization: Bearer $CF_API_TOKEN" \
+      -H "Content-Type: application/json" --data "$body" "$API$path"
+  else
+    curl -fsS -X "$method" -H "Authorization: Bearer $CF_API_TOKEN" "$API$path"
+  fi
+}
+
+cfjson() {
+  CF_API_TOKEN="$CF_API_TOKEN" python3 - "$@"
+}
+
+export CF_API_TOKEN
+
+echo "→ 查询 zone…"
+ZONE_ID=$(cf GET "/zones?name=$ZONE_NAME" | python3 -c 'import json,sys; r=json.load(sys.stdin)["result"]; print(r[0]["id"] if r else "")')
+if [ -z "$ZONE_ID" ]; then
+  echo "未找到 zone $ZONE_NAME（检查 token 的 Zone Read 权限与资源范围）" >&2
+  exit 1
+fi
+echo "  zone_id = $ZONE_ID"
+
+echo "→ 1/3 Browser Cache TTL → Respect Existing Headers…"
+cf PATCH "/zones/$ZONE_ID/settings/browser_cache_ttl" '{"value":0}' \
+  | python3 -c 'import json,sys; print("  ok" if json.load(sys.stdin)["success"] else "  失败")'
+
+echo "→ 2/3 缓存规则（$RULE_DESCRIPTION）…"
+ZONE_ID="$ZONE_ID" RULE_DESCRIPTION="$RULE_DESCRIPTION" python3 <<'PYEOF' > /tmp/cf-rule-payload.json
+import json, os
+zone = os.environ["ZONE_ID"]
+rule = {
+    "description": os.environ["RULE_DESCRIPTION"],
+    "expression": ('starts_with(http.request.uri.path, "/town/city/") '
+                    'or starts_with(http.request.uri.path, "/town/knowledge/") '
+                    'or http.request.uri.path in {"/sitemap.xml" "/town/sitemap.xml"}'),
+    "action": "set_cache_settings",
+    "action_parameters": {
+        "cache": True,
+        "edge_ttl": {"mode": "override_origin", "default": 2592000},
+        "browser_ttl": {"mode": "respect_origin"},
+    },
+    "enabled": True,
+}
+print(json.dumps({"rules": [rule]}))
+PYEOF
+cf PUT "/zones/$ZONE_ID/rulesets/phases/http_request_cache_settings/entrypoint" "$(cat /tmp/cf-rule-payload.json)" \
+  | python3 -c 'import json,sys; d=json.load(sys.stdin); print("  ok" if d.get("success") else "  失败: "+json.dumps(d.get("errors"), ensure_ascii=False))'
+rm -f /tmp/cf-rule-payload.json
+
+echo "→ 3/3 Bot Fight Mode…"
+cf PUT "/zones/$ZONE_ID/bot_management" '{"fight_mode":true}' \
+  | python3 -c 'import json,sys; d=json.load(sys.stdin); print("  ok" if d.get("success") else "  失败: "+json.dumps(d.get("errors"), ensure_ascii=False))'
+
+echo "完成。验收：curl -sI https://healgardens.com/town/city/nanning/ 应出现 cf-cache-status: HIT"
