@@ -174,6 +174,12 @@ Lint 结果写入 `knowledge/wiki/log.md`，问题进入 `knowledge/wiki/reviews
 
 所有知识变更进入 Git 或数据库版本历史；禁止直接改写已发布版本。回滚应指向上一个已审核版本，并说明原因。每次发布应能回答：谁在什么时候依据哪份来源改了什么、谁审核、现在是否仍有效。
 
+### Git 提交纪律（所有 Agent 适用）
+
+- `git apply -3`、`git stash pop`、`git cherry-pick` 会把文件预暂存进 index；执行后必须先读 `git status --short` 两列的含义（第一列=已暂存），确认无误再组织提交。
+- 分组提交必须用路径限定：`git commit -m "…" -- <路径>`；在暂存区可能残留内容时，禁止使用不带路径的 `git commit`。
+- 每笔提交后立即 `git show --stat HEAD` 核对提交范围；发现越界要在推送前重做，不允许混合提交进入远端。
+
 ## 7. Agent 执行清单
 
 接到“导入/更新/检索/维护知识库”任务时，按以下顺序执行：

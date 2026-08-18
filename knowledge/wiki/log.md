@@ -1,5 +1,25 @@
 # 知识库迭代日志
 
+## [2026-08-16 23:00] health_check | 夜间知识库迭代 | nightly-2026-08-16-2300
+
+- changed: 相对 12:08 CST 基线无新增或变更信源；12 条 manifest 主文件与 9 个工件哈希一致；无新增结构化知识条目
+- evidence: A/C/D；本轮仅作增量和健康检查，不将缓存、运行时文案或数据库状态当作新知识证据
+- review: pending_review；生产库 `knowledge_output_candidates` 为 0；测试库 16 条 `status=1` 候选未摄取
+- conflicts: 带水印公共预览、三城疗效表述、默认 `status=2`、城市事实、节气策划字段和 `source_ids` 契约问题均未解除
+- unstructured: 时间较新的文件仅为 Python 字节码缓存，不是知识信源；既有运行时内容无变更，不重复建页
+- verification: 见 [reviews/2026-08-16-2300-nightly-knowledge-review.md](reviews/2026-08-16-2300-nightly-knowledge-review.md)
+- next: 管理员/版权负责人先隔离带水印预览；老中医、城市运营、后端和知识运营按报告清单复核
+
+## [2026-08-16] health_check | 夜间知识库迭代 | nightly-2026-08-16
+
+- changed: 无新增收件箱或原始资料；四城新增 4 个 WebP 预览派生工件，已登记至既有 `src-ai-town-runtime-*` 来源；无新增结构化知识条目
+- evidence: D；预览图仅作为内部审查资产，不作为城市事实、药膳疗效或授权证据
+- review: pending_review；生产库 `knowledge_output_candidates` 为 0；测试库 16 条 `status=1` 候选未摄取
+- conflicts: 四城 WebP 均有可见 AI 生成水印且被公共前端引用；既有三城疗效表述、默认 `status=2`、城市事实、节气策划字段和来源字段契约问题未解除
+- unstructured: `food_memory_review.py` 是产品安全实现，不是知识信源；WebP 不含独立新主张，不创建低价值知识页
+- verification: 见 [reviews/2026-08-16-nightly-knowledge-review.md](reviews/2026-08-16-nightly-knowledge-review.md)
+- next: 管理员/版权负责人优先隔离带水印公共预览并核验授权；老中医、城市运营和后端负责人按报告清单复核
+
 ## [2026-08-14] health_check | 夜间知识库迭代 | nightly-2026-08-14
 
 - changed: 无新增或变更知识信源；12 条 manifest 主文件及实际登记的 5 个 PNG 工件哈希均与基线一致；仅新增本轮审查报告并更新最新审查入口
