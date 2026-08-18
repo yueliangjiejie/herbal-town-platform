@@ -76,7 +76,15 @@ VERIFY_ONLY=1 DEPLOY_SSH_TARGET=ubuntu@43.135.177.122 ./deployment/set-zhipu-key
 
 本机演示必须在站点变量中显式保留 `http://`，例如 `APP_HOST=http://127.0.0.1:8088`、`CONVEX_HOST=http://127.0.0.1:8089`；只写 `127.0.0.1:8088` 会被 Caddy 识别为 HTTPS 站点，使用 HTTP 访问时返回 400。根路径 `/login`、`/register`、`/home` 会兼容跳转到 `/clinic/` 下对应页面。
 
-本机预览使用 `deployment/Caddyfile.local`，它显式绑定 IPv4 `127.0.0.1`；不要用生产 `Caddyfile` 直接启动本机预览，否则部分 macOS 环境会只监听 IPv6，导致 `127.0.0.1:8088` 拒绝连接：
+本机预览使用 `deployment/Caddyfile.local`，它显式绑定 IPv4 `127.0.0.1`；不要用生产 `Caddyfile` 直接启动本机预览，否则部分 macOS 环境会只监听 IPv6，导致 `127.0.0.1:8088` 拒绝连接。`Caddyfile.local` 与生产 `Caddyfile` 保持相同的 `/town`、`/clinic` 无斜杠 308 重定向。
+
+推荐用项目根目录的一键命令启动预览（会自动重启 FastAPI 注入 `CLINIC_FRONTEND_URL=http://127.0.0.1:8088`、检测并启动 Convex 容器、拉起 Caddy）：
+
+```bash
+./dev.sh preview
+```
+
+等价的手动启动方式（仅供排查参考）：
 
 ```bash
 TOWN_DIST="$PWD/ai-town/dist" CLINIC_DIST="$PWD/clinic/frontend/dist" \

@@ -6,6 +6,8 @@ http://127.0.0.1:8088 {
   bind 127.0.0.1
   encode gzip zstd
 
+  @townExact path /town
+  redir @townExact /town/ 308
   handle_path /town/* {
     root * "{$TOWN_DIST}"
     header Cache-Control "no-cache"
@@ -13,6 +15,8 @@ http://127.0.0.1:8088 {
     file_server
   }
 
+  @clinicExact path /clinic
+  redir @clinicExact /clinic/ 308
   handle_path /clinic/* {
     root * "{$CLINIC_DIST}"
     try_files {path} {path}/index.html /index.html

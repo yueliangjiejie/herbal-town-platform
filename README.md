@@ -37,6 +37,9 @@ AI Town 负责让用户进入、探索和长期停留；经方系统负责知识
 # 一键启动开发环境（FastAPI + Vue 医馆 + Canvas 漫游 + Ollama 检测）
 ./dev.sh start
 
+# 本机生产等价预览（Caddy :8088，自动注入 CLINIC_FRONTEND_URL 并检测 Convex）
+./dev.sh preview
+
 # 查看服务状态
 ./dev.sh status
 
@@ -44,12 +47,14 @@ AI Town 负责让用户进入、探索和长期停留；经方系统负责知识
 ./dev.sh logs api      # FastAPI 后端日志
 ./dev.sh logs clinic   # Vue 医馆前端日志
 ./dev.sh logs canvas   # Canvas 漫游日志
+./dev.sh logs caddy-local   # Caddy 预览网关日志
 
 # 停止所有服务
 ./dev.sh stop
 ```
 
 启动后访问：
+- 本机生产等价预览: http://127.0.0.1:8088/ （`/town/`、`/clinic/`、`/api/` 统一入口）
 - 小镇漫游: http://127.0.0.1:8099/
 - 医馆前端: http://127.0.0.1:5173/
 - API 健康检查: http://127.0.0.1:8000/health

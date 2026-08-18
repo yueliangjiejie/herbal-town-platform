@@ -52,6 +52,7 @@ export default function FoodMemoryPanel() {
   const [shareConsent, setShareConsent] = useState(false);
   const [photoPaths, setPhotoPaths] = useState<string[]>([]);
   const [notice, setNotice] = useState('记录一道家乡药膳，先保存，再提交运营审核。');
+  const [formNotice, setFormNotice] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -63,7 +64,7 @@ export default function FoodMemoryPanel() {
 
   function requireLogin() {
     if (localStorage.getItem('token')) return true;
-    setNotice('发布药膳记录需要先登录；你仍可浏览已审核记录。');
+    setFormNotice('发布药膳记录需要先登录；你仍可浏览已审核记录。');
     window.setTimeout(() => { window.location.href = `${CLINIC_BASE}/login?redirect=${encodeURIComponent('/town/')}`; }, 350);
     return false;
   }
@@ -85,9 +86,9 @@ export default function FoodMemoryPanel() {
         uploaded.push(payload.data.path);
       }
       setPhotoPaths((previous) => [...previous, ...uploaded].slice(0, 3));
-      setNotice(`已上传 ${uploaded.length} 张图片；提交时会一并进入人工审核。`);
+      setFormNotice(`已上传 ${uploaded.length} 张图片；提交时会一并进入人工审核。`);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : '图片上传失败');
+      setFormNotice(error instanceof Error ? error.message : '图片上传失败');
     } finally {
       setBusy(false);
       event.target.value = '';
@@ -97,8 +98,9 @@ export default function FoodMemoryPanel() {
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!requireLogin() || busy) return;
+    setFormNotice('');
     if (!shareConsent) {
-      setNotice('提交前请确认内容和图片可以公开分享。');
+      setFormNotice('提交前请确认内容和图片可以公开分享。');
       return;
     }
     setBusy(true);
@@ -122,13 +124,13 @@ export default function FoodMemoryPanel() {
       try {
         await readEnvelope(`/town/tasks/food-memory-share/progress`, { method: 'POST', body: JSON.stringify({ progress: 1 }) });
         window.dispatchEvent(new CustomEvent('town-progress-updated'));
-        setNotice('已提交运营审核，并记入“家乡药膳”学习任务。');
+        setFormNotice('已提交运营审核，并记入“家乡药膳”学习任务。');
       } catch {
-        setNotice('已提交运营审核；学习积分暂未同步，不影响本次提交。');
+        setFormNotice('已提交运营审核；学习积分暂未同步，不影响本次提交。');
       }
       setHometown(''); setTitle(''); setStory(''); setIngredients(''); setSteps(''); setSeasonTerm(''); setShareConsent(false); setPhotoPaths([]);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : '提交失败，请检查内容。');
+      setFormNotice(error instanceof Error ? error.message : '提交失败，请检查内容。');
     } finally {
       setBusy(false);
     }
@@ -140,7 +142,7 @@ export default function FoodMemoryPanel() {
         <div>
           <span className="town-kicker">HOMETOWN FOOD · 家乡药膳</span>
           <h2>把一顿家宴，留在本草小镇</h2>
-          <p>{notice}</p>
+          <p role="status">{notice}</p>
         </div>
         <span className="food-memory-rule">公开内容均需人工审核</span>
       </div>
@@ -157,6 +159,7 @@ export default function FoodMemoryPanel() {
           {photoPaths.length > 0 && <div className="food-memory-photo-preview">{photoPaths.map((path) => <img key={path} src={`${MEDIA_BASE}${path}`} alt="待审核的家乡药膳" />)}</div>}
           <label className="food-memory-consent"><input type="checkbox" checked={shareConsent} onChange={(event) => setShareConsent(event.target.checked)} />我拥有文字与图片的分享权，同意审核通过后公开展示</label>
           <button className="food-memory-submit" type="submit" disabled={busy}>{busy ? '提交中…' : '保存并提交审核'}</button>
+          {formNotice && <small className="food-memory-form-notice" role="status">{formNotice}</small>}
           <small>仅分享饮食与地方文化，不构成诊断、处方或治疗建议；请勿填写个人健康资料。</small>
         </form>
         <div className="food-memory-feed">
