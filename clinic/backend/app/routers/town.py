@@ -420,6 +420,14 @@ def public_city_assets(db: Session = Depends(get_db)):
     return ok({"items": items, "total": len(items), "notice": "未通过事实、版权、去水印和运营审核的资产仅供内容结构预览。"})
 
 
+@router.get("/public/knowledge-cards")
+def public_knowledge_cards():
+    """已审核知识卡与地标的匿名只读出口，供建构期静态页生成使用；仅返回 APPROVED_KNOWLEDGE。"""
+    cards = [{key: card[key] for key in ("id", "type", "title", "summary", "source", "scopes") if key in card} for card in APPROVED_KNOWLEDGE]
+    scenes = [{key: scene[key] for key in ("id", "name", "subtitle", "description", "season") if key in scene} for scene in SCENES]
+    return ok({"cards": cards, "scenes": scenes, "notice": "知识卡均来自已审核内容，仅用于文化学习，不构成诊断、处方或个体化用药建议。"})
+
+
 @router.get("/city-assets/{city_id}")
 def city_asset(city_id: str, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     return ok(asset_payload(_city_asset_or_404(db, city_id)))

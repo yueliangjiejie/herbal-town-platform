@@ -18,8 +18,10 @@ echo "[1/2] building AI Town at ${TOWN_BASE_PATH}"
   VITE_TCM_API_URL="${VITE_TCM_API_URL:-/api}" \
   npm run build)
 
-# 城市静态页生成：从生产 API 拉取公开城市资产与已公示药膳（不可达时自动降级为内置种子）
+# 静态页生成：从生产 API 拉取公开城市资产、已公示药膳与知识卡（不可达时自动降级为内置种子）
 export CITY_PAGES_API="${CITY_PAGES_API:-${CITY_PAGES_SITE:-https://healgardens.com}/api}"
+# 可选：Cloudflare Web Analytics 打点（在 Cloudflare 控制台开通后填入 token）
+export CF_WEB_ANALYTICS_TOKEN="${CF_WEB_ANALYTICS_TOKEN:-}"
 
 echo "[2/2] building TCM clinic at ${CLINIC_BASE_PATH}"
   (cd "$TCM_ROOT/frontend" && \

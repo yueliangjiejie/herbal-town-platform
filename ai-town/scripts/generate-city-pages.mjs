@@ -1,22 +1,26 @@
-// 城市药膳静态页生成器：把已公开的城市预览内容与审核通过的药膳记录
-// 预渲染为无 JS 依赖的静态 HTML，并更新 sitemap，供搜索引擎抓取。
+// 静态 SEO 页生成器：把已公开的城市预览内容、审核通过的药膳记录与
+// 已审核知识卡预渲染为无 JS 依赖的静态 HTML，并更新 sitemap。
 //
 // 数据门禁（与 AGENTS.md 一致）：
 //   - 城市信息来自 /town/public/city-assets（首页已公开的结构预览，含未过审声明）
 //   - 药膳记录仅收录 status=2（审核通过并公示）的记录
+//   - 知识卡仅来自 /town/public/knowledge-cards（后端 APPROVED_KNOWLEDGE 白名单）
 //   - API 不可达时降级为内置种子文案，页面仍生成但不包含药膳记录
 //
 // 用法：node scripts/generate-city-pages.mjs（在 vite build 之后运行，写入 dist/）
 // 环境变量：
-//   CITY_PAGES_API  构建时 API 基址，默认 http://127.0.0.1:8000/api
-//   CITY_PAGES_SITE 站点源，默认 https://healgardens.com（canonical/OG/sitemap 用）
+//   CITY_PAGES_API        构建时 API 基址，默认 http://127.0.0.1:8000/api
+//   CITY_PAGES_SITE       站点源，默认 https://healgardens.com（canonical/OG/sitemap 用）
+//   CF_WEB_ANALYTICS_TOKEN 可选；设置后向静态页与 dist/index.html 注入 Cloudflare Web Analytics
 
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const API_BASE = (process.env.CITY_PAGES_API ?? 'http://127.0.0.1:8000/api').replace(/\/$/, '');
 const SITE = (process.env.CITY_PAGES_SITE ?? 'https://healgardens.com').replace(/\/$/, '');
+const CF_BEACON_TOKEN = process.env.CF_WEB_ANALYTICS_TOKEN ?? '';
 const DIST = path.resolve(process.cwd(), 'dist');
+const DEFAULT_OG_IMAGE = '/town/canvas-town/cities/guilin.png';
 
 // 与首页城市预览同口径的最小种子（仅在网络不可达时兜底，保持页面可生成）
 const FALLBACK_CITIES = [
@@ -25,6 +29,14 @@ const FALLBACK_CITIES = [
   { city_id: 'yulin', hometown: '玉林', province: '广西壮族自治区', name_en: 'Yulin', description: '南方药都玉林，全国最大的中药材集散地。百药汇聚的贸易小镇，药香四溢。', features: ['中药材市场', '药草种植园', '水车灌溉', '药膳作坊'] },
   { city_id: 'fangchenggang', hometown: '防城港', province: '广西壮族自治区', name_en: 'Fangchenggang', description: '边海防城港，海鲜药膳的海滨小镇。渔港码头边的药膳馆，边关风情。', features: ['海岸线', '渔港码头', '灯塔', '海鲜药膳'] },
 ];
+
+const CARD_TYPE_LABELS = {
+  herb: '药材',
+  processing: '炮制与储存',
+  seasonal: '节气食养',
+  compatibility: '配伍安全',
+  classic: '经典阅读',
+};
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -37,6 +49,46 @@ function formatDate(iso) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   return `${d.getUTCFullYear()} 年 ${d.getUTCMonth() + 1} 月 ${d.getUTCDate()} 日`;
+}
+
+function analyticsSnippet() {
+  if (!CF_BEACON_TOKEN) return '';
+  return `  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${CF_BEACON_TOKEN}"}'></script>\n`;
+}
+
+function ogImageTags(imageUrl, alt) {
+  const absolute = imageUrl.startsWith('http') ? imageUrl : `${SITE}${imageUrl}`;
+  return `  <meta property="og:image" content="${escapeHtml(absolute)}" />\n  <meta property="og:image:alt" content="${escapeHtml(alt)}" />\n  <meta name="twitter:card" content="summary_large_image" />\n`;
+}
+
+function sharedStyles() {
+  return `  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; color: #17241d; background: #f6f1e4; line-height: 1.75; }
+    main { max-width: 860px; margin: 0 auto; padding: 32px 20px 56px; }
+    .kicker { font-size: 13px; letter-spacing: .18em; color: #3f6f4f; font-weight: 700; }
+    h1 { font-size: 30px; margin: 6px 0 4px; }
+    .sub { color: #5b6a5e; font-size: 14px; margin: 0 0 20px; }
+    .hero { width: 100%; max-width: 608px; display: block; border: 3px solid #17241d; border-radius: 10px; image-rendering: pixelated; background: #e8e0cc; }
+    h2 { font-size: 20px; margin: 34px 0 10px; border-left: 5px solid #3f6f4f; padding-left: 10px; }
+    ul.landmarks { columns: 2; padding-left: 20px; margin: 0; }
+    ul.landmarks li { margin: 4px 0; }
+    .dish, .card-box { background: #fffdf6; border: 2px solid #d9cfb4; border-radius: 10px; padding: 14px 18px; margin: 14px 0; }
+    .dish h3, .card-box h3 { margin: 0 0 6px; font-size: 18px; }
+    .story { margin: 0 0 8px; color: #33402f; }
+    .tags { margin: 0 0 8px; }
+    .tag { display: inline-block; background: #e7ede2; border: 1px solid #b9c8ae; border-radius: 999px; padding: 1px 10px; margin: 2px 4px 2px 0; font-size: 13px; }
+    .dish footer { font-size: 13px; color: #6a736b; display: flex; gap: 14px; }
+    .season { color: #8b5d47; font-weight: 600; }
+    .notice { font-size: 12px; color: #7a7466; border-top: 1px dashed #d9cfb4; margin: 10px 0 0; padding-top: 8px; }
+    .meta { font-size: 13px; color: #6a736b; }
+    .empty { background: #efe9da; border-radius: 8px; padding: 14px 18px; color: #55503f; }
+    nav.cities { margin: 26px 0 0; font-size: 15px; }
+    nav.cities a { margin-right: 14px; color: #2c5a3f; }
+    footer.governance { margin-top: 40px; border-top: 2px solid #d9cfb4; padding-top: 14px; font-size: 12.5px; color: #7a7466; }
+    a { color: #2c5a3f; }
+  </style>`;
 }
 
 async function fetchJson(url) {
@@ -66,8 +118,19 @@ async function loadCities() {
     if (items.length) return { cities: items, source: 'api' };
     throw new Error('empty city assets');
   } catch (error) {
-    console.warn(`[city-pages] 城市资产接口不可用（${error.message}），使用内置种子文案`);
+    console.warn(`[static-pages] 城市资产接口不可用（${error.message}），使用内置种子文案`);
     return { cities: FALLBACK_CITIES, source: 'seed' };
+  }
+}
+
+async function loadKnowledge() {
+  try {
+    const data = await fetchJson(`${API_BASE}/town/public/knowledge-cards`);
+    const cards = (data?.cards ?? []).filter((card) => card?.id && card?.title && card?.summary);
+    return cards;
+  } catch (error) {
+    console.warn(`[static-pages] 知识卡接口不可用（${error.message}），跳过知识卡页`);
+    return [];
   }
 }
 
@@ -76,7 +139,7 @@ async function loadPublishedMemories(hometown) {
     const data = await fetchJson(`${API_BASE}/town/food-memories/published?hometown=${encodeURIComponent(hometown)}&limit=24`);
     return data?.items ?? [];
   } catch (error) {
-    console.warn(`[city-pages] ${hometown} 公开药膳获取失败：${error.message}`);
+    console.warn(`[static-pages] ${hometown} 公开药膳获取失败：${error.message}`);
     return [];
   }
 }
@@ -96,11 +159,13 @@ function memoryCard(item) {
       </article>`;
 }
 
-function renderPage(city, memories, allCities) {
+function renderCityPage(city, memories, allCities, knowledgeCards) {
   const canonical = `${SITE}/town/city/${city.city_id}/`;
   const description = `${city.hometown}的药膳与文化漫步：${city.description}`.slice(0, 150);
   const otherLinks = allCities.filter((c) => c.city_id !== city.city_id)
     .map((c) => `<a href="/town/city/${c.city_id}/">${escapeHtml(c.hometown)}</a>`).join('');
+  const knowledgeLinks = knowledgeCards.slice(0, 6)
+    .map((c) => `<a href="/town/knowledge/${escapeHtml(c.id)}/">${escapeHtml(c.title)}</a>`).join('');
   const landmarks = city.features.map((f) => `<li>${escapeHtml(f)}</li>`).join('');
   const memoryHtml = memories.length
     ? memories.map(memoryCard).join('\n')
@@ -128,33 +193,9 @@ function renderPage(city, memories, allCities) {
   <meta property="og:title" content="${escapeHtml(city.hometown)}药膳与文化漫游" />
   <meta property="og:description" content="${escapeHtml(description)}" />
   <meta property="og:url" content="${canonical}" />
+${ogImageTags(`/town/canvas-town/cities/${city.city_id}.png`, `${city.hometown}像素地图`)}
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
-  <style>
-    :root { color-scheme: light; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; color: #17241d; background: #f6f1e4; line-height: 1.75; }
-    main { max-width: 860px; margin: 0 auto; padding: 32px 20px 56px; }
-    .kicker { font-size: 13px; letter-spacing: .18em; color: #3f6f4f; font-weight: 700; }
-    h1 { font-size: 30px; margin: 6px 0 4px; }
-    .sub { color: #5b6a5e; font-size: 14px; margin: 0 0 20px; }
-    .hero { width: 100%; max-width: 608px; display: block; border: 3px solid #17241d; border-radius: 10px; image-rendering: pixelated; background: #e8e0cc; }
-    h2 { font-size: 20px; margin: 34px 0 10px; border-left: 5px solid #3f6f4f; padding-left: 10px; }
-    ul.landmarks { columns: 2; padding-left: 20px; margin: 0; }
-    ul.landmarks li { margin: 4px 0; }
-    .dish { background: #fffdf6; border: 2px solid #d9cfb4; border-radius: 10px; padding: 14px 18px; margin: 14px 0; }
-    .dish h3 { margin: 0 0 6px; font-size: 18px; }
-    .story { margin: 0 0 8px; color: #33402f; }
-    .tags { margin: 0 0 8px; }
-    .tag { display: inline-block; background: #e7ede2; border: 1px solid #b9c8ae; border-radius: 999px; padding: 1px 10px; margin: 2px 4px 2px 0; font-size: 13px; }
-    .dish footer { font-size: 13px; color: #6a736b; display: flex; gap: 14px; }
-    .season { color: #8b5d47; font-weight: 600; }
-    .notice { font-size: 12px; color: #7a7466; border-top: 1px dashed #d9cfb4; margin: 10px 0 0; padding-top: 8px; }
-    .empty { background: #efe9da; border-radius: 8px; padding: 14px 18px; color: #55503f; }
-    nav.cities { margin: 26px 0 0; font-size: 15px; }
-    nav.cities a { margin-right: 14px; color: #2c5a3f; }
-    footer.governance { margin-top: 40px; border-top: 2px solid #d9cfb4; padding-top: 14px; font-size: 12.5px; color: #7a7466; }
-    a { color: #2c5a3f; }
-  </style>
+${sharedStyles()}
 </head>
 <body>
   <main>
@@ -168,6 +209,7 @@ function renderPage(city, memories, allCities) {
     <ul class="landmarks">${landmarks}</ul>
     <h2>公开的家乡药膳记录</h2>
 ${memoryHtml}
+    ${knowledgeLinks ? `<h2>相关学习卡</h2>\n    <nav class="cities">${knowledgeLinks}</nav>` : ''}
     <nav class="cities">
       <strong>其他城市：</strong>${otherLinks}
     </nav>
@@ -176,39 +218,125 @@ ${memoryHtml}
       <p>药膳记录均由用户登记并经人工审核后公开，仅作饮食与地方文化分享，不构成诊断、处方或治疗建议。</p>
     </footer>
   </main>
-</body>
+${analyticsSnippet()}</body>
 </html>
 `;
 }
 
-function renderSitemap(cities) {
+function renderKnowledgePage(card, allCards) {
+  const canonical = `${SITE}/town/knowledge/${card.id}/`;
+  const typeLabel = CARD_TYPE_LABELS[card.type] ?? '学习卡';
+  const description = String(card.summary).slice(0, 150);
+  const otherCards = allCards.filter((c) => c.id !== card.id)
+    .map((c) => `<a href="/town/knowledge/${escapeHtml(c.id)}/">${escapeHtml(c.title)}</a>`).join('');
+  const scopes = (card.scopes ?? []).map((s) => `<span class="tag">${escapeHtml(CARD_TYPE_LABELS[s] ?? s)}</span>`).join('');
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: card.title,
+    description,
+    inLanguage: 'zh-CN',
+    url: canonical,
+    isPartOf: { '@type': 'WebSite', name: '本草药膳小镇', url: `${SITE}/town/` },
+  };
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(card.title)} - 本草药膳小镇</title>
+  <meta name="description" content="${escapeHtml(description)}" />
+  <link rel="canonical" href="${canonical}" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="本草药膳小镇" />
+  <meta property="og:title" content="${escapeHtml(card.title)}" />
+  <meta property="og:description" content="${escapeHtml(description)}" />
+  <meta property="og:url" content="${canonical}" />
+${ogImageTags(DEFAULT_OG_IMAGE, '本草药膳小镇')}
+  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+${sharedStyles()}
+</head>
+<body>
+  <main>
+    <p class="kicker">HERBAL TOWN · KNOWLEDGE CARD</p>
+    <h1>${escapeHtml(card.title)}</h1>
+    <p class="sub"><span class="tag">${escapeHtml(typeLabel)}</span> 来源：${escapeHtml(card.source ?? '已审核内容')} · <a href="/town/">返回本草药膳小镇</a></p>
+    <article class="card-box">
+      <p class="story">${escapeHtml(card.summary)}</p>
+      ${scopes ? `<p class="tags">${scopes}</p>` : ''}
+      <p class="meta">本卡为已审核知识内容，可在小镇中向对应 NPC 求解与复习。</p>
+    </article>
+    ${otherCards ? `<h2>更多学习卡</h2>\n    <nav class="cities">${otherCards}</nav>` : ''}
+    <nav class="cities">
+      <strong>城市漫游：</strong><a href="/town/city/nanning/">南宁</a><a href="/town/city/guilin/">桂林</a><a href="/town/city/yulin/">玉林</a><a href="/town/city/fangchenggang/">防城港</a>
+    </nav>
+    <footer class="governance">
+      <p>知识卡内容仅用于中医理论与食养文化学习，不构成诊断、处方或个体化用药建议；健康问题请前往经方医馆。</p>
+    </footer>
+  </main>
+${analyticsSnippet()}</body>
+</html>
+`;
+}
+
+function renderSitemap(cities, cards) {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     { loc: `${SITE}/town/`, priority: '1.0' },
     { loc: `${SITE}/town/canvas-town/`, priority: '0.6' },
     ...cities.map((city) => ({ loc: `${SITE}/town/city/${city.city_id}/`, priority: '0.8' })),
+    ...cards.map((card) => ({ loc: `${SITE}/town/knowledge/${card.id}/`, priority: '0.7' })),
   ];
   const body = urls.map((u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
 }
 
+// 为构建产物首页补 og:image 与统计脚本（vite 构建的 index.html 不含这两项）
+async function enhanceIndexHtml() {
+  const file = path.join(DIST, 'index.html');
+  let html;
+  try {
+    html = await readFile(file, 'utf8');
+  } catch {
+    console.warn('[static-pages] 未找到 dist/index.html，跳过首页增强');
+    return;
+  }
+  const injections = [];
+  if (!html.includes('property="og:image"')) injections.push(ogImageTags(DEFAULT_OG_IMAGE, '本草药膳小镇').trim());
+  if (CF_BEACON_TOKEN && !html.includes('cloudflareinsights')) injections.push(analyticsSnippet().trim());
+  if (!injections.length) return;
+  html = html.replace('</head>', `${injections.join('\n')}\n</head>`);
+  await writeFile(file, html, 'utf8');
+  console.log('[static-pages] dist/index.html 已注入 og:image / 统计脚本');
+}
+
 async function main() {
   const { cities, source } = await loadCities();
+  const knowledgeCards = await loadKnowledge();
   const results = [];
   for (const city of cities) {
     const memories = source === 'api' ? await loadPublishedMemories(city.hometown) : [];
-    const html = renderPage(city, memories, cities);
+    const html = renderCityPage(city, memories, cities, knowledgeCards);
     const dir = path.join(DIST, 'city', city.city_id);
     await mkdir(dir, { recursive: true });
     await writeFile(path.join(dir, 'index.html'), html, 'utf8');
     results.push(`${city.hometown}(${city.city_id})：${memories.length} 条公开药膳`);
   }
-  await writeFile(path.join(DIST, 'sitemap.xml'), renderSitemap(cities), 'utf8');
-  console.log(`[city-pages] 生成 ${cities.length} 个城市页（数据源：${source}）`);
-  for (const line of results) console.log(`[city-pages] ${line}`);
+  for (const card of knowledgeCards) {
+    const html = renderKnowledgePage(card, knowledgeCards);
+    const dir = path.join(DIST, 'knowledge', card.id);
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, 'index.html'), html, 'utf8');
+    results.push(`知识卡 ${card.id}：${card.title}`);
+  }
+  await writeFile(path.join(DIST, 'sitemap.xml'), renderSitemap(cities, knowledgeCards), 'utf8');
+  await enhanceIndexHtml();
+  console.log(`[static-pages] 生成 ${cities.length} 个城市页 + ${knowledgeCards.length} 个知识卡页（数据源：${source}）`);
+  for (const line of results) console.log(`[static-pages] ${line}`);
 }
 
 main().catch((error) => {
-  console.error('[city-pages] 生成失败', error);
+  console.error('[static-pages] 生成失败', error);
   process.exit(1);
 });
