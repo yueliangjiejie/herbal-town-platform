@@ -53,7 +53,7 @@ function formatDate(iso) {
 
 function analyticsSnippet() {
   if (!CF_BEACON_TOKEN) return '';
-  return `  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${CF_BEACON_TOKEN}"}'></script>\n`;
+  return `  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${CF_BEACON_TOKEN}"}'></script>\n`;
 }
 
 function ogImageTags(imageUrl, alt) {
