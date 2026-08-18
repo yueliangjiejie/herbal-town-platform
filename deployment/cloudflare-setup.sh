@@ -38,23 +38,29 @@ trap 'unset CF_API_TOKEN' EXIT INT TERM
 cf() {
   local method="$1" path="$2" body="${3:-}"
   if [ -n "$body" ]; then
-    curl -fsS -X "$method" -H "Authorization: Bearer $CF_API_TOKEN" \
+    curl -sS -X "$method" -H "Authorization: Bearer $CF_API_TOKEN" \
       -H "Content-Type: application/json" --data "$body" "$API$path"
   else
-    curl -fsS -X "$method" -H "Authorization: Bearer $CF_API_TOKEN" "$API$path"
+    curl -sS -X "$method" -H "Authorization: Bearer $CF_API_TOKEN" "$API$path"
   fi
-}
-
-cfjson() {
-  CF_API_TOKEN="$CF_API_TOKEN" python3 - "$@"
 }
 
 export CF_API_TOKEN
 
 echo "→ 查询 zone…"
-ZONE_ID=$(cf GET "/zones?name=$ZONE_NAME" | python3 -c 'import json,sys; r=json.load(sys.stdin)["result"]; print(r[0]["id"] if r else "")')
+ZONE_JSON=$(cf GET "/zones?name=$ZONE_NAME")
+ZONE_ID=$(printf '%s' "$ZONE_JSON" | python3 -c 'import json,sys
+try:
+    d = json.load(sys.stdin)
+except Exception:
+    print(""); raise SystemExit
+if not d.get("success"):
+    print(json.dumps(d.get("errors"), ensure_ascii=False), file=sys.stderr); raise SystemExit
+r = d.get("result") or []
+print(r[0]["id"] if r else "")')
 if [ -z "$ZONE_ID" ]; then
-  echo "未找到 zone $ZONE_NAME（检查 token 的 Zone Read 权限与资源范围）" >&2
+  echo "未找到 zone $ZONE_NAME——token 无效或缺少 Zone→Zone→Read 权限（上方 errors 为 API 原始报错）。" >&2
+  echo "控制台核对：My Profile → API Tokens → 该 token → Permissions 应含 Zone/Zone/Read，Zone Resources 应含 healgardens.com。" >&2
   exit 1
 fi
 echo "  zone_id = $ZONE_ID"
