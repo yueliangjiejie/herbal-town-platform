@@ -49,16 +49,16 @@ export default function SeasonalChallengePanel() {
   }, []);
 
   async function register() {
-    if (!localStorage.getItem('token')) {
-      window.location.href = `${CLINIC_BASE}/login?redirect=${encodeURIComponent('/town/')}&source=seasonal-challenge`;
-      return;
-    }
     if (!consent) {
       setNotice('请先确认：本次仅登记意向，不会扣款。');
       return;
     }
     if (!contact.trim()) {
       setNotice('请填写手机号或邮箱，以便正式开放前通知你确认。');
+      return;
+    }
+    if (!localStorage.getItem('token')) {
+      window.location.href = `${CLINIC_BASE}/login?redirect=${encodeURIComponent('/town/')}&source=seasonal-challenge`;
       return;
     }
     setBusy(true);

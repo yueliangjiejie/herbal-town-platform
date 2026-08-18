@@ -216,6 +216,7 @@ body {
 .food-memory-submit { border: 2px solid #17241d; padding: 10px 13px; color: #17241d; background: #f4c86c; font-family: system-ui, sans-serif; font-size: 12px; font-weight: 900; cursor: pointer; }
 .food-memory-submit:hover:not(:disabled) { background: #f7de95; }
 .food-memory-submit:disabled { cursor: wait; opacity: .65; }
+.food-memory-form-notice { display: block; margin: 6px 0 0; padding: 6px 10px; border-left: 3px solid #3f6f4f; background: #eef4ec; color: #2c4a37; font-weight: 700; }
 .food-memory-form > small { color: rgba(247, 241, 221, .52); font-size: 10px; line-height: 1.55; }
 .food-memory-photo-preview, .food-memory-card-photos { display: flex; flex-wrap: wrap; gap: 7px; }
 .food-memory-photo-preview img, .food-memory-card-photos img { width: 72px; height: 58px; object-fit: cover; border: 2px solid #17241d; image-rendering: auto; }
