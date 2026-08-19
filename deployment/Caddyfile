@@ -72,6 +72,11 @@
     header Cache-Control "public, max-age=3600"
     file_server
   }
+  # A2A 协议 Agent Card：Agent 间发现入口（只读检索面，非对话运行时）
+  handle /.well-known/agent-card.json {
+    header Content-Type "application/json"
+    respond `{"name":"本草药膳小镇助手（healgardens.com）","version":"1.0.0","description":"以《本草纲目》药膳文化为主题的学习向导：提供城市药膳导览、经方知识卡与节气食养的只读检索；输出不构成诊断、处方或个体化用药建议。","url":"https://healgardens.com/api","protocol":"https","supportedInterfaces":[{"url":"https://healgardens.com/api","transport":"HTTPS","protocol":"REST/JSON"}],"capabilities":{"streaming":false,"pushNotifications":false,"stateTransitionHistory":false,"read_only":true},"defaultInputModes":["text/plain","application/json"],"defaultOutputModes":["text/markdown","application/json"],"skills":[{"id":"city-herbal-guide","name":"城市药膳导览","description":"按城市检索药膳与文化漫步内容（/town/city/* 静态页，支持 Accept: text/markdown 协商）"},{"id":"knowledge-cards","name":"经方知识卡检索","description":"已审核知识卡的标题、摘要与来源（GET /api/town/public/knowledge-cards）"},{"id":"food-memories","name":"公开药膳记忆","description":"已公示的用户药膳记录（GET /api/town/food-memories/published）"},{"id":"api-catalog","name":"API 目录与文档","description":"OpenAPI 规范与交互文档（/.well-known/api-catalog、/api/openapi.json）"}],"provider":{"name":"healgardens.com","url":"https://healgardens.com"},"documentationUrl":"https://healgardens.com/auth.md"}` 200
+  }
   # RFC 9727：AI Agent 的 API 目录发现入口（linkset+json，路由与内容均为只读静态声明）
   handle /.well-known/api-catalog {
     header Content-Type "application/linkset+json"
