@@ -72,6 +72,15 @@
     header Cache-Control "public, max-age=3600"
     file_server
   }
+  # Agent Skills Discovery（RFC v0.2.0）：技能索引与技能工件
+  handle /.well-known/agent-skills/index.json {
+    header Content-Type "application/json"
+    respond `{"$schema":"https://schemas.agentskills.io/discovery/0.2.0/schema.json","skills":[{"name":"herbal-town-guide","type":"skill-md","description":"通过静态页与公开 API 检索本草药膳小镇的城市药膳导览、公开药膳记忆与站点资源，支持 Accept: text/markdown 内容协商。","url":"https://healgardens.com/skills/herbal-town-guide/SKILL.md","digest":"sha256:897439bde53493cab415b19d2e2271efcf205cbef7397aee5a4ea3e704bf0ac6"},{"name":"tcm-knowledge-lookup","type":"skill-md","description":"查询已审核的经方知识卡（药材来源、炮制、节气食养、配伍风险、条文阅读方法），返回标题、摘要与来源；仅用于文化学习。","url":"https://healgardens.com/skills/tcm-knowledge-lookup/SKILL.md","digest":"sha256:221f9cde205da8cfcb31223a98cf3b077245effa387da5b9132cbcbdb9d7bda5"}]}` 200
+  }
+  handle /skills/* {
+    root * {$TOWN_DIST}
+    file_server
+  }
   # A2A 协议 Agent Card：Agent 间发现入口（只读检索面，非对话运行时）
   handle /.well-known/agent-card.json {
     header Content-Type "application/json"
