@@ -12,6 +12,10 @@
     X-Frame-Options "SAMEORIGIN"
   }
 
+  # RFC 8288 / RFC 9727 §3：入口页响应头声明机器可读资源，供 AI Agent 发现
+  @agentEntry path / /town /town/
+  header @agentEntry Link `</.well-known/api-catalog>; rel="api-catalog", </api/openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json", </api/docs>; rel="service-doc"; type="text/html", </sitemap.xml>; rel="describedby"; type="application/xml"`
+
   @townExact path /town
   redir @townExact /town/ 308
   handle_path /town/* {
