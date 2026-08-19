@@ -169,6 +169,60 @@ function memoryCard(item) {
       </article>`;
 }
 
+function renderCityMarkdown(city, memories, allCities, knowledgeCards) {
+  const lines = [];
+  lines.push(`# ${city.hometown}药膳与文化漫游`, '');
+  lines.push(`${city.province} · ${city.name_en || city.city_id} · [返回本草药膳小镇](/town/)`, '');
+  lines.push('## 城市与本草', '', city.description, '');
+  lines.push('## 地图地标', ...city.features.map((f) => `- ${f}`), '');
+  lines.push('## 公开的家乡药膳记录', '');
+  if (memories.length) {
+    for (const item of memories) {
+      lines.push(`### ${item.title}`);
+      const meta = [item.season_term, formatDate(item.published_at)].filter(Boolean).join(' · ');
+      if (meta) lines.push(`*${meta}*`, '');
+      if (item.story) lines.push(item.story, '');
+      if ((item.ingredients ?? []).length) lines.push(`食材：${item.ingredients.slice(0, 8).join('、')}`, '');
+    }
+  } else {
+    lines.push(`暂无已公开的${city.hometown}药膳记录。`, '');
+  }
+  const knowledgeLinks = knowledgeCards.slice(0, 6).map((c) => `- [${c.title}](/town/knowledge/${c.id}/)`);
+  if (knowledgeLinks.length) lines.push('## 相关学习卡', ...knowledgeLinks, '');
+  lines.push('## 其他城市', ...allCities.filter((c) => c.city_id !== city.city_id).map((c) => `- [${c.hometown}](/town/city/${c.city_id}/)`), '');
+  lines.push('---', '城市介绍为内容结构预览，事实核对与版权审核仍在进行中；药膳记录仅作饮食与地方文化分享，不构成诊断、处方或治疗建议。', '');
+  return lines.join('\n');
+}
+
+function renderKnowledgeMarkdown(card, allCards) {
+  const typeLabel = CARD_TYPE_LABELS[card.type] ?? '学习卡';
+  const lines = [];
+  lines.push(`# ${card.title}`, '');
+  lines.push(`${typeLabel} · [返回本草药膳小镇](/town/)`, '');
+  lines.push(String(card.summary), '');
+  if (card.source) lines.push(`来源：${card.source}`, '');
+  const others = allCards.filter((c) => c.id !== card.id).map((c) => `- [${c.title}](/town/knowledge/${c.id}/)`);
+  if (others.length) lines.push('## 其他学习卡', ...others, '');
+  lines.push('---', '知识卡来自已审核内容，仅用于文化学习，不构成诊断、处方或个体化用药建议。', '');
+  return lines.join('\n');
+}
+
+function renderIndexMarkdown(cities, knowledgeCards) {
+  const lines = [];
+  lines.push('# 本草药膳小镇（healgardens.com）', '');
+  lines.push('以《本草纲目》药膳文化为主题的学习型像素小镇：实时小镇漫游、城市药膳与文化导览、经方知识卡与节气食养观察。本页为 Agent 提供的 Markdown 视图（Accept: text/markdown 协商）。', '');
+  lines.push('## 城市导览', ...cities.map((c) => `- [${c.hometown}（${c.province}）](/town/city/${c.city_id}/) — ${String(c.description).slice(0, 60)}`), '');
+  lines.push('## 知识卡', ...knowledgeCards.map((c) => `- [${c.title}](/town/knowledge/${c.id}/) — ${String(c.summary).slice(0, 60)}`), '');
+  lines.push('## 机器可读资源', '',
+    '- API 目录：[/.well-known/api-catalog](/.well-known/api-catalog)（RFC 9727）',
+    '- OpenAPI 规范：[/api/openapi.json](/api/openapi.json)',
+    '- 认证说明：[/auth.md](/auth.md)',
+    '- 站点地图：[/sitemap.xml](/sitemap.xml)',
+    '- 健康状态：[/health](/health)', '');
+  lines.push('---', '交互式小镇需要浏览器（WebGL/WebSocket）。内容仅用于文化学习，不构成诊断、处方或个体化用药建议。', '');
+  return lines.join('\n');
+}
+
 function renderCityPage(city, memories, allCities, knowledgeCards) {
   const canonical = `${SITE}/town/city/${city.city_id}/`;
   const description = `${city.hometown}的药膳与文化漫步：${city.description}`.slice(0, 150);
@@ -332,6 +386,7 @@ async function main() {
     const dir = path.join(DIST, 'city', city.city_id);
     await mkdir(dir, { recursive: true });
     await writeFile(path.join(dir, 'index.html'), html, 'utf8');
+    await writeFile(path.join(dir, 'index.md'), renderCityMarkdown(city, memories, cities, knowledgeCards), 'utf8');
     results.push(`${city.hometown}(${city.city_id})：${memories.length} 条公开药膳`);
   }
   for (const card of knowledgeCards) {
@@ -339,9 +394,11 @@ async function main() {
     const dir = path.join(DIST, 'knowledge', card.id);
     await mkdir(dir, { recursive: true });
     await writeFile(path.join(dir, 'index.html'), html, 'utf8');
+    await writeFile(path.join(dir, 'index.md'), renderKnowledgeMarkdown(card, knowledgeCards), 'utf8');
     results.push(`知识卡 ${card.id}：${card.title}`);
   }
   await writeFile(path.join(DIST, 'sitemap.xml'), renderSitemap(cities, knowledgeCards), 'utf8');
+  await writeFile(path.join(DIST, 'index.md'), renderIndexMarkdown(cities, knowledgeCards), 'utf8');
   await enhanceIndexHtml();
   console.log(`[static-pages] 生成 ${cities.length} 个城市页 + ${knowledgeCards.length} 个知识卡页（数据源：${source}）`);
   for (const line of results) console.log(`[static-pages] ${line}`);
