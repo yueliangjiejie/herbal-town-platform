@@ -58,6 +58,10 @@
     root * "{$TOWN_DIST}"
     file_server
   }
+  handle /auth.md {
+    root * "{$TOWN_DIST}"
+    file_server
+  }
   handle /sitemap.xml {
     root * "{$TOWN_DIST}"
     header Cache-Control "public, max-age=3600"
