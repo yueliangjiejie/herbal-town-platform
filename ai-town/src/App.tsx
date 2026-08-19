@@ -1,5 +1,6 @@
 import Game from './components/Game.tsx';
 import { AnalyticsScripts } from './components/Analytics.tsx';
+import { WebMcpTools } from './components/WebMcpTools.tsx';
 
 import { ToastContainer } from 'react-toastify';
 import starImg from '../assets/star.svg';
@@ -42,6 +43,7 @@ export default function Home() {
   return (
     <main className="relative flex min-h-screen flex-col items-center justify-between font-body game-background">
       <AnalyticsScripts />
+      <WebMcpTools />
       <ReactModal
         isOpen={helpModalOpen}
         onRequestClose={() => setHelpModalOpen(false)}
