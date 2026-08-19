@@ -15,7 +15,7 @@ import { ACTIVITIES, ACTIVITY_COOLDOWN, CONVERSATION_COOLDOWN } from '../constan
 import { api, internal } from '../_generated/api';
 import { sleep } from '../util/sleep';
 import { serializedPlayer } from './player';
-import { autonomousNpcMessage, shouldUsePaidModel } from '../agent/autonomousConversation';
+import { autonomousNpcMessage, degradedHumanNpcReply, shouldUsePaidModel } from '../agent/autonomousConversation';
 
 export const agentRememberConversation = internalAction({
   args: {
@@ -97,8 +97,13 @@ export const agentGenerateMessage = internalAction({
           args.otherPlayerId as GameId<'players'>,
         );
       } catch (error) {
-        console.error('NPC message generation failed', error);
-        text = '知识服务暂时没有响应，请稍后再试。你仍可以继续浏览小镇中的已审核内容。';
+        console.error('NPC message generation failed, falling back to local template', error);
+        text = degradedHumanNpcReply(
+          promptData.player.name,
+          promptData.otherPlayer.name,
+          args.type,
+          args.messageUuid,
+        );
       }
     }
 

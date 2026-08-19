@@ -29,3 +29,16 @@ export function autonomousNpcMessage(
   const index = [...`${speaker}:${listener}:${seed}`].reduce((sum, char) => sum + char.charCodeAt(0), 0);
   return choices[index % choices.length];
 }
+
+// 真人对话 LLM 失败时的降级回复：保留角色内模板并明确标注服务降级，
+// 避免游客端「无法作答」的死胡同体验。
+export const DEGRADED_REPLY_SUFFIX = '（网络繁忙，简答）';
+
+export function degradedHumanNpcReply(
+  speaker: string,
+  listener: string,
+  type: AutonomousMessageType,
+  seed: string,
+): string {
+  return `${autonomousNpcMessage(speaker, listener, type, seed)}${DEGRADED_REPLY_SUFFIX}`;
+}
