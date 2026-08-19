@@ -71,6 +71,53 @@ function ogImageTags(imageUrl, alt) {
   return `  <meta property="og:image" content="${escapeHtml(absolute)}" />\n  <meta property="og:image:alt" content="${escapeHtml(alt)}" />\n  <meta name="twitter:card" content="summary_large_image" />\n`;
 }
 
+// WebMCP（实验性浏览器 API）：页面加载即注册只读检索工具，不依赖 SPA 是否成功启动；
+// 浏览器不支持时静默跳过，pagehide 时通过 AbortSignal 注销。
+function webMcpSnippet() {
+  return `  <script>
+(function () {
+  var mc = navigator.modelContext;
+  if (!mc || typeof mc.registerTool !== 'function') return;
+  var controller = new AbortController();
+  window.addEventListener('pagehide', function () { controller.abort(); });
+  var api = '/api';
+  var notice = '仅用于文化学习，不构成诊断、处方或个体化用药建议。';
+  mc.registerTool({
+    name: 'search_knowledge_cards',
+    description: '检索本草药膳小镇已审核的经方知识卡，返回标题、摘要与来源；未命中返回空列表，不猜测。',
+    inputSchema: { type: 'object', properties: { query: { type: 'string', description: '关键词，匹配标题或摘要' } }, required: ['query'] },
+    execute: function (args) {
+      var query = String((args && args.query) || '').trim().toLowerCase();
+      return fetch(api + '/town/public/knowledge-cards').then(function (r) { return r.json(); }).then(function (payload) {
+        var cards = ((payload && payload.data && payload.data.cards) || []).filter(function (c) {
+          return !query || String(c.title || '').toLowerCase().indexOf(query) >= 0 || String(c.summary || '').toLowerCase().indexOf(query) >= 0;
+        });
+        return { count: cards.length, cards: cards, notice: notice };
+      });
+    },
+    signal: controller.signal
+  });
+  mc.registerTool({
+    name: 'open_city_guide',
+    description: '打开城市的药膳文化导览页；不传参数时返回可选城市列表。',
+    inputSchema: { type: 'object', properties: { city_id: { type: 'string', description: '城市标识（如 nanning）或城市名' } } },
+    execute: function (args) {
+      var cityId = String((args && args.city_id) || '').trim();
+      return fetch(api + '/town/public/city-assets').then(function (r) { return r.json(); }).then(function (payload) {
+        var items = (payload && payload.data && payload.data.items) || [];
+        if (!cityId) return { cities: items.map(function (i) { return { city_id: i.city_id, hometown: i.hometown, province: i.province }; }) };
+        var hit = items.find(function (i) { return i.city_id === cityId || String(i.hometown || '').indexOf(cityId) >= 0; });
+        if (!hit) return { error: '未找到城市：' + cityId };
+        window.location.assign('/town/city/' + hit.city_id + '/');
+        return { navigating: true, city: hit.hometown, notice: notice };
+      });
+    },
+    signal: controller.signal
+  });
+})();
+  </script>\n`;
+}
+
 function sharedStyles() {
   return `  <style>
     :root { color-scheme: light; }
@@ -370,6 +417,7 @@ async function enhanceIndexHtml() {
   if (!html.includes('property="og:image"')) injections.push(ogImageTags(DEFAULT_OG_IMAGE, '本草药膳小镇').trim());
   const snippet = analyticsSnippet().trim();
   if (snippet && !html.includes('cloudflareinsights') && !html.includes('plausible')) injections.push(snippet);
+  if (!html.includes('modelContext')) injections.push(webMcpSnippet().trim());
   if (!injections.length) return;
   html = html.replace('</head>', `${injections.join('\n')}\n</head>`);
   await writeFile(file, html, 'utf8');
