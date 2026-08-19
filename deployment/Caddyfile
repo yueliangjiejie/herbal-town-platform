@@ -72,6 +72,14 @@
     header Cache-Control "public, max-age=3600"
     file_server
   }
+  # RFC 9116：安全漏洞报告渠道（配合 Cloudflare Email Routing 的 security@ 地址）
+  handle /.well-known/security.txt {
+    header Content-Type "text/plain; charset=utf-8"
+    respond `Contact: mailto:security@healgardens.com
+Expires: 2027-08-20T00:00:00.000Z
+Preferred-Languages: zh, en
+Canonical: /.well-known/security.txt` 200
+  }
   # MCP Server Card（SEP-1649）：指向真实 /api/mcp Streamable HTTP 端点
   handle /.well-known/mcp/server-card.json {
     header Content-Type "application/json"
