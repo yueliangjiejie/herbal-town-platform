@@ -22,6 +22,8 @@ echo "[1/2] building AI Town at ${TOWN_BASE_PATH}"
 export CITY_PAGES_API="${CITY_PAGES_API:-${CITY_PAGES_SITE:-https://healgardens.com}/api}"
 # 可选：Cloudflare Web Analytics 打点（在 Cloudflare 控制台开通后填入 token）
 export CF_WEB_ANALYTICS_TOKEN="${CF_WEB_ANALYTICS_TOKEN:-}"
+# 可选：自托管 Plausible 打点（须与 Plausible 实例中登记的站点名一致）
+export PLAUSIBLE_DOMAIN="${PLAUSIBLE_DOMAIN:-}"
 
 echo "[2/2] building TCM clinic at ${CLINIC_BASE_PATH}"
   (cd "$TCM_ROOT/frontend" && \

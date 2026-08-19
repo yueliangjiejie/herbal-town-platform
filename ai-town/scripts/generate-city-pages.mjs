@@ -12,6 +12,8 @@
 //   CITY_PAGES_API        构建时 API 基址，默认 http://127.0.0.1:8000/api
 //   CITY_PAGES_SITE       站点源，默认 https://healgardens.com（canonical/OG/sitemap 用）
 //   CF_WEB_ANALYTICS_TOKEN 可选；设置后向静态页与 dist/index.html 注入 Cloudflare Web Analytics
+//   PLAUSIBLE_DOMAIN       可选；设置后注入自托管 Plausible 统计脚本（须与 Plausible 实例中登记的站点名一致）
+//   PLAUSIBLE_SRC          可选；Plausible 脚本地址，默认 https://plausible.shipsolo.io/js/script.js
 
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -19,6 +21,8 @@ import path from 'node:path';
 const API_BASE = (process.env.CITY_PAGES_API ?? 'http://127.0.0.1:8000/api').replace(/\/$/, '');
 const SITE = (process.env.CITY_PAGES_SITE ?? 'https://healgardens.com').replace(/\/$/, '');
 const CF_BEACON_TOKEN = process.env.CF_WEB_ANALYTICS_TOKEN ?? '';
+const PLAUSIBLE_DOMAIN = process.env.PLAUSIBLE_DOMAIN ?? '';
+const PLAUSIBLE_SRC = (process.env.PLAUSIBLE_SRC ?? 'https://plausible.shipsolo.io/js/script.js').replace(/\/$/, '');
 const DIST = path.resolve(process.cwd(), 'dist');
 const DEFAULT_OG_IMAGE = '/town/canvas-town/cities/guilin.png';
 
@@ -52,8 +56,14 @@ function formatDate(iso) {
 }
 
 function analyticsSnippet() {
-  if (!CF_BEACON_TOKEN) return '';
-  return `  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${CF_BEACON_TOKEN}"}'></script>\n`;
+  let snippets = '';
+  if (PLAUSIBLE_DOMAIN) {
+    snippets += `  <script defer data-domain="${escapeHtml(PLAUSIBLE_DOMAIN)}" src="${escapeHtml(PLAUSIBLE_SRC)}"></script>\n`;
+  }
+  if (CF_BEACON_TOKEN) {
+    snippets += `  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${CF_BEACON_TOKEN}"}'></script>\n`;
+  }
+  return snippets;
 }
 
 function ogImageTags(imageUrl, alt) {
@@ -304,7 +314,8 @@ async function enhanceIndexHtml() {
   }
   const injections = [];
   if (!html.includes('property="og:image"')) injections.push(ogImageTags(DEFAULT_OG_IMAGE, '本草药膳小镇').trim());
-  if (CF_BEACON_TOKEN && !html.includes('cloudflareinsights')) injections.push(analyticsSnippet().trim());
+  const snippet = analyticsSnippet().trim();
+  if (snippet && !html.includes('cloudflareinsights') && !html.includes('plausible')) injections.push(snippet);
   if (!injections.length) return;
   html = html.replace('</head>', `${injections.join('\n')}\n</head>`);
   await writeFile(file, html, 'utf8');
