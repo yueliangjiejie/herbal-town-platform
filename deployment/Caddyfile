@@ -59,6 +59,11 @@
     header Cache-Control "public, max-age=3600"
     file_server
   }
+  # RFC 9727：AI Agent 的 API 目录发现入口（linkset+json，路由与内容均为只读静态声明）
+  handle /.well-known/api-catalog {
+    header Content-Type "application/linkset+json"
+    respond `{"linkset":[{"anchor":"https://healgardens.com/api","service-desc":[{"href":"https://healgardens.com/api/openapi.json","type":"application/vnd.oai.openapi+json","title":"本草药膳小镇经方 API（OpenAPI）"}],"service-doc":[{"href":"https://healgardens.com/api/docs","type":"text/html","title":"API 交互文档"}],"status":[{"href":"https://healgardens.com/health","type":"application/json"}]}]}` 200
+  }
   respond 404
 }
 
