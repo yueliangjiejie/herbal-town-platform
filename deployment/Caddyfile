@@ -72,6 +72,11 @@
     header Cache-Control "public, max-age=3600"
     file_server
   }
+  # Web Bot Auth：本站出站请求签名公钥目录（RFC/ietf-httpbis 目录草案）
+  handle /.well-known/http-message-signatures-directory {
+    header Content-Type "application/json"
+    respond `{"keys":[{"kty":"OKP","crv":"Ed25519","x":"_s2oS4LFsJNZ2W2NN0Ui9X53vICPgXf2rf1M3Tsad-Y","alg":"EdDSA","use":"sig","kid":"healgardens-wba-2026a"}]}` 200
+  }
   # Agent Skills Discovery（RFC v0.2.0）：技能索引与技能工件
   handle /.well-known/agent-skills/index.json {
     header Content-Type "application/json"
