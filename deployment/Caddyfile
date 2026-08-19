@@ -73,6 +73,15 @@
     respond `{"linkset":[{"anchor":"https://healgardens.com/api","service-desc":[{"href":"https://healgardens.com/api/openapi.json","type":"application/vnd.oai.openapi+json","title":"本草药膳小镇经方 API（OpenAPI）"}],"service-doc":[{"href":"https://healgardens.com/api/docs","type":"text/html","title":"API 交互文档"}],"status":[{"href":"https://healgardens.com/health","type":"application/json"}]}]}` 200
   }
   # RFC 9728：资源服务器与授权服务器发现元数据（内容与 /auth.md 一致）
+  # RFC 9728 路径插入变体：目标页 /town/ 对应的受保护资源元数据
+  handle /.well-known/oauth-protected-resource/town {
+    header Content-Type "application/json"
+    respond `{"resource":"https://healgardens.com/town/","authorization_servers":["https://healgardens.com"],"scopes_supported":["read","write"],"bearer_methods_supported":["header"],"resource_documentation":"https://healgardens.com/auth.md"}` 200
+  }
+  handle /.well-known/oauth-protected-resource/town/ {
+    header Content-Type "application/json"
+    respond `{"resource":"https://healgardens.com/town/","authorization_servers":["https://healgardens.com"],"scopes_supported":["read","write"],"bearer_methods_supported":["header"],"resource_documentation":"https://healgardens.com/auth.md"}` 200
+  }
   handle /.well-known/oauth-protected-resource {
     header Content-Type "application/json"
     respond `{"resource":"https://healgardens.com","authorization_servers":["https://healgardens.com"],"scopes_supported":["read","write"],"bearer_methods_supported":["header"],"resource_documentation":"https://healgardens.com/auth.md"}` 200
