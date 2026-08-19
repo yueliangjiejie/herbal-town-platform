@@ -72,6 +72,11 @@
     header Cache-Control "public, max-age=3600"
     file_server
   }
+  # MCP Server Card（SEP-1649）：指向真实 /api/mcp Streamable HTTP 端点
+  handle /.well-known/mcp/server-card.json {
+    header Content-Type "application/json"
+    respond `{"serverInfo":{"name":"herbal-town-knowledge","version":"1.0.0","title":"本草药膳小镇知识检索（MCP）"},"transports":[{"type":"streamable-http","endpoint":"https://healgardens.com/api/mcp"}],"capabilities":{"tools":{"listChanged":false}},"description":"只读 MCP 服务：检索已审核的经方知识卡。输出不构成诊断、处方或个体化用药建议。"}` 200
+  }
   # Web Bot Auth：本站出站请求签名公钥目录（RFC/ietf-httpbis 目录草案）
   handle /.well-known/http-message-signatures-directory {
     header Content-Type "application/json"

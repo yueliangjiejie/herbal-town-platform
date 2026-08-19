@@ -451,6 +451,11 @@ paths:
     get:
       operationId: listPublicTownKnowledgeCards
       responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/mcp:
+    post:
+      operationId: mcpStreamableHttp
+      description: MCP Streamable HTTP（JSON-RPC 2.0）；只读知识检索工具
+      responses: {'200': {$ref: '#/components/responses/Success'}}
   /api/town/city-assets/{city_id}:
     get:
       operationId: getTownCityAsset
