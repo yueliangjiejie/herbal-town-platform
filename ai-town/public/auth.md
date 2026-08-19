@@ -33,6 +33,24 @@
 
 认证方式为**用户名 + 密码 → JWT Bearer Token**（自托管签发，有效期 24 小时，无刷新令牌；过期后重新登录）。
 
+```json
+{
+  "agent_auth": {
+    "skill": "https://healgardens.com/auth.md",
+    "register_uri": "https://healgardens.com/api/auth/register",
+    "registration_methods": [
+      {
+        "method": "username-password",
+        "endpoint": "https://healgardens.com/api/auth/register",
+        "request_format": "application/json",
+        "fields": ["username", "password", "real_name"],
+        "response": "data.token 为 JWT Bearer 凭证，24 小时有效"
+      }
+    ]
+  }
+}
+```
+
 ### 注册（开户）
 
 `POST /api/auth/register`

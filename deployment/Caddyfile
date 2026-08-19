@@ -75,7 +75,7 @@
   # RFC 9728：资源服务器与授权服务器发现元数据（内容与 /auth.md 一致）
   handle /.well-known/oauth-protected-resource {
     header Content-Type "application/json"
-    respond `{"resource":"https://healgardens.com/api","authorization_servers":["https://healgardens.com"],"scopes_supported":["read","write"],"bearer_methods_supported":["header"],"resource_documentation":"https://healgardens.com/auth.md"}` 200
+    respond `{"resource":"https://healgardens.com","authorization_servers":["https://healgardens.com"],"scopes_supported":["read","write"],"bearer_methods_supported":["header"],"resource_documentation":"https://healgardens.com/auth.md"}` 200
   }
   handle /.well-known/oauth-authorization-server {
     header Content-Type "application/json"
