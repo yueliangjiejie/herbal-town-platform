@@ -60,6 +60,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Verify build asset references
+        run: node scripts/verify-dist-assets.mjs
+
   # ── 前端构建 (AI Town) ──────────────────────────────────────────
   town-build:
     runs-on: ubuntu-latest

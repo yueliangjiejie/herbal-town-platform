@@ -17,6 +17,7 @@ echo "[1/2] building AI Town at ${TOWN_BASE_PATH}"
   VITE_CLINIC_URL="${VITE_CLINIC_URL:-/clinic}" \
   VITE_TCM_API_URL="${VITE_TCM_API_URL:-/api}" \
   npm run build)
+(cd "$ROOT_DIR/ai-town" && node scripts/verify-dist-assets.mjs)
 
 # 静态页生成：从生产 API 拉取公开城市资产、已公示药膳与知识卡（不可达时自动降级为内置种子）
 export CITY_PAGES_API="${CITY_PAGES_API:-${CITY_PAGES_SITE:-https://healgardens.com}/api}"

@@ -83,26 +83,27 @@ export default function Home() {
       </div> */}
 
       <div className="w-full min-h-screen relative isolate overflow-x-hidden p-4 pb-28 pt-8 sm:p-6 sm:pb-28 sm:pt-10 lg:p-8 lg:pb-28 lg:pt-10 shadow-2xl flex flex-col justify-start">
-        <h1 className="mx-auto w-full py-2 text-left text-4xl font-black leading-normal tracking-wide game-title font-system sm:w-auto sm:text-center sm:text-8xl lg:text-9xl">
-          本草药膳小镇
-        </h1>
-
-        <div className="mx-auto my-4 flex max-w-4xl flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-5">
-          <div className="text-base sm:text-xl md:text-2xl text-white leading-tight shadow-solid">
-            百草、节气、药膳与经方学习的互动小镇。
+        <header className="town-hero">
+          <p className="town-hero-kicker">HERBAL GARDENS · 本草研习地图</p>
+          <h1 className="game-title font-system">
+            本草药膳小镇
+          </h1>
+          <div className="town-hero-actions">
+            <div className="town-hero-summary shadow-solid">
+              百草、节气、药膳与经方学习的互动小镇。
           {/* <Unauthenticated>
             <div className="my-1.5 sm:my-0" />
             Log in to join the town
             <br className="block sm:hidden" /> and the conversation!
           </Unauthenticated> */}
+            </div>
+            <a href={canvasTownUrl} className="town-hero-cta">
+              <span>开始漫游</span>
+              <small>进入本草药膳漫游记</small>
+              <b aria-hidden="true">→</b>
+            </a>
           </div>
-          <a
-            href={canvasTownUrl}
-            className="shrink-0 border-2 border-amber-300 bg-emerald-950/85 px-5 py-2 text-sm font-bold tracking-wide text-amber-200 shadow-[4px_4px_0_rgba(240,190,80,.45)] transition hover:-translate-y-0.5 hover:bg-emerald-900 focus:outline-none focus:ring-4 focus:ring-amber-100/60"
-          >
-            进入本草药膳漫游记 →
-          </a>
-        </div>
+        </header>
 
         <TownAtlasPanel onClinicEntry={(sceneId) => { void handleClinicEntry(sceneId); }} />
 
@@ -114,21 +115,26 @@ export default function Home() {
 
         <FoodMemoryPanel />
 
-        <footer className="fixed z-40 justify-end bottom-0 left-0 w-full flex items-center gap-3 border-t border-amber-300/30 bg-slate-950/90 p-3 sm:p-4 flex-wrap pointer-events-auto backdrop-blur-sm">
-          <div className="flex gap-4 flex-grow pointer-events-auto">
+        <footer className="town-footer fixed z-40 bottom-0 left-0 w-full flex items-center border-t border-amber-300/30 bg-slate-950/90 pointer-events-auto backdrop-blur-sm">
+          <div className="town-footer-actions flex pointer-events-auto">
             <MusicButton />
-            <Button href="https://github.com/yueliangjiejie/herbal-town-showcase" imgUrl={starImg}>
-              GitHub
+            <Button
+              href="https://github.com/yueliangjiejie/herbal-town-showcase"
+              imgUrl={starImg}
+              title="打开项目 GitHub 仓库"
+            >
+              <span className="town-footer-label">GitHub</span>
             </Button>
             <Button imgUrl={helpImg} onClick={() => { void handleClinicEntry('clinic'); }}>
-              进入经方医馆
+              <span className="town-footer-label town-footer-label-wide">经方医馆</span>
+              <span className="town-footer-label town-footer-label-compact">医馆</span>
             </Button>
             <InteractButton />
             <Button imgUrl={helpImg} onClick={() => setHelpModalOpen(true)}>
-              Help
+              <span className="town-footer-label">帮助</span>
             </Button>
           </div>
-          <span className="px-3 text-xl font-bold tracking-wider text-white font-display">
+          <span className="town-footer-brand px-3 text-xl font-bold tracking-wider text-white font-display">
             药膳小镇
           </span>
         </footer>

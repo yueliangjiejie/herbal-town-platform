@@ -1,0 +1,132 @@
+name: Deploy production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VITE_CONVEX_URL: ${{ vars.VITE_CONVEX_URL }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install AI Town dependencies
+        working-directory: ai-town
+        run: npm ci
+
+      - name: Install clinic dependencies
+        working-directory: clinic/frontend
+        run: npm ci
+
+      - name: Build production artifacts
+        run: |
+          test -n "$VITE_CONVEX_URL"
+          ./deployment/build-production.sh
+
+      - name: Validate deployment scripts
+        run: |
+          bash -n deployment/build-production.sh
+          bash -n deployment/deploy-on-server.sh
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-${{ github.sha }}
+          retention-days: 14
+          path: |
+            ai-town/dist
+            clinic/frontend/dist
+            deployment/Caddyfile.healgardens
+            deployment/deploy-on-server.sh
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.DEPLOY_PUBLIC_URL }}
+    env:
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+      DEPLOY_ROOT: ${{ vars.DEPLOY_ROOT }}
+      DEPLOY_CADDY_CONFIG: ${{ vars.DEPLOY_CADDY_CONFIG }}
+      DEPLOY_PUBLIC_URL: ${{ vars.DEPLOY_PUBLIC_URL }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      RELEASE_VERSION: ${{ github.sha }}
+
+    steps:
+      - name: Download release artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: production-${{ github.sha }}
+          path: release
+
+      - name: Check deployment configuration
+        run: |
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_ROOT DEPLOY_CADDY_CONFIG DEPLOY_PUBLIC_URL DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!name:-}" ]; then
+              echo "Missing production environment value: $name" >&2
+              exit 1
+            fi
+          done
+          case "$DEPLOY_ROOT" in /*) ;; *) echo "DEPLOY_ROOT must be absolute" >&2; exit 1 ;; esac
+          case "$DEPLOY_CADDY_CONFIG" in /*) ;; *) echo "DEPLOY_CADDY_CONFIG must be absolute" >&2; exit 1 ;; esac
+
+      - name: Configure SSH trust
+        run: |
+          umask 077
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
+
+      - name: Upload staged release
+        run: |
+          target="$DEPLOY_USER@$DEPLOY_HOST"
+          staging="$DEPLOY_ROOT/.deploy/$RELEASE_VERSION"
+          ssh "$target" "mkdir -p '$staging/town' '$staging/clinic'"
+          rsync -az --delete release/ai-town/dist/ "$target:$staging/town/"
+          rsync -az --delete release/clinic/frontend/dist/ "$target:$staging/clinic/"
+          rsync -az release/Caddyfile.healgardens "$target:$staging/Caddyfile.healgardens"
+          rsync -az release/deploy-on-server.sh "$target:$staging/deploy-on-server.sh"
+
+      - name: Validate, switch and reload Caddy
+        run: |
+          target="$DEPLOY_USER@$DEPLOY_HOST"
+          staging="$DEPLOY_ROOT/.deploy/$RELEASE_VERSION"
+          ssh "$target" "bash '$staging/deploy-on-server.sh' '$DEPLOY_ROOT' '$RELEASE_VERSION' '$DEPLOY_CADDY_CONFIG'"
+
+      - name: Verify public deployment
+        run: |
+          set -euo pipefail
+          base="$DEPLOY_PUBLIC_URL"
+          town_html="$(mktemp)"
+          trap 'rm -f "$town_html"' EXIT
+          curl --fail --silent --show-error "$base/town/" -o "$town_html"
+          curl --fail --silent --show-error "$base/robots.txt" -o /dev/null
+          curl --fail --silent --show-error "$base/sitemap.xml" -o /dev/null
+          curl --fail --silent --show-error "$base/clinic/login" -o /dev/null
+          asset="$(sed -nE 's/.*src="([^" ]+\.js)".*/\1/p' "$town_html" | head -n 1)"
+          test -n "$asset"
+          curl --fail --silent --show-error "$base$asset" -o /dev/null
+          missing_status="$(curl --silent --show-error -o /dev/null -w '%{http_code}' "$base/town/assets/deploy-missing-${RELEASE_VERSION}.js")"
+          test "$missing_status" = 404

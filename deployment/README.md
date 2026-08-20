@@ -122,3 +122,32 @@ DEPLOY_VERIFY_WS_URL='https://convex.example.com/api/<客户端版本>/sync' \
 4. 数据库迁移必须先备份，并使用单独的回滚方案；回滚前端文件不能替代数据库恢复。
 5. 静态城市页/知识卡页与 sitemap 依赖重新构建发布：发布完成后必须在 Cloudflare 执行 Purge Cache（Caching → Configuration，按 URL 清除 `/town/city/*`、`/town/knowledge/*` 与 `/sitemap.xml`），否则边缘最长 1 个月不更新。源站对这些路径已发送 `Cache-Control: public, max-age=3600` 作为兜底。
 5. 验收记录保存版本、提交、域名、时间、执行人、检查结果和回滚目标，但不得记录密码、Token 或票据。
+
+## GitHub Actions 生产部署
+
+`.github/workflows/deploy-production.yml` 使用 GitHub `production` Environment 部署 `main`：先构建并校验两套前端，再将版本暂存到服务器；远端通过 `caddy validate` 后才切换 `dist` 目录并 reload Caddy，失败时恢复上一版本。
+
+在仓库 Settings → Actions → Variables 配置构建所需的仓库 Variable：
+
+```text
+VITE_CONVEX_URL=https://convex.healgardens.com
+```
+
+再在 Settings → Environments → `production` 配置以下 Variables：
+
+```text
+DEPLOY_HOST=<服务器地址>
+DEPLOY_USER=<可写部署目录且可 sudo caddy reload 的用户>
+DEPLOY_ROOT=<必须与 Caddyfile.healgardens 中的根目录一致>
+DEPLOY_CADDY_CONFIG=<服务器实际使用的 Caddyfile 绝对路径>
+DEPLOY_PUBLIC_URL=https://healgardens.com
+```
+
+配置以下 Secrets：
+
+```text
+DEPLOY_SSH_KEY       # 专用部署私钥
+DEPLOY_KNOWN_HOSTS   # 预先核验过的服务器 host key，禁止在 workflow 中盲目 ssh-keyscan
+```
+
+Environment 应限制只允许 `main` 部署，并打开 Required reviewers。部署账号只授予发布目录写权限和 Caddy reload 所需的最小 sudo 权限；不要把私钥、Token 或生产 `.env` 提交到仓库。

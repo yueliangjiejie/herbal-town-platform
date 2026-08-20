@@ -14,6 +14,7 @@ mkdir -p "$OUT_DIR/town" "$OUT_DIR/clinic"
   VITE_CLINIC_URL=/clinic \
   VITE_TCM_API_URL=/api \
   npm run build)
+(cd "$ROOT_DIR/ai-town" && node scripts/verify-dist-assets.mjs)
 cp -R "$ROOT_DIR/ai-town/dist/." "$OUT_DIR/town/"
 
 (cd "$ROOT_DIR/clinic/frontend" && \

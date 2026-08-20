@@ -20,19 +20,32 @@
   redir @townExact /town/ 308
   handle_path /town/* {
     root * "{$TOWN_DIST}"
-    @wantsMarkdown header Accept *text/markdown*
-    handle @wantsMarkdown {
-      try_files {path}index.md {path}/index.md /index.md
+    route {
+      @wantsMarkdown header Accept *text/markdown*
+      handle @wantsMarkdown {
+        try_files {path}index.md {path}/index.md /index.md
+        file_server
+      }
+      # Hashed assets must never fall back to the SPA document. A missing JS/CSS
+      # file must be a short-lived 404 so a mismatched deployment cannot be
+      # cached as a successful HTML response at the edge.
+      @townAssets path /assets/*
+      handle @townAssets {
+        @missingTownAsset not file
+        handle @missingTownAsset {
+          header Cache-Control "no-store"
+          respond 404
+        }
+        header Cache-Control "public, max-age=31536000, immutable"
+        file_server
+      }
+      @townStaticSeoPages path /city/* /knowledge/* /sitemap.xml
+      header @townStaticSeoPages Cache-Control "public, max-age=3600"
+      @townDynamicPages not path /assets/* /city/* /knowledge/* /sitemap.xml
+      header @townDynamicPages Cache-Control "no-cache"
+      try_files {path} {path}/index.html /index.html
       file_server
     }
-    @townVersionedAssets path /assets/*
-    header @townVersionedAssets Cache-Control "public, max-age=31536000, immutable"
-    @townStaticSeoPages path /city/* /knowledge/* /sitemap.xml
-    header @townStaticSeoPages Cache-Control "public, max-age=3600"
-    @townDynamicPages not path /assets/* /city/* /knowledge/* /sitemap.xml
-    header @townDynamicPages Cache-Control "no-cache"
-    try_files {path} {path}/index.html /index.html
-    file_server
   }
 
   @clinicExact path /clinic
@@ -61,6 +74,7 @@
   redir / /town/ 302
   handle /robots.txt {
     root * "{$TOWN_DIST}"
+    header Cache-Control "public, max-age=3600"
     file_server
   }
   handle /auth.md {

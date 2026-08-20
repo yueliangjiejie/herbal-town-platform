@@ -65,7 +65,7 @@ export default function MusicButton() {
         title="播放或关闭背景音乐（快捷键 M）"
         imgUrl={volumeImg}
       >
-        {isPlaying ? '关闭音乐' : '开启音乐'}
+        <span className="town-footer-label">{isPlaying ? '关音乐' : '开音乐'}</span>
       </Button>
     </>
   );

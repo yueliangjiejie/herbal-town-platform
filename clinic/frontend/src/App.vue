@@ -4,7 +4,7 @@ import { useRoute } from 'vue-router'
 
 const route = useRoute()
 const townUrl = ((import.meta.env.VITE_TOWN_URL as string | undefined) || '/town').replace(/\/$/, '')
-const showTownReturn = computed(() => Boolean(route.meta.public))
+const showTownReturn = computed(() => ['/clinic', '/entry', '/clinic/entry'].includes(route.path))
 
 function backToTown() {
   window.location.href = `${townUrl}/`

@@ -20,6 +20,8 @@ set -euo pipefail
 ZONE_NAME="${CF_ZONE_NAME:-healgardens.com}"
 API="https://api.cloudflare.com/client/v4"
 RULE_DESCRIPTION="herbal-town static SEO pages"
+SITEMAP_RULE_DESCRIPTION="herbal-town sitemap and robots"
+WAF_RULE_DESCRIPTION="herbal-town block common scanner probes"
 
 if [ ! -t 0 ]; then
   echo "错误：必须在交互式终端中运行本脚本。" >&2
@@ -69,30 +71,88 @@ echo "→ 1/3 Browser Cache TTL → Respect Existing Headers…"
 cf PATCH "/zones/$ZONE_ID/settings/browser_cache_ttl" '{"value":0}' \
   | python3 -c 'import json,sys; print("  ok" if json.load(sys.stdin)["success"] else "  失败")'
 
-echo "→ 2/3 缓存规则（$RULE_DESCRIPTION）…"
-ZONE_ID="$ZONE_ID" RULE_DESCRIPTION="$RULE_DESCRIPTION" python3 <<'PYEOF' > /tmp/cf-rule-payload.json
+echo "→ 2/3 缓存规则（$RULE_DESCRIPTION + $SITEMAP_RULE_DESCRIPTION）…"
+ZONE_ID="$ZONE_ID" RULE_DESCRIPTION="$RULE_DESCRIPTION" SITEMAP_RULE_DESCRIPTION="$SITEMAP_RULE_DESCRIPTION" python3 <<'PYEOF' > /tmp/cf-rule-payload.json
 import json, os
-zone = os.environ["ZONE_ID"]
-rule = {
-    "description": os.environ["RULE_DESCRIPTION"],
-    "expression": ('starts_with(http.request.uri.path, "/town/city/") '
-                    'or starts_with(http.request.uri.path, "/town/knowledge/") '
-                    'or http.request.uri.path in {"/sitemap.xml" "/town/sitemap.xml"}'),
-    "action": "set_cache_settings",
-    "action_parameters": {
-        "cache": True,
-        "edge_ttl": {"mode": "override_origin", "default": 2592000},
-        "browser_ttl": {"mode": "respect_origin"},
-    },
-    "enabled": True,
-}
-print(json.dumps({"rules": [rule]}))
+def cache_rule(description, expression, edge_ttl):
+    return {
+        "description": description,
+        "expression": expression,
+        "action": "set_cache_settings",
+        "action_parameters": {
+            "cache": True,
+            "edge_ttl": {"mode": "override_origin", "default": edge_ttl},
+            "browser_ttl": {"mode": "respect_origin"},
+        },
+        "enabled": True,
+    }
+
+print(json.dumps({"rules": [
+    cache_rule(
+        os.environ["RULE_DESCRIPTION"],
+        ('starts_with(http.request.uri.path, "/town/city/") '
+         'or starts_with(http.request.uri.path, "/town/knowledge/")'),
+        2592000,
+    ),
+    cache_rule(
+        os.environ["SITEMAP_RULE_DESCRIPTION"],
+        'http.request.uri.path in {"/sitemap.xml" "/town/sitemap.xml" "/robots.txt"}',
+        3600,
+    ),
+]}))
 PYEOF
 cf PUT "/zones/$ZONE_ID/rulesets/phases/http_request_cache_settings/entrypoint" "$(cat /tmp/cf-rule-payload.json)" \
   | python3 -c 'import json,sys; d=json.load(sys.stdin); print("  ok" if d.get("success") else "  失败: "+json.dumps(d.get("errors"), ensure_ascii=False))'
 rm -f /tmp/cf-rule-payload.json
 
-echo "→ 3/3 Bot Fight Mode…"
+if [ "${CF_APPLY_WAF_RULES:-0}" = "1" ]; then
+  echo "→ 3/4 WAF scanner probe rule…"
+  WAF_RULE_PAYLOAD=$(python3 - <<'PYEOF'
+import json
+
+expression = (
+    '(http.request.uri.path matches "(?i)^/(wp-admin|wp-content|wp-includes)(/|$)") '
+    'or (http.request.uri.path matches "(?i)\\.php$" '
+    'and not starts_with(http.request.uri.path, "/api/")) '
+    'or (http.request.uri.path matches "(?i)^/\\.git(/|$)") '
+    'or http.request.uri.path in {"/.env" "/.env.local"}'
+)
+print(json.dumps({
+    "description": "herbal-town block common scanner probes",
+    "expression": expression,
+    "action": "block",
+}))
+PYEOF
+  )
+  WAF_RULESET_JSON=$(cf GET "/zones/$ZONE_ID/rulesets/phases/http_request_firewall_custom/entrypoint")
+  WAF_RULESET_ID=$(printf '%s' "$WAF_RULESET_JSON" | python3 -c 'import json,sys; d=json.load(sys.stdin); print((d.get("result") or {}).get("id", ""))')
+  WAF_RULE_EXISTS=$(printf '%s' "$WAF_RULESET_JSON" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("1" if any(r.get("description") == "herbal-town block common scanner probes" for r in (d.get("result") or {}).get("rules", [])) else "0")')
+  if [ "$WAF_RULE_EXISTS" = "1" ]; then
+    echo "  已存在，跳过重复创建"
+  elif [ -n "$WAF_RULESET_ID" ]; then
+    cf POST "/zones/$ZONE_ID/rulesets/$WAF_RULESET_ID/rules" "$WAF_RULE_PAYLOAD" \
+      | python3 -c 'import json,sys; d=json.load(sys.stdin); print("  ok" if d.get("success") else "  失败: "+json.dumps(d.get("errors"), ensure_ascii=False))'
+  else
+    WAF_RULESET_PAYLOAD=$(python3 - "$WAF_RULE_PAYLOAD" <<'PYEOF'
+import json, sys
+rule = json.loads(sys.argv[1])
+print(json.dumps({
+    "name": "herbal-town scanner probes",
+    "kind": "zone",
+    "description": "Block common WordPress, PHP shell, and dotfile probes",
+    "phase": "http_request_firewall_custom",
+    "rules": [rule],
+}))
+PYEOF
+    )
+    cf POST "/zones/$ZONE_ID/rulesets" "$WAF_RULESET_PAYLOAD" \
+      | python3 -c 'import json,sys; d=json.load(sys.stdin); print("  ok" if d.get("success") else "  失败: "+json.dumps(d.get("errors"), ensure_ascii=False))'
+  fi
+else
+  echo "→ 3/4 WAF scanner probe rule… skipped (set CF_APPLY_WAF_RULES=1 to apply)"
+fi
+
+echo "→ 4/4 Bot Fight Mode…"
 cf PUT "/zones/$ZONE_ID/bot_management" '{"fight_mode":true}' \
   | python3 -c 'import json,sys; d=json.load(sys.stdin); print("  ok" if d.get("success") else "  失败: "+json.dumps(d.get("errors"), ensure_ascii=False))'
 
