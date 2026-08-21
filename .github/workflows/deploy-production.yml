@@ -123,6 +123,7 @@ jobs:
           trap 'rm -f "$town_html"' EXIT
           curl --fail --silent --show-error "$base/town/" -o "$town_html"
           curl --fail --silent --show-error "$base/robots.txt" -o /dev/null
+          curl --fail --silent --show-error "$base/llms.txt" -o /dev/null
           curl --fail --silent --show-error "$base/sitemap.xml" -o /dev/null
           curl --fail --silent --show-error "$base/clinic/login" -o /dev/null
           asset="$(sed -nE 's/.*src="([^" ]+\.js)".*/\1/p' "$town_html" | head -n 1)"

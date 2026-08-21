@@ -1,0 +1,31 @@
+# HealGardens
+
+> HealGardens is an interactive pixel town for learning about Chinese herbal culture, seasonal food traditions, and locally grounded dietary stories.
+
+## What it helps people do
+
+- Explore a browser-based pixel town inspired by Chinese herbal and food culture.
+- Browse city guides, local food memories, and reviewed knowledge cards.
+- Learn about seasonal food traditions and source-aware cultural materials.
+
+## Key Pages
+
+- [Town home](/town/): Enter the interactive herbal-food culture town.
+- [Canvas town](/town/canvas-town/): Explore the pixel map and its cultural scenes.
+- [City guides](/town/city/nanning/): Example city guide; other published cities use the same `/town/city/{city}/` pattern.
+- [Knowledge cards](/town/knowledge/): Browse reviewed learning content when available.
+- [Sitemap](/sitemap.xml): Discover published town, city, and knowledge-card URLs.
+- [Robots](/robots.txt): Crawler access policy for this site.
+
+## Key Facts
+
+- Category: Interactive cultural-learning website
+- Audience: People interested in Chinese herbal culture, seasonal food traditions, Guangxi city culture, and source-aware learning
+- Main use cases: Pixel-town exploration, city and food-culture discovery, reviewed knowledge-card reading
+- Product boundary: Content is for cultural learning and knowledge navigation; it is not diagnosis, a prescription, or individualized medical advice.
+- Last updated: 2026-08-21
+
+## Contact
+
+- Website: https://healgardens.com
+- Brand: HealGardens
