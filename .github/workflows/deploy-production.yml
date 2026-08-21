@@ -106,8 +106,8 @@ jobs:
           ssh "$target" "mkdir -p '$staging/town' '$staging/clinic'"
           rsync -az --delete release/ai-town/dist/ "$target:$staging/town/"
           rsync -az --delete release/clinic/frontend/dist/ "$target:$staging/clinic/"
-          rsync -az release/Caddyfile.healgardens "$target:$staging/Caddyfile.healgardens"
-          rsync -az release/deploy-on-server.sh "$target:$staging/deploy-on-server.sh"
+          rsync -az release/deployment/Caddyfile.healgardens "$target:$staging/Caddyfile.healgardens"
+          rsync -az release/deployment/deploy-on-server.sh "$target:$staging/deploy-on-server.sh"
 
       - name: Validate, switch and reload Caddy
         run: |
