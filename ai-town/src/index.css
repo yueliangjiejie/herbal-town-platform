@@ -356,6 +356,32 @@ body {
   min-width: 0;
 }
 
+.town-footer-action-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 8px 14px;
+  color: #fff2c9;
+  background: transparent;
+  border: 0;
+  font: 700 14px/1.2 system-ui, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.town-footer-action-link:hover,
+.town-footer-action-link:focus-visible {
+  color: #f4c86c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  outline: none;
+}
+
+.town-footer-action-link:focus-visible { box-shadow: 0 0 0 3px rgba(255, 242, 201, .7); }
+.town-footer-action-text { display: inline-flex; align-items: center; justify-content: center; }
+
 .town-footer-actions .button > div,
 .town-footer-actions .button .inline-flex {
   min-width: 0;
@@ -369,6 +395,7 @@ body {
 }
 
 .button .town-footer-label-compact { display: none; }
+.town-footer-action-link .town-footer-label-compact { display: none; }
 
 .town-footer-brand {
   flex: 0 0 auto;
@@ -389,6 +416,13 @@ body {
     gap: 3px;
   }
 
+  .town-footer-action-link {
+    min-width: 0;
+    min-height: 44px;
+    padding: 7px 4px;
+    font-size: 11px;
+  }
+
   .town-footer-actions .button {
     box-sizing: border-box;
     width: 100%;
@@ -400,39 +434,15 @@ body {
     overflow: hidden;
   }
 
-  .town-footer-actions .button > div,
-  .town-footer-actions .button .inline-flex {
-    width: 100%;
-  }
-
-  .town-footer-actions .button > div > span {
-    display: flex;
-    width: 100%;
-    height: 100%;
-    align-items: center;
-    justify-content: center;
-    transform: none;
-  }
-
-  .town-footer-actions .button .inline-flex {
-    justify-content: center;
-    gap: 2px;
-    flex-direction: column;
-    flex-wrap: nowrap;
-  }
-
-  .town-footer-actions .button img {
-    width: 15px;
-    height: 15px;
-  }
-
   .town-footer-brand {
     display: none;
   }
 
-  .button .town-footer-label-wide { display: none; }
-  .button .town-footer-label-compact { display: inline-block; }
-  .town-footer-actions .button .town-footer-label {
+  .button .town-footer-label-wide,
+  .town-footer-action-link .town-footer-label-wide { display: none; }
+  .button .town-footer-label-compact,
+  .town-footer-action-link .town-footer-label-compact { display: inline-block; }
+  .town-footer-action-link .town-footer-label {
     max-width: 100%;
     overflow: visible;
     font-size: 9px;

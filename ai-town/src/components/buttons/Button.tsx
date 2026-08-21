@@ -6,15 +6,18 @@ export default function Button(props: {
   href?: string;
   imgUrl: string;
   onClick?: MouseEventHandler;
+  plain?: boolean;
   title?: string;
   children: ReactNode;
 }) {
   const className = clsx(
-    'button text-white shadow-solid text-xl pointer-events-auto',
+    props.plain ? 'town-footer-action-link pointer-events-auto' : 'button text-white shadow-solid text-xl pointer-events-auto',
     props.className,
   );
   const content = (
-    <>
+    props.plain ? (
+      <span className="town-footer-action-text">{props.children}</span>
+    ) : (<>
       <div className="inline-block bg-clay-700">
         <span>
           <div className="inline-flex h-full items-center gap-4">
@@ -23,7 +26,7 @@ export default function Button(props: {
           </div>
         </span>
       </div>
-    </>
+    </>)
   );
 
   if (props.href) {

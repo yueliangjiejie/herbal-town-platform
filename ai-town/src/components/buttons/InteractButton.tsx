@@ -134,6 +134,7 @@ export default function InteractButton() {
   return (
     <>
       <Button
+        plain
         imgUrl={interactImg}
         onClick={() => void joinOrLeaveGame()}
         title={isPlaying ? '离开当前小镇互动角色' : '进入实时小镇，与地图中的 NPC 交流'}

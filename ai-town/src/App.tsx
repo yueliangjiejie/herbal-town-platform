@@ -121,16 +121,17 @@ export default function Home() {
             <Button
               href="https://github.com/yueliangjiejie/herbal-town-showcase"
               imgUrl={starImg}
+              plain
               title="打开项目 GitHub 仓库"
             >
               <span className="town-footer-label">GitHub</span>
             </Button>
-            <Button imgUrl={helpImg} onClick={() => { void handleClinicEntry('clinic'); }}>
+            <Button plain imgUrl={helpImg} onClick={() => { void handleClinicEntry('clinic'); }}>
               <span className="town-footer-label town-footer-label-wide">经方医馆</span>
               <span className="town-footer-label town-footer-label-compact">医馆</span>
             </Button>
             <InteractButton />
-            <Button imgUrl={helpImg} onClick={() => setHelpModalOpen(true)}>
+            <Button plain imgUrl={helpImg} onClick={() => setHelpModalOpen(true)}>
               <span className="town-footer-label">帮助</span>
             </Button>
           </div>

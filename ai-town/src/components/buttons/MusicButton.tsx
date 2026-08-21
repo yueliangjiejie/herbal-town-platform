@@ -61,11 +61,12 @@ export default function MusicButton() {
   return (
     <>
       <Button
+        plain
         onClick={() => void flipSwitch()}
         title="播放或关闭背景音乐（快捷键 M）"
         imgUrl={volumeImg}
       >
-        <span className="town-footer-label town-footer-label-wide">{isPlaying ? '关音乐' : '开音乐'}</span>
+        <span className="town-footer-label town-footer-label-wide">{isPlaying ? '关闭音乐' : '开启音乐'}</span>
         <span className="town-footer-label town-footer-label-compact">音乐</span>
       </Button>
     </>
