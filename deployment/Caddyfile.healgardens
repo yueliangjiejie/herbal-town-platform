@@ -85,6 +85,11 @@ healgardens.com, www.healgardens.com {
     header Cache-Control "public, max-age=3600"
     file_server
   }
+  handle /favicon.ico {
+    root * /srv/herbal-town-platform/ai-town/dist
+    header Cache-Control "public, max-age=86400"
+    file_server
+  }
   handle /sitemap.xml {
     root * /srv/herbal-town-platform/ai-town/dist
     header Cache-Control "public, max-age=3600"

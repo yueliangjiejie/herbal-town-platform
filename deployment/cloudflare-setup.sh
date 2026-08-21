@@ -103,14 +103,14 @@ print(json.dumps({"rules": [
     cache_rule(
         "herbal-town canvas static assets",
         'starts_with(http.request.uri.path, "/town/canvas-town/")',
-        86400,
+        2592000,
     ),
     asset_cache_rule(
         "herbal-town frontend static assets",
         '(starts_with(http.request.uri.path, "/town/assets/") '
         'or starts_with(http.request.uri.path, "/clinic/assets/"))',
-        86400,
-        14400,
+        2592000,
+        2592000,
     ),
     cache_rule(
         "herbal-town sitemap and robots",

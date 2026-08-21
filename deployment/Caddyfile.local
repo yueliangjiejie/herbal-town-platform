@@ -56,6 +56,11 @@ http://127.0.0.1:8088 {
     header Cache-Control "public, max-age=3600"
     file_server
   }
+  handle /favicon.ico {
+    root * "{$TOWN_DIST}"
+    header Cache-Control "public, max-age=86400"
+    file_server
+  }
   handle /sitemap.xml {
     root * "{$TOWN_DIST}"
     header Cache-Control "public, max-age=3600"
