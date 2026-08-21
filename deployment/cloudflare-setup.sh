@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# Cloudflare 一次性配套设置：浏览器缓存策略 + 静态SEO页缓存规则 + Bot Fight Mode
+# Cloudflare 一次性配套设置：浏览器缓存策略 + 静态 SEO 页缓存规则
 #
 # 用法（在你自己的终端运行，token 不经过聊天记录/命令历史/仓库）：
 #   ./deployment/cloudflare-setup.sh
@@ -11,7 +11,7 @@
 #   - Zone → Zone → Read
 #   - Zone → Zone Settings → Edit
 #   - Zone → Cache Rules → Edit
-#   - Zone → Bot Management → Edit（若列表没有此项，先跑脚本，403 报错会提示缺的权限名）
+#   - Zone → Bot Management → Edit（仅在设置 CF_ENABLE_BOT_FIGHT_MODE=1 时需要）
 #
 # 完成后如不再需要，建议在控制台删除该 token。
 
@@ -174,8 +174,12 @@ else
   echo "→ 3/4 WAF scanner probe rule… skipped (set CF_APPLY_WAF_RULES=1 to apply)"
 fi
 
-echo "→ 4/4 Bot Fight Mode…"
-cf PUT "/zones/$ZONE_ID/bot_management" '{"fight_mode":true}' \
-  | python3 -c 'import json,sys; d=json.load(sys.stdin); print("  ok" if d.get("success") else "  失败: "+json.dumps(d.get("errors"), ensure_ascii=False))'
+if [ "${CF_ENABLE_BOT_FIGHT_MODE:-0}" = "1" ]; then
+  echo "→ 4/4 Bot Fight Mode…"
+  cf PUT "/zones/$ZONE_ID/bot_management" '{"fight_mode":true}' \
+    | python3 -c 'import json,sys; d=json.load(sys.stdin); print("  ok" if d.get("success") else "  失败: "+json.dumps(d.get("errors"), ensure_ascii=False))'
+else
+  echo "→ 4/4 Bot Fight Mode… skipped (set CF_ENABLE_BOT_FIGHT_MODE=1 to apply)"
+fi
 
 echo "完成。验收：curl -sI https://healgardens.com/town/city/nanning/ 应出现 cf-cache-status: HIT"
