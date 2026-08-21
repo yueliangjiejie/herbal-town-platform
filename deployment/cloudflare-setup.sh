@@ -33,7 +33,14 @@ if [ -z "$CF_API_TOKEN" ]; then
   echo "未输入 token，已停止。" >&2
   exit 1
 fi
-trap 'unset CF_API_TOKEN' EXIT INT TERM
+
+CACHE_RULES_FILE=$(mktemp /tmp/herbal-town-cache-rules.XXXXXX)
+CACHE_RULESET_FILE=$(mktemp /tmp/herbal-town-cache-ruleset.XXXXXX)
+cleanup() {
+  rm -f "$CACHE_RULES_FILE" "$CACHE_RULESET_FILE"
+  unset CF_API_TOKEN
+}
+trap cleanup EXIT INT TERM
 
 cf() {
   local method="$1" path="$2" body="${3:-}"
@@ -65,12 +72,11 @@ if [ -z "$ZONE_ID" ]; then
 fi
 echo "  zone_id = $ZONE_ID"
 
-echo "→ 1/3 Browser Cache TTL → Respect Existing Headers…"
-cf PATCH "/zones/$ZONE_ID/settings/browser_cache_ttl" '{"value":0}' \
-  | python3 -c 'import json,sys; print("  ok" if json.load(sys.stdin)["success"] else "  失败")'
+echo "→ 1/3 Browser Cache TTL → 保持现有设置…"
+echo "  ok（不改全局设置；Cache Rules 与源站 Cache-Control 分别控制各路径）"
 
 echo "→ 2/3 缓存规则（静态 SEO 页 + canvas 资源 + 前端资源 + sitemap）…"
-python3 <<'PYEOF' > /tmp/cf-rule-payload.json
+python3 <<'PYEOF' > "$CACHE_RULES_FILE"
 import json
 def cache_rule(description, expression, edge_ttl):
     return {
@@ -119,9 +125,75 @@ print(json.dumps({"rules": [
     ),
 ]}))
 PYEOF
-cf PUT "/zones/$ZONE_ID/rulesets/phases/http_request_cache_settings/entrypoint" "$(cat /tmp/cf-rule-payload.json)" \
-  | python3 -c 'import json,sys; d=json.load(sys.stdin); print("  ok" if d.get("success") else "  失败: "+json.dumps(d.get("errors"), ensure_ascii=False))'
-rm -f /tmp/cf-rule-payload.json
+
+# Cache Rules are an ordered ruleset. Read it first, then update only our rules
+# or create missing ones so unrelated Dashboard rules are never discarded.
+cf GET "/zones/$ZONE_ID/rulesets/phases/http_request_cache_settings/entrypoint" > "$CACHE_RULESET_FILE"
+CACHE_RULESET_ID=$(python3 - "$CACHE_RULESET_FILE" <<'PYEOF'
+import json, sys
+data = json.load(open(sys.argv[1]))
+if not data.get("success"):
+    print(json.dumps(data.get("errors"), ensure_ascii=False), file=sys.stderr)
+    raise SystemExit(1)
+print((data.get("result") or {}).get("id", ""))
+PYEOF
+)
+
+cf_result() {
+  python3 -c 'import json,sys; d=json.load(sys.stdin); print("  ok" if d.get("success") else "  失败: "+json.dumps(d.get("errors"), ensure_ascii=False)); raise SystemExit(0 if d.get("success") else 1)'
+}
+
+if [ -z "$CACHE_RULESET_ID" ]; then
+  CACHE_RULESET_PAYLOAD=$(python3 - "$CACHE_RULES_FILE" <<'PYEOF'
+import json, sys
+rules = json.load(open(sys.argv[1]))["rules"]
+print(json.dumps({
+    "name": "herbal-town cache rules",
+    "kind": "zone",
+    "phase": "http_request_cache_settings",
+    "rules": rules,
+}))
+PYEOF
+  )
+  cf POST "/zones/$ZONE_ID/rulesets" "$CACHE_RULESET_PAYLOAD" | cf_result
+else
+  apply_cache_rule() {
+    local description="$1"
+    local rule_payload rule_id
+    rule_payload=$(python3 - "$CACHE_RULES_FILE" "$description" <<'PYEOF'
+import json, sys
+rules = json.load(open(sys.argv[1]))["rules"]
+description = sys.argv[2]
+for rule in rules:
+    if rule["description"] == description:
+        print(json.dumps(rule))
+        break
+else:
+    raise SystemExit(f"missing desired rule: {description}")
+PYEOF
+    )
+    rule_id=$(python3 - "$CACHE_RULESET_FILE" "$description" <<'PYEOF'
+import json, sys
+data = json.load(open(sys.argv[1]))
+description = sys.argv[2]
+for rule in (data.get("result") or {}).get("rules", []):
+    if rule.get("description") == description:
+        print(rule.get("id", ""))
+        break
+PYEOF
+    )
+    if [ -n "$rule_id" ]; then
+      cf PATCH "/zones/$ZONE_ID/rulesets/$CACHE_RULESET_ID/rules/$rule_id" "$rule_payload" | cf_result
+    else
+      cf POST "/zones/$ZONE_ID/rulesets/$CACHE_RULESET_ID/rules" "$rule_payload" | cf_result
+    fi
+  }
+
+  apply_cache_rule "herbal-town static SEO pages"
+  apply_cache_rule "herbal-town canvas static assets"
+  apply_cache_rule "herbal-town frontend static assets"
+  apply_cache_rule "herbal-town sitemap and robots"
+fi
 
 if [ "${CF_APPLY_WAF_RULES:-0}" = "1" ]; then
   echo "→ 3/4 WAF scanner probe rule…"
