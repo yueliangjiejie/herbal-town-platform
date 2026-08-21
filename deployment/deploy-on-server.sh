@@ -40,8 +40,8 @@ rollback() {
   if [[ -d "$CLINIC_CURRENT" ]]; then mv "$CLINIC_CURRENT" "$CLINIC_CURRENT.failed.$VERSION"; fi
   if [[ -d "$TOWN_PREVIOUS" ]]; then mv "$TOWN_PREVIOUS" "$TOWN_CURRENT"; fi
   if [[ -d "$CLINIC_PREVIOUS" ]]; then mv "$CLINIC_PREVIOUS" "$CLINIC_CURRENT"; fi
-  if [[ -f "$CONFIG_BACKUP" ]]; then install -m 0644 "$CONFIG_BACKUP" "$CADDY_CONFIG"; fi
-  sudo caddy reload --config "$CADDY_CONFIG" --adapter caddyfile >/dev/null 2>&1 || true
+  if [[ -f "$CONFIG_BACKUP" ]]; then sudo -n install -m 0644 "$CONFIG_BACKUP" "$CADDY_CONFIG"; fi
+  sudo -n caddy reload --config "$CADDY_CONFIG" --adapter caddyfile >/dev/null 2>&1 || true
 }
 
 trap rollback ERR
@@ -51,11 +51,11 @@ if [[ -e "$CLINIC_CURRENT" ]]; then mv "$CLINIC_CURRENT" "$CLINIC_PREVIOUS"; fi
 mv "$STAGING/town" "$TOWN_CURRENT"
 mv "$STAGING/clinic" "$CLINIC_CURRENT"
 
-if [[ -f "$CADDY_CONFIG" ]]; then cp -a "$CADDY_CONFIG" "$CONFIG_BACKUP"; fi
-install -m 0644 "$STAGING/Caddyfile.healgardens" "$CADDY_CONFIG"
+if [[ -f "$CADDY_CONFIG" ]]; then sudo -n cp -a "$CADDY_CONFIG" "$CONFIG_BACKUP"; fi
+sudo -n install -m 0644 "$STAGING/Caddyfile.healgardens" "$CADDY_CONFIG"
 
-caddy validate --config "$CADDY_CONFIG" --adapter caddyfile
-sudo caddy reload --config "$CADDY_CONFIG" --adapter caddyfile
+sudo -n caddy validate --config "$CADDY_CONFIG" --adapter caddyfile
+sudo -n caddy reload --config "$CADDY_CONFIG" --adapter caddyfile
 
 trap - ERR
 echo "deployed release $VERSION"
