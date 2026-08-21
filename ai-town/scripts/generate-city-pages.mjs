@@ -42,6 +42,16 @@ const CARD_TYPE_LABELS = {
   classic: '经典阅读',
 };
 
+const TCM_TYPE_LABELS = {
+  herb: 'Herb Study',
+  processing: 'Herbal Craft',
+  seasonal: 'Seasonal Food Culture',
+  compatibility: 'Pairing Cautions',
+  classic: 'Classical Reading',
+};
+
+const TCM_SAFETY_NOTICE = 'These English study cards adapt approved Chinese knowledge cards for cultural and educational purposes. They are not medical advice, diagnosis, or individualized medication guidance.';
+
 function escapeHtml(value) {
   return String(value ?? '')
     .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
@@ -191,6 +201,18 @@ async function loadKnowledge() {
   }
 }
 
+// 英文 TCM 科普卡：内容在后端审核白名单（TCM_CARDS_EN），此处不内置兜底，接口不可达时跳过
+async function loadTcmCards() {
+  try {
+    const data = await fetchJson(`${API_BASE}/town/public/tcm-cards`);
+    const cards = (data?.cards ?? []).filter((card) => card?.id && card?.base_id && card?.title && card?.summary && Array.isArray(card.sections) && card.sections.length);
+    return cards;
+  } catch (error) {
+    console.warn(`[static-pages] TCM 卡接口不可用（${error.message}），跳过英文 TCM 页`);
+    return [];
+  }
+}
+
 async function loadPublishedMemories(hometown) {
   try {
     const data = await fetchJson(`${API_BASE}/town/food-memories/published?hometown=${encodeURIComponent(hometown)}&limit=24`);
@@ -254,12 +276,15 @@ function renderKnowledgeMarkdown(card, allCards) {
   return lines.join('\n');
 }
 
-function renderIndexMarkdown(cities, knowledgeCards) {
+function renderIndexMarkdown(cities, knowledgeCards, tcmCards) {
   const lines = [];
   lines.push('# 本草药膳小镇（healgardens.com）', '');
   lines.push('以《本草纲目》药膳文化为主题的学习型像素小镇：实时小镇漫游、城市药膳与文化导览、经方知识卡与节气食养观察。本页为 Agent 提供的 Markdown 视图（Accept: text/markdown 协商）。', '');
   lines.push('## 城市导览', ...cities.map((c) => `- [${c.hometown}（${c.province}）](/town/city/${c.city_id}/) — ${String(c.description).slice(0, 60)}`), '');
   lines.push('## 知识卡', ...knowledgeCards.map((c) => `- [${c.title}](/town/knowledge/${c.id}/) — ${String(c.summary).slice(0, 60)}`), '');
+  if (tcmCards.length) {
+    lines.push('## TCM Study Cards (English)', ...tcmCards.map((c) => `- [${c.title}](/tcm/${c.id}/) — ${String(c.summary).slice(0, 60)}`), '');
+  }
   lines.push('## 机器可读资源', '',
     '- API 目录：[/.well-known/api-catalog](/.well-known/api-catalog)（RFC 9727）',
     '- OpenAPI 规范：[/api/openapi.json](/api/openapi.json)',
@@ -391,13 +416,149 @@ ${analyticsSnippet()}</body>
 `;
 }
 
-function renderSitemap(cities, cards) {
+function renderTcmCardPage(card, allCards) {
+  const canonical = `${SITE}/tcm/${card.id}/`;
+  const typeLabel = TCM_TYPE_LABELS[card.type] ?? 'Study Card';
+  const description = String(card.summary).slice(0, 155);
+  const sections = card.sections.map((s) => `    <h2>${escapeHtml(s.heading)}</h2>\n    <p>${escapeHtml(s.body)}</p>`).join('\n');
+  const otherCards = allCards.filter((c) => c.id !== card.id)
+    .map((c) => `<a href="/tcm/${escapeHtml(c.id)}/">${escapeHtml(c.title)}</a>`).join('');
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: card.title,
+    description,
+    inLanguage: 'en',
+    url: canonical,
+    isPartOf: { '@type': 'WebSite', name: 'Heal Gardens TCM Study Cards', url: `${SITE}/tcm/` },
+  };
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(card.title)} - TCM Study Cards</title>
+  <meta name="description" content="${escapeHtml(description)}" />
+  <link rel="canonical" href="${canonical}" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="TCM Study Cards" />
+  <meta property="og:title" content="${escapeHtml(card.title)}" />
+  <meta property="og:description" content="${escapeHtml(description)}" />
+  <meta property="og:url" content="${canonical}" />
+${ogImageTags(DEFAULT_OG_IMAGE, 'TCM Study Cards')}
+  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+${sharedStyles()}
+</head>
+<body>
+  <main>
+    <p class="kicker">TCM STUDY CARDS · ${escapeHtml(typeLabel.toUpperCase())}</p>
+    <h1>${escapeHtml(card.title)}</h1>
+    <p class="sub"><span class="tag">${escapeHtml(typeLabel)}</span> Source: ${escapeHtml(card.source ?? 'approved knowledge card')} · <a href="/tcm/">All TCM study cards</a> · <a href="/town/knowledge/${escapeHtml(card.base_id)}/">中文版知识卡</a></p>
+    <article class="card-box">
+      <p class="story">${escapeHtml(card.summary)}</p>
+    </article>
+${sections}
+    ${otherCards ? `<h2>More Study Cards</h2>\n    <nav class="cities">${otherCards}</nav>` : ''}
+    <nav class="cities">
+      <strong>Explore:</strong><a href="/tcm/">TCM Study Cards</a><a href="/town/">Herbal Town (中文)</a>
+    </nav>
+    <footer class="governance">
+      <p>${escapeHtml(TCM_SAFETY_NOTICE)}</p>
+    </footer>
+  </main>
+${analyticsSnippet()}</body>
+</html>
+`;
+}
+
+function renderTcmCardMarkdown(card, allCards) {
+  const lines = [];
+  lines.push(`# ${card.title}`, '');
+  lines.push(`${TCM_TYPE_LABELS[card.type] ?? 'Study Card'} · [All TCM study cards](/tcm/) · [中文版知识卡](/town/knowledge/${card.base_id}/)`, '');
+  lines.push(String(card.summary), '');
+  if (card.source) lines.push(`Source: ${card.source}`, '');
+  for (const section of card.sections) {
+    lines.push(`## ${section.heading}`, '', section.body, '');
+  }
+  const others = allCards.filter((c) => c.id !== card.id).map((c) => `- [${c.title}](/tcm/${c.id}/)`);
+  if (others.length) lines.push('## More Study Cards', ...others, '');
+  lines.push('---', TCM_SAFETY_NOTICE, '');
+  return lines.join('\n');
+}
+
+function renderTcmHubPage(cards) {
+  const canonical = `${SITE}/tcm/`;
+  const description = 'English-language study cards on traditional Chinese herbal culture: cinnamon twig, ginger processing, seasonal eating, classic pairing cautions and how to read a classical formula text.';
+  const list = cards.map((c) => `      <article class="card-box">
+        <h3><a href="/tcm/${escapeHtml(c.id)}/">${escapeHtml(c.title)}</a></h3>
+        <p class="story">${escapeHtml(c.summary)}</p>
+        <p class="tags"><span class="tag">${escapeHtml(TCM_TYPE_LABELS[c.type] ?? 'Study Card')}</span></p>
+      </article>`).join('\n');
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: 'TCM Study Cards — Traditional Chinese Herbal Culture in English',
+    description,
+    inLanguage: 'en',
+    url: canonical,
+    isPartOf: { '@type': 'WebSite', name: 'Heal Gardens', url: SITE },
+  };
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCM Study Cards — Traditional Chinese Herbal Culture in English</title>
+  <meta name="description" content="${escapeHtml(description)}" />
+  <link rel="canonical" href="${canonical}" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="TCM Study Cards" />
+  <meta property="og:title" content="TCM Study Cards — Traditional Chinese Herbal Culture in English" />
+  <meta property="og:description" content="${escapeHtml(description)}" />
+  <meta property="og:url" content="${canonical}" />
+${ogImageTags(DEFAULT_OG_IMAGE, 'TCM Study Cards')}
+  <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
+${sharedStyles()}
+</head>
+<body>
+  <main>
+    <p class="kicker">HEAL GARDENS · TCM STUDY CARDS</p>
+    <h1>Traditional Chinese Herbal Culture, in English</h1>
+    <p class="sub">Cultural study cards adapted from approved Chinese knowledge cards · <a href="/town/">本草药膳小镇（中文）</a></p>
+    <article class="card-box">
+      <p class="story">These cards introduce the culture of Chinese herbalism — the craft of processing herbs, the calendar of seasonal eating, the caution lists of classical pairing, and how practitioners learn to read formula texts. They are cultural and educational material, prepared for curious readers worldwide.</p>
+    </article>
+    <h2>Study Cards</h2>
+${list}
+    <footer class="governance">
+      <p>${escapeHtml(TCM_SAFETY_NOTICE)}</p>
+    </footer>
+  </main>
+${analyticsSnippet()}</body>
+</html>
+`;
+}
+
+function renderTcmHubMarkdown(cards) {
+  const lines = [];
+  lines.push('# TCM Study Cards — Traditional Chinese Herbal Culture in English', '');
+  lines.push('Cultural study cards adapted from approved Chinese knowledge cards. Markdown view for agents (Accept: text/markdown).', '');
+  lines.push('## Study Cards', ...cards.map((c) => `- [${c.title}](/tcm/${c.id}/) — ${String(c.summary).slice(0, 80)}`), '');
+  lines.push('---', TCM_SAFETY_NOTICE, '');
+  return lines.join('\n');
+}
+
+function renderSitemap(cities, cards, tcmCards) {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     { loc: `${SITE}/town/`, priority: '1.0' },
+    { loc: `${SITE}/tcm/`, priority: '0.9' },
     { loc: `${SITE}/town/canvas-town/`, priority: '0.6' },
     ...cities.map((city) => ({ loc: `${SITE}/town/city/${city.city_id}/`, priority: '0.8' })),
     ...cards.map((card) => ({ loc: `${SITE}/town/knowledge/${card.id}/`, priority: '0.7' })),
+    ...tcmCards.map((card) => ({ loc: `${SITE}/tcm/${card.id}/`, priority: '0.8' })),
   ];
   const body = urls.map((u) => `  <url>\n    <loc>${u.loc}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
@@ -427,6 +588,7 @@ async function enhanceIndexHtml() {
 async function main() {
   const { cities, source } = await loadCities();
   const knowledgeCards = await loadKnowledge();
+  const tcmCards = await loadTcmCards();
   const results = [];
   for (const city of cities) {
     const memories = source === 'api' ? await loadPublishedMemories(city.hometown) : [];
@@ -445,10 +607,24 @@ async function main() {
     await writeFile(path.join(dir, 'index.md'), renderKnowledgeMarkdown(card, knowledgeCards), 'utf8');
     results.push(`知识卡 ${card.id}：${card.title}`);
   }
-  await writeFile(path.join(DIST, 'sitemap.xml'), renderSitemap(cities, knowledgeCards), 'utf8');
-  await writeFile(path.join(DIST, 'index.md'), renderIndexMarkdown(cities, knowledgeCards), 'utf8');
+  for (const card of tcmCards) {
+    const html = renderTcmCardPage(card, tcmCards);
+    const dir = path.join(DIST, 'tcm', card.id);
+    await mkdir(dir, { recursive: true });
+    await writeFile(path.join(dir, 'index.html'), html, 'utf8');
+    await writeFile(path.join(dir, 'index.md'), renderTcmCardMarkdown(card, tcmCards), 'utf8');
+    results.push(`TCM card ${card.id}：${card.title}`);
+  }
+  if (tcmCards.length) {
+    await mkdir(path.join(DIST, 'tcm'), { recursive: true });
+    await writeFile(path.join(DIST, 'tcm', 'index.html'), renderTcmHubPage(tcmCards), 'utf8');
+    await writeFile(path.join(DIST, 'tcm', 'index.md'), renderTcmHubMarkdown(tcmCards), 'utf8');
+    results.push(`TCM hub：${tcmCards.length} 张英文卡`);
+  }
+  await writeFile(path.join(DIST, 'sitemap.xml'), renderSitemap(cities, knowledgeCards, tcmCards), 'utf8');
+  await writeFile(path.join(DIST, 'index.md'), renderIndexMarkdown(cities, knowledgeCards, tcmCards), 'utf8');
   await enhanceIndexHtml();
-  console.log(`[static-pages] 生成 ${cities.length} 个城市页 + ${knowledgeCards.length} 个知识卡页（数据源：${source}）`);
+  console.log(`[static-pages] 生成 ${cities.length} 个城市页 + ${knowledgeCards.length} 个知识卡页 + ${tcmCards.length} 个英文 TCM 页（数据源：${source}）`);
   for (const line of results) console.log(`[static-pages] ${line}`);
 }
 

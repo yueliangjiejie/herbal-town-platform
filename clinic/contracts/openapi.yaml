@@ -451,6 +451,10 @@ paths:
     get:
       operationId: listPublicTownKnowledgeCards
       responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/public/tcm-cards:
+    get:
+      operationId: listPublicTcmCards
+      responses: {'200': {$ref: '#/components/responses/Success'}}
   /api/mcp:
     post:
       operationId: mcpStreamableHttp

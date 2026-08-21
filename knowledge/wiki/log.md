@@ -1,5 +1,23 @@
 # 知识库迭代日志
 
+## [2026-08-21] compile | 英文 TCM 科普卡（已审核知识卡文化改编） | tcm-cards-en
+
+- changed: 新增 TCM_CARDS_EN 英文科普卡白名单（5 张，base_id 指回 APPROVED_KNOWLEDGE 继承证据链）；公开端点 /api/town/public/tcm-cards；静态页 /tcm/ 与 /tcm/<slug>/（含 hub、Markdown 协商与 sitemap 收录）
+- evidence: C（已审核中文卡的英文文化科普改编，无新增医疗主张、无剂量与疗效表述）
+- review: 运营已确认改编范围（5 张已审核卡）与文化科普口吻；英文全文待运营通读
+- conflicts: none
+- next: 运营通读 /tcm/ 页面文案；如有调整修改 TCM_CARDS_EN 后重新构建发布；观察 GSC 收录情况
+
+## [2026-08-21] health_check | 夜间知识库迭代 | nightly-2026-08-21
+
+- changed: 无新增或变更信源；12 条 manifest 主文件与 9 个工件哈希一致；无新增结构化知识条目
+- evidence: A/C/D；本轮只作增量与健康检查，不将项目 README、service 实现或测试数据当作知识证据
+- review: pending_review；生产库 `knowledge_output_candidates` 为 0；测试库 3 条均为 `status=1`，未摄取
+- conflicts: 带水印公共预览、疗效与体质判断文案、默认 `status=2`、城市事实/图片权利、节气策划字段、NPC 来源字段语义及页面 frontmatter 缺口未解除
+- unstructured: 收件箱说明、14 个既有 README/service 文件、未变更运行时内容和测试库待审候选不结构化；原因是没有新信源、已通过成果或独立再加工价值
+- verification: 见 [reviews/2026-08-21-nightly-knowledge-review.md](reviews/2026-08-21-nightly-knowledge-review.md)
+- next: 管理员/版权负责人先处理 P0 暴露；老中医、后端、城市运营和知识运营按报告清单复核
+
 ## [2026-08-16 23:00] health_check | 夜间知识库迭代 | nightly-2026-08-16-2300
 
 - changed: 相对 12:08 CST 基线无新增或变更信源；12 条 manifest 主文件与 9 个工件哈希一致；无新增结构化知识条目

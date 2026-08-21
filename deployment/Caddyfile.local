@@ -28,6 +28,14 @@ http://127.0.0.1:8088 {
     }
   }
 
+  # 英文 TCM 科普静态页：与线上一致，无 SPA 回退，缺失即 404
+  handle /tcm/* {
+    root * "{$TOWN_DIST}"
+    header Cache-Control "public, max-age=3600"
+    try_files {path} {path}/index.html
+    file_server
+  }
+
   @clinicExact path /clinic
   redir @clinicExact /clinic/ 308
   handle_path /clinic/* {

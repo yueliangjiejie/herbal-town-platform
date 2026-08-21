@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /town/
+Allow: /tcm/
 Disallow: /clinic/
 Disallow: /api/
 Disallow: /uploads/
