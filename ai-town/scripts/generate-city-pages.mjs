@@ -4,8 +4,9 @@
 // 数据门禁（与 AGENTS.md 一致）：
 //   - 城市信息来自 /town/public/city-assets（首页已公开的结构预览，含未过审声明）
 //   - 药膳记录仅收录 status=2（审核通过并公示）的记录
-//   - 知识卡仅来自 /town/public/knowledge-cards（后端 APPROVED_KNOWLEDGE 白名单）
-//   - API 不可达时降级为内置种子文案，页面仍生成但不包含药膳记录
+//   - 知识卡优先取 /town/public/knowledge-cards，API 不可达时用内置白名单兜底
+//   - 英文 TCM 卡直读仓库内 clinic/backend/app/data/tcm_cards_en.json（与后端共享单一数据源）
+//   - API 不可达时城市降级为内置种子文案，页面仍生成但不包含药膳记录
 //
 // 用法：node scripts/generate-city-pages.mjs（在 vite build 之后运行，写入 dist/）
 // 环境变量：
@@ -19,6 +20,9 @@ import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const API_BASE = (process.env.CITY_PAGES_API ?? 'http://127.0.0.1:8000/api').replace(/\/$/, '');
+// 英文 TCM 卡单一数据源：与后端共享 clinic/backend/app/data/tcm_cards_en.json，
+// 构建期直读本地文件，不依赖 API（GitHub Actions runner 访问生产 API 曾整体 fetch failed）
+const TCM_CARDS_JSON = path.resolve(process.cwd(), '../clinic/backend/app/data/tcm_cards_en.json');
 const SITE = (process.env.CITY_PAGES_SITE ?? 'https://healgardens.com').replace(/\/$/, '');
 const CF_BEACON_TOKEN = process.env.CF_WEB_ANALYTICS_TOKEN ?? '';
 const PLAUSIBLE_DOMAIN = process.env.PLAUSIBLE_DOMAIN ?? '';
@@ -190,25 +194,36 @@ async function loadCities() {
   }
 }
 
+// 知识卡薄兜底：与后端 APPROVED_KNOWLEDGE 公开字段保持同步（仅 API 不可达时使用，
+// 恢复 GitHub Actions 构建产物中的知识卡页；修改后端白名单时须同步此处）
+const FALLBACK_KNOWLEDGE_CARDS = [
+  { id: 'herb-gui-zhi', type: 'herb', title: '桂枝：来源与性味学习卡', summary: '用于认识药材来源、性味与传统归经字段，不提供个人用量建议。', source: '审核本草卡片 · v1', scopes: ['herb', 'classic'] },
+  { id: 'herb-ginger-processing', type: 'processing', title: '生姜炮制与储存要点', summary: '围绕鉴别、储存、炮制差异建立学习提示，遇到来源不明应停止使用。', source: '审核药材运营条目 · v1', scopes: ['processing', 'source'] },
+  { id: 'seasonal-autumn', type: 'seasonal-food', title: '立秋节气食养观察', summary: '记录当季食材与饮食习惯，过敏、孕期、儿童及慢病情况请先咨询专业人员。', source: '审核节气食养卡片 · v1', scopes: ['seasonal-food', 'ingredient', 'allergy-warning'] },
+  { id: 'compatibility-eighteen', type: 'compatibility', title: '十八反：风险规则导览', summary: '展示规则来源和复核入口，不自动判断处方，也不替代医师审核。', source: '配伍安全规则库 · 已审核', scopes: ['compatibility', 'review-status'] },
+  { id: 'classic-safety', type: 'classic', title: '经方条文阅读方法', summary: '先区分原文、注家与后世医案，再记录证据、反证与未覆盖维度。', source: '经方学习导读 · 已审核', scopes: ['classic', 'clause', 'case'] },
+];
+
 async function loadKnowledge() {
   try {
     const data = await fetchJson(`${API_BASE}/town/public/knowledge-cards`);
     const cards = (data?.cards ?? []).filter((card) => card?.id && card?.title && card?.summary);
-    return cards;
+    if (cards.length) return cards;
+    throw new Error('empty knowledge cards');
   } catch (error) {
-    console.warn(`[static-pages] 知识卡接口不可用（${error.message}），跳过知识卡页`);
-    return [];
+    console.warn(`[static-pages] 知识卡接口不可用（${error.message}），使用内置白名单兜底`);
+    return FALLBACK_KNOWLEDGE_CARDS;
   }
 }
 
-// 英文 TCM 科普卡：内容在后端审核白名单（TCM_CARDS_EN），此处不内置兜底，接口不可达时跳过
+// 英文 TCM 科普卡：直读仓库内单一数据源 JSON（与后端共享），构建不依赖 API
 async function loadTcmCards() {
   try {
-    const data = await fetchJson(`${API_BASE}/town/public/tcm-cards`);
-    const cards = (data?.cards ?? []).filter((card) => card?.id && card?.base_id && card?.title && card?.summary && Array.isArray(card.sections) && card.sections.length);
+    const payload = JSON.parse(await readFile(TCM_CARDS_JSON, 'utf8'));
+    const cards = (payload?.cards ?? []).filter((card) => card?.id && card?.base_id && card?.title && card?.summary && Array.isArray(card.sections) && card.sections.length);
     return cards;
   } catch (error) {
-    console.warn(`[static-pages] TCM 卡接口不可用（${error.message}），跳过英文 TCM 页`);
+    console.warn(`[static-pages] TCM 卡数据文件不可读（${error.message}），跳过英文 TCM 页`);
     return [];
   }
 }
@@ -554,7 +569,7 @@ function renderSitemap(cities, cards, tcmCards) {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     { loc: `${SITE}/town/`, priority: '1.0' },
-    { loc: `${SITE}/tcm/`, priority: '0.9' },
+    ...(tcmCards.length ? [{ loc: `${SITE}/tcm/`, priority: '0.9' }] : []),
     { loc: `${SITE}/town/canvas-town/`, priority: '0.6' },
     ...cities.map((city) => ({ loc: `${SITE}/town/city/${city.city_id}/`, priority: '0.8' })),
     ...cards.map((card) => ({ loc: `${SITE}/town/knowledge/${card.id}/`, priority: '0.7' })),

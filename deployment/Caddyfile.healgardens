@@ -37,6 +37,19 @@ healgardens.com, www.healgardens.com {
     }
   }
 
+  # 英文 TCM 科普静态页（/tcm/）：无 SPA 回退，缺失即 404；支持 Accept: text/markdown 协商
+  handle /tcm/* {
+    root * /srv/herbal-town-platform/ai-town/dist
+    @wantsTcmMarkdown header Accept *text/markdown*
+    handle @wantsTcmMarkdown {
+      try_files {path}index.md {path}/index.md
+      file_server
+    }
+    header Cache-Control "public, max-age=3600"
+    try_files {path} {path}/index.html
+    file_server
+  }
+
   @clinicExact path /clinic
   redir @clinicExact /clinic/ 308
   redir /login /clinic/login 308
