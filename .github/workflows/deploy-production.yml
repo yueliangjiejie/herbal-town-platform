@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VITE_CONVEX_URL: ${{ vars.VITE_CONVEX_URL }}
+      CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
 
     steps:
       - name: Checkout
