@@ -2,6 +2,7 @@
   "pages": [
     "pages/home/home",
     "pages/town/town",
+    "pages/knowledge/knowledge",
     "pages/clinic/clinic",
     "pages/profile/profile",
     "pages/auth/auth",

@@ -12,12 +12,14 @@
    - download/upload：按实际文件服务配置
    - socket：实时 Convex 服务的 WSS 域名
    - business：医馆 WebView 使用的域名
-5. 使用开发者工具真机预览，确认登录、NPC 知识检索、医馆入口和学习记录。
+5. 使用开发者工具真机预览，确认公开知识卡、登录、NPC 知识检索、医馆入口和学习记录。
 
 ## 当前能力
 
 - 首页引导与本草药膳小镇入口
+- 游客可浏览 `/api/town/public/knowledge-cards` 返回的已审核知识卡
 - 六位 NPC 展示和已审核知识检索
+- 英文 TCM 学习卡 WebView 入口（`https://healgardens.com/tcm/`）
 - 风险问题由后端安全规则分流至经方医馆
 - 登录/注册与学习记录
 - 医馆 WebView 入口
@@ -45,6 +47,7 @@ cloudAiModel: 'hy3'
 - 公网 FastAPI 已部署并使用 HTTPS
 - 小程序后台已配置合法域名，且证书链完整
 - 医馆 WebView 域名已加入业务域名并完成校验文件配置
+- 英文 TCM 学习卡 WebView 使用的 `healgardens.com` 已加入业务域名
 - 用户隐私保护指引已填写：账号、学习记录、设备日志和必要网络信息
 - 用户协议、隐私政策、AI 生成内容提示和医疗学习边界文案已上线
 - 文字与图片内容安全检测、投诉和人工复核流程已启用

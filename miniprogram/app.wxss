@@ -9,6 +9,7 @@ page { background: #f4f0e5; color: #1e342c; font-family: -apple-system, BlinkMac
 .muted { color: #6d756b; font-size: 25rpx; line-height: 1.7; }
 .button-primary { background: #23674d !important; color: #fff !important; border-radius: 14rpx; margin-top: 22rpx; }
 .button-secondary { background: #f6d178 !important; color: #173f35 !important; border-radius: 14rpx; margin-top: 22rpx; }
+.button-ghost { background: transparent !important; color: #23674d !important; border: 1rpx solid #b8c9bb; border-radius: 14rpx; margin-top: 22rpx; }
 .npc-row { display: flex; align-items: center; padding: 24rpx 0; border-bottom: 1rpx solid #ece7d9; }
 .npc-badge { width: 72rpx; height: 72rpx; line-height: 72rpx; text-align: center; border-radius: 50%; background: #f4c86c; color: #173f35; font-size: 34rpx; font-weight: 700; margin-right: 20rpx; }
 .npc-main { flex: 1; }
@@ -18,3 +19,4 @@ page { background: #f4f0e5; color: #1e342c; font-family: -apple-system, BlinkMac
 .input { background: #f8f5eb; border: 1rpx solid #d6d0c0; border-radius: 12rpx; padding: 22rpx; margin-top: 18rpx; box-sizing: border-box; }
 .notice { background: #fff5d7; color: #795b1c; border-left: 6rpx solid #e3b94f; padding: 20rpx; border-radius: 10rpx; line-height: 1.6; font-size: 24rpx; margin-top: 22rpx; }
 .source { color: #66796a; font-size: 23rpx; padding-top: 16rpx; margin-top: 18rpx; border-top: 1rpx solid #ece7d9; }
+.card-kicker { color: #b28a35; font-size: 22rpx; letter-spacing: 2rpx; text-transform: uppercase; display: block; margin-bottom: 8rpx; }

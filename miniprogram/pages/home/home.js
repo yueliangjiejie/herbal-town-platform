@@ -9,5 +9,6 @@ Page({
       wx.navigateTo({url: '/pages/webview/webview?url=' + encodeURIComponent(data.url)});
     }).catch(err => wx.showModal({title:'小镇暂不可用', content: err.message || '请确认生产 API 已部署并可访问', showCancel:false})).finally(() => wx.hideLoading());
   },
-  enterClinic() { wx.navigateTo({url: '/pages/clinic/clinic'}); }
+  enterClinic() { wx.navigateTo({url: '/pages/clinic/clinic'}); },
+  openKnowledge() { wx.navigateTo({url: '/pages/knowledge/knowledge'}); }
 });

@@ -1,0 +1,24 @@
+<view class="page">
+  <view class="hero">
+    <text class="eyebrow">审核知识 · 来源可追溯</text>
+    <text class="title">已审核知识卡</text>
+    <text class="subtitle">游客也可以先阅读公开学习资料；卡片只用于中医理论与药食文化学习，不构成诊断或用药建议。</text>
+  </view>
+
+  <view wx:if="{{notice}}" class="notice">{{notice}}</view>
+  <view wx:if="{{loading}}" class="card"><text class="muted">正在加载已审核内容…</text></view>
+  <view wx:if="{{!loading && !cards.length}}" class="card"><text class="muted">暂无可公开展示的知识卡，请稍后重试。</text><button class="button-primary" bindtap="loadCards">重新加载</button></view>
+
+  <view wx:for="{{cards}}" wx:key="id" class="card">
+    <text class="card-kicker">{{item.type}}</text>
+    <text class="card-title">{{item.title}}</text>
+    <text class="muted">{{item.summary}}</text>
+    <text class="source">来源：{{item.source}} · 范围：{{item.scopesText}}</text>
+  </view>
+
+  <view class="card">
+    <text class="card-title">海外 English TCM Study Cards</text>
+    <text class="muted">查看本项目同步生成的英文文化学习页；内容同样不提供诊断、处方或疗效承诺。</text>
+    <button class="button-secondary" bindtap="openEnglishCards">打开英文学习卡</button>
+  </view>
+</view>

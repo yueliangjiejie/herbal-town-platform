@@ -9,6 +9,7 @@
     <text class="muted">游客可以浏览公开场景；登录后可检索已审核知识并保存学习记录。</text>
     <button class="button-primary" bindtap="enterTown">进入药膳小镇</button>
     <button class="button-secondary" bindtap="enterClinic">进入经方医馆</button>
+    <button class="button-ghost" bindtap="openKnowledge">浏览已审核知识卡</button>
   </view>
   <view class="notice">本小程序用于中医理论与药食文化学习，不提供在线诊断、处方、剂量或疗效承诺。出现胸痛、呼吸困难等急症请立即就医。</view>
 </view>
