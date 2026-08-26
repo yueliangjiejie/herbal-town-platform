@@ -1,4 +1,5 @@
-const { request } = require('../../utils/api');
+// 零域名方案：知识卡改为内置审核白名单数据，不再请求生产 API。
+const content = require('../../data/content');
 
 function decorateCards(cards) {
   return (cards || []).map(card => ({
@@ -8,21 +9,13 @@ function decorateCards(cards) {
 }
 
 Page({
-  data: {cards: [], notice: '', loading: false},
+  data: {cards: [], notice: ''},
 
-  onLoad() { this.loadCards(); },
-
-  loadCards() {
-    this.setData({loading: true, notice: ''});
-    request('/api/town/public/knowledge-cards').then(data => {
-      this.setData({cards: decorateCards(data.cards), notice: data.notice || ''});
-    }).catch(err => {
-      this.setData({notice: err.message || '知识卡暂时无法加载，请稍后重试。'});
-    }).finally(() => this.setData({loading: false}));
+  onLoad() {
+    this.setData({cards: decorateCards(content.knowledgeCards), notice: content.KNOWLEDGE_NOTICE});
   },
 
   openEnglishCards() {
-    const url = 'https://healgardens.com/tcm/';
-    wx.navigateTo({url: '/pages/webview/webview?url=' + encodeURIComponent(url)});
+    wx.navigateTo({url: '/pages/tcm/tcm'});
   }
 });

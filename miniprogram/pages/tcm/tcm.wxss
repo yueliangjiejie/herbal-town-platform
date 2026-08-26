@@ -1,0 +1,4 @@
+.hero-compact { padding: 36rpx 32rpx; }
+.hero-compact .title { font-size: 40rpx; }
+.list-card { margin-top: 22rpx; }
+.card-hover { background: #f6f2e4; }

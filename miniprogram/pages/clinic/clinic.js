@@ -1,7 +1,8 @@
+const { copySiteLink } = require('../../utils/link');
+
 Page({
   openClinic() {
-    const url = getApp().globalData.clinicUrl;
-    wx.navigateTo({url: `/pages/webview/webview?url=${encodeURIComponent(url)}`});
+    copySiteLink(getApp().globalData.clinicUrl, '经方医馆');
   },
   login() { wx.navigateTo({url:'/pages/auth/auth'}); }
 });

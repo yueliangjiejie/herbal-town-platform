@@ -3,10 +3,11 @@
     "pages/home/home",
     "pages/town/town",
     "pages/knowledge/knowledge",
+    "pages/tcm/tcm",
+    "pages/tcm-detail/tcm-detail",
     "pages/clinic/clinic",
     "pages/profile/profile",
-    "pages/auth/auth",
-    "pages/webview/webview"
+    "pages/auth/auth"
   ],
   "window": {
     "navigationBarTitleText": "本草纲目药膳小镇",

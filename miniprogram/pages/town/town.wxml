@@ -4,7 +4,7 @@
     <text class="title">与小镇 NPC 学本草</text>
     <text class="subtitle">完整像素地图、采集点、NPC 互动与明信片请进入网页版漫游记；本页保留审核知识检索入口。</text>
   </view>
-  <view class="card"><text class="card-title">进入完整本草药膳漫游记</text><text class="muted">与网页版共用地图资产、登录身份、学习进度和知识记录。</text><button class="button-primary" bindtap="enterFullTown">进入漫游记</button></view>
+  <view class="card"><text class="card-title">进入完整本草药膳漫游记</text><text class="muted">像素地图、采集点与 NPC 互动在网页版运行；复制链接到浏览器即可打开，内容与本页同源审核。</text><button class="button-primary" bindtap="enterFullTown">复制漫游记链接</button></view>
   <view wx:if="{{notice}}" class="notice">{{notice}}</view>
   <view class="card">
     <text class="card-title">本地 NPC</text>
@@ -15,7 +15,6 @@
         <text class="arrow">›</text>
       </view>
     </block>
-    <button class="button-primary" bindtap="refresh">刷新已审核 NPC</button>
   </view>
   <view wx:if="{{selectedNpc}}" class="card">
     <text class="card-title">与 {{selectedNpc}} 对话</text>

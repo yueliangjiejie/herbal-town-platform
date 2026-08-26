@@ -1,0 +1,14 @@
+<view class="page">
+  <view class="hero hero-compact">
+    <text class="eyebrow">TCM STUDY CARDS</text>
+    <text class="title">Traditional Chinese Herbal Culture</text>
+    <text class="subtitle">English study cards adapted from approved Chinese knowledge cards — for cultural learning, not medical advice.</text>
+  </view>
+  <view class="card list-card" wx:for="{{cards}}" wx:key="id" hover-class="card-hover" bindtap="openDetail" data-id="{{item.id}}">
+    <text class="card-kicker">{{item.typeLabel}}</text>
+    <text class="card-title">{{item.title}}</text>
+    <text class="muted">{{item.summary}}</text>
+    <text class="source">Tap to read · English</text>
+  </view>
+  <view class="notice">{{notice}}</view>
+</view>

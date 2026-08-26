@@ -2,68 +2,54 @@
 
 这是可导入微信开发者工具的原生小程序 MVP，AppID 已配置为 `wx5e9654829cb566e8`。
 
+## 架构：零域名依赖（免 ICP 备案）
+
+小程序**不配置任何合法域名**即可开发、预览、传体验版和正式提审：
+
+- **核心内容全部内置离线**：知识卡、英文 TCM 卡、NPC 数据打包在 `data/content.js`，与仓库审核白名单（`clinic/backend/app/routers/town.py`、`clinic/backend/app/data/tcm_cards_en.json`）同源同步；
+- **不使用 web-view**：完整小镇漫游、经方医馆等网页体验通过「复制链接到浏览器打开」引流（`utils/link.js`）；
+- **云端 AI 加持走微信通道**：`wx.cloud` 调用不需要域名配置；
+- 登录/学习记录等动态功能：当前直连 `healgardens.com` API，仅开发者工具（勾选「不校验合法域名」）和体验版（打开调试模式）可用；后续按下方「分阶段方案」迁移到云函数后，正式版也零域名依赖。
+
+### 内容同步纪律
+
+修改后端审核白名单或 `tcm_cards_en.json` 后，须同步更新 `miniprogram/data/content.js` 并重新上传小程序包，避免两端内容漂移。
+
 ## 导入与运行
 
 1. 安装微信开发者工具。
-2. 导入本目录 `miniprogram/`，选择小程序项目并使用截图中的 AppID。
-3. 在 `config.js` 中将 `apiBaseUrl`、`clinicUrl` 改为已备案的 HTTPS 地址；当前默认使用 `https://healgardens.com` 的同域 `/api` 代理。
-4. 在小程序后台配置以下合法域名：
-   - request：`healgardens.com`
-   - download/upload：按实际文件服务配置
-   - socket：实时 Convex 服务的 WSS 域名
-   - business：医馆 WebView 使用的域名
-5. 使用开发者工具真机预览，确认公开知识卡、登录、NPC 知识检索、医馆入口和学习记录。
+2. 导入本目录 `miniprogram/`，AppID 自动读取。
+3. 直接编译预览：知识卡、TCM 卡、NPC 检索全部离线可用，无需任何配置。
+4. 调试登录等动态功能时：详情 → 本地设置 → 勾选「不校验合法域名」（发布前取消勾选）。
 
 ## 当前能力
 
-- 首页引导与本草药膳小镇入口
-- 游客可浏览 `/api/town/public/knowledge-cards` 返回的已审核知识卡
-- 六位 NPC 展示和已审核知识检索
-- 英文 TCM 学习卡 WebView 入口（`https://healgardens.com/tcm/`）
-- 风险问题由后端安全规则分流至经方医馆
-- 登录/注册与学习记录
-- 医馆 WebView 入口
-- 小程序进入完整漫游记 WebView，并通过一次性票据复用网页版登录身份
+- 首页引导与板块宫格
+- 已审核知识卡（内置数据，游客可浏览）
+- 英文 TCM Study Cards 原生页面（列表 + 详情，内置数据）
+- 六位 NPC 展示和已审核知识检索（本地白名单匹配，无命中不猜测）
+- 风险问题（诊断/处方/剂量/孕产等关键词）本地分流提示至经方医馆
+- 可选 CloudBase AI 学习回复（wx.cloud 通道）
+- 登录/注册与学习记录（动态功能，见分阶段方案）
+- 完整漫游记与医馆：复制链接到浏览器打开
 
 ## 分阶段后端方案
 
-当前小程序采用“FastAPI 主后端 + CloudBase AI 可选”的过渡架构：
+当前小程序采用「离线内容包 + CloudBase AI 可选 + 动态功能走云函数」的零域名架构：
 
-1. 第一阶段：FastAPI、前端静态资源和 Caddy 部署到一台公网服务器；`apiBaseUrl` 指向主域名，登录、审核知识和学习记录继续走现有 API。小程序进入小镇时打开同一套 `/town/canvas-town/` 网页资源。
-2. 第二阶段：在 `config.js` 填入 CloudBase 环境 ID，并在 CloudBase 控制台关联 AppID、开通 AI+。NPC 检索仍先从 FastAPI 获取已审核知识卡，只有通过风险预检后才调用 CloudBase AI 生成学习型回复；CloudBase 不可用时保留审核卡片结果。
-3. 第三阶段：再把登录、知识检索和学习记录逐项迁移到云函数/云数据库，完成一项验收一项，不与现有 JWT 数据直接混用。
-
-示例（不要把环境 ID、密钥写入公共仓库）：
-
-```js
-cloudEnvId: '你的 CloudBase 环境 ID',
-cloudAiModel: 'hy3'
-```
-
-`cloudEnvId` 为空时，CloudBase AI 不启用；这正是本机开发和服务器过渡期的默认状态。
+1. 第一阶段（已完成）：核心学习内容内置 `data/content.js`，检索、阅读、NPC 全部离线；站外体验以复制链接引流。
+2. 第二阶段（已就绪）：`config.js` 已填入 CloudBase 环境 ID，CloudBase AI（`hy3`）经 `wx.cloud` 通道提供学习型回复，不需要域名配置。
+3. 第三阶段（规划）：登录、学习记录同步迁移到云函数/云数据库（`wx.cloud.callFunction` 不占域名白名单，云函数在服务端访问 `healgardens.com` API 无限制），完成后正式版动态功能零域名依赖。
 
 ## 提审前必须完成
 
-- 公网 FastAPI 已部署并使用 HTTPS
-- 小程序后台已配置合法域名，且证书链完整
-- 医馆 WebView 域名已加入业务域名并完成校验文件配置
-- 英文 TCM 学习卡 WebView 使用的 `healgardens.com` 已加入业务域名
 - 用户隐私保护指引已填写：账号、学习记录、设备日志和必要网络信息
 - 用户协议、隐私政策、AI 生成内容提示和医疗学习边界文案已上线
 - 文字与图片内容安全检测、投诉和人工复核流程已启用
-- 真机验证断网、超时、重复提交和游客模式
+- 真机验证断网、游客模式（当前默认即全离线可用）
+- 类目建议以「文化/教育」定位提交，避免触发医疗健康类目资质要求
 
-### 服务器最小验收
-
-在服务器上先启动 FastAPI，再启动 Caddy。公网检查应满足：
-
-```bash
-curl -i http://127.0.0.1:8000/health
-curl -i https://healgardens.com/health
-curl -i https://healgardens.com/api/town/npcs
-```
-
-`/health` 应为 `200`；未登录访问 `/api/town/npcs` 返回 `401` 也表示代理路由已打通。
+（不再要求配置 request/业务合法域名与 ICP 备案——小程序包内无外部网络依赖的发布功能。）
 
 ## 重要边界
 

@@ -6,8 +6,6 @@
   </view>
 
   <view wx:if="{{notice}}" class="notice">{{notice}}</view>
-  <view wx:if="{{loading}}" class="card"><text class="muted">正在加载已审核内容…</text></view>
-  <view wx:if="{{!loading && !cards.length}}" class="card"><text class="muted">暂无可公开展示的知识卡，请稍后重试。</text><button class="button-primary" bindtap="loadCards">重新加载</button></view>
 
   <view wx:for="{{cards}}" wx:key="id" class="card">
     <text class="card-kicker">{{item.type}}</text>

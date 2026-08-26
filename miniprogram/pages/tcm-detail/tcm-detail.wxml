@@ -1,0 +1,11 @@
+<view class="page" wx:if="{{card}}">
+  <text class="card-kicker">{{card.type}}</text>
+  <text class="detail-title">{{card.title}}</text>
+  <text class="muted detail-summary">{{card.summary}}</text>
+  <view class="card detail-section" wx:for="{{card.sections}}" wx:key="heading">
+    <text class="card-title">{{item.heading}}</text>
+    <text class="detail-body">{{item.body}}</text>
+  </view>
+  <view class="source">Source: {{card.source}}</view>
+  <view class="notice">{{notice}}</view>
+</view>
