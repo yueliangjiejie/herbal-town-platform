@@ -6,6 +6,7 @@
     "pages/tcm/tcm",
     "pages/tcm-detail/tcm-detail",
     "pages/clinic/clinic",
+    "pages/townlive/townlive",
     "pages/profile/profile",
     "pages/auth/auth"
   ],

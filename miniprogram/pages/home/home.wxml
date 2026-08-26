@@ -10,12 +10,13 @@
     <view class="cta-head">
       <view class="cta-emoji">🏘️</view>
       <view class="cta-text">
-        <text class="card-title">进入药膳小镇</text>
-        <text class="muted">像素小镇实时漫游 · 与六位 NPC 学习本草知识</text>
+        <text class="card-title">实时互动 · 药膳小镇</text>
+        <text class="muted">进入实时像素小镇，与 NPC 和访客在线互动</text>
       </view>
     </view>
-    <button class="button-primary cta-button" bindtap="enterTown">开始漫游</button>
-    <text class="cta-hint">未登录可先游览；登录后可保存学习记录</text>
+    <button class="button-primary cta-button" bindtap="enterLiveTown">进入实时小镇</button>
+    <button class="button-ghost cta-button" bindtap="enterTown">在浏览器中打开</button>
+    <text class="cta-hint">游客可直接进入；登录后可衔接学习记录</text>
   </view>
 
   <view class="section-head">

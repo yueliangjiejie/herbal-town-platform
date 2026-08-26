@@ -4,7 +4,7 @@
     <text class="title">与小镇 NPC 学本草</text>
     <text class="subtitle">完整像素地图、采集点、NPC 互动与明信片请进入网页版漫游记；本页保留审核知识检索入口。</text>
   </view>
-  <view class="card"><text class="card-title">进入完整本草药膳漫游记</text><text class="muted">像素地图、采集点与 NPC 互动在网页版运行；复制链接到浏览器即可打开，内容与本页同源审核。</text><button class="button-primary" bindtap="enterFullTown">复制漫游记链接</button></view>
+  <view class="card"><text class="card-title">进入完整本草药膳漫游记</text><text class="muted">实时像素地图、采集点与 NPC 互动在这里运行；游客可直接进入。</text><button class="button-primary" bindtap="enterFullTown">进入实时小镇</button></view>
   <view wx:if="{{notice}}" class="notice">{{notice}}</view>
   <view class="card">
     <text class="card-title">本地 NPC</text>

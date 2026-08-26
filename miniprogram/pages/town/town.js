@@ -1,7 +1,6 @@
 // 零域名方案：NPC 与知识检索改为内置审核白名单数据；
 // 云端 AI 加持（wx.cloud）走微信通道，同样不需要域名配置。
 const content = require('../../data/content');
-const { copySiteLink } = require('../../utils/link');
 
 // 与后端安全分流一致的本地风险词：命中时提示医馆而不是检索结果。
 const RISK_KEYWORDS = ['诊断', '处方', '剂量', '怎么治', '能治', '治好', '怀孕', '孕妇', '儿童用药', '急症'];
@@ -17,7 +16,7 @@ function searchCards(keyword) {
 Page({
   data: {npcs: decorate(content.npcs), selectedNpc: '', keyword: '', items: [], answer: '', notice: '', loading: false},
   enterFullTown() {
-    copySiteLink(getApp().globalData.townWebUrl, '药膳小镇 · 完整漫游');
+    wx.navigateTo({url: '/pages/townlive/townlive'});
   },
   onShow() {
     this.setData({npcs: decorate(content.npcs), notice: ''});
