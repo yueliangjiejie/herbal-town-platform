@@ -3,7 +3,7 @@
 //   - 知识卡 / NPC：clinic/backend/app/routers/town.py 的 APPROVED_KNOWLEDGE 与 NPCS
 //   - 英文 TCM 卡：clinic/backend/app/data/tcm_cards_en.json（与网站 /tcm/ 共享同一数据源）
 // 内容更新时须同步修改上述来源并重新生成本文件。
-const KNOWLEDGE_NOTICE = '知识卡均来自已审核内容，仅用于文化学习，不构成诊断、处方或个体化用药建议。';
+const KNOWLEDGE_NOTICE = '知识卡仅用于文化学习，不构成诊断、处方或个体化用药建议。';
 const TCM_NOTICE = "English TCM study cards adapt approved knowledge cards for cultural learning only; not medical advice, diagnosis, or prescription.";
 
 const knowledgeCards = [
@@ -46,7 +46,7 @@ const knowledgeCards = [
     "type": "compatibility",
     "title": "十八反：风险规则导览",
     "summary": "展示规则来源和复核入口，不自动判断处方，也不替代医师审核。",
-    "source": "配伍安全规则库 · 已审核",
+    "source": "配伍安全规则库",
     "scopes": [
       "compatibility",
       "review-status"
@@ -57,7 +57,7 @@ const knowledgeCards = [
     "type": "classic",
     "title": "经方条文阅读方法",
     "summary": "先区分原文、注家与后世医案，再记录证据、反证与未覆盖维度。",
-    "source": "经方学习导读 · 已审核",
+    "source": "经方学习导读",
     "scopes": [
       "classic",
       "clause",

@@ -20,7 +20,7 @@
     <text class="card-title">与 {{selectedNpc}} 对话</text>
     <text class="muted">请输入药材、药膳、节气或经典学习问题。</text>
     <input class="input" placeholder="例如：桂枝的来源与性味" value="{{keyword}}" bindinput="onKeyword" bindconfirm="ask" confirm-type="search" />
-    <button class="button-primary" loading="{{loading}}" bindtap="ask">检索已审核知识</button>
+    <button class="button-primary" loading="{{loading}}" bindtap="ask">检索知识</button>
     <view wx:if="{{answer}}" class="notice">{{answer}}</view>
     <block wx:for="{{items}}" wx:key="id"><view class="card"><text class="card-title">{{item.title}}</text><text class="muted">{{item.summary}}</text><text class="source">来源：{{item.source}} · 审核状态：{{item.review_status || 'approved'}}</text></view></block>
   </view>

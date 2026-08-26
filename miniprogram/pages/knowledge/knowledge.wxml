@@ -1,7 +1,7 @@
 <view class="page">
   <view class="hero">
-    <text class="eyebrow">审核知识 · 来源可追溯</text>
-    <text class="title">已审核知识卡</text>
+    <text class="eyebrow">知识卡 · 来源可追溯</text>
+    <text class="title">知识卡</text>
     <text class="subtitle">游客也可以先阅读公开学习资料；卡片只用于中医理论与药食文化学习，不构成诊断或用药建议。</text>
   </view>
 

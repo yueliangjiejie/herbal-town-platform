@@ -34,7 +34,7 @@ Page({
     this.setData({loading: true, answer: '', items: []});
     const items = searchCards(keyword);
     if (!items.length) {
-      this.setData({answer: '未找到匹配的已审核知识依据。小镇不猜测、不使用模型常识补全，请换个关键词试试。', items: []});
+      this.setData({answer: '未找到匹配的知识依据。小镇不猜测、不使用模型常识补全，请换个关键词试试。', items: []});
       return this.setData({loading: false});
     }
     this.setData({answer: content.KNOWLEDGE_NOTICE, items});

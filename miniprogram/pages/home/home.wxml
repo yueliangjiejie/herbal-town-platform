@@ -3,7 +3,7 @@
     <text class="eyebrow">HERBAL ATLAS · 研习入口</text>
     <text class="title">本草纲目</text>
     <text class="title">药膳小镇</text>
-    <text class="subtitle">在节气、药材、药膳与经方之间漫游。内容来自已审核知识，个人健康资料不会进入小镇 NPC 记忆。</text>
+    <text class="subtitle">在节气、药材、药膳与经方之间漫游。内容来自小镇知识库，个人健康资料不会进入 NPC 记忆。</text>
   </view>
 
   <view class="card cta-card">
@@ -20,13 +20,13 @@
 
   <view class="section-head">
     <text class="section-title">研习板块</text>
-    <text class="section-sub">全部内容经人工审核后公开</text>
+    <text class="section-sub">知识与文化学习内容</text>
   </view>
 
   <view class="grid">
     <view class="grid-item" hover-class="grid-item-hover" bindtap="openKnowledge">
       <text class="grid-icon">📜</text>
-      <text class="grid-title">已审核知识卡</text>
+      <text class="grid-title">知识卡</text>
       <text class="grid-desc">桂枝 · 炮制 · 节气 · 配伍</text>
     </view>
     <view class="grid-item" hover-class="grid-item-hover" bindtap="openTcm">
