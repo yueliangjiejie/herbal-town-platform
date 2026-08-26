@@ -1,6 +1,5 @@
 /* 首页专属样式；通用卡片/按钮/提示样式在 app.wxss */
 .hero { position: relative; overflow: hidden; }
-.hero-strip { display: flex; gap: 14rpx; font-size: 30rpx; margin-bottom: 20rpx; opacity: .92; }
 .title { display: block; font-size: 52rpx; font-weight: 700; margin: 4rpx 0; line-height: 1.35; }
 
 .cta-card { margin-top: 26rpx; }
