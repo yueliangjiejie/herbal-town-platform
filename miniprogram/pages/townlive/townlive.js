@@ -3,7 +3,7 @@ const CLOUD_HOST = 'herbal-town-ai-d6gj6i1th9e7ceb01-1466983805.tcloudbaseapp.co
 const DEFAULT_URL = `https://${CLOUD_HOST}/town/`;
 
 Page({
-  data: {url: ''},
+  data: {url: '', status: 'loading'},
   onLoad(options) {
     let url = decodeURIComponent(options.url || '');
     // 一次性票据 URL 由后端签发在 healgardens.com 域下，改写到云托管同路径打开。
@@ -11,5 +11,16 @@ Page({
     // 白名单校验：只接受云托管域名，其余一律回落默认入口。
     if (url.indexOf(`https://${CLOUD_HOST}/`) !== 0) url = DEFAULT_URL;
     this.setData({url});
+  },
+  onWebLoad() {
+    this.setData({status: 'ready'});
+  },
+  onWebError() {
+    this.setData({status: 'error'});
+  },
+  retry() {
+    const url = this.data.url || DEFAULT_URL;
+    this.setData({status: 'loading', url: ''});
+    setTimeout(() => this.setData({url}), 300);
   }
 });
