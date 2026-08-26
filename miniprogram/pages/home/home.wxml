@@ -7,14 +7,17 @@
   </view>
 
   <view class="card cta-card">
+    <image class="cta-banner" src="/assets/town/nanning.webp" mode="aspectFill" />
+    <view class="cta-overlay">
+      <text class="cta-live-tag">● 实时互动</text>
+    </view>
     <view class="cta-head">
-      <view class="cta-emoji">🏘️</view>
       <view class="cta-text">
-        <text class="card-title">实时互动 · 药膳小镇</text>
-        <text class="muted">进入实时像素小镇，与 NPC 和访客在线互动</text>
+        <text class="card-title">进入实时小镇</text>
+        <text class="muted">像素小镇在线漫游，与 NPC 和访客实时互动</text>
       </view>
     </view>
-    <button class="button-primary cta-button" bindtap="enterLiveTown">进入实时小镇</button>
+    <button class="button-primary cta-button" bindtap="enterLiveTown">立即进入</button>
     <button class="button-ghost cta-button" bindtap="enterTown">在浏览器中打开</button>
     <text class="cta-hint">游客可直接进入；登录后可衔接学习记录</text>
   </view>

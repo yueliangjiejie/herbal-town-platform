@@ -2,9 +2,16 @@
   <view class="hero">
     <text class="eyebrow">南宁 · 百草与节气</text>
     <text class="title">与小镇 NPC 学本草</text>
-    <text class="subtitle">完整像素地图、采集点、NPC 互动与明信片请进入网页版漫游记；本页保留审核知识检索入口。</text>
+    <text class="subtitle">在下方的实时小镇里漫游地图、采集百草、与 NPC 对话；本页保留知识检索入口。</text>
   </view>
-  <view class="card"><text class="card-title">进入完整本草药膳漫游记</text><text class="muted">实时像素地图、采集点与 NPC 互动在这里运行；游客可直接进入。</text><button class="button-primary" bindtap="enterFullTown">进入实时小镇</button></view>
+  <view class="card live-banner" bindtap="enterFullTown" hover-class="live-banner-hover">
+    <image class="live-image" src="/assets/town/nanning.webp" mode="aspectFill" />
+    <view class="live-panel">
+      <text class="live-tag">● 实时互动</text>
+      <text class="live-title">进入实时小镇</text>
+      <text class="live-sub">与 NPC 和访客在线互动 · 点击进入</text>
+    </view>
+  </view>
   <view wx:if="{{notice}}" class="notice">{{notice}}</view>
   <view class="card">
     <text class="card-title">本地 NPC</text>
