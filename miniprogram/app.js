@@ -5,6 +5,7 @@ App({
     apiBaseUrl: config.apiBaseUrl,
     clinicUrl: config.clinicUrl,
     townWebUrl: config.townWebUrl,
+    tcmWebUrl: config.tcmWebUrl,
     cloudEnvId: config.cloudEnvId || '',
     cloudAiModel: config.cloudAiModel || 'hy3',
     cloudAiEnabled: false,

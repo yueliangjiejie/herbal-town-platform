@@ -1,1 +1,10 @@
-<web-view src="{{url}}"></web-view>
+<web-view wx:if="{{url && !error}}" src="{{url}}" binderror="onError"></web-view>
+<view wx:else class="fallback">
+  <view class="fb-emoji">🗺️</view>
+  <text class="fb-title">暂时无法在小程序内打开</text>
+  <text class="fb-url" user-select>{{url}}</text>
+  <view class="fb-note">该网页域名需要在微信公众平台「开发管理 → 开发设置 → 业务域名」中配置并完成校验后，才能在小程序内嵌打开。</view>
+  <view class="fb-note">在配置完成前，你可以复制链接到浏览器中访问，功能完全一致。</view>
+  <button class="button-primary fb-button" bindtap="copyLink">复制链接到浏览器打开</button>
+  <button class="button-ghost fb-button" bindtap="goBack">返回</button>
+</view>

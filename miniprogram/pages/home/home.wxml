@@ -1,15 +1,52 @@
 <view class="page">
   <view class="hero">
+    <view class="hero-strip"><text>🏮</text><text>🌿</text><text>🍵</text><text>📜</text><text>🌾</text><text>⚗️</text></view>
     <text class="eyebrow">HERBAL ATLAS · 研习入口</text>
-    <text class="title">本草纲目<br/>药膳小镇</text>
+    <text class="title">本草纲目</text>
+    <text class="title">药膳小镇</text>
     <text class="subtitle">在节气、药材、药膳与经方之间漫游。内容来自已审核知识，个人健康资料不会进入小镇 NPC 记忆。</text>
   </view>
-  <view class="card">
-    <text class="card-title">开始一次安全的探索</text>
-    <text class="muted">游客可以浏览公开场景；登录后可检索已审核知识并保存学习记录。</text>
-    <button class="button-primary" bindtap="enterTown">进入药膳小镇</button>
-    <button class="button-secondary" bindtap="enterClinic">进入经方医馆</button>
-    <button class="button-ghost" bindtap="openKnowledge">浏览已审核知识卡</button>
+
+  <view class="card cta-card">
+    <view class="cta-head">
+      <view class="cta-emoji">🏘️</view>
+      <view class="cta-text">
+        <text class="card-title">进入药膳小镇</text>
+        <text class="muted">像素小镇实时漫游 · 与六位 NPC 学习本草知识</text>
+      </view>
+    </view>
+    <button class="button-primary cta-button" bindtap="enterTown">开始漫游</button>
+    <text class="cta-hint">未登录可先游览；登录后可保存学习记录</text>
   </view>
-  <view class="notice">本小程序用于中医理论与药食文化学习，不提供在线诊断、处方、剂量或疗效承诺。出现胸痛、呼吸困难等急症请立即就医。</view>
+
+  <view class="section-head">
+    <text class="section-title">研习板块</text>
+    <text class="section-sub">全部内容经人工审核后公开</text>
+  </view>
+
+  <view class="grid">
+    <view class="grid-item" hover-class="grid-item-hover" bindtap="openKnowledge">
+      <text class="grid-icon">📜</text>
+      <text class="grid-title">已审核知识卡</text>
+      <text class="grid-desc">桂枝 · 炮制 · 节气 · 配伍</text>
+    </view>
+    <view class="grid-item" hover-class="grid-item-hover" bindtap="openTcm">
+      <text class="grid-icon">🌿</text>
+      <text class="grid-title">TCM Study Cards</text>
+      <text class="grid-desc">英文中医文化科普</text>
+    </view>
+    <view class="grid-item" hover-class="grid-item-hover" bindtap="enterClinic">
+      <text class="grid-icon">🏥</text>
+      <text class="grid-title">经方医馆</text>
+      <text class="grid-desc">结构化问诊 · 医生审核</text>
+    </view>
+    <view class="grid-item" hover-class="grid-item-hover" bindtap="goProfile">
+      <text class="grid-icon">📒</text>
+      <text class="grid-title">学习记录</text>
+      <text class="grid-desc">进度 · 成果 · 任务</text>
+    </view>
+  </view>
+
+  <view class="notice">⚠️ 本小程序用于中医理论与药食文化学习，不提供在线诊断、处方、剂量或疗效承诺；出现急症请立即就医。</view>
+  <text class="page-foot">healgardens.com · 内容学习与文化分享</text>
 </view>

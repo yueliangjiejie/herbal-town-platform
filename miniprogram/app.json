@@ -21,9 +21,9 @@
     "backgroundColor": "#fffdf5",
     "borderStyle": "white",
     "list": [
-      {"pagePath": "pages/home/home", "text": "首页"},
-      {"pagePath": "pages/town/town", "text": "药膳小镇"},
-      {"pagePath": "pages/profile/profile", "text": "我的"}
+      {"pagePath": "pages/home/home", "text": "首页", "iconPath": "assets/tabbar/home.png", "selectedIconPath": "assets/tabbar/home-active.png"},
+      {"pagePath": "pages/town/town", "text": "药膳小镇", "iconPath": "assets/tabbar/town.png", "selectedIconPath": "assets/tabbar/town-active.png"},
+      {"pagePath": "pages/profile/profile", "text": "我的", "iconPath": "assets/tabbar/profile.png", "selectedIconPath": "assets/tabbar/profile-active.png"}
     ]
   },
   "sitemapLocation": "sitemap.json"
