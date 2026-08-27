@@ -132,3 +132,33 @@ jobs:
           curl --fail --silent --show-error "$base$asset" -o /dev/null
           missing_status="$(curl --silent --show-error -o /dev/null -w '%{http_code}' "$base/town/assets/deploy-missing-${RELEASE_VERSION}.js")"
           test "$missing_status" = 404
+
+  # 云托管同步：构建 web-view 专用版本并部署到微信云开发静态托管，
+  # 使小程序实时小镇与 healgardens.com 同步发版（配置 TCB_SECRET_ID/TCB_SECRET_KEY 后生效）
+  cloud-hosting:
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      TENCENT_CLOUD_SECRETID: ${{ secrets.TCB_SECRET_ID }}
+      TENCENT_CLOUD_SECRETKEY: ${{ secrets.TCB_SECRET_KEY }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install AI Town dependencies
+        working-directory: ai-town
+        run: npm ci || npm install
+
+      - name: Install clinic dependencies
+        working-directory: clinic/frontend
+        run: npm ci || npm install
+
+      - name: Build and sync cloud hosting
+        run: ./deployment/sync-cloud-hosting.sh
