@@ -10,6 +10,8 @@ Page({
     url = url.replace(/^https:\/\/(www\.)?healgardens\.com/, `https://${CLOUD_HOST}`);
     // 白名单校验：只接受云托管域名，其余一律回落默认入口。
     if (url.indexOf(`https://${CLOUD_HOST}/`) !== 0) url = DEFAULT_URL;
+    // CDN 对 index.html 缓存较激进，加时间戳强制取最新构建。
+    url += (url.indexOf('?') >= 0 ? '&' : '?') + '_v=' + Date.now();
     this.setData({url});
   },
   onWebLoad() {
