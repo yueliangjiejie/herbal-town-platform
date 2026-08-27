@@ -7,7 +7,7 @@
   </view>
 
   <view class="card cta-card">
-    <image class="cta-banner" src="/assets/town/nanning.webp" mode="aspectFill" />
+    <image class="cta-banner" src="/assets/town/nanning.jpg" mode="aspectFill" />
     <view class="cta-overlay">
       <text class="cta-live-tag">● 实时互动</text>
     </view>

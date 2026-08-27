@@ -5,7 +5,7 @@
     <text class="subtitle">在下方的实时小镇里漫游地图、采集百草、与 NPC 对话；本页保留知识检索入口。</text>
   </view>
   <view class="card live-banner" bindtap="enterFullTown" hover-class="live-banner-hover">
-    <image class="live-image" src="/assets/town/nanning.webp" mode="aspectFill" />
+    <image class="live-image" src="/assets/town/nanning.jpg" mode="aspectFill" />
     <view class="live-panel">
       <text class="live-tag">● 实时互动</text>
       <text class="live-title">进入实时小镇</text>
