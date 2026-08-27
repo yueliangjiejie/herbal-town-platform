@@ -1,6 +1,9 @@
-const { request } = require('../../utils/api');
+// 小镇档案：游客模式的关于页（登录与学习记录将在云函数通道就绪后随新版本回归）
+const { copySiteLink } = require('../../utils/link');
+
 Page({
-  data: {user: null, records: []},
-  onShow() { const app = getApp(); this.setData({user: app.globalData.user || wx.getStorageSync('user') || null}); if (this.data.user) request('/api/town/learning-records').then(data => this.setData({records: (data.items || []).map(item => ({...item, titlesText: (item.knowledge_titles || []).join('、')}))})).catch(() => {}); },
-  login() { wx.navigateTo({url:'/pages/auth/auth'}); }
+  data: {version: '0.1.1'},
+  copySite() {
+    copySiteLink('https://healgardens.com', '本草药膳小镇网页版');
+  }
 });

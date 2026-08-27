@@ -1,1 +1,25 @@
-<view class="page"><view class="hero"><text class="eyebrow">学习档案</text><text class="title">{{user ? user.real_name : '游客'}}</text><text class="subtitle">记录与 NPC 学到的知识，不保存个人健康资料到小镇记忆。</text></view><view class="card"><text class="card-title">我的学习记录</text><button wx:if="{{!user}}" class="button-primary" bindtap="login">登录后查看记录</button><view wx:if="{{user && !records.length}}" class="muted">暂时没有学习记录。与 NPC 检索知识后会自动保存。</view><block wx:for="{{records}}" wx:key="id"><view class="npc-row"><view class="npc-main"><text class="npc-name">{{item.npc_name}}</text><text class="npc-role">{{item.titlesText}}</text></view></view></block></view></view>
+<view class="page">
+  <view class="hero">
+    <text class="eyebrow">TOWN ARCHIVE</text>
+    <text class="title">小镇档案</text>
+    <text class="subtitle">关于本草药膳小镇的定位、内容边界与版本信息。</text>
+  </view>
+
+  <view class="card">
+    <text class="card-title">关于小镇</text>
+    <text class="muted">以《本草纲目》药食文化为主题的学习型像素小镇：在节气、药材、药膳与经方之间漫游，与 NPC 一起学习文化知识。</text>
+  </view>
+
+  <view class="card">
+    <text class="card-title">内容边界</text>
+    <text class="muted">本小程序用于中医理论与药食文化学习，不提供在线诊断、处方、剂量或疗效承诺；涉及个人健康的问题，请咨询执业医师，急症请立即就医。</text>
+  </view>
+
+  <view class="card">
+    <text class="card-title">更多内容</text>
+    <text class="muted">网页版提供完整漫游、城市药膳导览与英文 TCM 学习卡。</text>
+    <button class="button-secondary" bindtap="copySite">复制网页版地址</button>
+  </view>
+
+  <view class="notice">版本 {{version}} · healgardens.com</view>
+</view>

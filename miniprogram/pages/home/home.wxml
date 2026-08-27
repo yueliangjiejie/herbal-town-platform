@@ -19,7 +19,7 @@
     </view>
     <button class="button-primary cta-button" bindtap="enterLiveTown">立即进入</button>
     <button class="button-ghost cta-button" bindtap="enterTown">在浏览器中打开</button>
-    <text class="cta-hint">游客可直接进入；登录后可衔接学习记录</text>
+    <text class="cta-hint">游客模式：无需注册即可使用全部功能</text>
   </view>
 
   <view class="section-head">
@@ -45,8 +45,8 @@
     </view>
     <view class="grid-item" hover-class="grid-item-hover" bindtap="goProfile">
       <text class="grid-icon">📒</text>
-      <text class="grid-title">学习记录</text>
-      <text class="grid-desc">进度 · 成果 · 任务</text>
+      <text class="grid-title">小镇档案</text>
+      <text class="grid-desc">关于 · 边界 · 版本</text>
     </view>
   </view>
 
