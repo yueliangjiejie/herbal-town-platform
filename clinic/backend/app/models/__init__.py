@@ -60,6 +60,26 @@ class KnowledgeItem(Base):
     created_by: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
+class FoodMedicinalReview(Base):
+    """食药物质目录的人工核验记录，不直接公开或同步 NPC。"""
+    __tablename__ = "food_medicinal_reviews"
+    __table_args__ = (UniqueConstraint("catalog_item_id", name="uq_food_medicinal_review_item"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    catalog_item_id: Mapped[str] = mapped_column(String(128), index=True)
+    decision: Mapped[str] = mapped_column(String(24), default="in_review")
+    official_title: Mapped[str] = mapped_column(String(255), default="")
+    official_entry_id: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    official_url: Mapped[str] = mapped_column(String(1000), default="")
+    pharmacopoeia_version: Mapped[str] = mapped_column(String(255), default="")
+    origin: Mapped[str] = mapped_column(Text, default="")
+    medicinal_part: Mapped[str] = mapped_column(Text, default="")
+    material_form: Mapped[str] = mapped_column(Text, default="")
+    food_scope_confirmation: Mapped[str] = mapped_column(Text, default="")
+    review_comment: Mapped[str] = mapped_column(Text, default="")
+    reviewer_id: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
+    reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
 class ReviewTask(Base):
     __tablename__ = "review_tasks"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

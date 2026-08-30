@@ -1,0 +1,151 @@
+"""106 条食药物质目录的人工证据审核台。"""
+
+from __future__ import annotations
+
+import json
+from datetime import datetime
+from pathlib import Path
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.core.deps import get_db, require_roles
+from app.models import FoodMedicinalReview, User
+from app.schemas import FoodMedicinalReviewUpdate, ok
+
+router = APIRouter(prefix="/api/food-medicinal-reviews", tags=["食药物质审核"])
+VERIFICATION_PATH = Path(__file__).resolve().parents[4] / "knowledge" / "catalog" / "food_medicinal_materials_106_verification.json"
+
+
+def _load_json(path: Path, fallback: dict) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, TypeError, ValueError):
+        return fallback
+
+
+def _records() -> list[dict]:
+    verification = _load_json(VERIFICATION_PATH, {"records": []})
+    return [record for record in verification.get("records", []) if record.get("catalog_item_id")]
+
+
+def _review_payload(row: FoodMedicinalReview | None) -> dict:
+    if not row:
+        return {"decision": "in_review"}
+    return {
+        "id": row.id,
+        "decision": row.decision,
+        "official_title": row.official_title,
+        "official_entry_id": row.official_entry_id,
+        "official_url": row.official_url,
+        "pharmacopoeia_version": row.pharmacopoeia_version,
+        "origin": row.origin,
+        "medicinal_part": row.medicinal_part,
+        "material_form": row.material_form,
+        "food_scope_confirmation": row.food_scope_confirmation,
+        "review_comment": row.review_comment,
+        "reviewer_id": row.reviewer_id,
+        "reviewed_at": row.reviewed_at.isoformat() if row.reviewed_at else None,
+    }
+
+
+def _record_payload(record: dict, review: FoodMedicinalReview | None) -> dict:
+    return {
+        "catalog_item_id": record.get("catalog_item_id"),
+        "name": record.get("name", ""),
+        "batch_label": record.get("batch_label", ""),
+        "food_scope": record.get("food_scope", ""),
+        "official_database": record.get("official_database", ""),
+        "checked_at": record.get("checked_at"),
+        "query_names": record.get("query_names", []),
+        "candidate_matches": record.get("candidate_matches", []),
+        "match_type": record.get("match_type", ""),
+        "review_status": record.get("review_status", "pending_review"),
+        "review_reason": record.get("review_reason", ""),
+        "entry_id": record.get("entry_id"),
+        "title": record.get("title", ""),
+        "page_num": record.get("page_num"),
+        "source_url": record.get("source_url", ""),
+        "detail": record.get("detail", {}),
+        "human_review": _review_payload(review),
+    }
+
+
+@router.get("")
+def list_food_medicinal_reviews(
+    keyword: str = "",
+    review_status: str = Query("", pattern="^(|approved|pending_review)$"),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1, le=106),
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("admin", "doctor", "operator")),
+):
+    records = _records()
+    saved = {
+        row.catalog_item_id: row
+        for row in db.scalars(select(FoodMedicinalReview)).all()
+    }
+    if keyword:
+        records = [record for record in records if keyword.lower() in record.get("name", "").lower() or keyword.lower() in " ".join(record.get("query_names", [])).lower()]
+    if review_status == "approved":
+        records = [record for record in records if saved.get(record["catalog_item_id"]) and saved[record["catalog_item_id"]].decision == "approved"]
+    elif review_status == "pending_review":
+        records = [record for record in records if not saved.get(record["catalog_item_id"]) or saved[record["catalog_item_id"]].decision != "approved"]
+    records.sort(key=lambda record: (record.get("review_status") == "approved", record.get("name", "")))
+    total = len(records)
+    start = (page - 1) * page_size
+    items = [_record_payload(record, saved.get(record["catalog_item_id"])) for record in records[start : start + page_size]]
+    return ok({"total": total, "items": items, "page": page, "page_size": page_size})
+
+
+@router.get("/{catalog_item_id}")
+def get_food_medicinal_review(
+    catalog_item_id: str,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("admin", "doctor", "operator")),
+):
+    record = next((item for item in _records() if item.get("catalog_item_id") == catalog_item_id), None)
+    if not record:
+        raise HTTPException(404, "目录条目不存在")
+    review = db.scalar(select(FoodMedicinalReview).where(FoodMedicinalReview.catalog_item_id == catalog_item_id))
+    return ok(_record_payload(record, review))
+
+
+@router.put("/{catalog_item_id}")
+def update_food_medicinal_review(
+    catalog_item_id: str,
+    body: FoodMedicinalReviewUpdate,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("admin", "doctor", "operator")),
+):
+    record = next((item for item in _records() if item.get("catalog_item_id") == catalog_item_id), None)
+    if not record:
+        raise HTTPException(404, "目录条目不存在")
+    if body.decision == "approved" and user.role not in {"admin", "doctor"}:
+        raise HTTPException(403, "知识运营人员只能保存核验草稿，不能批准发布")
+    if body.decision == "approved":
+        required = {
+            "药典正式名称": body.official_title,
+            "药典来源链接": body.official_url,
+            "药典版本": body.pharmacopoeia_version,
+            "基原": body.origin,
+            "药用/可食部位": body.medicinal_part,
+            "形态边界": body.material_form,
+            "食品范围核对": body.food_scope_confirmation,
+            "审核意见": body.review_comment,
+        }
+        missing = [label for label, value in required.items() if not value.strip()]
+        if missing:
+            raise HTTPException(422, "批准前必须补齐：" + "、".join(missing))
+    review = db.scalar(select(FoodMedicinalReview).where(FoodMedicinalReview.catalog_item_id == catalog_item_id))
+    if review is None:
+        review = FoodMedicinalReview(catalog_item_id=catalog_item_id)
+        db.add(review)
+    for key, value in body.model_dump().items():
+        setattr(review, key, value)
+    review.reviewer_id = user.id
+    review.reviewed_at = datetime.utcnow()
+    db.commit()
+    db.refresh(review)
+    return ok(_review_payload(review), "审核记录已保存；尚未同步公开知识或 NPC")

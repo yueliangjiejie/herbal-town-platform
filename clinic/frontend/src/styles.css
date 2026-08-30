@@ -42,6 +42,37 @@ body { color: var(--ink); }
 .graph, .chart { min-width: 0; }
 :focus-visible { outline: 3px solid rgba(166, 106, 63, .45); outline-offset: 3px; }
 
+.food-review-page .el-alert { margin-bottom: 20px; }
+.food-review-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 20px 0; }
+.food-review-toolbar > .el-input { max-width: 360px; }
+.food-review-layout { display: grid; grid-template-columns: minmax(300px, 390px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.food-review-list { max-height: calc(100vh - 260px); overflow: auto; }
+.food-review-list-head { display: flex; justify-content: space-between; color: var(--ink); margin-bottom: 12px; }
+.food-review-list-head span { color: #748078; font-size: 13px; }
+.food-review-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 0; border-top: 1px solid #ece9e1; background: transparent; padding: 14px 4px; text-align: left; cursor: pointer; color: var(--ink); }
+.food-review-row:hover, .food-review-row.active { background: #f0f3ed; }
+.food-review-row.active { box-shadow: inset 3px 0 var(--green); padding-left: 10px; }
+.food-review-row strong, .food-review-row small { display: block; }
+.food-review-row small { margin-top: 5px; color: #76827a; font-size: 12px; }
+.food-review-detail { min-width: 0; }
+.detail-title { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; }
+.detail-title h2 { margin: 8px 0; font-family: serif; font-size: 30px; }
+.detail-title p { margin: 0; color: #6e7b73; line-height: 1.7; }
+.evidence-panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 24px 0; }
+.evidence-panel > div { min-width: 0; background: #f1f4ed; border-radius: 8px; padding: 14px; }
+.evidence-panel span, .evidence-panel b { display: block; }
+.evidence-panel span { color: #748078; font-size: 12px; margin-bottom: 7px; }
+.evidence-panel b { font-size: 14px; line-height: 1.6; word-break: break-word; }
+.section-label { font-weight: 700; margin-bottom: 10px; }
+.candidate-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: #fff9ef; border-left: 3px solid var(--clay); padding: 12px 14px; margin-top: 8px; }
+.candidate-row span { color: #6e7b73; font-size: 13px; }
+.candidate-row a { color: var(--green); font-weight: 600; margin-left: auto; }
+.review-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+.review-form-grid .el-form-item { margin-bottom: 16px; }
+.review-form-grid .wide { grid-column: 1 / -1; }
+.review-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+.operator-hint { color: #8a6c38; font-size: 12px; }
+
 @media (max-width: 900px) {
   .main header { min-height: 70px; height: auto; padding: 12px 18px; gap: 12px; }
   .user-brand { flex: 1 1 auto; min-width: 0; }
@@ -62,4 +93,9 @@ body { color: var(--ink); }
   .page-head { margin-bottom: 24px; }
   .page-head .el-button { margin-top: 14px; }
   .profile .town-return { max-width: 42px; overflow: hidden; text-overflow: clip; white-space: nowrap; }
+  .food-review-toolbar, .review-actions { align-items: stretch; flex-direction: column; }
+  .food-review-toolbar > .el-input { max-width: none; }
+  .food-review-layout, .review-form-grid, .evidence-panel { grid-template-columns: 1fr; }
+  .review-form-grid .wide { grid-column: auto; }
+  .candidate-row a { margin-left: 0; }
 }

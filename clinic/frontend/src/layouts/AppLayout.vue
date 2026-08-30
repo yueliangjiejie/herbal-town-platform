@@ -22,7 +22,7 @@ const menus = computed(() => {
 
   const items = [['/dashboard', '数据看板'], ['/consultation', '问诊管理'], ['/knowledge', '知识库'], ['/graph', '知识图谱']]
   if (['admin', 'doctor'].includes(store.user?.role || '')) items.push(['/reviews', '审核中心'])
-  items.push(['/city-templates', '城市模板'], ['/city-assets', '地图资产'], ['/food-memories', '药膳审核'])
+  items.push(['/city-templates', '城市模板'], ['/city-assets', '地图资产'], ['/food-memories', '药膳审核'], ['/food-medicinal-reviews', '106条审核台'])
   if (store.user?.role === 'admin') items.push(['/users', '用户管理'])
   items.push(['/safety', '安全规则'])
   return items
