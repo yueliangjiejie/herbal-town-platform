@@ -17,6 +17,7 @@ import ClinicEntry from '../views/ClinicEntry.vue'
 import CityTemplates from '../views/CityTemplates.vue'
 import FoodMemories from '../views/FoodMemories.vue'
 import CityAssets from '../views/CityAssets.vue'
+import FoodMedicinalReviews from '../views/FoodMedicinalReviews.vue'
 
 const clinicEntryPath = import.meta.env.BASE_URL.startsWith('/clinic') ? '/entry' : '/clinic/entry'
 
@@ -37,6 +38,7 @@ const routes = [
     { path: '/city-templates', component: CityTemplates, meta: { roles: ['admin','doctor','operator'] } },
     { path: '/city-assets', component: CityAssets, meta: { roles: ['admin','doctor','operator'] } },
     { path: '/food-memories', component: FoodMemories, meta: { roles: ['admin','doctor','operator'] } },
+    { path: '/food-medicinal-reviews', component: FoodMedicinalReviews, meta: { roles: ['admin','doctor','operator'] } },
   ] },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]

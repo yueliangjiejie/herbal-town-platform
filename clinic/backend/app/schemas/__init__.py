@@ -23,6 +23,18 @@ class UserUpdate(BaseModel):
 class ReviewDecision(BaseModel):
     comment: str = Field(default="", max_length=2000)
 
+class FoodMedicinalReviewUpdate(BaseModel):
+    decision: Literal["in_review", "approved", "rejected"] = "in_review"
+    official_title: str = Field(default="", max_length=255)
+    official_entry_id: Optional[int] = Field(default=None, gt=0)
+    official_url: str = Field(default="", max_length=1000)
+    pharmacopoeia_version: str = Field(default="", max_length=255)
+    origin: str = Field(default="", max_length=4000)
+    medicinal_part: str = Field(default="", max_length=2000)
+    material_form: str = Field(default="", max_length=2000)
+    food_scope_confirmation: str = Field(default="", max_length=4000)
+    review_comment: str = Field(default="", max_length=4000)
+
 class ConsultationCreate(BaseModel):
     chief_complaint: str = Field(min_length=2, max_length=500)
 

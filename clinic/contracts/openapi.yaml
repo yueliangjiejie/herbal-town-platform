@@ -228,6 +228,37 @@ paths:
       security: [{bearerAuth: []}]
       parameters: [{$ref: '#/components/parameters/ItemId'}]
       responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/food-medicinal-reviews:
+    get:
+      operationId: listFoodMedicinalReviews
+      summary: 查看 106 条食药物质人工审核清单
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: keyword, in: query, schema: {type: string}}
+        - {name: review_status, in: query, schema: {type: string, enum: ["", approved, pending_review]}}
+        - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: page_size, in: query, schema: {type: integer, minimum: 1, maximum: 106, default: 20}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/food-medicinal-reviews/{catalog_item_id}:
+    get:
+      operationId: getFoodMedicinalReview
+      summary: 查看单条食药物质及药典证据
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: catalog_item_id, in: path, required: true, schema: {type: string}}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+    put:
+      operationId: saveFoodMedicinalReview
+      summary: 保存人工核验记录或批准决定
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: catalog_item_id, in: path, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/FoodMedicinalReviewUpdate'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
   /api/graph:
     get:
       operationId: getKnowledgeGraph
@@ -784,6 +815,19 @@ components:
       properties:
         decision: {type: string, enum: [verify, reject]}
         comment: {type: string, maxLength: 2000}
+    FoodMedicinalReviewUpdate:
+      type: object
+      properties:
+        decision: {type: string, enum: [in_review, approved, rejected], default: in_review}
+        official_title: {type: string, maxLength: 255}
+        official_entry_id: {type: [integer, 'null'], minimum: 1}
+        official_url: {type: string, format: uri, maxLength: 1000}
+        pharmacopoeia_version: {type: string, maxLength: 255}
+        origin: {type: string, maxLength: 4000}
+        medicinal_part: {type: string, maxLength: 2000}
+        material_form: {type: string, maxLength: 2000}
+        food_scope_confirmation: {type: string, maxLength: 4000}
+        review_comment: {type: string, maxLength: 4000}
     TownCityAssetGovernanceUpdate:
       type: object
       properties:
