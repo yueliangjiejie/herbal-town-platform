@@ -1,5 +1,6 @@
-// 离线知识馆：公开正文只读取审核白名单；106 条目录仅用于检索与审核状态说明。
+// 离线知识馆：公开正文只读取审核白名单；106 条目录只提供名称与别名检索。
 const content = require('../../data/content');
+const foodMedicinalCatalog = require('../../data/food_medicinal_catalog');
 const {enableNativeShare, disableNativeCopyLink} = require('../../utils/native-share');
 
 const CARD_PAGE_SIZE = 10;
@@ -51,13 +52,15 @@ function decorateCatalog(items, cards) {
 
   return (items || []).map(item => {
     const cardId = publishedByOfficialName[item.name] || '';
-    if (cardId) {
-      return {...item, cardId, statusLabel: '已审核，可阅读', statusClass: 'catalog-status-published'};
-    }
-    if (item.review_status === 'approved') {
-      return {...item, cardId: '', statusLabel: '来源已匹配，待人工发布', statusClass: 'catalog-status-matched'};
-    }
-    return {...item, cardId: '', statusLabel: '名称或形态待确认', statusClass: 'catalog-status-pending'};
+    return {
+      id: item.id,
+      name: item.name,
+      query_names: item.query_names || [],
+      batch_label: item.batch_label,
+      cardId,
+      statusLabel: cardId ? '已有学习卡' : '目录条目',
+      statusClass: cardId ? 'catalog-status-published' : 'catalog-status-reference'
+    };
   });
 }
 
@@ -93,8 +96,6 @@ Page({
     catalogResultCount: 0,
     catalogTotal: 0,
     publishedCount: 0,
-    matchedCount: 0,
-    pendingCount: 0,
     hasMoreCards: false,
     hasMoreCatalog: false,
     showCatalog: false,
@@ -111,20 +112,16 @@ Page({
 
   onLoad() {
     this.allCards = decorateCards(content.knowledgeCards);
-    this.catalog = decorateCatalog(content.foodMedicinalCatalog, this.allCards);
+    this.catalog = decorateCatalog(foodMedicinalCatalog, this.allCards);
     this.filteredCards = this.allCards;
     this.filteredCatalog = [];
     this.cardLimit = CARD_PAGE_SIZE;
     this.catalogLimit = CATALOG_PAGE_SIZE;
     const publishedCount = this.catalog.filter(item => item.cardId).length;
-    const matchedCount = this.catalog.filter(item => !item.cardId && item.review_status === 'approved').length;
-    const pendingCount = this.catalog.filter(item => item.review_status !== 'approved').length;
     this.setData({
       notice: content.KNOWLEDGE_NOTICE,
       catalogTotal: this.catalog.length,
       publishedCount,
-      matchedCount,
-      pendingCount,
       filters: decorateFilters(this.data.filters, 'all')
     });
     this.renderResults();
@@ -168,13 +165,13 @@ Page({
     let emptyHint = '可以换用目录名称、常见别名，或浏览完整目录。';
     if (cleanQuery && !this.filteredCards.length && this.filteredCatalog.length) {
       emptyTitle = '找到目录记录';
-      emptyHint = '正文是否可读，以目录结果中的审核状态为准。';
+      emptyHint = '带“已有学习卡”的条目可以打开正文；其他条目可用于核对名称与别名。';
     } else if (cleanQuery && !this.filteredCards.length && !this.filteredCatalog.length) {
       emptyTitle = `暂未收录“${cleanQuery}”`;
       emptyHint = '可以尝试药材正名、常见别名，或浏览完整 106 条目录。';
     } else if (cleanQuery && !this.filteredCards.length) {
       emptyTitle = '当前分类暂无公开卡片';
-      emptyHint = '可切换“全部”查看公开卡片与目录状态。';
+      emptyHint = '可切换“全部”查看公开卡片或继续检索目录。';
     }
     this.setData({emptyTitle, emptyHint});
     this.renderResults();
@@ -226,7 +223,7 @@ Page({
       wx.navigateTo({url: `/pages/knowledge-detail/knowledge-detail?id=${encodeURIComponent(item.cardId)}`});
       return;
     }
-    wx.showToast({title: item.statusLabel, icon: 'none'});
+    wx.showToast({title: '该目录条目暂无公开学习卡', icon: 'none'});
   },
 
   openEnglishCards() {

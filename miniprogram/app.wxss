@@ -55,8 +55,7 @@ page { background: #f4f0e5; color: #1e342c; font-family: -apple-system, BlinkMac
 .directory-meta { display: block; color: #7a8175; font-size: 23rpx; margin-top: 6rpx; }
 .directory-status { max-width: 250rpx; font-size: 22rpx; line-height: 1.45; text-align: right; }
 .catalog-status-published { color: #23674d; }
-.catalog-status-matched { color: #80601e; }
-.catalog-status-pending { color: #9b542f; }
+.catalog-status-reference { color: #7a8175; }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 40rpx 6rpx 18rpx; }
 .section-head-compact { margin-top: 30rpx; }
 .section-title { font-size: 32rpx; font-weight: 700; color: #1e342c; }

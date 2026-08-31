@@ -7,7 +7,6 @@ const KNOWLEDGE_NOTICE = '知识卡仅用于文化学习，不构成诊断、处
 const TCM_NOTICE = "English TCM study cards adapt approved knowledge cards for cultural learning only; not medical advice, diagnosis, or prescription.";
 
 const foodMedicinalCards = require('./food_medicinal_cards');
-const foodMedicinalCatalog = require('./food_medicinal_catalog');
 
 const knowledgeCards = [
   {
@@ -288,7 +287,6 @@ const npcs = [
 module.exports = {
   KNOWLEDGE_NOTICE,
   TCM_NOTICE,
-  foodMedicinalCatalog,
   knowledgeCards: publishedKnowledgeCards,
   tcmCards,
   npcs
