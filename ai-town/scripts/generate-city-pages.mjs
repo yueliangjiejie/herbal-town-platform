@@ -2,11 +2,11 @@
 // 已审核知识卡预渲染为无 JS 依赖的静态 HTML，并更新 sitemap。
 //
 // 数据门禁（与 AGENTS.md 一致）：
-//   - 城市信息来自 /town/public/city-assets（首页已公开的结构预览，含未过审声明）
+//   - 城市信息只来自 /town/public/city-assets 中 public_ready=true 的已发布资产
 //   - 药膳记录仅收录 status=2（审核通过并公示）的记录
 //   - 知识卡优先取 /town/public/knowledge-cards，API 不可达时用内置白名单兜底
 //   - 英文 TCM 卡直读仓库内 clinic/backend/app/data/tcm_cards_en.json（与后端共享单一数据源）
-//   - API 不可达时城市降级为内置种子文案，页面仍生成但不包含药膳记录
+//   - API 不可达时跳过城市页，绝不以未审核种子内容生成公开页面
 //
 // 用法：node scripts/generate-city-pages.mjs（在 vite build 之后运行，写入 dist/）
 // 环境变量：
@@ -23,20 +23,14 @@ const API_BASE = (process.env.CITY_PAGES_API ?? 'http://127.0.0.1:8000/api').rep
 // 英文 TCM 卡单一数据源：与后端共享 clinic/backend/app/data/tcm_cards_en.json，
 // 构建期直读本地文件，不依赖 API（GitHub Actions runner 访问生产 API 曾整体 fetch failed）
 const TCM_CARDS_JSON = path.resolve(process.cwd(), '../clinic/backend/app/data/tcm_cards_en.json');
+const FOOD_MEDICINAL_CARDS_JSON = path.resolve(process.cwd(), '../clinic/backend/app/data/food_medicinal_cards.json');
+const FOOD_MEDICINAL_VERIFICATION_JSON = path.resolve(process.cwd(), '../knowledge/catalog/food_medicinal_materials_106_verification.json');
 const SITE = (process.env.CITY_PAGES_SITE ?? 'https://healgardens.com').replace(/\/$/, '');
 const CF_BEACON_TOKEN = process.env.CF_WEB_ANALYTICS_TOKEN ?? '';
 const PLAUSIBLE_DOMAIN = process.env.PLAUSIBLE_DOMAIN ?? '';
 const PLAUSIBLE_SRC = (process.env.PLAUSIBLE_SRC ?? 'https://plausible.shipsolo.io/js/script.js').replace(/\/$/, '');
 const DIST = path.resolve(process.cwd(), 'dist');
-const DEFAULT_OG_IMAGE = '/town/canvas-town/cities/guilin.png';
-
-// 与首页城市预览同口径的最小种子（仅在网络不可达时兜底，保持页面可生成）
-const FALLBACK_CITIES = [
-  { city_id: 'nanning', hometown: '南宁', province: '广西壮族自治区', name_en: 'Nanning', description: '南宁是广西壮族自治区首府，拥有青秀山、广西药用植物园、邕江、三街两巷等地标。像素地图以城市药膳文化为取景灵感，不暗示景区合作或真实设置医馆。', features: ['本草书院', '药膳馆', '百草园', '药膳夜市', '同仁药铺', '邕江药膳道', '经方医馆'] },
-  { city_id: 'guilin', hometown: '桂林', province: '广西壮族自治区', name_en: 'Guilin', description: '山水桂林，漓江边的本草书院。喀斯特峰林间的药草梯田，桂花飘香。', features: ['漓江', '喀斯特峰林', '桂花树', '竹筏码头'] },
-  { city_id: 'yulin', hometown: '玉林', province: '广西壮族自治区', name_en: 'Yulin', description: '南方药都玉林，全国最大的中药材集散地。百药汇聚的贸易小镇，药香四溢。', features: ['中药材市场', '药草种植园', '水车灌溉', '药膳作坊'] },
-  { city_id: 'fangchenggang', hometown: '防城港', province: '广西壮族自治区', name_en: 'Fangchenggang', description: '边海防城港，海鲜药膳的海滨小镇。渔港码头边的药膳馆，边关风情。', features: ['海岸线', '渔港码头', '灯塔', '海鲜药膳'] },
-];
+const DEFAULT_OG_IMAGE = '/favicon.ico';
 
 const CARD_TYPE_LABELS = {
   herb: '药材',
@@ -118,7 +112,7 @@ function webMcpSnippet() {
     execute: function (args) {
       var cityId = String((args && args.city_id) || '').trim();
       return fetch(api + '/town/public/city-assets').then(function (r) { return r.json(); }).then(function (payload) {
-        var items = (payload && payload.data && payload.data.items) || [];
+        var items = ((payload && payload.data && payload.data.items) || []).filter(function (item) { return item.public_ready === true; });
         if (!cityId) return { cities: items.map(function (i) { return { city_id: i.city_id, hometown: i.hometown, province: i.province }; }) };
         var hit = items.find(function (i) { return i.city_id === cityId || String(i.hometown || '').indexOf(cityId) >= 0; });
         if (!hit) return { error: '未找到城市：' + cityId };
@@ -154,6 +148,11 @@ function sharedStyles() {
     .season { color: #8b5d47; font-weight: 600; }
     .notice { font-size: 12px; color: #7a7466; border-top: 1px dashed #d9cfb4; margin: 10px 0 0; padding-top: 8px; }
     .meta { font-size: 13px; color: #6a736b; }
+    .card-box h2 { border: 0; padding: 0; margin: 22px 0 8px; font-size: 18px; }
+    .learning-section { background: #fffdf6; border: 1px solid #e2d8c0; border-radius: 9px; padding: 14px 16px; margin: 12px 0; }
+    .learning-section h3 { margin: 0 0 5px; font-size: 17px; color: #244b35; }
+    .learning-section p { margin: 0; color: #33402f; }
+    .action-note { background: #f0ead9; border-left: 4px solid #8b5d47; border-radius: 6px; padding: 10px 12px; color: #514936; font-size: 14px; }
     .empty { background: #efe9da; border-radius: 8px; padding: 14px 18px; color: #55503f; }
     nav.cities { margin: 26px 0 0; font-size: 15px; }
     nav.cities a { margin-right: 14px; color: #2c5a3f; }
@@ -178,41 +177,90 @@ async function fetchJson(url) {
 async function loadCities() {
   try {
     const data = await fetchJson(`${API_BASE}/town/public/city-assets`);
-    const items = (data?.items ?? []).map((item) => ({
+    const items = (data?.items ?? []).filter((item) => item.public_ready === true).map((item) => ({
       city_id: item.city_id,
       hometown: item.hometown,
       province: item.province,
       name_en: item.name_en,
       description: item.description,
+      map_image: item.map_image,
       features: Array.isArray(item.features) ? item.features : [],
     })).filter((city) => city.city_id && city.hometown && city.description);
     if (items.length) return { cities: items, source: 'api' };
-    throw new Error('empty city assets');
+    return { cities: [], source: 'api' };
   } catch (error) {
-    console.warn(`[static-pages] 城市资产接口不可用（${error.message}），使用内置种子文案`);
-    return { cities: FALLBACK_CITIES, source: 'seed' };
+    console.warn(`[static-pages] 城市资产接口不可用（${error.message}），跳过城市页生成`);
+    return { cities: [], source: 'unavailable' };
   }
 }
 
 // 知识卡薄兜底：与后端 APPROVED_KNOWLEDGE 公开字段保持同步（仅 API 不可达时使用，
 // 恢复 GitHub Actions 构建产物中的知识卡页；修改后端白名单时须同步此处）
 const FALLBACK_KNOWLEDGE_CARDS = [
-  { id: 'herb-gui-zhi', type: 'herb', title: '桂枝：来源与性味学习卡', summary: '用于认识药材来源、性味与传统归经字段，不提供个人用量建议。', source: '审核本草卡片 · v1', scopes: ['herb', 'classic'] },
-  { id: 'herb-ginger-processing', type: 'processing', title: '生姜炮制与储存要点', summary: '围绕鉴别、储存、炮制差异建立学习提示，遇到来源不明应停止使用。', source: '审核药材运营条目 · v1', scopes: ['processing', 'source'] },
-  { id: 'seasonal-autumn', type: 'seasonal-food', title: '立秋节气食养观察', summary: '记录当季食材与饮食习惯，过敏、孕期、儿童及慢病情况请先咨询专业人员。', source: '审核节气食养卡片 · v1', scopes: ['seasonal-food', 'ingredient', 'allergy-warning'] },
-  { id: 'compatibility-eighteen', type: 'compatibility', title: '十八反：风险规则导览', summary: '展示规则来源和复核入口，不自动判断处方，也不替代医师审核。', source: '配伍安全规则库 · 已审核', scopes: ['compatibility', 'review-status'] },
-  { id: 'classic-safety', type: 'classic', title: '经方条文阅读方法', summary: '先区分原文、注家与后世医案，再记录证据、反证与未覆盖维度。', source: '经方学习导读 · 已审核', scopes: ['classic', 'clause', 'case'] },
+  { id: 'herb-gui-zhi', type: 'herb', title: '桂枝｜先分清桂枝、桂皮，再读本草字段', summary: '从植物部位、名称辨析、传统性味字段和经典阅读入口认识桂枝；传统字段用于学习，不等于个人用药建议。', source: '项目审核本草卡片 · v2（传统字段需核对原文）', scopes: ['herb', 'classic'], sections: [
+    { heading: '先记一个区别', body: '桂枝、桂皮、肉桂在日常称呼中容易混淆，但它们不是同一个商品名。学习时先看包装上的品名、来源、部位和规格，不要因为都带“桂”字就互相替代。' },
+    { heading: '看卡片的四个字段', body: '来源回答“它来自哪里”，部位回答“取植物哪一部分”，炮制回答“经过怎样的处理”，性味与归经是传统本草的分类语言。四类字段要分开阅读，不能把分类字段直接翻译成个人功效。' },
+    { heading: '怎样读得更可靠', body: '按“原文—版本—注家—医案”的顺序记录。先确认原文和版本，再看后世解释，最后标出文本没有覆盖的内容；不要只凭短视频或单句功效介绍下结论。' },
+    { heading: '小镇里的学习任务', body: '你可以继续追问：桂枝与桂皮怎样区分？这张卡的来源字段是什么？它在经典文本中出现在哪里？涉及个人症状、处方或用量时，请转到经方医馆。' }
+  ] },
+  { id: 'herb-ginger-processing', type: 'processing', title: '生姜｜怎么挑、怎么存、鲜姜和干姜怎么分', summary: '选表皮完整、颜色自然、质地坚硬且无霉变的姜；家庭储存重在阴凉、通风、干燥。鲜姜、干姜和中药材炮制品属于不同处理语境，家庭切片或爆香不能直接等同于炮制；软烂、霉点、黏液或异味时停止使用。', source: '广州市南沙区市场监管局食品安全提示（2026）· 国家卫生健康委食药物质目录', scopes: ['processing', 'source'], keywords: ['生姜', '姜', '干姜', '炮制', '储存', '发霉', '变质'], sections: [{ heading: '买姜先看四件事', body: '选表皮完整、颜色自然、块体饱满、质地坚硬的生姜。避开软化、出水、有黏液、虫蛀、霉变、腐烂或切口明显变褐变黑的姜；出现刺鼻的异常气味也不要购买。' }, { heading: '家庭怎么保存', body: '放在阴凉、通风、干燥处，避免阳光直射和潮湿闷袋，不要与强气味物品混放，并定期检查状态。药典中的药材贮藏要求是药材标准，不能直接替代厨房食品保存说明。' }, { heading: '鲜姜、干姜、炮制品不是一回事', body: '鲜姜是日常厨房食材；干姜是经过干燥处理的另一种材料；炮制是中药材加工语境中的专业术语。家庭切片、爆香或煮汤不能直接等同于药材炮制，也不能自行把不同名称的材料互换。' }, { heading: '看到异常怎么办', body: '看到软烂、霉点、黏液、酸败味或明显变色时，不要把异常部分混入食物，也不要只削掉一点来掩盖明显腐败。来源、品名或状态说不清楚时，先停止使用并咨询食品或药材专业人员。' }, { heading: '拿回家就能做的观察', body: '记录品名、购买日期、外观、气味、储存位置和几天后的变化。这样能把“挑选”和“储存”变成可复查的观察，而不是只背一个泛化的功效标签。' }] },
+  { id: 'seasonal-autumn', type: 'seasonal-food', title: '立秋｜把节气变成一张可观察的餐桌记录', summary: '立秋是传统历法中的节气节点；用市场食材、家常做法和地域习惯记录季节变化，不把节气饮食写成治病承诺。', source: '2026年节气数据（香港天文台）· 项目节气食养观察卡', scopes: ['seasonal-food', 'ingredient', 'allergy-warning'], sections: [
+    { heading: '立秋看什么', body: '先记录日期、天气、市场上常见的食材和家里实际做了什么。节气是观察时间和饮食文化的入口，不代表当天必须吃某一种食物。' },
+    { heading: '把“养生”写具体', body: '与其写“秋季必吃、吃了就能怎样”，不如记录食材名称、产地或购买渠道、处理方式、口感、家庭记忆和当地叫法。具体记录才方便复查和比较。' },
+    { heading: '一张家庭观察卡', body: '可以填写：本周一味食材、一道家常做法、一个地域故事、一个需要核对的来源。把文化叙事和个人健康判断分开，卡片会更可靠。' },
+    { heading: '安全边界', body: '过敏、孕期、儿童、慢病或正在用药的人，不要依据节气卡自行改变饮食或停药；遇到个人健康问题，请咨询合格专业人员。' }
+  ] },
+  { id: 'compatibility-eighteen', type: 'compatibility', title: '十八反｜把口诀当作复核提醒，不当成处方结论', summary: '十八反是传统本草学习中的配伍警示口诀；学习重点是核对版本、原文和解释，不把它简化成自动判方或自行配伍依据。', source: '项目配伍安全规则库 · 传统文献版本与适用范围待复核', scopes: ['compatibility', 'review-status'], sections: [
+    { heading: '它是什么', body: '十八反通常以口诀形式出现在传统中药配伍学习中，用来提醒学习者对某些组合进行特别核对。它首先是一项需要追溯来源和解释传统的学习内容。' },
+    { heading: '不要只做对错题', body: '遇到一组药名，要记录出处、版本、注家解释、适用语境和争议点。把复杂传统压缩成“绝对能用/绝对不能用”，会丢失重要上下文。' },
+    { heading: '小镇只做提醒', body: '小镇可以展示规则来源、相关知识卡和复核入口，但不会根据用户输入自动判断处方，也不会告诉用户自行怎样组合药材。' },
+    { heading: '何时转医馆', body: '只要问题涉及真实处方、个人疾病、正在服用的药物或剂量，就停止在小镇继续推断，转入经方医馆由专业人员审核。' }
+  ] },
+  { id: 'classic-safety', type: 'classic', title: '经方条文｜用“原文—注家—医案”三栏读经典', summary: '读经方资料时先区分原文、后世注解和医案，再记录版本、证据、反证与未覆盖内容，避免把学习笔记当成诊疗结论。', source: '经方学习导读 · 版本、原文与医案需逐条核对', scopes: ['classic', 'clause', 'case'], sections: [
+    { heading: '第一栏：原文', body: '抄下篇名、条文编号或页码，并注明所用版本。原文是证据起点，不能用搜索摘要、转述或记忆替代。' },
+    { heading: '第二栏：注家', body: '把后世解释单独放一栏，标明作者和出处。不同注家可能有不同读法，不能把某一家的解释伪装成原文。' },
+    { heading: '第三栏：医案', body: '医案是特定人物、时间和条件下的记录，不等于普遍适用规则。阅读时同时记录当时的背景和文本没有说明的部分。' },
+    { heading: '做一条诚实的学习笔记', body: '最后补上：我确认了什么、依据在哪里、还缺什么、哪些内容需要老中医复核。涉及个人症状或用方时，回到经方医馆。' }
+  ] },
 ];
 
 async function loadKnowledge() {
+  async function addCatalogAliases(cards) {
+    try {
+      const verification = JSON.parse(await readFile(FOOD_MEDICINAL_VERIFICATION_JSON, 'utf8'));
+      const aliasesByName = new Map((verification.records ?? []).map((record) => [record.name, record.query_names ?? []]));
+      return cards.map((card) => {
+        const officialTitle = card.official_entry?.title;
+        const aliases = officialTitle ? aliasesByName.get(officialTitle) ?? [] : [];
+        return aliases.length ? { ...card, keywords: [...new Set([...(card.keywords ?? []), ...aliases])] } : card;
+      });
+    } catch (error) {
+      console.warn(`[static-pages] 目录别名不可读（${error.message}），继续使用卡片原有关键词`);
+      return cards;
+    }
+  }
   try {
     const data = await fetchJson(`${API_BASE}/town/public/knowledge-cards`);
     const cards = (data?.cards ?? []).filter((card) => card?.id && card?.title && card?.summary);
-    if (cards.length) return cards;
+    if (cards.length) return addCatalogAliases(cards);
     throw new Error('empty knowledge cards');
   } catch (error) {
     console.warn(`[static-pages] 知识卡接口不可用（${error.message}），使用内置白名单兜底`);
-    return FALLBACK_KNOWLEDGE_CARDS;
+    try {
+      const payload = JSON.parse(await readFile(FOOD_MEDICINAL_CARDS_JSON, 'utf8'));
+      const foodCards = (payload?.cards ?? []).filter((card) => (
+        card?.id
+        && card?.title
+        && card?.summary
+        && card.status === 'approved'
+        && card.reviewed_by
+        && card.reviewed_at
+      ));
+      return addCatalogAliases([...FALLBACK_KNOWLEDGE_CARDS, ...foodCards]);
+    } catch (localError) {
+      console.warn(`[static-pages] 食药物质卡本地数据不可读（${localError.message}），仅生成基础知识卡`);
+      return addCatalogAliases(FALLBACK_KNOWLEDGE_CARDS);
+    }
   }
 }
 
@@ -284,10 +332,105 @@ function renderKnowledgeMarkdown(card, allCards) {
   lines.push(`# ${card.title}`, '');
   lines.push(`${typeLabel} · [返回本草药膳小镇](/town/)`, '');
   lines.push(String(card.summary), '');
+  if (Array.isArray(card.sections) && card.sections.length) {
+    lines.push('## 这张卡能帮你做什么', '');
+    for (const section of card.sections) {
+      lines.push(`### ${section.heading}`, '', section.body, '');
+    }
+  }
   if (card.source) lines.push(`来源：${card.source}`, '');
+  if (card.official_entry?.url) lines.push(`官方药典词条：[国家药典委员会](${card.official_entry.url})`, '');
   const others = allCards.filter((c) => c.id !== card.id).map((c) => `- [${c.title}](/town/knowledge/${c.id}/)`);
   if (others.length) lines.push('## 其他学习卡', ...others, '');
   lines.push('---', '知识卡来自已审核内容，仅用于文化学习，不构成诊断、处方或个体化用药建议。', '');
+  return lines.join('\n');
+}
+
+function renderKnowledgeHubPage(cards) {
+  const cardHtml = cards.map((card) => {
+    const typeLabel = CARD_TYPE_LABELS[card.type] ?? '学习卡';
+    const searchText = [card.title, card.summary, card.source, ...(card.keywords ?? [])].join(' ');
+    return `<a class="knowledge-hub-card" href="/town/knowledge/${escapeHtml(card.id)}/" data-type="${escapeHtml(card.type)}" data-search="${escapeHtml(searchText)}"><span class="tag">${escapeHtml(typeLabel)}</span><h2>${escapeHtml(card.title)}</h2><p>${escapeHtml(card.summary)}</p><small>点击阅读全文 · 来源：${escapeHtml(card.source ?? '已审核内容')}</small></a>`;
+  }).join('\n');
+  const hubStyles = `<style>
+    .knowledge-hub-toolbar { margin: 24px 0 30px; padding: 18px; border: 1px solid #d9cfb4; border-radius: 14px; background: #fffdf5; }
+    .knowledge-hub-search { width: 100%; box-sizing: border-box; padding: 13px 15px; border: 1px solid #c9bea3; border-radius: 9px; font: inherit; background: #faf7ee; }
+    .knowledge-hub-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .knowledge-hub-filter { border: 1px solid #c9bea3; border-radius: 999px; padding: 7px 12px; color: #365d4d; background: #fffdf5; cursor: pointer; }
+    .knowledge-hub-filter.is-active { color: #fffdf5; background: #23674d; border-color: #23674d; }
+    .knowledge-hub-count { display: block; margin-top: 13px; color: #6f776d; font-size: 14px; }
+    .knowledge-hub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+    .knowledge-hub-card { display: block; padding: 20px; color: #20372e; text-decoration: none; border: 1px solid #ded5c2; border-radius: 14px; background: #fffdf5; box-shadow: 0 5px 16px rgba(56,66,51,.06); }
+    .knowledge-hub-card:hover, .knowledge-hub-card:focus-visible { border-color: #23674d; transform: translateY(-2px); outline: none; }
+    .knowledge-hub-card h2 { margin: 13px 0 9px; font-size: 19px; line-height: 1.45; }
+    .knowledge-hub-card p { margin: 0 0 16px; color: #5f6b60; line-height: 1.7; }
+    .knowledge-hub-card small { color: #788276; line-height: 1.5; }
+    .knowledge-hub-empty { display: none; padding: 28px; text-align: center; color: #6f776d; border: 1px dashed #c9bea3; border-radius: 14px; }
+    @media (max-width: 620px) { .knowledge-hub-grid { grid-template-columns: 1fr; } }
+  </style>`;
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>知识卡检索 - 本草药膳小镇</title>
+  <meta name="description" content="浏览并搜索本草药膳小镇已审核的知识卡。" />
+  <link rel="canonical" href="${SITE}/town/knowledge/" />
+${sharedStyles()}
+${hubStyles}
+</head>
+<body>
+  <main>
+    <p class="kicker">HERBAL TOWN · KNOWLEDGE LIBRARY</p>
+    <h1>知识卡库</h1>
+    <p class="sub">已批准公开阅读 ${cards.length} 张；食药物质目录共 106 条，其中 21 条仍在复核，不进入公开正文。</p>
+    <div class="knowledge-hub-toolbar">
+      <label for="knowledge-search">查找知识卡</label>
+      <input id="knowledge-search" class="knowledge-hub-search" type="search" placeholder="搜索药材名、别名、炮制、储存、节气……" />
+      <div class="knowledge-hub-filters" role="group" aria-label="知识卡分类">
+        <button class="knowledge-hub-filter is-active" type="button" data-filter="all">全部</button>
+        <button class="knowledge-hub-filter" type="button" data-filter="herb">药材</button>
+        <button class="knowledge-hub-filter" type="button" data-filter="processing">炮制与储存</button>
+        <button class="knowledge-hub-filter" type="button" data-filter="seasonal-food">节气食养</button>
+        <button class="knowledge-hub-filter" type="button" data-filter="compatibility">配伍安全</button>
+        <button class="knowledge-hub-filter" type="button" data-filter="classic">经典阅读</button>
+      </div>
+      <span id="knowledge-count" class="knowledge-hub-count">显示 ${cards.length} 张</span>
+    </div>
+    <div id="knowledge-grid" class="knowledge-hub-grid">${cardHtml}</div>
+    <p id="knowledge-empty" class="knowledge-hub-empty">没有找到公开知识卡。请核对目录名称、尝试已登记别名，或清空搜索查看全部。</p>
+    <nav class="cities"><a href="/town/">返回本草药膳小镇</a></nav>
+    <footer class="governance"><p>知识卡仅用于中医理论与食养文化学习，不构成诊断、处方或个体化用药建议。</p></footer>
+  </main>
+  <script>
+    (function () {
+      var input = document.getElementById('knowledge-search');
+      var filters = Array.prototype.slice.call(document.querySelectorAll('[data-filter]'));
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.knowledge-hub-card'));
+      var count = document.getElementById('knowledge-count');
+      var empty = document.getElementById('knowledge-empty');
+      var active = 'all';
+      function normalizeSearch(value) { return String(value || '').toLowerCase().replace(/[\\s\\u3000·、，。；：:（）()\\[\\]【】/_-]/g, ''); }
+      function update() {
+        var query = normalizeSearch(input.value);
+        var visible = cards.filter(function (card) {
+          return (active === 'all' || card.getAttribute('data-type') === active) && (!query || normalizeSearch(card.getAttribute('data-search')).indexOf(query) >= 0);
+        });
+        cards.forEach(function (card) { card.style.display = visible.indexOf(card) >= 0 ? 'block' : 'none'; });
+        count.textContent = '显示 ' + visible.length + ' 张';
+        empty.style.display = visible.length ? 'none' : 'block';
+      }
+      input.addEventListener('input', update);
+      filters.forEach(function (filter) { filter.addEventListener('click', function () { active = filter.getAttribute('data-filter'); filters.forEach(function (item) { item.classList.toggle('is-active', item === filter); }); update(); }); });
+    }());
+  </script>
+${analyticsSnippet()}</body>
+</html>
+`;
+}
+
+function renderKnowledgeHubMarkdown(cards) {
+  const lines = ['# 本草药膳小镇知识卡库', '', `当前公开阅读 ${cards.length} 张；食药物质目录共 106 条，其中 21 条仍在复核，不进入公开正文。`, '', '## 查阅方式', '', '网页端打开本页后，可按药材、炮制与储存、节气食养、配伍安全、经典阅读筛选，也可以搜索卡片名称、别名和正文。', '', '## 已审核知识卡', ...cards.map((card) => `- [${card.title}](/town/knowledge/${card.id}/) — ${String(card.summary).slice(0, 80)}`), '', '---', '知识卡仅用于中医理论与食养文化学习，不构成诊断、处方或个体化用药建议。', ''];
   return lines.join('\n');
 }
 
@@ -344,7 +487,7 @@ function renderCityPage(city, memories, allCities, knowledgeCards) {
   <meta property="og:title" content="${escapeHtml(city.hometown)}药膳与文化漫游" />
   <meta property="og:description" content="${escapeHtml(description)}" />
   <meta property="og:url" content="${canonical}" />
-${ogImageTags(`/town/canvas-town/cities/${city.city_id}.png`, `${city.hometown}像素地图`)}
+${ogImageTags(city.map_image || DEFAULT_OG_IMAGE, `${city.hometown}城市地图`)}
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 ${sharedStyles()}
 </head>
@@ -353,7 +496,7 @@ ${sharedStyles()}
     <p class="kicker">HERBAL TOWN · CITY GUIDE</p>
     <h1>${escapeHtml(city.hometown)}药膳与文化漫游</h1>
     <p class="sub">${escapeHtml(city.province)} · ${escapeHtml(city.name_en || city.city_id)} · <a href="/town/">返回本草药膳小镇</a></p>
-    <img class="hero" src="/town/canvas-town/cities/previews/${escapeHtml(city.city_id)}.webp" width="608" height="416" alt="${escapeHtml(city.hometown)}像素地图预览" />
+    ${city.map_image ? `<img class="hero" src="${escapeHtml(city.map_image)}" width="608" height="416" alt="${escapeHtml(city.hometown)}城市地图" />` : ''}
     <h2>城市与本草</h2>
     <p>${escapeHtml(city.description)}</p>
     <h2>地图地标</h2>
@@ -365,7 +508,7 @@ ${memoryHtml}
       <strong>其他城市：</strong>${otherLinks}
     </nav>
     <footer class="governance">
-      <p>城市介绍为内容结构预览，事实核对与版权审核仍在进行中；地图为艺术化学习场景，不用于真实导航。</p>
+      <p>本页只收录已完成来源、事实、版权、去水印与运营审核的城市内容；地图为艺术化学习场景，不用于真实导航。</p>
       <p>药膳记录均由用户登记并经人工审核后公开，仅作饮食与地方文化分享，不构成诊断、处方或治疗建议。</p>
     </footer>
   </main>
@@ -381,6 +524,9 @@ function renderKnowledgePage(card, allCards) {
   const otherCards = allCards.filter((c) => c.id !== card.id)
     .map((c) => `<a href="/town/knowledge/${escapeHtml(c.id)}/">${escapeHtml(c.title)}</a>`).join('');
   const scopes = (card.scopes ?? []).map((s) => `<span class="tag">${escapeHtml(CARD_TYPE_LABELS[s] ?? s)}</span>`).join('');
+  const sections = Array.isArray(card.sections) ? card.sections.filter((section) => section?.heading && section?.body) : [];
+  const sectionHtml = sections.map((section) => `<section class="learning-section"><h3>${escapeHtml(section.heading)}</h3><p>${escapeHtml(section.body)}</p></section>`).join('');
+  const officialLink = card.official_entry?.url ? ` · <a href="${escapeHtml(card.official_entry.url)}" target="_blank" rel="noopener">查看国家药典委员会词条</a>` : '';
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -412,16 +558,16 @@ ${sharedStyles()}
   <main>
     <p class="kicker">HERBAL TOWN · KNOWLEDGE CARD</p>
     <h1>${escapeHtml(card.title)}</h1>
-    <p class="sub"><span class="tag">${escapeHtml(typeLabel)}</span> 来源：${escapeHtml(card.source ?? '已审核内容')} · <a href="/town/">返回本草药膳小镇</a></p>
+    <p class="sub"><span class="tag">${escapeHtml(typeLabel)}</span> 来源：${escapeHtml(card.source ?? '已审核内容')}${officialLink} · <a href="/town/">返回本草药膳小镇</a></p>
     <article class="card-box">
+      <h2>先看结论</h2>
       <p class="story">${escapeHtml(card.summary)}</p>
       ${scopes ? `<p class="tags">${scopes}</p>` : ''}
-      <p class="meta">本卡为已审核知识内容，可在小镇中向对应 NPC 求解与复习。</p>
+      ${sectionHtml ? `<h2>你可以直接拿它做什么</h2>${sectionHtml}` : ''}
+      <p class="action-note">遇到来源不明、状态异常或涉及个人健康的问题，先停止自行判断；本卡只提供可追溯的文化学习信息。</p>
+      <p class="meta">状态：已审核 · 版本：${escapeHtml(card.version ?? 1)} · 可在小镇中向对应 NPC 求解与复习。</p>
     </article>
     ${otherCards ? `<h2>更多学习卡</h2>\n    <nav class="cities">${otherCards}</nav>` : ''}
-    <nav class="cities">
-      <strong>城市漫游：</strong><a href="/town/city/nanning/">南宁</a><a href="/town/city/guilin/">桂林</a><a href="/town/city/yulin/">玉林</a><a href="/town/city/fangchenggang/">防城港</a>
-    </nav>
     <footer class="governance">
       <p>知识卡内容仅用于中医理论与食养文化学习，不构成诊断、处方或个体化用药建议；健康问题请前往经方医馆。</p>
     </footer>
@@ -569,6 +715,7 @@ function renderSitemap(cities, cards, tcmCards) {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     { loc: `${SITE}/town/`, priority: '1.0' },
+    { loc: `${SITE}/town/knowledge/`, priority: '0.9' },
     ...(tcmCards.length ? [{ loc: `${SITE}/tcm/`, priority: '0.9' }] : []),
     { loc: `${SITE}/town/canvas-town/`, priority: '0.6' },
     ...cities.map((city) => ({ loc: `${SITE}/town/city/${city.city_id}/`, priority: '0.8' })),
@@ -622,6 +769,9 @@ async function main() {
     await writeFile(path.join(dir, 'index.md'), renderKnowledgeMarkdown(card, knowledgeCards), 'utf8');
     results.push(`知识卡 ${card.id}：${card.title}`);
   }
+  const knowledgeDir = path.join(DIST, 'knowledge');
+  await writeFile(path.join(knowledgeDir, 'index.html'), renderKnowledgeHubPage(knowledgeCards), 'utf8');
+  await writeFile(path.join(knowledgeDir, 'index.md'), renderKnowledgeHubMarkdown(knowledgeCards), 'utf8');
   for (const card of tcmCards) {
     const html = renderTcmCardPage(card, tcmCards);
     const dir = path.join(DIST, 'tcm', card.id);

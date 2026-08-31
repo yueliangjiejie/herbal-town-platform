@@ -16,7 +16,19 @@ healgardens.com, www.healgardens.com {
       @wantsMarkdown header Accept *text/markdown*
       handle @wantsMarkdown {
         try_files {path}index.md {path}/index.md /index.md
-        file_server
+        file_server {
+          precompressed br gzip
+        }
+      }
+      # SPA 入口是最高频 HTML：直接命中 index.html，避免每次依次探测三个候选路径。
+      # 保持重新验证，不在边缘长期缓存，确保新构建能及时引用最新 hash 资源。
+      @townSpaEntry path /
+      handle @townSpaEntry {
+        header Cache-Control "no-cache, must-revalidate"
+        try_files /index.html
+        file_server {
+          precompressed br gzip
+        }
       }
       # Hashed assets must never fall back to the SPA document. A missing JS/CSS
       # file must be a short-lived 404 so a mismatched deployment cannot be
@@ -29,16 +41,20 @@ healgardens.com, www.healgardens.com {
           respond 404
         }
         header Cache-Control "public, max-age=31536000, immutable"
-        file_server
+        file_server {
+          precompressed br gzip
+        }
       }
       @townCanvasAssets path /canvas-town/*
       header @townCanvasAssets Cache-Control "public, max-age=86400"
       @townStaticSeoPages path /city/* /knowledge/* /sitemap.xml
       header @townStaticSeoPages Cache-Control "public, max-age=3600"
       @townDynamicPages not path /assets/* /canvas-town/* /city/* /knowledge/* /sitemap.xml
-      header @townDynamicPages Cache-Control "no-cache"
+      header @townDynamicPages Cache-Control "no-cache, must-revalidate"
       try_files {path} {path}/index.html /index.html
-      file_server
+      file_server {
+        precompressed br gzip
+      }
     }
   }
 
@@ -49,11 +65,15 @@ healgardens.com, www.healgardens.com {
       @wantsTcmMarkdown header Accept *text/markdown*
       handle @wantsTcmMarkdown {
         try_files {path}index.md {path}/index.md
-        file_server
+        file_server {
+          precompressed br gzip
+        }
       }
       header Cache-Control "public, max-age=3600"
       try_files {path} {path}/index.html
-      file_server
+      file_server {
+        precompressed br gzip
+      }
     }
   }
 

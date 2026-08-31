@@ -6,6 +6,7 @@ from app.services.graph_catalog import sync_catalog
 from app.services.formulas import sync_formulas
 from app.services.city_assets import seed_city_assets
 from app.services.town_scene_contents import seed_town_scene_contents
+from app.services.food_medicinal_catalog import sync_food_medicinal_catalog
 
 USERS = [("admin", "系统管理员", "admin"), ("doctor", "李老中医", "doctor"), ("operator", "知识运营员", "operator"), ("user", "体验用户", "user")]
 KNOWLEDGE = [
@@ -34,6 +35,7 @@ def seed():
             for source_id, target_id, relation, evidence in [(1,3,"条文依据","《伤寒论》"),(1,4,"组成","方剂知识库"),(2,3,"六经关联","《伤寒论》"),(6,7,"配穴关联","针灸课程")]:
                 db.add(GraphRelation(source_item_id=source_id, target_item_id=target_id, relation_type=relation, evidence_source=evidence))
         sync_catalog(db)
+        sync_food_medicinal_catalog(db)
         sync_formulas(db)
         seed_city_assets(db)
         seed_town_scene_contents(db)

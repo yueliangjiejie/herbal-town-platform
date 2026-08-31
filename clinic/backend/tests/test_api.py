@@ -296,10 +296,7 @@ def test_city_asset_bundle_is_validated_and_publish_is_gated():
     assert item["map_image"] is None
     public_assets = client.get("/api/town/public/city-assets")
     assert public_assets.status_code == 200
-    public_item = next(row for row in public_assets.json()["data"]["items"] if row["city_id"] == "fangchenggang")
-    assert public_item["map_image"] is None
-    assert "source_map_image" not in public_item
-    assert "source_refs" not in public_item
+    assert not any(row["city_id"] == "fangchenggang" for row in public_assets.json()["data"]["items"])
     governance = client.post("/api/town/city-assets/fangchenggang/governance", json={"rights_status": "approved", "watermark_status": "clear", "fact_check_status": "verified", "source_refs": ["https://example.com/fangchenggang"], "map_image": "/uploads/fangchenggang-approved.png"}, headers=operator_headers)
     assert governance.status_code == 200
     assert client.post("/api/town/city-assets/fangchenggang/submit", headers=operator_headers).status_code == 200
@@ -307,6 +304,11 @@ def test_city_asset_bundle_is_validated_and_publish_is_gated():
     assert reviewed.status_code == 200
     assert reviewed.json()["data"]["public_ready"] is True
     assert reviewed.json()["data"]["map_image"] == "/uploads/fangchenggang-approved.png"
+    published = client.get("/api/town/public/city-assets").json()["data"]["items"]
+    public_item = next(row for row in published if row["city_id"] == "fangchenggang")
+    assert public_item["map_image"] == "/uploads/fangchenggang-approved.png"
+    for internal_key in ("asset_status", "asset_status_label", "rights_status", "watermark_status", "fact_check_status", "publish_gate", "source_refs", "review_comment"):
+        assert internal_key not in public_item
 
 def test_city_asset_normalizer_supports_manifest_and_grid_bundles():
     assets = {asset["city_id"]: (asset, errors) for asset, _checksum, errors in load_city_asset_files()}
