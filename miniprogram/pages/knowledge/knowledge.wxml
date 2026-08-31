@@ -1,22 +1,66 @@
 <view class="page">
-  <view class="hero">
+  <view class="hero hero-compact">
     <text class="eyebrow">知识卡 · 来源可追溯</text>
-    <text class="title">知识卡</text>
-    <text class="subtitle">游客也可以先阅读公开学习资料；卡片只用于中医理论与药食文化学习，不构成诊断或用药建议。</text>
+    <text class="title">本草知识馆</text>
+    <text class="subtitle">搜索已审核学习卡，也可以查阅 106 条食药物质目录的核对进度。</text>
+    <button class="button-secondary share-button" open-type="share">转发知识馆</button>
+    <text class="share-hint">右上角“…”还可以复制小程序链接</text>
   </view>
 
   <view wx:if="{{notice}}" class="notice">{{notice}}</view>
 
-  <view wx:for="{{cards}}" wx:key="id" class="card">
-    <text class="card-kicker">{{item.type}}</text>
-    <text class="card-title">{{item.title}}</text>
-    <text class="muted">{{item.summary}}</text>
-    <text class="source">来源：{{item.source}} · 范围：{{item.scopesText}}</text>
+  <view class="card library-tools">
+    <text class="card-title">查找知识</text>
+    <text class="muted">公开学习卡 {{resultCount}} 张 · 目录 {{catalogTotal}} 条</text>
+    <input class="knowledge-search" value="{{query}}" placeholder="输入药材正名、常见别名、炮制或节气" bindinput="onSearchInput" confirm-type="search" />
+    <scroll-view class="filter-scroll" scroll-x="true" enable-flex="true" enhanced="true" show-scrollbar="false">
+      <view class="filter-row">
+        <view wx:for="{{filters}}" wx:key="id" class="filter-chip {{item.activeClass}}" data-filter="{{item.id}}" bindtap="selectFilter">{{item.label}}</view>
+      </view>
+    </scroll-view>
+    <view class="catalog-summary">
+      <text class="catalog-summary-line">{{matchedCount}} 条来源已匹配，待人工发布</text>
+      <text class="catalog-summary-line">{{pendingCount}} 条名称或形态仍需重点复核</text>
+    </view>
+    <button class="button-ghost compact-button" bindtap="toggleCatalog">{{catalogToggleLabel}}（{{catalogTotal}}）</button>
   </view>
 
-  <view class="card">
-    <text class="card-title">海外 English TCM Study Cards</text>
-    <text class="muted">查看本项目同步生成的英文文化学习页；内容同样不提供诊断、处方或疗效承诺。</text>
+  <view wx:if="{{catalogMatches.length}}" class="card directory-match-card">
+    <text class="card-title">目录结果</text>
+    <text class="muted">共 {{catalogResultCount}} 条；点击可阅读已发布正文，其他条目只显示审核状态。</text>
+    <view wx:for="{{catalogMatches}}" wx:key="id" class="directory-row" hover-class="directory-row-hover" data-id="{{item.id}}" bindtap="openCatalogItem">
+      <view class="directory-main">
+        <text class="directory-name">{{item.name}}</text>
+        <text class="directory-meta">{{item.batch_label}}</text>
+      </view>
+      <text class="directory-status {{item.statusClass}}">{{item.statusLabel}}</text>
+    </view>
+    <button wx:if="{{hasMoreCatalog}}" class="button-ghost compact-button" bindtap="loadMoreCatalog">继续加载目录</button>
+  </view>
+
+  <view wx:if="{{query && !cards.length && !catalogMatches.length}}" class="card empty-card">
+    <text class="card-title">{{emptyTitle}}</text>
+    <text class="muted">{{emptyHint}}</text>
+    <button class="button-ghost compact-button" bindtap="clearSearch">清空搜索</button>
+  </view>
+
+  <view wx:if="{{cards.length}}" class="section-head section-head-compact">
+    <text class="section-title">可直接阅读</text>
+    <text class="section-sub">共 {{resultCount}} 张</text>
+  </view>
+
+  <view wx:for="{{cards}}" wx:key="id" class="card list-card" hover-class="card-hover" bindtap="openDetail" data-id="{{item.id}}">
+    <text class="card-kicker">{{item.typeLabel}}</text>
+    <text class="card-title">{{item.title}}</text>
+    <text class="muted">{{item.summary}}</text>
+    <text class="source">来源：{{item.source}}</text>
+    <text class="card-entry">阅读全文 ›</text>
+  </view>
+  <button wx:if="{{hasMoreCards}}" class="button-ghost load-more-button" bindtap="loadMoreCards">继续加载知识卡</button>
+
+  <view class="card language-card">
+    <text class="card-title">English TCM Study Cards</text>
+    <text class="muted">英文文化学习卡同样只作文化学习，不提供诊断、处方或疗效承诺。</text>
     <button class="button-secondary" bindtap="openEnglishCards">打开英文学习卡</button>
   </view>
 </view>

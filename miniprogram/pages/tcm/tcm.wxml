@@ -3,6 +3,8 @@
     <text class="eyebrow">TCM STUDY CARDS</text>
     <text class="title">Traditional Chinese Herbal Culture</text>
     <text class="subtitle">English study cards adapted from approved Chinese knowledge cards — for cultural learning, not medical advice.</text>
+    <button class="button-secondary share-button" open-type="share">Share the study cards</button>
+    <text class="share-hint">Use the top-right menu to copy the Mini Program link.</text>
   </view>
   <view class="card list-card" wx:for="{{cards}}" wx:key="id" hover-class="card-hover" bindtap="openDetail" data-id="{{item.id}}">
     <text class="card-kicker">{{item.typeLabel}}</text>

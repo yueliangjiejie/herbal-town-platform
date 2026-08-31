@@ -2,17 +2,27 @@
 // 同步来源：
 //   - 知识卡 / NPC：clinic/backend/app/routers/town.py 的 APPROVED_KNOWLEDGE 与 NPCS
 //   - 英文 TCM 卡：clinic/backend/app/data/tcm_cards_en.json（与网站 /tcm/ 共享同一数据源）
-// 内容更新时须同步修改上述来源并重新生成本文件。
+// 原有学习卡保留在本文件；目录派生卡只有同时具备审核人和审核时间才允许合并发布。
 const KNOWLEDGE_NOTICE = '知识卡仅用于文化学习，不构成诊断、处方或个体化用药建议。';
 const TCM_NOTICE = "English TCM study cards adapt approved knowledge cards for cultural learning only; not medical advice, diagnosis, or prescription.";
+
+const foodMedicinalCards = require('./food_medicinal_cards');
+const foodMedicinalCatalog = require('./food_medicinal_catalog');
 
 const knowledgeCards = [
   {
     "id": "herb-gui-zhi",
     "type": "herb",
-    "title": "桂枝：来源与性味学习卡",
-    "summary": "用于认识药材来源、性味与传统归经字段，不提供个人用量建议。",
-    "source": "审核本草卡片 · v1",
+    "title": "桂枝｜先分清桂枝、桂皮，再读本草字段",
+    "summary": "从植物部位、名称辨析、传统性味字段和经典阅读入口认识桂枝；传统字段用于学习，不等于个人用药建议。",
+    "keywords": ["桂枝", "桂皮", "肉桂", "桂枝汤", "来源", "性味", "归经", "本草"],
+    "sections": [
+      {"heading": "先记一个区别", "body": "桂枝、桂皮、肉桂在日常称呼中容易混淆，但它们不是同一个商品名。学习时先看包装上的品名、来源、部位和规格，不要因为都带“桂”字就互相替代。"},
+      {"heading": "看卡片的四个字段", "body": "来源回答“它来自哪里”，部位回答“取植物哪一部分”，炮制回答“经过怎样的处理”，性味与归经是传统本草的分类语言。四类字段要分开阅读，不能把分类字段直接翻译成个人功效。"},
+      {"heading": "怎样读得更可靠", "body": "按“原文—版本—注家—医案”的顺序记录。先确认原文和版本，再看后世解释，最后标出文本没有覆盖的内容；不要只凭短视频或单句功效介绍下结论。"},
+      {"heading": "小镇里的学习任务", "body": "你可以继续追问：桂枝与桂皮怎样区分？这张卡的来源字段是什么？它在经典文本中出现在哪里？涉及个人症状、处方或用量时，请转到经方医馆。"}
+    ],
+    "source": "项目审核本草卡片 · v2（传统字段需核对原文）",
     "scopes": [
       "herb",
       "classic"
@@ -21,9 +31,17 @@ const knowledgeCards = [
   {
     "id": "herb-ginger-processing",
     "type": "processing",
-    "title": "生姜炮制与储存要点",
-    "summary": "围绕鉴别、储存、炮制差异建立学习提示，遇到来源不明应停止使用。",
-    "source": "审核药材运营条目 · v1",
+    "title": "生姜｜怎么挑、怎么存、鲜姜和干姜怎么分",
+    "summary": "买姜看完整、自然、坚实和无霉变；家庭储存重在阴凉、通风、干燥；鲜姜、干姜和药材炮制品不能按同一种材料理解。",
+    "keywords": ["生姜", "姜", "嫩姜", "老姜", "姜母", "干姜", "炮制", "储存", "发霉", "变质", "怎么挑", "怎么存"],
+    "sections": [
+      {"heading": "买姜先看四件事", "body": "选表皮完整、颜色自然、块体饱满、质地坚硬的生姜。避开软化、出水、有黏液、虫蛀、霉变、腐烂或切口明显变褐变黑的姜；刺鼻化学气味也应提高警惕。"},
+      {"heading": "家庭怎么保存", "body": "放在阴凉、通风、干燥处，避免阳光直射和潮湿闷袋，不要与强气味物品混放。官方消费提示给出约10—15℃、相对湿度70%—80%的储存参考；家庭最重要的是保持干燥通风并定期检查。"},
+      {"heading": "鲜姜、干姜、炮制品不是一回事", "body": "鲜姜是日常厨房食材；干姜是经过干燥处理的另一种材料；炮制是中药材加工语境中的专业术语，家庭切片、爆香或煮汤不能直接等同于药材炮制。名称和处理方式不同，不能自行替换。"},
+      {"heading": "发芽和腐败要分开看", "body": "看到芽、软烂、霉点、黏液、酸败味或其他异常时，不要继续把异常部分混入食物；尤其不要用“削掉一点”来掩盖明显腐烂。来源、状态不清楚时，停止使用并咨询食品或药材专业人员。"},
+      {"heading": "可以怎么学", "body": "拿一块姜记录：品名、购买日期、外观、气味、储存位置和几天后的变化。这样比背“暖身”“祛湿”等泛化标签更能建立可复查的食材观察能力。"}
+    ],
+    "source": "广州市南沙区市场监管局食品安全提示（2026）· 国家卫生健康委食药物质目录",
     "scopes": [
       "processing",
       "source"
@@ -32,9 +50,16 @@ const knowledgeCards = [
   {
     "id": "seasonal-autumn",
     "type": "seasonal-food",
-    "title": "立秋节气食养观察",
-    "summary": "记录当季食材与饮食习惯，过敏、孕期、儿童及慢病情况请先咨询专业人员。",
-    "source": "审核节气食养卡片 · v1",
+    "title": "立秋｜把节气变成一张可观察的餐桌记录",
+    "summary": "立秋是传统历法中的节气节点；用市场食材、家常做法和地域习惯记录季节变化，不把节气饮食写成治病承诺。",
+    "keywords": ["立秋", "节气", "秋天", "梨", "百合", "银耳", "莲藕", "食材", "餐桌", "季节"],
+    "sections": [
+      {"heading": "立秋看什么", "body": "先记录日期、天气、市场上常见的食材和家里实际做了什么。节气是观察时间和饮食文化的入口，不代表当天必须吃某一种食物。"},
+      {"heading": "把“养生”写具体", "body": "与其写“秋季必吃、吃了就能怎样”，不如记录食材名称、产地或购买渠道、处理方式、口感、家庭记忆和当地叫法。具体记录才方便复查和比较。"},
+      {"heading": "一张家庭观察卡", "body": "可以填写：本周一味食材、一道家常做法、一个地域故事、一个需要核对的来源。把文化叙事和个人健康判断分开，卡片会更可靠。"},
+      {"heading": "安全边界", "body": "过敏、孕期、儿童、慢病或正在用药的人，不要依据节气卡自行改变饮食或停药；遇到个人健康问题，请咨询合格专业人员。"}
+    ],
+    "source": "2026年节气数据（香港天文台）· 项目节气食养观察卡",
     "scopes": [
       "seasonal-food",
       "ingredient",
@@ -44,9 +69,16 @@ const knowledgeCards = [
   {
     "id": "compatibility-eighteen",
     "type": "compatibility",
-    "title": "十八反：风险规则导览",
-    "summary": "展示规则来源和复核入口，不自动判断处方，也不替代医师审核。",
-    "source": "配伍安全规则库",
+    "title": "十八反｜把口诀当作复核提醒，不当成处方结论",
+    "summary": "十八反是传统本草学习中的配伍警示口诀；学习重点是核对版本、原文和解释，不把它简化成自动判方或自行配伍依据。",
+    "keywords": ["十八反", "配伍", "禁忌", "甘草", "甘遂", "乌头", "半夏", "藜芦", "复核"],
+    "sections": [
+      {"heading": "它是什么", "body": "十八反通常以口诀形式出现在传统中药配伍学习中，用来提醒学习者对某些组合进行特别核对。它首先是一项需要追溯来源和解释传统的学习内容。"},
+      {"heading": "不要只做对错题", "body": "遇到一组药名，要记录出处、版本、注家解释、适用语境和争议点。把复杂传统压缩成“绝对能用/绝对不能用”，会丢失重要上下文。"},
+      {"heading": "小镇只做提醒", "body": "小镇可以展示规则来源、相关知识卡和复核入口，但不会根据用户输入自动判断处方，也不会告诉用户自行怎样组合药材。"},
+      {"heading": "何时转医馆", "body": "只要问题涉及真实处方、个人疾病、正在服用的药物或剂量，就停止在小镇继续推断，转入经方医馆由专业人员审核。"}
+    ],
+    "source": "项目配伍安全规则库 · 传统文献版本与适用范围待复核",
     "scopes": [
       "compatibility",
       "review-status"
@@ -55,9 +87,16 @@ const knowledgeCards = [
   {
     "id": "classic-safety",
     "type": "classic",
-    "title": "经方条文阅读方法",
-    "summary": "先区分原文、注家与后世医案，再记录证据、反证与未覆盖维度。",
-    "source": "经方学习导读",
+    "title": "经方条文｜用“原文—注家—医案”三栏读经典",
+    "summary": "读经方资料时先区分原文、后世注解和医案，再记录版本、证据、反证与未覆盖内容，避免把学习笔记当成诊疗结论。",
+    "keywords": ["经方", "条文", "伤寒论", "原文", "注家", "医案", "证据", "反证", "版本"],
+    "sections": [
+      {"heading": "第一栏：原文", "body": "抄下篇名、条文编号或页码，并注明所用版本。原文是证据起点，不能用搜索摘要、转述或记忆替代。"},
+      {"heading": "第二栏：注家", "body": "把后世解释单独放一栏，标明作者和出处。不同注家可能有不同读法，不能把某一家的解释伪装成原文。"},
+      {"heading": "第三栏：医案", "body": "医案是特定人物、时间和条件下的记录，不等于普遍适用规则。阅读时同时记录当时的背景和文本没有说明的部分。"},
+      {"heading": "做一条诚实的学习笔记", "body": "最后补上：我确认了什么、依据在哪里、还缺什么、哪些内容需要老中医复核。涉及个人症状或用方时，回到经方医馆。"}
+    ],
+    "source": "经方学习导读 · 版本、原文与医案需逐条核对",
     "scopes": [
       "classic",
       "clause",
@@ -65,6 +104,12 @@ const knowledgeCards = [
     ]
   }
 ];
+
+// 自动匹配和脚本生成不能替代人工审核。缺少审核人或审核时间的目录派生卡不进入公开页面和 NPC。
+const reviewedFoodMedicinalCards = foodMedicinalCards.filter(card => (
+  card.review_status === 'approved' && card.reviewed_by && card.reviewed_at
+));
+const publishedKnowledgeCards = knowledgeCards.concat(reviewedFoodMedicinalCards);
 
 const tcmCards = [
   {
@@ -240,4 +285,11 @@ const npcs = [
   }
 ];
 
-module.exports = {KNOWLEDGE_NOTICE, TCM_NOTICE, knowledgeCards, tcmCards, npcs};
+module.exports = {
+  KNOWLEDGE_NOTICE,
+  TCM_NOTICE,
+  foodMedicinalCatalog,
+  knowledgeCards: publishedKnowledgeCards,
+  tcmCards,
+  npcs
+};

@@ -1,12 +1,14 @@
-<web-view wx:if="{{url}}" src="{{url}}" bindload="onWebLoad" binderror="onWebError"></web-view>
-<view wx:if="{{status === 'loading'}}" class="overlay">
+<web-view wx:if="{{status !== 'error' && url}}" src="{{url}}" bindload="onWebLoad" binderror="onWebError"></web-view>
+<view wx:if="{{status === 'loading' && !url}}" class="overlay">
   <view class="spinner"></view>
   <text class="overlay-title">正在进入实时小镇…</text>
-  <text class="overlay-sub">首次加载约 16MB，可能需要一点时间</text>
+  <text class="overlay-sub">首次加载可能需要一点时间</text>
 </view>
 <view wx:if="{{status === 'error'}}" class="overlay">
-  <text class="overlay-emoji">🏘️</text>
+  <text class="overlay-tag">小镇连接</text>
   <text class="overlay-title">小镇暂时没有加载出来</text>
-  <text class="overlay-sub">若反复失败，请检查「详情 → 本地设置 → 不校验合法域名」是否已勾选</text>
+  <text class="overlay-sub">请检查网络，并确认微信公众平台已经把 healgardens.com 配置为业务域名。</text>
   <button class="button-primary overlay-button" bindtap="retry">重新加载</button>
+  <button class="button-ghost overlay-button" bindtap="copyUrl">复制网页版地址</button>
+  <text class="overlay-sub">右上角“…”可以转发或复制小程序链接</text>
 </view>

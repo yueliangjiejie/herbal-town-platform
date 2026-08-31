@@ -1,4 +1,4 @@
-// 零域名方案：站外内容统一走“复制链接到浏览器打开”，不使用 web-view。
+// 仅用于小程序内 WebView 失败时的浏览器备用入口。
 function copySiteLink(url, title) {
   wx.showModal({
     title: title || '在浏览器中打开',

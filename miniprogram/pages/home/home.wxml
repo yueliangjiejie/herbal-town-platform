@@ -3,7 +3,7 @@
     <text class="eyebrow">HERBAL ATLAS · 研习入口</text>
     <text class="title">本草纲目</text>
     <text class="title">药膳小镇</text>
-    <text class="subtitle">在节气、药材、药膳与经方之间漫游。内容来自小镇知识库，个人健康资料不会进入 NPC 记忆。</text>
+    <text class="subtitle">进入实时小镇漫游，也可以先查已审核知识卡与 106 条食药物质目录。</text>
   </view>
 
   <view class="card cta-card">
@@ -14,12 +14,19 @@
     <view class="cta-head">
       <view class="cta-text">
         <text class="card-title">进入实时小镇</text>
-        <text class="muted">像素小镇在线漫游，与 NPC 和访客实时互动</text>
+        <text class="muted">在小程序内体验像素地图、NPC 与本草文化学习</text>
       </view>
     </view>
-    <button class="button-primary cta-button" bindtap="enterLiveTown">立即进入</button>
-    <button class="button-ghost cta-button" bindtap="enterTown">在浏览器中打开</button>
-    <text class="cta-hint">游客模式：无需注册即可使用全部功能</text>
+    <button class="button-primary cta-button" bindtap="enterLiveTown">立即进入小镇</button>
+    <button class="button-secondary cta-button" open-type="share">转发小镇给朋友</button>
+    <button class="button-ghost cta-button cta-fallback" bindtap="enterTown">无法加载？复制网页版地址</button>
+    <text class="cta-hint">右上角“…”可以转发或复制小程序链接</text>
+  </view>
+
+  <view class="review-strip">
+    <view class="review-item"><text class="review-value">{{publicCardCount}}</text><text class="review-label">公开学习卡</text></view>
+    <view class="review-item"><text class="review-value">{{catalogTotal}}</text><text class="review-label">目录可检索</text></view>
+    <view class="review-item"><text class="review-value">{{pendingCount}}</text><text class="review-label">重点待复核</text></view>
   </view>
 
   <view class="section-head">
@@ -29,27 +36,23 @@
 
   <view class="grid">
     <view class="grid-item" hover-class="grid-item-hover" bindtap="openKnowledge">
-      <text class="grid-icon">📜</text>
       <text class="grid-title">知识卡</text>
-      <text class="grid-desc">桂枝 · 炮制 · 节气 · 配伍</text>
+      <text class="grid-desc">审核卡片 · 106 条目录</text>
     </view>
     <view class="grid-item" hover-class="grid-item-hover" bindtap="openTcm">
-      <text class="grid-icon">🌿</text>
       <text class="grid-title">TCM Study Cards</text>
       <text class="grid-desc">英文中医文化科普</text>
     </view>
     <view class="grid-item" hover-class="grid-item-hover" bindtap="enterClinic">
-      <text class="grid-icon">🏥</text>
       <text class="grid-title">经方医馆</text>
-      <text class="grid-desc">结构化问诊 · 医生审核</text>
+      <text class="grid-desc">健康问题分流说明</text>
     </view>
     <view class="grid-item" hover-class="grid-item-hover" bindtap="goProfile">
-      <text class="grid-icon">📒</text>
       <text class="grid-title">小镇档案</text>
       <text class="grid-desc">关于 · 边界 · 版本</text>
     </view>
   </view>
 
-  <view class="notice">⚠️ 本小程序用于中医理论与药食文化学习，不提供在线诊断、处方、剂量或疗效承诺；出现急症请立即就医。</view>
+  <view class="notice">本小程序用于中医理论与药食文化学习，不提供在线诊断、处方、剂量或疗效承诺；出现急症请立即就医。</view>
   <text class="page-foot">healgardens.com · 内容学习与文化分享</text>
 </view>

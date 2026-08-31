@@ -3,10 +3,10 @@ const {enableNativeShare, disableNativeCopyLink} = require('../../utils/native-s
 
 Page({
   onShareAppMessage() {
-    return {title: '经方医馆 · 结构化问诊与医生复核', path: '/pages/clinic/clinic', imageUrl: '/assets/town/nanning.jpg'};
+    return {title: '经方医馆 · 健康问题分流与学习边界', path: '/pages/clinic/clinic', imageUrl: '/assets/town/nanning.jpg'};
   },
   onShareTimeline() {
-    return {title: '经方医馆 · 结构化问诊与医生复核', imageUrl: '/assets/town/nanning.jpg'};
+    return {title: '经方医馆 · 健康问题分流与学习边界', imageUrl: '/assets/town/nanning.jpg'};
   },
   onShow() {
     enableNativeShare(this);

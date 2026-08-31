@@ -11,7 +11,13 @@
 .cta-text .card-title { margin-bottom: 6rpx; }
 .cta-text .muted { display: block; }
 .cta-button { margin: 22rpx 24rpx 0; font-size: 32rpx; font-weight: 600; }
+.cta-fallback { font-size: 25rpx; font-weight: 500; min-height: 76rpx; padding: 16rpx 20rpx; }
 .cta-hint { display: block; text-align: center; color: #8a917f; font-size: 22rpx; margin: 14rpx 0 24rpx; }
+
+.review-strip { display: flex; gap: 12rpx; margin-top: 24rpx; }
+.review-item { flex: 1; min-width: 0; padding: 20rpx 8rpx; background: #fffdf5; border: 1rpx solid #ded8c6; border-radius: 16rpx; text-align: center; }
+.review-value { display: block; color: #23674d; font-size: 34rpx; font-weight: 700; }
+.review-label { display: block; margin-top: 6rpx; color: #778075; font-size: 20rpx; line-height: 1.35; }
 
 .section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 40rpx 6rpx 18rpx; }
 .section-title { font-size: 32rpx; font-weight: 700; color: #1e342c; }
@@ -20,7 +26,6 @@
 .grid { display: flex; flex-wrap: wrap; gap: 20rpx; }
 .grid-item { width: calc(50% - 10rpx); background: #fffdf5; border: 1rpx solid #ded8c6; border-radius: 22rpx; padding: 28rpx 26rpx; box-sizing: border-box; box-shadow: 0 8rpx 22rpx rgba(56,66,51,.05); }
 .grid-item-hover { background: #f6f2e4; transform: scale(.98); }
-.grid-icon { display: block; font-size: 46rpx; margin-bottom: 14rpx; }
 .grid-title { display: block; font-size: 29rpx; font-weight: 700; color: #223c31; }
 .grid-desc { display: block; color: #7d857a; font-size: 22rpx; margin-top: 8rpx; line-height: 1.5; }
 

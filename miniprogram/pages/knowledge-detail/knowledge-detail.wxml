@@ -1,0 +1,15 @@
+<view class="page" wx:if="{{card}}">
+  <text class="card-kicker">{{card.typeLabel}}</text>
+  <text class="detail-title">{{card.title}}</text>
+  <text class="muted detail-summary">{{card.summary}}</text>
+  <view class="card detail-section" wx:for="{{card.sections}}" wx:key="heading">
+    <text class="card-title">{{item.heading}}</text>
+    <text class="detail-body">{{item.body}}</text>
+  </view>
+  <view class="source">来源：{{card.source}}</view>
+  <view wx:if="{{card.official_entry}}" class="source">官方词条：{{card.official_entry.title}} · 《中国药典》2020 年版一部第 {{card.official_entry.page_num}} 页</view>
+  <button class="button-secondary share-button" open-type="share">转发这张知识卡</button>
+  <text class="muted share-note">右上角“…”可以复制这张卡的小程序链接。</text>
+  <button class="button-ghost" bindtap="copyWebLink">复制对应网页地址（可选）</button>
+  <view class="notice">{{notice}}</view>
+</view>

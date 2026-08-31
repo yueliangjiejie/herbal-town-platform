@@ -1,8 +1,13 @@
-const { request } = require('../../utils/api');
 const { copySiteLink } = require('../../utils/link');
 const {enableNativeShare, disableNativeCopyLink} = require('../../utils/native-share');
+const content = require('../../data/content');
 
 Page({
+  data: {
+    publicCardCount: content.knowledgeCards.length,
+    catalogTotal: content.foodMedicinalCatalog.length,
+    pendingCount: content.foodMedicinalCatalog.filter(item => item.review_status !== 'approved').length
+  },
   onShareAppMessage() {
     return {title: '本草药膳小镇 · 中医食养文化学习', path: '/pages/home/home', imageUrl: '/assets/town/nanning.jpg'};
   },
@@ -19,15 +24,7 @@ Page({
     disableNativeCopyLink(this);
   },
   enterLiveTown() {
-    const app = getApp();
-    if (!app.globalData.token) return wx.navigateTo({url: '/pages/townlive/townlive'});
-    wx.showLoading({title: '准备小镇入口'});
-    request('/api/town/town-entry', {method: 'POST'}).then(data => {
-      wx.navigateTo({url: '/pages/townlive/townlive?url=' + encodeURIComponent(data.url)});
-    }).catch(() => {
-      // 票据接口不可用时以游客身份进入实时小镇。
-      wx.navigateTo({url: '/pages/townlive/townlive'});
-    }).finally(() => wx.hideLoading());
+    wx.navigateTo({url: '/pages/townlive/townlive'});
   },
   enterTown() {
     copySiteLink(getApp().globalData.townWebUrl, '药膳小镇 · 浏览器版');

@@ -1,0 +1,4 @@
+.detail-title { display: block; font-size: 38rpx; font-weight: 700; line-height: 1.4; margin: 10rpx 0 14rpx; color: #223c31; }
+.detail-summary { display: block; }
+.detail-section { margin-top: 22rpx; }
+.detail-body { display: block; color: #33402f; line-height: 1.85; font-size: 27rpx; margin-top: 10rpx; }

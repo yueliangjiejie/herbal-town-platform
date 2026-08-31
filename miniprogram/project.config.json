@@ -32,7 +32,15 @@
   "cloudfunctionRoot": "cloudfunctions/",
   "simulatorPluginLibVersion": {},
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      {"type": "file", "value": ".DS_Store"},
+      {"type": "file", "value": "pages/.DS_Store"},
+      {"type": "file", "value": "project.private.config.json"},
+      {"type": "file", "value": "README.md"},
+      {"type": "file", "value": "提审清单.md"},
+      {"type": "folder", "value": "scripts"},
+      {"type": "file", "value": "assets/town/nanning.webp"}
+    ],
     "include": []
   },
   "editorSetting": {}

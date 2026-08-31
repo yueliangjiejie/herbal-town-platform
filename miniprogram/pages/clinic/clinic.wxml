@@ -1,5 +1,5 @@
 <view class="page">
-  <view class="hero"><text class="eyebrow">经方 · 四诊 · 复核</text><text class="title">进入经方医馆</text><text class="subtitle">结构化问诊、舌诊、脉诊、体质辨识与知识检索由独立医馆服务承载。</text></view>
-  <view class="card"><text class="card-title">安全交接</text><text class="muted">小镇 NPC 不接收个人健康资料。进入医馆后，健康信息仅用于医馆内的学习与医生复核流程。</text><button class="button-primary" bindtap="openClinic">打开医馆服务</button></view>
+  <view class="hero"><text class="eyebrow">经方 · 学习边界</text><text class="title">经方医馆说明</text><text class="subtitle">小镇 NPC 只回答文化学习问题，不接收个人健康资料，也不进行诊断或开方。</text></view>
+  <view class="card"><text class="card-title">健康问题如何处理</text><text class="muted">涉及真实症状、用药、孕产、儿童、过敏或慢病时，请停止在 NPC 中继续推断，并咨询具备相应资质的医疗专业人员。</text><button class="button-ghost" bindtap="openClinic">复制医馆网页地址</button><button class="button-secondary share-button" open-type="share">转发本页说明</button><text class="muted share-note">右上角“…”可以复制小程序链接。</text></view>
   <view class="notice">本小程序不替代执业医师面诊；急症请立即联系 120 或前往急诊。</view>
 </view>
