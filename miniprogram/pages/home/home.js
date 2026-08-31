@@ -1,7 +1,23 @@
 const { request } = require('../../utils/api');
 const { copySiteLink } = require('../../utils/link');
+const {enableNativeShare, disableNativeCopyLink} = require('../../utils/native-share');
 
 Page({
+  onShareAppMessage() {
+    return {title: '本草药膳小镇 · 中医食养文化学习', path: '/pages/home/home', imageUrl: '/assets/town/nanning.jpg'};
+  },
+  onShareTimeline() {
+    return {title: '本草药膳小镇 · 中医食养文化学习', imageUrl: '/assets/town/nanning.jpg'};
+  },
+  onShow() {
+    enableNativeShare(this);
+  },
+  onHide() {
+    disableNativeCopyLink(this);
+  },
+  onUnload() {
+    disableNativeCopyLink(this);
+  },
   enterLiveTown() {
     const app = getApp();
     if (!app.globalData.token) return wx.navigateTo({url: '/pages/townlive/townlive'});

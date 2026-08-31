@@ -1,6 +1,7 @@
 // 零域名方案：NPC 与知识检索改为内置审核白名单数据；
 // 云端 AI 加持（wx.cloud）走微信通道，同样不需要域名配置。
 const content = require('../../data/content');
+const {enableNativeShare, disableNativeCopyLink} = require('../../utils/native-share');
 
 // 与后端安全分流一致的本地风险词：命中时提示医馆而不是检索结果。
 const RISK_KEYWORDS = ['诊断', '处方', '剂量', '怎么治', '能治', '治好', '怀孕', '孕妇', '儿童用药', '急症'];
@@ -14,12 +15,25 @@ function searchCards(keyword) {
 }
 
 Page({
+  onShareAppMessage() {
+    return {title: '药膳小镇 · 与 NPC 学本草', path: '/pages/town/town', imageUrl: '/assets/town/nanning.jpg'};
+  },
+  onShareTimeline() {
+    return {title: '药膳小镇 · 与 NPC 学本草', imageUrl: '/assets/town/nanning.jpg'};
+  },
   data: {npcs: decorate(content.npcs), selectedNpc: '', keyword: '', items: [], answer: '', notice: '', loading: false},
   enterFullTown() {
     wx.navigateTo({url: '/pages/townlive/townlive'});
   },
   onShow() {
+    enableNativeShare(this);
     this.setData({npcs: decorate(content.npcs), notice: ''});
+  },
+  onHide() {
+    disableNativeCopyLink(this);
+  },
+  onUnload() {
+    disableNativeCopyLink(this);
   },
   selectNpc(e) { this.setData({selectedNpc: e.currentTarget.dataset.npc, items: [], answer: ''}); },
   onKeyword(e) { this.setData({keyword: e.detail.value}); },
