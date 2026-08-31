@@ -26,7 +26,7 @@
   <view class="review-strip">
     <view class="review-item"><text class="review-value">{{publicCardCount}}</text><text class="review-label">公开学习卡</text></view>
     <view class="review-item"><text class="review-value">{{catalogTotal}}</text><text class="review-label">目录可检索</text></view>
-    <view class="review-item"><text class="review-value">{{pendingCount}}</text><text class="review-label">重点待复核</text></view>
+    <view class="review-item"><text class="review-value">{{npcCount}}</text><text class="review-label">学习 NPC</text></view>
   </view>
 
   <view class="section-head">

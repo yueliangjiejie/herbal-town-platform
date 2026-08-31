@@ -2,7 +2,7 @@
   <view class="hero hero-compact">
     <text class="eyebrow">知识卡 · 来源可追溯</text>
     <text class="title">本草知识馆</text>
-    <text class="subtitle">搜索已审核学习卡，也可以查阅 106 条食药物质目录的核对进度。</text>
+    <text class="subtitle">搜索公开学习卡，也可以按正名或常见别名查找 106 条食药物质目录。</text>
     <button class="button-secondary share-button" open-type="share">转发知识馆</button>
     <text class="share-hint">右上角“…”还可以复制小程序链接</text>
   </view>
@@ -19,15 +19,14 @@
       </view>
     </scroll-view>
     <view class="catalog-summary">
-      <text class="catalog-summary-line">{{matchedCount}} 条来源已匹配，待人工发布</text>
-      <text class="catalog-summary-line">{{pendingCount}} 条名称或形态仍需重点复核</text>
+      <text class="catalog-summary-line">目录用于名称与别名检索；标注“已有学习卡”的条目可以直接阅读全文。</text>
     </view>
     <button class="button-ghost compact-button" bindtap="toggleCatalog">{{catalogToggleLabel}}（{{catalogTotal}}）</button>
   </view>
 
   <view wx:if="{{catalogMatches.length}}" class="card directory-match-card">
     <text class="card-title">目录结果</text>
-    <text class="muted">共 {{catalogResultCount}} 条；点击可阅读已发布正文，其他条目只显示审核状态。</text>
+    <text class="muted">共 {{catalogResultCount}} 条；“已有学习卡”可直接阅读，其他条目用于核对目录名称。</text>
     <view wx:for="{{catalogMatches}}" wx:key="id" class="directory-row" hover-class="directory-row-hover" data-id="{{item.id}}" bindtap="openCatalogItem">
       <view class="directory-main">
         <text class="directory-name">{{item.name}}</text>
