@@ -16,9 +16,16 @@
   </view>
 
   <view class="card">
+    <text class="card-title">审核与来源</text>
+    <text class="muted">公开正文只来自审核白名单。食药物质目录共 106 条，其中来源已匹配但缺少人工签署的内容不会进入 NPC；名称或形态不明确的条目继续保持待复核。</text>
+  </view>
+
+  <view class="card">
     <text class="card-title">更多内容</text>
     <text class="muted">网页版提供完整漫游、城市药膳导览与英文 TCM 学习卡。</text>
-    <button class="button-secondary" bindtap="copySite">复制网页版地址</button>
+    <button class="button-secondary share-button" open-type="share">转发小镇入口</button>
+    <text class="muted share-note">右上角“…”可以复制小程序链接；下方按钮复制的是网页版地址。</text>
+    <button class="button-ghost" bindtap="copySite">复制网页版地址</button>
   </view>
 
   <view class="notice">版本 {{version}} · healgardens.com</view>

@@ -4,7 +4,7 @@ const {enableNativeShare, disableNativeCopyLink} = require('../../utils/native-s
 Page({
   onShareAppMessage() {
     const card = this.data.card;
-    const path = card ? `/pages/tcm-detail/tcm-detail?id=${encodeURIComponent(card.id)}` : '/pages/tcm/tcm';
+    const path = card ? `/pages/tcm-detail/tcm-detail?id=${card.id}` : '/pages/tcm/tcm';
     return {title: card ? card.title : 'TCM Study Cards', path, imageUrl: '/assets/town/nanning.jpg'};
   },
   onShareTimeline() {
@@ -26,5 +26,9 @@ Page({
   },
   onUnload() {
     disableNativeCopyLink(this);
+  },
+  copyWebLink() {
+    const url = `https://healgardens.com/tcm/${this.data.card.id}/`;
+    wx.setClipboardData({data: url, success: () => wx.showToast({title: 'Link copied', icon: 'success'})});
   }
 });

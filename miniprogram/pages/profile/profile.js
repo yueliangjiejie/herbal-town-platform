@@ -18,7 +18,7 @@ Page({
   onUnload() {
     disableNativeCopyLink(this);
   },
-  data: {version: '0.1.1'},
+  data: {version: '0.2.0'},
   copySite() {
     copySiteLink('https://healgardens.com', '本草药膳小镇网页版');
   }

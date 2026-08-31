@@ -10,8 +10,13 @@ function decorate(npcs) { return (npcs || []).map(item => ({...item, initial: (i
 
 function searchCards(keyword) {
   const kw = keyword.toLowerCase();
+  // 目录卡仍处于 pending_review，只能留在审核工作区，不能进入 NPC 公开检索。
   const pool = content.knowledgeCards.concat(content.tcmCards.map(card => ({...card, title: card.title, summary: card.summary, source: card.source})));
-  return pool.filter(card => String(card.title).toLowerCase().indexOf(kw) >= 0 || String(card.summary).toLowerCase().indexOf(kw) >= 0);
+  return pool.filter(card => {
+    const sections = (card.sections || []).map(section => `${section.heading} ${section.body}`).join(' ');
+    const searchable = [card.title, card.summary, ...(card.keywords || []), sections].join(' ').toLowerCase();
+    return searchable.indexOf(kw) >= 0;
+  });
 }
 
 Page({
@@ -21,13 +26,13 @@ Page({
   onShareTimeline() {
     return {title: '药膳小镇 · 与 NPC 学本草', imageUrl: '/assets/town/nanning.jpg'};
   },
-  data: {npcs: decorate(content.npcs), selectedNpc: '', keyword: '', items: [], answer: '', notice: '', loading: false},
+  data: {npcs: decorate(content.npcs), selectedNpc: '', keyword: '', items: [], answer: '', notice: content.KNOWLEDGE_NOTICE, loading: false, nextAction: ''},
   enterFullTown() {
     wx.navigateTo({url: '/pages/townlive/townlive'});
   },
   onShow() {
     enableNativeShare(this);
-    this.setData({npcs: decorate(content.npcs), notice: ''});
+    this.setData({npcs: decorate(content.npcs), notice: content.KNOWLEDGE_NOTICE});
   },
   onHide() {
     disableNativeCopyLink(this);
@@ -35,24 +40,38 @@ Page({
   onUnload() {
     disableNativeCopyLink(this);
   },
-  selectNpc(e) { this.setData({selectedNpc: e.currentTarget.dataset.npc, items: [], answer: ''}); },
+  selectNpc(e) { this.setData({selectedNpc: e.currentTarget.dataset.npc, items: [], answer: '', nextAction: ''}); },
+  openKnowledgeDetail(e) {
+    const id = e.currentTarget.dataset.id;
+    if (content.knowledgeCards.some(card => card.id === id)) {
+      wx.navigateTo({url: '/pages/knowledge-detail/knowledge-detail?id=' + id});
+    } else if (content.tcmCards.some(card => card.id === id)) {
+      wx.navigateTo({url: '/pages/tcm-detail/tcm-detail?id=' + id});
+    }
+  },
   onKeyword(e) { this.setData({keyword: e.detail.value}); },
   ask() {
     const keyword = (this.data.keyword || '').trim();
     if (!keyword) return wx.showToast({title:'请先输入问题', icon:'none'});
     if (RISK_KEYWORDS.some(word => keyword.indexOf(word) >= 0)) {
-      this.setData({answer: '该问题涉及个人健康与用药，已超出文化学习范围。请前往经方医馆，由执业医师处理。', items: []});
+      this.setData({answer: '该问题涉及个人健康与用药，已超出文化学习范围。请咨询执业医师；出现急症请立即就医。', items: [], nextAction: 'clinic'});
       return;
     }
-    this.setData({loading: true, answer: '', items: []});
-    const items = searchCards(keyword);
+    this.setData({loading: true, answer: '', items: [], nextAction: ''});
+    const items = searchCards(keyword).map(card => ({...card, sectionCount: (card.sections || []).length}));
     if (!items.length) {
-      this.setData({answer: '未找到匹配的知识依据。小镇不猜测、不使用模型常识补全，请换个关键词试试。', items: []});
+      this.setData({answer: '当前公开卡片没有匹配依据。小镇不会用模型常识补全；你可以到知识馆继续检索 106 条目录及别名。', items: [], nextAction: 'knowledge'});
       return this.setData({loading: false});
     }
-    this.setData({answer: content.KNOWLEDGE_NOTICE, items});
+    this.setData({answer: `找到 ${items.length} 张已审核学习卡，请点击卡片阅读全文。`, items, nextAction: ''});
     this.askCloudAi(keyword, items);
     this.setData({loading: false});
+  },
+  openKnowledgeLibrary() {
+    wx.navigateTo({url: '/pages/knowledge/knowledge'});
+  },
+  openClinic() {
+    wx.navigateTo({url: '/pages/clinic/clinic'});
   },
   askCloudAi(keyword, cards) {
     const app = getApp();

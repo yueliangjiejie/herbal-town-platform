@@ -4,6 +4,7 @@
     "pages/home/home",
     "pages/town/town",
     "pages/knowledge/knowledge",
+    "pages/knowledge-detail/knowledge-detail",
     "pages/tcm/tcm",
     "pages/tcm-detail/tcm-detail",
     "pages/clinic/clinic",

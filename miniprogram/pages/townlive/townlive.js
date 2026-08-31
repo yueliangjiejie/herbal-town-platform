@@ -1,6 +1,12 @@
-// 实时小镇 web-view：仅允许微信云开发静态托管默认域名（免业务域名、免 ICP 备案的官方通道）。
-const CLOUD_HOST = 'herbal-town-ai-d6gj6i1th9e7ceb01-1466983805.tcloudbaseapp.com';
-const DEFAULT_URL = `https://${CLOUD_HOST}/town/`;
+// 正式版只在小程序内嵌入已配置业务域名的生产小镇页面。
+function getProductionUrl(value) {
+  const fallback = getApp().globalData.townWebUrl;
+  if (!value) return fallback;
+  let url = value;
+  try { url = decodeURIComponent(value); } catch (error) { return fallback; }
+  return /^https:\/\/(www\.)?healgardens\.com\/town\/canvas-town\//.test(url) ? url : fallback;
+}
+
 const {enableNativeShare, disableNativeCopyLink} = require('../../utils/native-share');
 
 Page({
@@ -12,14 +18,8 @@ Page({
   },
   data: {url: '', status: 'loading'},
   onLoad(options) {
-    let url = decodeURIComponent(options.url || '');
-    // 一次性票据 URL 由后端签发在 healgardens.com 域下，改写到云托管同路径打开。
-    url = url.replace(/^https:\/\/(www\.)?healgardens\.com/, `https://${CLOUD_HOST}`);
-    // 白名单校验：只接受云托管域名，其余一律回落默认入口。
-    if (url.indexOf(`https://${CLOUD_HOST}/`) !== 0) url = DEFAULT_URL;
-    // CDN 对 index.html 缓存较激进，加时间戳强制取最新构建。
-    url += (url.indexOf('?') >= 0 ? '&' : '?') + '_v=' + Date.now();
-    this.setData({url});
+    // 登录用户的票据 URL 仍需保留，但只允许生产主域名，拒绝任意外部跳转。
+    this.setData({url: getProductionUrl(options && options.url), status: 'loading'});
   },
   onShow() {
     // 不把一次性票据或 web-view URL 写进公开短链。
@@ -37,8 +37,12 @@ Page({
   onWebError() {
     this.setData({status: 'error'});
   },
+  copyUrl() {
+    const url = this.data.url || getApp().globalData.townWebUrl;
+    wx.setClipboardData({data: url, success: () => wx.showToast({title: '网页版地址已复制', icon: 'success'})});
+  },
   retry() {
-    const url = this.data.url || DEFAULT_URL;
+    const url = this.data.url || getApp().globalData.townWebUrl;
     this.setData({status: 'loading', url: ''});
     setTimeout(() => this.setData({url}), 300);
   }

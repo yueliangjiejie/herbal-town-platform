@@ -2,7 +2,9 @@
   <view class="hero">
     <text class="eyebrow">南宁 · 百草与节气</text>
     <text class="title">与小镇 NPC 学本草</text>
-    <text class="subtitle">在下方的实时小镇里漫游地图、采集百草、与 NPC 对话；本页保留知识检索入口。</text>
+    <text class="subtitle">进入实时小镇漫游，或先选择 NPC 检索已审核学习卡。</text>
+    <button class="button-secondary share-button" open-type="share">转发 NPC 学习入口</button>
+    <text class="share-hint">右上角“…”还可以复制小程序链接</text>
   </view>
   <view class="card live-banner" bindtap="enterFullTown" hover-class="live-banner-hover">
     <image class="live-image" src="/assets/town/nanning.jpg" mode="aspectFill" />
@@ -29,6 +31,15 @@
     <input class="input" placeholder="例如：桂枝的来源与性味" value="{{keyword}}" bindinput="onKeyword" bindconfirm="ask" confirm-type="search" />
     <button class="button-primary" loading="{{loading}}" bindtap="ask">检索知识</button>
     <view wx:if="{{answer}}" class="notice">{{answer}}</view>
-    <block wx:for="{{items}}" wx:key="id"><view class="card"><text class="card-title">{{item.title}}</text><text class="muted">{{item.summary}}</text><text class="source">来源：{{item.source}} · 审核状态：{{item.review_status || 'approved'}}</text></view></block>
+    <button wx:if="{{nextAction === 'knowledge'}}" class="button-secondary" bindtap="openKnowledgeLibrary">打开知识馆继续查</button>
+    <button wx:if="{{nextAction === 'clinic'}}" class="button-secondary" bindtap="openClinic">查看经方医馆说明</button>
+    <block wx:for="{{items}}" wx:key="id">
+      <view class="card knowledge-result" hover-class="card-hover" bindtap="openKnowledgeDetail" data-id="{{item.id}}">
+        <text class="card-title">{{item.title}}</text>
+        <text class="result-summary">{{item.summary}}</text>
+        <text class="source">来源：{{item.source}}</text>
+        <text class="card-entry">查看 {{item.sectionCount}} 个学习要点 ›</text>
+      </view>
+    </block>
   </view>
 </view>

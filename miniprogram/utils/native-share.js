@@ -2,7 +2,8 @@ function enableNativeShare(page, getCopyQuery) {
   if (typeof wx.showShareMenu === 'function') {
     wx.showShareMenu({
       withShareTicket: false,
-      menus: ['shareAppMessage', 'shareTimeline']
+      menus: ['shareAppMessage', 'shareTimeline'],
+      fail() {}
     });
   }
 
