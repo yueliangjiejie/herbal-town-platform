@@ -1,6 +1,22 @@
 const content = require('../../data/content');
+const {enableNativeShare, disableNativeCopyLink} = require('../../utils/native-share');
 
 Page({
+  onShareAppMessage() {
+    return {title: 'TCM Study Cards · Chinese Herbal Culture', path: '/pages/tcm/tcm', imageUrl: '/assets/town/nanning.jpg'};
+  },
+  onShareTimeline() {
+    return {title: 'TCM Study Cards · Chinese Herbal Culture', imageUrl: '/assets/town/nanning.jpg'};
+  },
+  onShow() {
+    enableNativeShare(this);
+  },
+  onHide() {
+    disableNativeCopyLink(this);
+  },
+  onUnload() {
+    disableNativeCopyLink(this);
+  },
   data: {cards: [], notice: ''},
   onLoad() {
     this.setData({
