@@ -7,15 +7,33 @@ import helpImg from '../assets/help.svg';
 // import { UserButton } from '@clerk/clerk-react';
 // import { Authenticated, Unauthenticated } from 'convex/react';
 // import LoginButton from './components/buttons/LoginButton.tsx';
-import { useState } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import ReactModal from 'react-modal';
 import MusicButton from './components/buttons/MusicButton.tsx';
 import Button from './components/buttons/Button.tsx';
 import InteractButton from './components/buttons/InteractButton.tsx';
 import TownAtlasPanel from './components/TownAtlasPanel.tsx';
-import CityCustomizationPanel from './components/CityCustomizationPanel.tsx';
-import FoodMemoryPanel from './components/FoodMemoryPanel.tsx';
 import SeasonalChallengePanel from './components/SeasonalChallengePanel.tsx';
+
+const CityCustomizationPanel = lazy(() => import('./components/CityCustomizationPanel.tsx'));
+const FoodMemoryPanel = lazy(() => import('./components/FoodMemoryPanel.tsx'));
+
+function DeferredPanel({ kicker, title, description, children }: { kicker: string; title: string; description: string; children: ReactNode }) {
+  const [activated, setActivated] = useState(false);
+  return (
+    <details className="town-deferred-panel" onToggle={(event) => {
+      if (event.currentTarget.open) setActivated(true);
+    }}>
+      <summary>
+        <span className="town-kicker">{kicker}</span>
+        <strong>{title}</strong>
+        <small>{description}</small>
+        <b aria-hidden="true">展开</b>
+      </summary>
+      {activated && <div className="town-deferred-content"><Suspense fallback={<div className="town-deferred-loading">正在载入…</div>}>{children}</Suspense></div>}
+    </details>
+  );
+}
 
 export default function Home() {
   const [helpModalOpen, setHelpModalOpen] = useState(false);
@@ -111,9 +129,13 @@ export default function Home() {
 
         <Game />
 
-        <CityCustomizationPanel />
+        <DeferredPanel kicker="MY HOMETOWN" title="城市定制与像素名片" description="需要时展开，不影响小镇首屏加载。">
+          <CityCustomizationPanel />
+        </DeferredPanel>
 
-        <FoodMemoryPanel />
+        <DeferredPanel kicker="HOMETOWN FOOD" title="家乡药膳记忆" description="展开后再载入记录与投稿面板。">
+          <FoodMemoryPanel />
+        </DeferredPanel>
 
         <footer className="town-footer fixed z-40 bottom-0 left-0 w-full flex items-center border-t border-amber-300/30 bg-slate-950/90 pointer-events-auto backdrop-blur-sm">
           <div className="town-footer-actions flex pointer-events-auto">

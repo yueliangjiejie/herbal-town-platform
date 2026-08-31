@@ -22,6 +22,7 @@ from app.schemas import TownCityAssetGovernanceUpdate, TownCityAssetReviewDecisi
 from app.services.city_assets import ASSET_STATUS_LABEL, asset_payload
 from app.services.citypack import validate_citypack, convert_legacy_asset, load_schema
 from app.services.npc_guard import precheck_risk, check_scene_authority, format_response_with_sources, compose_grounded_output
+from app.services.food_medicinal_catalog import APPROVED_FOOD_MEDICINAL_CARDS
 from app.core.security import create_token
 
 router = APIRouter(prefix="/api/town", tags=["本草药膳小镇"])
@@ -48,6 +49,19 @@ NPC_CASUAL_FALLBACKS = {
 def _is_casual_npc_message(message: str) -> bool:
     normalized = message.lower().strip(" \t\r\n，,。.!！?？呀啊哦呢嘛～~")
     return normalized in {"你好", "您好", "嗨", "哈喽", "hello", "hi", "你是谁", "你能做什么", "谢谢", "多谢"}
+
+
+def _knowledge_item_summary(item: KnowledgeItem) -> str:
+    """把已审核目录卡的结构化分段作为 NPC 证据，避免只传一条空泛摘要。"""
+    parts = [item.summary]
+    try:
+        payload = json.loads(item.content or "{}")
+    except (TypeError, ValueError):
+        payload = {}
+    for section in payload.get("sections", []):
+        if section.get("heading") and section.get("body"):
+            parts.append(f"{section['heading']}：{section['body']}")
+    return "\n".join(parts)
 
 SCENES = [
     {
@@ -116,44 +130,56 @@ APPROVED_KNOWLEDGE = [
     {
         "id": "herb-gui-zhi",
         "type": "herb",
-        "title": "桂枝：来源与性味学习卡",
-        "summary": "用于认识药材来源、性味与传统归经字段，不提供个人用量建议。",
-        "source": "审核本草卡片 · v1",
+        "title": "桂枝｜先分清桂枝、桂皮，再读本草字段",
+        "summary": "从植物部位、名称辨析、传统性味字段和经典阅读入口认识桂枝。桂枝、桂皮、肉桂不能因为名称相近就互相替代；传统性味与归经是学习分类语言，不等于个人用药建议。",
+        "source": "项目审核本草卡片 · v2（传统字段需核对原文）",
         "scopes": ["herb", "classic"],
     },
     {
         "id": "herb-ginger-processing",
         "type": "processing",
-        "title": "生姜炮制与储存要点",
-        "summary": "围绕鉴别、储存、炮制差异建立学习提示，遇到来源不明应停止使用。",
-        "source": "审核药材运营条目 · v1",
+        "title": "生姜｜怎么挑、怎么存、鲜姜和干姜怎么分",
+        "summary": "选表皮完整、颜色自然、质地坚硬且无霉变的姜；家庭储存重在阴凉、通风、干燥。鲜姜、干姜和中药材炮制品属于不同处理语境，家庭切片或爆香不能直接等同于炮制；软烂、霉点、黏液或异味时停止使用。",
+        "keywords": ["生姜", "姜", "嫩姜", "老姜", "干姜", "炮制", "储存", "发霉", "变质", "怎么挑", "怎么存"],
+        "sections": [
+            {"heading": "买姜先看四件事", "body": "选表皮完整、颜色自然、块体饱满、质地坚硬的生姜。避开软化、出水、有黏液、虫蛀、霉变、腐烂或切口明显变褐变黑的姜；出现刺鼻的异常气味也不要购买。"},
+            {"heading": "家庭怎么保存", "body": "放在阴凉、通风、干燥处，避免阳光直射和潮湿闷袋，不要与强气味物品混放，并定期检查状态。药典中的药材贮藏要求是药材标准，不能直接替代厨房食品保存说明。"},
+            {"heading": "鲜姜、干姜、炮制品不是一回事", "body": "鲜姜是日常厨房食材；干姜是经过干燥处理的另一种材料；炮制是中药材加工语境中的专业术语。家庭切片、爆香或煮汤不能直接等同于药材炮制，也不能自行把不同名称的材料互换。"},
+            {"heading": "看到异常怎么办", "body": "看到软烂、霉点、黏液、酸败味或明显变色时，不要把异常部分混入食物，也不要只削掉一点来掩盖明显腐败。来源、品名或状态说不清楚时，先停止使用并咨询食品或药材专业人员。"},
+            {"heading": "拿回家就能做的观察", "body": "记录品名、购买日期、外观、气味、储存位置和几天后的变化。这样能把“挑选”和“储存”变成可复查的观察，而不是只背一个泛化的功效标签。"}
+        ],
+        "source": "广州市南沙区市场监管局食品安全提示（2026）· 国家卫生健康委食药物质目录",
         "scopes": ["processing", "source"],
     },
     {
         "id": "seasonal-autumn",
         "type": "seasonal-food",
-        "title": "立秋节气食养观察",
-        "summary": "记录当季食材与饮食习惯，过敏、孕期、儿童及慢病情况请先咨询专业人员。",
-        "source": "审核节气食养卡片 · v1",
+        "title": "立秋｜把节气变成一张可观察的餐桌记录",
+        "summary": "立秋是传统历法中的节气节点。记录日期、天气、市场食材、家常做法和地域故事，把饮食文化观察与个人健康判断分开，不把节气饮食写成治病承诺。",
+        "source": "2026年节气数据（香港天文台）· 项目节气食养观察卡",
         "scopes": ["seasonal-food", "ingredient", "allergy-warning"],
     },
     {
         "id": "compatibility-eighteen",
         "type": "compatibility",
-        "title": "十八反：风险规则导览",
-        "summary": "展示规则来源和复核入口，不自动判断处方，也不替代医师审核。",
-        "source": "配伍安全规则库 · 已审核",
+        "title": "十八反｜把口诀当作复核提醒，不当成处方结论",
+        "summary": "十八反是传统本草学习中的配伍警示口诀。学习时应核对版本、原文、注家和适用语境，不能把复杂传统压缩成自动判方或自行配伍依据；真实处方必须交由专业人员复核。",
+        "source": "项目配伍安全规则库 · 传统文献版本与适用范围待复核",
         "scopes": ["compatibility", "review-status"],
     },
     {
         "id": "classic-safety",
         "type": "classic",
-        "title": "经方条文阅读方法",
-        "summary": "先区分原文、注家与后世医案，再记录证据、反证与未覆盖维度。",
-        "source": "经方学习导读 · 已审核",
+        "title": "经方条文｜用“原文—注家—医案”三栏读经典",
+        "summary": "读经方资料时先区分原文、后世注解和医案，再记录版本、页码、证据、反证与未覆盖内容。医案属于特定条件下的记录，不能直接当成普遍诊疗结论。",
+        "source": "经方学习导读 · 版本、原文与医案需逐条核对",
         "scopes": ["classic", "clause", "case"],
     },
 ]
+
+# 官方药典目录核验后的食药物质卡：只加载编译产物中 status=approved 的子集。
+# 21 条别名/未直接命中项仍留在审核清单，不进入 NPC 上下文。
+APPROVED_KNOWLEDGE.extend(APPROVED_FOOD_MEDICINAL_CARDS)
 
 # 英文 TCM 科普卡：APPROVED_KNOWLEDGE 已审核知识卡的文化科普改编（base_id 指向原卡以继承证据链），
 # 内容与其享单一数据源 app/data/tcm_cards_en.json（静态页生成器也直读该文件）。
@@ -313,7 +339,8 @@ def knowledge_context(scene_id: str = Query(...), keyword: str = Query("", max_l
     if keyword:
         query = query.where(KnowledgeItem.title.contains(keyword) | KnowledgeItem.content.contains(keyword))
     items = db.scalars(query.order_by(KnowledgeItem.id.desc()).limit(20)).all()
-    db_items = [{"id": str(item.id), "type": item.item_type, "title": item.title, "summary": item.summary, "source": item.source, "version": item.version, "review_status": "approved"} for item in items]
+    builtin_titles = {str(item["title"]) for item in approved}
+    db_items = [{"id": str(item.id), "type": item.item_type, "title": item.title, "summary": _knowledge_item_summary(item), "source": item.source, "version": item.version, "review_status": "approved"} for item in items if item.title not in builtin_titles]
     all_items = approved + db_items
 
     # 格式化响应，附引用来源和安全声明
@@ -425,21 +452,33 @@ def city_assets(db: Session = Depends(get_db), user: User = Depends(get_current_
 
 @router.get("/public/city-assets")
 def public_city_assets(db: Session = Depends(get_db)):
-    """首页可匿名读取审核状态与预览网格；未通过发布门禁的原图地址仍不返回。"""
+    """匿名出口只返回完整通过发布门禁的城市资产，不暴露内部审核状态。"""
     rows = db.scalars(select(TownCityAsset).order_by(TownCityAsset.hometown.asc())).all()
     items = []
     for row in rows:
         payload = asset_payload(row)
-        for key in ("source_map_image", "source_refs", "review_comment", "reviewer_id"):
-            payload.pop(key, None)
-        items.append(payload)
-    return ok({"items": items, "total": len(items), "notice": "未通过事实、版权、去水印和运营审核的资产仅供内容结构预览。"})
+        if not payload["public_ready"]:
+            continue
+        public_keys = (
+            "id", "city_id", "hometown", "province", "name_en", "description",
+            "width", "height", "tile_dim", "tiles_w", "tiles_h", "walkable",
+            "collision_available", "features", "npc_spawns", "map_image",
+            "public_ready", "published_at",
+        )
+        items.append({key: payload[key] for key in public_keys})
+    return ok({"items": items, "total": len(items), "notice": "仅返回已通过事实、版权、去水印和运营审核的城市资产。"})
 
 
 @router.get("/public/knowledge-cards")
 def public_knowledge_cards():
     """已审核知识卡与地标的匿名只读出口，供建构期静态页生成使用；仅返回 APPROVED_KNOWLEDGE。"""
-    cards = [{key: card[key] for key in ("id", "type", "title", "summary", "source", "scopes") if key in card} for card in APPROVED_KNOWLEDGE]
+    cards = []
+    for card in APPROVED_KNOWLEDGE:
+        public_card = {key: card[key] for key in ("id", "type", "title", "summary", "source", "source_ids", "official_entry", "version", "review_status", "reviewed_at", "review_basis", "safety_notice", "scopes", "keywords", "sections") if key in card}
+        public_card.setdefault("review_status", "approved")
+        public_card.setdefault("version", 1)
+        public_card.setdefault("safety_notice", "仅用于文化学习，不构成诊断、处方或个体化用药建议。")
+        cards.append(public_card)
     scenes = [{key: scene[key] for key in ("id", "name", "subtitle", "description", "season") if key in scene} for scene in SCENES]
     return ok({"cards": cards, "scenes": scenes, "notice": "知识卡均来自已审核内容，仅用于文化学习，不构成诊断、处方或个体化用药建议。"})
 
