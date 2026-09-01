@@ -1,5 +1,123 @@
 # 知识库迭代日志
 
+## [2026-08-30 23:00] health_check | 夜间知识库迭代 | nightly-2026-08-30
+
+- changed: 相对 2026-08-30 01:27 CST 基线无新增或变更信源；时间较新的扫描项仅为 Python 字节码缓存；本轮仅新增 review 并更新日志与索引入口
+- evidence: A/D；19 条来源治理字段完整，22 个登记本地文件/工件中 `src-seed-knowledge` 仍有 1 个哈希漂移，6 条远程来源仍缺不可变快照和 SHA-256
+- review: pending_review；85 张派生卡仍无 `reviewed_by` 却标为 `approved` 并可进入 `status=2`/NPC/公共卡片链，继续列为 P0，不运行同步或发布
+- conflicts: 自动批准、来源越级、远程来源不可复核、派生链未登记、英文卡、水印、体质判断及默认 `status=2` 风险均未解除
+- unstructured: 收件箱说明、字节码缓存、未变更的目录/服务/四城运行时内容及测试库 8 条 `status=1` 候选不结构化；原因是没有新信源、已通过成果或新增再加工价值
+- verification: 见 [reviews/2026-08-30-nightly-knowledge-review.md](reviews/2026-08-30-nightly-knowledge-review.md)；相关测试 11 passed，生产/e2e 候选均为 0，测试库 8 条待审；JSON、哈希、Markdown 与 `git diff --check` 复检通过
+- next: 管理员先隔离 85 张卡的自动发布链；知识运营补快照、哈希、派生登记和逐条人工审核
+
+## [2026-08-29 23:00] health_check | 夜间知识库迭代 | nightly-2026-08-29
+
+- changed: 相对 2026-08-28 23:14 CST 基线无新增或变更信源；本轮仅新增 review 并更新日志与索引入口
+- evidence: A/D；19 条来源治理字段完整，22 个登记本地文件/工件中 `src-seed-knowledge` 仍有 1 个哈希漂移，6 条远程来源仍缺不可变快照和 SHA-256
+- review: pending_review；85 张派生卡仍无 `reviewed_by` 却标为 `approved` 并可进入 `status=2`/NPC/公共卡片链，继续列为 P0，不运行同步或发布
+- conflicts: 自动批准、来源越级、远程来源不可复核、派生链未登记、英文卡、水印、体质判断及默认 `status=2` 风险均未解除
+- unstructured: 收件箱说明、未变更的目录/服务/四城运行时内容及测试库 8 条 `status=1` 候选不结构化；原因是没有新信源、已通过成果或新增再加工价值
+- verification: 见 [reviews/2026-08-29-nightly-knowledge-review.md](reviews/2026-08-29-nightly-knowledge-review.md)；相关测试 11 passed，数据库候选计数、JSON/哈希、Markdown 与 `git diff --check` 通过
+- next: 管理员先隔离 85 张卡的自动发布链；知识运营补快照、哈希、派生登记和逐条人工审核
+
+## [2026-08-28] review | 食药物质目录官方药典逐条核验 | catalog-v1
+
+- changed: 使用国家药典委员会官方平台公开目录树与词条详情接口逐条核验 106 条；85 条官方标题直接匹配并生成 `clinic/backend/app/data/food_medicinal_cards.json`，21 条别名/形态合并或未直接命中留在待复核清单；基础数据库同步为 85 条 `status=2`、21 条 `status=0`，NPC 只读取 85 条已审核卡
+- evidence: A；官方药典平台为《中国药典》2020 年版一部“药材和饮片”目录及详情；四批目录边界来自国家卫生健康委/国家市场监管总局公告；逐条结果见 `knowledge/catalog/food_medicinal_materials_106_verification.json`
+- review: approved_subset；批准范围仅为目录身份、药典字段索引和食品使用边界学习，不包含功能主治、用法用量、疗效或个体化建议；目录总页仍为 `pending_review`
+- conflicts: 代代花、白扁豆花、枳椇子、黄芥子、蝮蛇等未在官方 2020 年版一部目录直接命中；括号别名、鲜品与炮制形态仍需人工确认，不得自动等同
+- unstructured: 未将药典全文复制进项目；未把 21 条待复核项打包进 NPC 或公开静态卡
+- verification: `PYTHONPATH=clinic/backend clinic/backend/.venv/bin/pytest -q knowledge/scripts/test_food_medicinal_catalog.py clinic/backend/tests/test_public_knowledge_cards.py clinic/backend/tests/test_npc_guard.py clinic/backend/tests/test_non_regression.py`（53 passed）；`npm run build`（生成 90 张中文卡、5 张英文卡）；目录/详情接口返回均为官方平台公开数据
+- next: 对 21 条补充形态/别名证据与独立食品安全来源；若要公开小程序离线卡，需单独完成审核与数据同步，不从当前网站/NPC 编译产物直接推断
+
+## [2026-08-28 23:00] health_check | 夜间知识库迭代 | nightly-2026-08-28
+
+- changed: 相对 2026-08-27 23:57 CST 基线发现食药物质目录、生姜页、药典核验与 85 张派生卡等真实增量；本轮仅审计并新增 review，不覆盖当前工作区既有改动
+- evidence: A/D；19 条来源治理字段完整，但 6 条新增远程来源缺不可变快照和 SHA-256；22 个登记本地文件/工件中 `src-seed-knowledge` 发生 1 个哈希漂移
+- review: pending_review；85 张派生卡虽标为 `approved`，但没有人工审核人且会同步 `status=2`/进入 NPC，已列为 P0 阻断，不执行同步或发布
+- conflicts: 新增自动批准、来源越级、远程来源不可复核、派生链未登记；既有英文卡、水印、体质判断和默认 `status=2` 暴露仍未解除
+- unstructured: 实现脚本、服务代码、其它产品改动和测试库 8 条 `status=1` 候选不结构化；它们不是已通过的新知识信源
+- verification: 见 [reviews/2026-08-28-nightly-knowledge-review.md](reviews/2026-08-28-nightly-knowledge-review.md)；相关测试 11 passed，JSON/Markdown/`git diff --check` 通过
+- next: 管理员先隔离 85 张卡的自动发布链；知识运营补快照、哈希、派生登记和逐条人工审核
+
+## [2026-08-28] compile | 食药物质目录 106 条 | catalog-v1
+
+- changed: 新增 `knowledge/catalog/food_medicinal_materials_106.json`，按 2002 基础 87 条、2019 年第 8 号公告 6 条、2023 年第 9 号公告 9 条、2024 年第 4 号公告 4 条结构化登记；未将待审核目录卡打包进小程序或 NPC 公开检索
+- evidence: A；名单批次与食品使用边界来自国家卫生健康委/国家市场监督管理总局公告；《中国药典》作为食药物质准入依据登记为逐条核对来源，不复制药典全文
+- review: pending_review；目录计数和名称完成结构校验，但 106 条的现行药典基原、可食部位、食品安全限量与独立选购/储存来源尚未逐条人工审核
+- conflicts: 不能把“药食同源”宣传成疗效或处方；2019 年新增 6 条必须保留“仅作为香辛料和调味品使用”边界；目录卡暂不进入 NPC 公开回答
+- unstructured: 未生成 106 条功效/主治/剂量卡，原因是现有来源不足以支持逐条医疗主张，避免模型常识补全
+- verification: `python3 -m json.tool knowledge/catalog/food_medicinal_materials_106.json`、目录批次计数测试、现有小程序 JavaScript 语法检查
+- next: 知识运营逐条核对现行《中国药典》基原/部位/炮制；食品安全审核补充选购、储存和限量来源；审核后再将 approved 条目同步数据库和 NPC
+
+## [2026-08-28] compile | 生姜与五张小镇学习卡 | card-v2
+
+- changed: 小程序五张中文知识卡增加关键词、分段学习内容和可操作的观察任务；生姜卡补齐选购、储存、鲜姜/干姜/炮制语境和异常状态提示；实时 NPC 同步更新五张审核卡摘要
+- evidence: A/C；生姜食品安全字段依据 `src-ginger-food-safety-nansha-2026`，食药物质边界依据 `src-food-drug-materials-nhc-2002`；其余为项目学习方法编排，不扩写治疗结论
+- review: pending_review；生姜卡 v2 及相关文案需运营人员、老中医核对后再作为正式公开版本
+- conflicts: 小程序离线卡、实时 NPC 内置卡和数据库 KnowledgeItem 仍是三套运行时输入，尚未完成单一数据源同步
+- verification: manifest JSON、JavaScript 语法和小程序检索静态检查待本轮完成
+- next: 知识运营补齐来源位置和版本映射；后续将小程序检索切换为后台已审核知识为主、离线卡为兜底
+
+## [2026-08-27] health_check | 夜间知识库迭代 | nightly-2026-08-27
+
+- changed: 23:57 CST 复查相对同日 12:04 CST 草稿无新增或变更信源；13 条 manifest 主文件与 9 个工件哈希一致；无新增结构化知识条目
+- evidence: A/C/D；本轮只作增量与健康检查，不将项目 README、service 实现或测试数据当作知识证据
+- review: pending_review；生产库与 e2e 库候选为 0；测试库 8 条均为 `status=1`，未读取正文、未摄取
+- conflicts: 英文卡公开暴露、带水印公共预览、三城体质判断/调理推荐、默认 `status=2` 及城市权利、节气、契约和 frontmatter 缺口未解除
+- unstructured: 收件箱说明、14 个既有 README/service 文件、未变更运行时内容和测试库待审候选不结构化；原因是没有新信源、已通过成果或独立再加工价值
+- verification: 见 [reviews/2026-08-27-nightly-knowledge-review.md](reviews/2026-08-27-nightly-knowledge-review.md)
+- execution_note: 初始验证命令曾因空 glob 和测试路径/PYTHONPATH 配置错误提前失败；修正后数据库查询、9 项测试和 lint 完成，失败尝试未修改文件
+- next: 管理员/版权负责人先处理 P0 暴露；英文运营、老中医、后端、城市运营和知识运营按报告清单复核
+
+## [2026-08-25] health_check | 夜间知识库迭代 | nightly-2026-08-25
+
+- changed: 相对 2026-08-24 23:03:51 CST 基线无新增或变更信源；13 条 manifest 主文件与 9 个工件哈希一致；无新增结构化知识条目
+- evidence: A/C/D；本轮只作增量与健康检查，不将说明文件、实现代码、未变更运行时内容或测试数据当作新知识证据
+- review: pending_review；生产库 `knowledge_output_candidates` 为 0；测试库 8 条均为 `status=1`，未读取正文、未摄取
+- conflicts: 英文卡待审但公开暴露、带水印预览、三城体质判断/调理推荐、默认 `status=2`、城市权利、节气与 NPC 契约缺口均未解除
+- unstructured: 收件箱说明、14 个既有 README/service 文件、未变更四城内容和测试库待审候选不结构化；原因是没有新信源、已通过成果或独立再加工价值
+- verification: 见 [reviews/2026-08-25-nightly-knowledge-review.md](reviews/2026-08-25-nightly-knowledge-review.md)
+- next: 管理员优先处理英文卡和水印公开暴露；老中医、后端、城市、英文内容与知识运营按报告清单复核
+
+## [2026-08-24] health_check | 夜间知识库迭代 | nightly-2026-08-24
+
+- changed: 相对 2026-08-23 23:15:29 CST 基线无新增或变更信源；13 条 manifest 主文件与 9 个工件哈希一致；无新增结构化知识条目
+- evidence: A/C/D；本轮只作增量与健康检查，不将说明文件、实现代码、未变更运行时内容或测试数据当作新知识证据
+- review: pending_review；生产库 `knowledge_output_candidates` 为 0；测试库 8 条均为 `status=1`，未读取正文、未摄取
+- conflicts: 英文卡待审公开暴露、带水印公共预览、三城体质判断/调理推荐、默认 `status=2` 等既有 P0 未解除
+- unstructured: 收件箱说明、未变更的运行时内容、service 实现与测试库待审候选不结构化；原因是不构成新信源或已通过成果
+- verification: 见 [reviews/2026-08-24-nightly-knowledge-review.md](reviews/2026-08-24-nightly-knowledge-review.md)
+- next: 管理员优先处理 P0 隔离与发布状态；内容、中医、后端、城市与知识运营按报告复核
+
+## [2026-08-23] health_check | 夜间知识库迭代 | nightly-2026-08-23
+
+- changed: 相对 2026-08-22 23:56:46 CST 基线无新增或变更信源；13 条 manifest 主文件与 9 个工件哈希一致；无新增结构化知识条目
+- evidence: A/C/D；本轮只作增量与健康检查，不将说明文件、实现代码、未变更运行时内容或测试数据当作新知识证据
+- review: pending_review；生产库 `knowledge_output_candidates` 为 0；测试库 8 条均为 `status=1`，未读取正文、未摄取
+- conflicts: 英文卡待审但公开暴露、带水印预览、三城体质判断/调理推荐、默认 `status=2`、城市权利、节气与 NPC 契约缺口均未解除
+- unstructured: 收件箱说明、既有数据/service、未变更四城内容和测试库待审候选不结构化；原因是没有新信源、已通过成果或独立再加工价值
+- verification: 见 [reviews/2026-08-23-nightly-knowledge-review.md](reviews/2026-08-23-nightly-knowledge-review.md)
+- next: 管理员优先处理英文卡和水印公开暴露；老中医、后端、城市、英文内容与知识运营按报告清单复核
+
+## [2026-08-22] ingest | 英文 TCM 文化科普卡 v1 | src-tcm-cards-en-v1
+
+- changed: 登记 `clinic/backend/app/data/tcm_cards_en.json` v1，SHA-256 `2ae57b68aa40587300471bad45c96997eb004a23d8d7e15292c0effe3a9167a3`；不另建重复主题页
+- evidence: C；5 张英文卡的 `base_id` 可追溯到项目卡片，但当前 JSON 未保留每条主张的 source_id、版本和原文位置
+- review: pending_review / internal_audit_only；既有公开 API 与静态页引用不等于知识审核通过
+- conflicts: 与既有日志中“已审核知识卡文化改编”描述存在状态证据缺口；英文全文通读和源卡映射待复核
+- next: 英文内容运营逐卡通读；知识运营补齐 `base_id -> source_id/version/claim location` 映射；管理员在审核前处理公开暴露状态
+
+## [2026-08-22] health_check | 夜间知识库迭代 | nightly-2026-08-22
+
+- changed: 新增登记 1 个派生知识数据源；13 条 manifest 主文件与 9 个工件哈希一致；未新建 wiki 主题页、KnowledgeItem、图谱关系或 NPC 成果草稿
+- evidence: A/C/D；本轮对真实增量执行来源治理与健康检查
+- review: pending_review；生产库 `knowledge_output_candidates` 为 0；测试库 8 条均为 `status=1`，未读取正文、未摄取
+- conflicts: 英文卡审核链与公开暴露状态新增为 P0；既有水印、疗效/体质文案、默认 `status=2`、城市权利、节气和契约缺口未解除
+- unstructured: 收件箱说明、未变更的运行时内容、service 实现与测试库待审候选不结构化；原因是不构成新信源或已通过成果
+- verification: 见 [reviews/2026-08-22-nightly-knowledge-review.md](reviews/2026-08-22-nightly-knowledge-review.md)
+- next: 管理员优先处理新增英文卡与既有 P0 公开暴露；内容、中医、后端、城市与知识运营按报告复核
+
 ## [2026-08-21] compile | 英文 TCM 科普卡（已审核知识卡文化改编） | tcm-cards-en
 
 - changed: 新增 TCM_CARDS_EN 英文科普卡白名单（5 张，base_id 指回 APPROVED_KNOWLEDGE 继承证据链）；公开端点 /api/town/public/tcm-cards；静态页 /tcm/ 与 /tcm/<slug>/（含 hub、Markdown 协商与 sitemap 收录）
@@ -91,3 +209,12 @@
 - review: pending_review；2026 节气日期的官方 UTC+8 基线已登记
 - conflicts: 种子知识和城市地标仍需补充原文/官方来源；地图资源版权与水印状态分开治理
 - next: 逐条补齐药膳和地标来源，建立数据库 KnowledgeItem 与 wiki 页面的版本映射
+## [2026-08-31] health_check | 夜间知识库迭代 | nightly-2026-08-31
+
+- changed: 无新增或变更知识信源；19 条 manifest 治理字段完整，22 个登记本地文件/工件中 21 个哈希匹配，新增本轮审查报告
+- evidence: A/C/D；本轮仅作增量与健康检查，不将登录实现、缓存或测试数据当作知识证据
+- review: pending_review；生产库与 e2e 库候选为 0；测试库 9 条均为 `status=1`，未读取正文、未摄取
+- conflicts: 85 张卡无审核人却可进入 `status=2`/NPC 的 P0 未隔离；远程快照、seed 哈希、派生登记、英文卡/水印/体质文案/默认批准缺口未解除
+- unstructured: `google_identity.py`、`__pycache__`、收件箱说明和测试库未审候选仅记日志；原因是不构成新信源或已通过成果
+- verification: 见 [reviews/2026-08-31-nightly-knowledge-review.md](reviews/2026-08-31-nightly-knowledge-review.md)
+- next: 管理员/后端先隔离自动发布链；知识运营、药典审核人、食品安全、老中医、版权与城市运营按报告复核

@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173,http://localhost:8099,http://127.0.0.1:8099"
     town_ticket_ttl_seconds: int = 300
     convex_url: str = "http://127.0.0.1:3210"
+    google_oauth_client_id: str = ""
     model_config = SettingsConfigDict(env_file=BASE_DIR / ".env", extra="ignore")
 
 settings = Settings()

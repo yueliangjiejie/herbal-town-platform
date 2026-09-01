@@ -24,7 +24,18 @@
       @wantsMarkdown header Accept *text/markdown*
       handle @wantsMarkdown {
         try_files {path}index.md {path}/index.md /index.md
-        file_server
+        file_server {
+          precompressed br gzip
+        }
+      }
+      # SPA 入口直接命中 index.html，减少磁盘探测；仍要求重新验证，避免缓存旧入口。
+      @townSpaEntry path /
+      handle @townSpaEntry {
+        header Cache-Control "no-cache, must-revalidate"
+        try_files /index.html
+        file_server {
+          precompressed br gzip
+        }
       }
       # Hashed assets must never fall back to the SPA document. A missing JS/CSS
       # file must be a short-lived 404 so a mismatched deployment cannot be
@@ -37,16 +48,20 @@
           respond 404
         }
         header Cache-Control "public, max-age=31536000, immutable"
-        file_server
+        file_server {
+          precompressed br gzip
+        }
       }
       @townCanvasAssets path /canvas-town/*
       header @townCanvasAssets Cache-Control "public, max-age=86400"
       @townStaticSeoPages path /city/* /knowledge/* /sitemap.xml
       header @townStaticSeoPages Cache-Control "public, max-age=3600"
       @townDynamicPages not path /assets/* /canvas-town/* /city/* /knowledge/* /sitemap.xml
-      header @townDynamicPages Cache-Control "no-cache"
+      header @townDynamicPages Cache-Control "no-cache, must-revalidate"
       try_files {path} {path}/index.html /index.html
-      file_server
+      file_server {
+        precompressed br gzip
+      }
     }
   }
 
@@ -57,11 +72,15 @@
       @wantsTcmMarkdown header Accept *text/markdown*
       handle @wantsTcmMarkdown {
         try_files {path}index.md {path}/index.md
-        file_server
+        file_server {
+          precompressed br gzip
+        }
       }
       header Cache-Control "public, max-age=3600"
       try_files {path} {path}/index.html
-      file_server
+      file_server {
+        precompressed br gzip
+      }
     }
   }
 

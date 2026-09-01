@@ -123,7 +123,7 @@ def test_canvas_npc_chat_uses_role_model_with_approved_evidence(monkeypatch):
     response = client.post("/api/town/npc-chat", json={"npc_id": "li-shizhen", "message": "经方条文阅读方法", "history": []})
     assert response.status_code == 200
     assert response.json()["data"]["model_generated"] is True
-    assert response.json()["data"]["sources"] == ["经方学习导读 · 已审核"]
+    assert response.json()["data"]["sources"] == ["经方学习导读 · 版本、原文与医案需逐条核对"]
     action_args = captured["json"]["args"][0]
     assert action_args["agentId"] == "li-shizhen"
     assert action_args["evidence"][0]["title"].startswith("经方")
@@ -135,7 +135,7 @@ def test_canvas_npc_chat_degrades_to_grounded_output(monkeypatch):
     response = client.post("/api/town/npc-chat", json={"npc_id": "li-shizhen", "message": "经方条文阅读方法", "history": []})
     assert response.status_code == 200
     assert response.json()["data"]["degraded"] is True
-    assert "经方条文阅读方法" in response.json()["data"]["reply"]
+    assert "原文—注家—医案" in response.json()["data"]["reply"]
 
 def test_canvas_npc_chat_follow_up_reuses_previous_topic(monkeypatch):
     captured = {}

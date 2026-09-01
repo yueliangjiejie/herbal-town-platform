@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       VITE_CONVEX_URL: ${{ vars.VITE_CONVEX_URL }}
+      VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
       CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
 
     steps:
@@ -39,6 +40,7 @@ jobs:
       - name: Build production artifacts
         run: |
           test -n "$VITE_CONVEX_URL"
+          test -n "$VITE_GOOGLE_CLIENT_ID"
           ./deployment/build-production.sh
 
       - name: Validate deployment scripts

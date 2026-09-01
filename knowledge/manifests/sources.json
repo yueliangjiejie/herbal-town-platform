@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "updated_at": "2026-08-16",
+  "updated_at": "2026-08-28",
   "records": [
     {
       "source_id": "src-graph-catalog",
@@ -121,6 +121,21 @@
       "note": "种子数据不是原始古籍证据；公开前应补充原文、版本和页码。"
     },
     {
+      "source_id": "src-tcm-cards-en-v1",
+      "title": "英文 TCM 文化科普卡 v1",
+      "path": "clinic/backend/app/data/tcm_cards_en.json",
+      "version": "git-955db44",
+      "sha256": "2ae57b68aa40587300471bad45c96997eb004a23d8d7e15292c0effe3a9167a3",
+      "acquired_at": "2026-08-22",
+      "source_type": "derived_project_content",
+      "authority": "项目英文文化科普改编",
+      "evidence_level": "C",
+      "rights_status": "project_owned_or_review_required",
+      "status": "pending_review",
+      "public_scope": "internal_audit_only",
+      "note": "5 张英文卡以 base_id 指向既有中文卡；英文全文尚需运营逐条通读、核对源卡版本与主张级证据，本登记不构成公开批准。"
+    },
+    {
       "source_id": "src-ai-town-runtime-fangchenggang",
       "title": "防城港小镇运行时内容包",
       "path": "ai-town/public/canvas-town/cities/fangchenggang.json",
@@ -196,6 +211,90 @@
         {"path": "ai-town/public/canvas-town/cities/previews/yulin.webp", "sha256": "700ead024f8f5dcfd5af6c23845b7802de69b9534f4a23e5a51238d0aaaf6293"}
       ],
       "note": "存在未附原始来源的城市与药膳功效表述；WebP 预览图可见 AI 生成水印；静态目录位置不等于获得发布批准。"
+    },
+    {
+      "source_id": "src-ginger-food-safety-nansha-2026",
+      "title": "南沙区市场监管局姜消费食品安全提示",
+      "version": "2026-04",
+      "acquired_at": "2026-08-28",
+      "source_type": "official_food_safety_guidance",
+      "authority": "广州市南沙区市场监督管理局",
+      "source_url": "https://www.gzns.gov.cn/zwgk/zdlyxxgk/spypaq/cjxx/content/post_10802013.html",
+      "evidence_level": "A",
+      "rights_status": "public_reference",
+      "status": "approved",
+      "public_scope": "food_selection_and_storage_learning",
+      "note": "用于生姜外观、气味、腐败识别与家庭储存提示；不支撑治疗、功效或个人用量结论。"
+    },
+    {
+      "source_id": "src-food-drug-materials-nhc-2002",
+      "title": "既是食品又是药品的物品名单",
+      "version": "卫法监发〔2002〕51号",
+      "acquired_at": "2026-08-28",
+      "source_type": "official_food_regulation",
+      "authority": "中华人民共和国国家卫生健康委员会",
+      "source_url": "https://www.nhc.gov.cn/wjw/gfxwj/200203/5e9768a72af64db89acb45fe30a810af.shtml",
+      "evidence_level": "A",
+      "rights_status": "public_reference",
+      "status": "approved",
+      "public_scope": "food_and_medicinal_material_boundary",
+      "note": "用于说明生姜、干姜和龙眼肉在食药物质目录中的边界；不代表可自行用于疾病预防、治疗或处方。"
+    },
+    {
+      "source_id": "src-food-medicinal-materials-nhc-2019-6",
+      "title": "关于当归等6种新增按照传统既是食品又是中药材的物质的公告",
+      "version": "2019年第8号",
+      "acquired_at": "2026-08-28",
+      "source_type": "official_food_regulation",
+      "authority": "国家卫生健康委、国家市场监督管理总局",
+      "source_url": "https://www.nhc.gov.cn/wjw/c100175/202001/60977058ce3b4449b1b1d46cff283e73.shtml",
+      "evidence_level": "A",
+      "rights_status": "public_reference",
+      "status": "approved",
+      "public_scope": "food_and_medicinal_material_boundary",
+      "note": "当归、山柰、西红花、草果、姜黄、荜茇；公告限定仅作为香辛料和调味品使用。"
+    },
+    {
+      "source_id": "src-food-medicinal-materials-nhc-2023-9",
+      "title": "关于党参等9种新增按照传统既是食品又是中药材的物质的公告",
+      "version": "2023年第9号",
+      "acquired_at": "2026-08-28",
+      "source_type": "official_food_regulation",
+      "authority": "国家卫生健康委、国家市场监督管理总局",
+      "source_url": "https://www.nhc.gov.cn/sps/c100088/202311/5b062dd13fe646198b56c7d76a99aab4.shtml",
+      "evidence_level": "A",
+      "rights_status": "public_reference",
+      "status": "approved",
+      "public_scope": "food_and_medicinal_material_boundary",
+      "note": "党参、肉苁蓉（荒漠）、铁皮石斛、西洋参、黄芪、灵芝、山茱萸、天麻、杜仲叶；具体安全限量和适用条件须按公告及标准核对。"
+    },
+    {
+      "source_id": "src-food-medicinal-materials-nhc-2024-4",
+      "title": "关于地黄等4种按照传统既是食品又是中药材的物质的公告",
+      "version": "2024年第4号",
+      "acquired_at": "2026-08-28",
+      "source_type": "official_food_regulation",
+      "authority": "国家卫生健康委、国家市场监督管理总局",
+      "source_url": "https://www.nhc.gov.cn/sps/c100088/202408/53150d0918ec40899b5293147ec0dd01.shtml",
+      "evidence_level": "A",
+      "rights_status": "public_reference",
+      "status": "approved",
+      "public_scope": "food_and_medicinal_material_boundary",
+      "note": "地黄、麦冬、天冬、化橘红；公告附件列明可食部位与污染物限量，限量值基于干品，鲜品需按规定折算。"
+    },
+    {
+      "source_id": "src-chinese-pharmacopoeia-official-site",
+      "title": "中华人民共和国药典国家药典委员会官方平台",
+      "version": "中华人民共和国药典：2020年版．一部 · 药材和饮片公开目录及词条详情",
+      "acquired_at": "2026-08-28",
+      "source_type": "official_pharmacopoeia_reference",
+      "authority": "国家药典委员会",
+      "source_url": "https://ydz.chp.org.cn/",
+      "evidence_level": "A",
+      "rights_status": "public_reference",
+      "status": "approved",
+      "public_scope": "pharmacopoeia_verification",
+      "note": "通过官方公开目录及词条详情接口完成 106 条逐条核验：85 条直接标题匹配并编译为目录身份卡，21 条因别名/形态或未直接命中保留待复核；本项目不复制药典全文。"
     }
   ]
 }

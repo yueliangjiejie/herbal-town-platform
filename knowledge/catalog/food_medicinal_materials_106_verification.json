@@ -1,0 +1,5472 @@
+{
+  "catalog_id": "food-medicinal-materials-106",
+  "catalog_version": "2024-08-four-batches",
+  "official_database": "中华人民共和国药典：2020年版．一部",
+  "official_platform": "https://ydz.chp.org.cn/",
+  "official_directory_endpoint": "https://ydz.chp.org.cn/front-api/children?bookId=1&directoryId=9",
+  "checked_at": "2026-08-28",
+  "review_policy": "只有 exact match 且官方词条详情存在来源、性状字段的目录身份卡可进入 approved；别名、形态合并和食品边界仍需人工审核。鉴别、炮制、贮藏等字段按官方词条实际情况记录，不因缺少某一栏目而臆补。",
+  "records": [
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:01",
+      "name": "丁香",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "丁香"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 3,
+          "title": "丁香",
+          "page_num": 53,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=3"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 3,
+      "title": "丁香",
+      "page_num": 53,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=3",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "丁香",
+        "official_pinyin_title": "Dingxiɑng",
+        "official_e_title": "CARYOPHYLLI FLOS",
+        "official_page_num": 53,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性状鉴别检查含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "注意",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:02",
+      "name": "八角茴香",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "八角茴香"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 4,
+          "title": "八角茴香",
+          "page_num": 54,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=4"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 4,
+      "title": "八角茴香",
+      "page_num": 54,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=4",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "八角茴香",
+        "official_pinyin_title": "Bɑjiɑohuixiɑng",
+        "official_e_title": "ANISI STELLATI FRUCTUS",
+        "official_page_num": 54,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:03",
+      "name": "刀豆",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "刀豆"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 11,
+          "title": "刀豆",
+          "page_num": 61,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=11"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 11,
+      "title": "刀豆",
+      "page_num": 61,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=11",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "刀豆",
+        "official_pinyin_title": "Dɑodou",
+        "official_e_title": "CANAVALIAE SEMEN",
+        "official_page_num": 61,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "炮制",
+          "性状鉴别",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:04",
+      "name": "小茴香",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "小茴香"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 66,
+          "title": "小茴香",
+          "page_num": 98,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=66"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 66,
+      "title": "小茴香",
+      "page_num": 98,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=66",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "小茴香",
+        "official_pinyin_title": "Xiɑohuixiɑng",
+        "official_e_title": "FOENICULI FRUCTUS",
+        "official_page_num": 98,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性状鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:05",
+      "name": "小蓟",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "小蓟"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 68,
+          "title": "小蓟",
+          "page_num": 99,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=68"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 68,
+      "title": "小蓟",
+      "page_num": 99,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=68",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "小蓟",
+        "official_pinyin_title": "Xiɑoji",
+        "official_e_title": "CIRSII HERBA",
+        "official_page_num": 99,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:06",
+      "name": "山药",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "山药"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 39,
+          "title": "山药",
+          "page_num": 79,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=39"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 39,
+      "title": "山药",
+      "page_num": 79,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=39",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "山药",
+        "official_pinyin_title": "Shɑnyɑo",
+        "official_e_title": "DIOSCOREAE RHIZOMA",
+        "official_page_num": 79,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "炮制",
+          "鉴别检查",
+          "鉴别检查浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:07",
+      "name": "山楂",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "山楂"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 43,
+          "title": "山楂",
+          "page_num": 82,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=43"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 43,
+      "title": "山楂",
+      "page_num": 82,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=43",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "山楂",
+        "official_pinyin_title": "Shɑnzhɑ",
+        "official_e_title": "CRATAEGI FRUCTUS",
+        "official_page_num": 82,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:08",
+      "name": "马齿苋",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "马齿苋"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 70,
+          "title": "马齿苋",
+          "page_num": 100,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=70"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 70,
+      "title": "马齿苋",
+      "page_num": 100,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=70",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "马齿苋",
+        "official_pinyin_title": "Mɑchixiɑn",
+        "official_e_title": "PORTULACAE HERBA",
+        "official_page_num": 100,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:09",
+      "name": "乌梢蛇",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "乌梢蛇"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 113,
+          "title": "乌梢蛇",
+          "page_num": 129,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=113"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 113,
+      "title": "乌梢蛇",
+      "page_num": 129,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=113",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "乌梢蛇",
+        "official_pinyin_title": "Wushɑoshe",
+        "official_e_title": "ZAOCYS",
+        "official_page_num": 129,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "浸出物",
+          "炮制",
+          "检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:10",
+      "name": "乌梅",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "乌梅"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 114,
+          "title": "乌梅",
+          "page_num": 130,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=114"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 114,
+      "title": "乌梅",
+      "page_num": 130,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=114",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "乌梅",
+        "official_pinyin_title": "Wumei",
+        "official_e_title": "MUME FRUCTUS",
+        "official_page_num": 130,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "性状鉴别浸出物含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:11",
+      "name": "木瓜",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "木瓜"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 87,
+          "title": "木瓜",
+          "page_num": 111,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=87"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 87,
+      "title": "木瓜",
+      "page_num": 111,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=87",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "木瓜",
+        "official_pinyin_title": "Muguɑ",
+        "official_e_title": "CHAENOMELIS FRUCTUS",
+        "official_page_num": 111,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "鉴别检查浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:12",
+      "name": "火麻仁",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "火麻仁"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 115,
+          "title": "火麻仁",
+          "page_num": 130,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=115"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 115,
+      "title": "火麻仁",
+      "page_num": 130,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=115",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "火麻仁",
+        "official_pinyin_title": "Huomɑren",
+        "official_e_title": "CANNABIS FRUCTUS",
+        "official_page_num": 130,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:13",
+      "name": "代代花",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "代代花"
+      ],
+      "candidate_matches": [],
+      "match_type": "none",
+      "review_status": "pending_review",
+      "review_reason": "未找到可直接对应的药材和饮片词条。"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:14",
+      "name": "玉竹",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "玉竹"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 123,
+          "title": "玉竹",
+          "page_num": 135,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=123"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 123,
+      "title": "玉竹",
+      "page_num": 135,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=123",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "玉竹",
+        "official_pinyin_title": "Yuzhu",
+        "official_e_title": "POLYGONATI ODORATI RHIZOMA",
+        "official_page_num": 135,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "检查浸出物含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:15",
+      "name": "甘草",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "甘草"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 126,
+          "title": "甘草",
+          "page_num": 137,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=126"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 126,
+      "title": "甘草",
+      "page_num": 137,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=126",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "甘草",
+        "official_pinyin_title": "Gɑncɑo",
+        "official_e_title": "GLYCYRRHIZAE RADIX ET RHIZOMA",
+        "official_page_num": 137,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "注意",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:16",
+      "name": "白芷",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "白芷"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 155,
+          "title": "白芷",
+          "page_num": 158,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=155"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 155,
+      "title": "白芷",
+      "page_num": 158,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=155",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "白芷",
+        "official_pinyin_title": "Bɑizhi",
+        "official_e_title": "ANGELICAE DAHURICAE RADIX",
+        "official_page_num": 158,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "鉴别检查",
+          "浸出物含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:17",
+      "name": "白果",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "白果"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 159,
+          "title": "白果",
+          "page_num": 161,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=159"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 159,
+      "title": "白果",
+      "page_num": 161,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=159",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "白果",
+        "official_pinyin_title": "Bɑiguo",
+        "official_e_title": "GINKGO SEMEN",
+        "official_page_num": 161,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "炮制",
+          "检查浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "注意",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:18",
+      "name": "白扁豆",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "白扁豆"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 162,
+          "title": "白扁豆",
+          "page_num": 163,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=162"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 162,
+      "title": "白扁豆",
+      "page_num": 163,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=162",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "白扁豆",
+        "official_pinyin_title": "Bɑibiɑndou",
+        "official_e_title": "LABLAB SEMEN ALBUM",
+        "official_page_num": 163,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "炮制",
+          "性状鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:19",
+      "name": "白扁豆花",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "白扁豆花"
+      ],
+      "candidate_matches": [],
+      "match_type": "none",
+      "review_status": "pending_review",
+      "review_reason": "未找到可直接对应的药材和饮片词条。"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:20",
+      "name": "龙眼肉（桂圆）",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "龙眼肉（桂圆）",
+        "龙眼肉"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 141,
+          "title": "龙眼肉",
+          "page_num": 149,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=141"
+        }
+      ],
+      "match_type": "declared_alias",
+      "review_status": "pending_review",
+      "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
+      "entry_id": 141,
+      "title": "龙眼肉",
+      "page_num": 149,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=141",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "龙眼肉",
+        "official_pinyin_title": "Longyɑnrou",
+        "official_e_title": "LONGAN ARILLUS",
+        "official_page_num": 149,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:21",
+      "name": "决明子",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "决明子"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 223,
+          "title": "决明子",
+          "page_num": 200,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=223"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 223,
+      "title": "决明子",
+      "page_num": 200,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=223",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "决明子",
+        "official_pinyin_title": "Juemingzi",
+        "official_e_title": "CASSIAE SEMEN",
+        "official_page_num": 200,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性状鉴别检查含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:22",
+      "name": "百合",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "百合"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 202,
+          "title": "百合",
+          "page_num": 186,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=202"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 202,
+      "title": "百合",
+      "page_num": 186,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=202",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "百合",
+        "official_pinyin_title": "Bɑihe",
+        "official_e_title": "LILII BULBUS",
+        "official_page_num": 186,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:23",
+      "name": "肉豆蔻",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "肉豆蔻"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 208,
+          "title": "肉豆蔻",
+          "page_num": 190,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=208"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 208,
+      "title": "肉豆蔻",
+      "page_num": 190,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=208",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "肉豆蔻",
+        "official_pinyin_title": "Roudoukou",
+        "official_e_title": "MYRISTICAE SEMEN",
+        "official_page_num": 190,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性状鉴别检查含量测定",
+          "鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:24",
+      "name": "肉桂",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "肉桂"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 209,
+          "title": "肉桂",
+          "page_num": 191,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=209"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 209,
+      "title": "肉桂",
+      "page_num": 191,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=209",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "肉桂",
+        "official_pinyin_title": "Rougui",
+        "official_e_title": "CINNAMOMI CORTEX",
+        "official_page_num": 191,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性状鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "注意",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:25",
+      "name": "余甘子",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "余甘子"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 277,
+          "title": "余甘子",
+          "page_num": 235,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=277"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 277,
+      "title": "余甘子",
+      "page_num": 235,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=277",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "余甘子",
+        "official_pinyin_title": "Yugɑnzi",
+        "official_e_title": "PHYLLANTHI FRUCTUS",
+        "official_page_num": 235,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:26",
+      "name": "佛手",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "佛手"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 276,
+          "title": "佛手",
+          "page_num": 234,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=276"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 276,
+      "title": "佛手",
+      "page_num": 234,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=276",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "佛手",
+        "official_pinyin_title": "Foshou",
+        "official_e_title": "CITRI SARCODACTYLIS FRUCTUS",
+        "official_page_num": 234,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "鉴别检查浸出物含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:27",
+      "name": "杏仁（甜、苦）",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "杏仁（甜、苦）",
+        "甜杏仁",
+        "苦杏仁"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 312,
+          "title": "苦杏仁",
+          "page_num": 259,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=312"
+        }
+      ],
+      "match_type": "declared_alias",
+      "review_status": "pending_review",
+      "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
+      "entry_id": 312,
+      "title": "苦杏仁",
+      "page_num": 259,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=312",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "苦杏仁",
+        "official_pinyin_title": "Kuxingren",
+        "official_e_title": "ARMENIACAE SEMEN AMARUM",
+        "official_page_num": 259,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性状鉴别检查含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "注意",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:28",
+      "name": "沙棘",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "沙棘"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 285,
+          "title": "沙棘",
+          "page_num": 240,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=285"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 285,
+      "title": "沙棘",
+      "page_num": 240,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=285",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "沙棘",
+        "official_pinyin_title": "Shɑji",
+        "official_e_title": "HIPPOPHAE FRUCTUS",
+        "official_page_num": 240,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:29",
+      "name": "牡蛎",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "牡蛎"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 269,
+          "title": "牡蛎",
+          "page_num": 229,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=269"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 269,
+      "title": "牡蛎",
+      "page_num": 229,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=269",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "牡蛎",
+        "official_pinyin_title": "Muli",
+        "official_e_title": "OSTREAE CONCHA",
+        "official_page_num": 229,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:30",
+      "name": "芡实",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "芡实"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 252,
+          "title": "芡实",
+          "page_num": 219,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=252"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 252,
+      "title": "芡实",
+      "page_num": 219,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=252",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "芡实",
+        "official_pinyin_title": "Qiɑnshi",
+        "official_e_title": "EURYALES SEMEN",
+        "official_page_num": 219,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "炮制",
+          "性状鉴别检查浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:31",
+      "name": "花椒",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "花椒"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 247,
+          "title": "花椒",
+          "page_num": 215,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=247"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 247,
+      "title": "花椒",
+      "page_num": 215,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=247",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "花椒",
+        "official_pinyin_title": "Huɑjiɑo",
+        "official_e_title": "ZANTHOXYLI PERICARPIUM",
+        "official_page_num": 215,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "含量测定",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:32",
+      "name": "赤小豆",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "赤小豆"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 243,
+          "title": "赤小豆",
+          "page_num": 214,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=243"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 243,
+      "title": "赤小豆",
+      "page_num": 214,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=243",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "赤小豆",
+        "official_pinyin_title": "Chixiɑodou",
+        "official_e_title": "VIGNAE SEMEN",
+        "official_page_num": 214,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "炮制",
+          "性状鉴别检查浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:33",
+      "name": "阿胶",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "阿胶"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 291,
+          "title": "阿胶",
+          "page_num": 246,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=291"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 291,
+      "title": "阿胶",
+      "page_num": 246,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=291",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "阿胶",
+        "official_pinyin_title": "Ejiɑo",
+        "official_e_title": "ASINI CORII COLLA",
+        "official_page_num": 246,
+        "official_part_titles": [
+          "制法",
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "鉴别含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:34",
+      "name": "鸡内金",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "鸡内金"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 296,
+          "title": "鸡内金",
+          "page_num": 251,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=296"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 296,
+      "title": "鸡内金",
+      "page_num": 251,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=296",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": false,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "鸡内金",
+        "official_pinyin_title": "Jineijin",
+        "official_e_title": "GALLI GIGERII ENDOTHELIUM CORNEUM",
+        "official_page_num": 251,
+        "official_part_titles": [
+          "性状",
+          "检查",
+          "浸出物",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:35",
+      "name": "麦芽",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "麦芽"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 241,
+          "title": "麦芽",
+          "page_num": 212,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=241"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 241,
+      "title": "麦芽",
+      "page_num": 212,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=241",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "麦芽",
+        "official_pinyin_title": "Mɑiyɑ",
+        "official_e_title": "HORDEI FRUCTUS GERMINATUS",
+        "official_page_num": 212,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "炮制",
+          "性状鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:36",
+      "name": "昆布",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "昆布"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 324,
+          "title": "昆布",
+          "page_num": 267,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=324"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 324,
+      "title": "昆布",
+      "page_num": 267,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=324",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "昆布",
+        "official_pinyin_title": "Kunbu",
+        "official_e_title": "LAMINARIAE THALLUS ECKLONIAE THALLUS",
+        "official_page_num": 267,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "鉴别检查含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:37",
+      "name": "枣（大枣、酸枣、黑枣）",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "枣（大枣、酸枣、黑枣）",
+        "大枣",
+        "酸枣",
+        "黑枣"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 30,
+          "title": "大枣",
+          "page_num": 72,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=30"
+        }
+      ],
+      "match_type": "declared_alias",
+      "review_status": "pending_review",
+      "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
+      "entry_id": 30,
+      "title": "大枣",
+      "page_num": 72,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=30",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "大枣",
+        "official_pinyin_title": "Dɑzɑo",
+        "official_e_title": "JUJUBAE FRUCTUS",
+        "official_page_num": 72,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "炮制",
+          "性状鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:38",
+      "name": "罗汉果",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "罗汉果"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 328,
+          "title": "罗汉果",
+          "page_num": 270,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=328"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 328,
+      "title": "罗汉果",
+      "page_num": 270,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=328",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "罗汉果",
+        "official_pinyin_title": "Luohɑnguo",
+        "official_e_title": "SIRAITIAE FRUCTUS",
+        "official_page_num": 270,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:39",
+      "name": "郁李仁",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "郁李仁"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 321,
+          "title": "郁李仁",
+          "page_num": 265,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=321"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 321,
+      "title": "郁李仁",
+      "page_num": 265,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=321",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "郁李仁",
+        "official_pinyin_title": "Yuliren",
+        "official_e_title": "PRUNI SEMEN",
+        "official_page_num": 265,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性状鉴别检查含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "注意",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:40",
+      "name": "金银花",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "金银花"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 342,
+          "title": "金银花",
+          "page_num": 279,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=342"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 342,
+      "title": "金银花",
+      "page_num": 279,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=342",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "金银花",
+        "official_pinyin_title": "Jinyinhuɑ",
+        "official_e_title": "LONICERAE JAPONICAE FLOS",
+        "official_page_num": 279,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "特征图谱",
+          "检查",
+          "含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:41",
+      "name": "青果",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "青果"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 303,
+          "title": "青果",
+          "page_num": 255,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=303"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 303,
+      "title": "青果",
+      "page_num": 255,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=303",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "青果",
+        "official_pinyin_title": "Qingguo",
+        "official_e_title": "CANARII FRUCTUS",
+        "official_page_num": 255,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "炮制",
+          "性状鉴别浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:42",
+      "name": "鱼腥草",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "鱼腥草"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 347,
+          "title": "鱼腥草",
+          "page_num": 283,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=347"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 347,
+      "title": "鱼腥草",
+      "page_num": 283,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=347",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "鱼腥草",
+        "official_pinyin_title": "Yuxingcɑo",
+        "official_e_title": "HOUTTUYNIAE HERBA",
+        "official_page_num": 283,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "炮制",
+          "鉴别检查浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:43",
+      "name": "姜（生姜、干姜）",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "姜（生姜、干姜）",
+        "生姜",
+        "干姜"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 148,
+          "title": "生姜",
+          "page_num": 153,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=148"
+        },
+        {
+          "entry_id": 16,
+          "title": "干姜",
+          "page_num": 64,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=16"
+        }
+      ],
+      "match_type": "declared_alias",
+      "review_status": "pending_review",
+      "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
+      "entry_id": 148,
+      "title": "生姜",
+      "page_num": 153,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=148",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "生姜",
+        "official_pinyin_title": "Shengjiɑng",
+        "official_e_title": "ZINGIBERIS RHIZOMA RECENS",
+        "official_page_num": 153,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:44",
+      "name": "枳椇子",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "枳椇子"
+      ],
+      "candidate_matches": [],
+      "match_type": "none",
+      "review_status": "pending_review",
+      "review_reason": "未找到可直接对应的药材和饮片词条。"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:45",
+      "name": "枸杞子",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "枸杞子"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 390,
+          "title": "枸杞子",
+          "page_num": 309,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=390"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 390,
+      "title": "枸杞子",
+      "page_num": 309,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=390",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "枸杞子",
+        "official_pinyin_title": "Gouqizi",
+        "official_e_title": "LYCII FRUCTUS",
+        "official_page_num": 309,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:46",
+      "name": "栀子",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "栀子"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 388,
+          "title": "栀子",
+          "page_num": 308,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=388"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 388,
+      "title": "栀子",
+      "page_num": 308,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=388",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "栀子",
+        "official_pinyin_title": "Zhizi",
+        "official_e_title": "GARDENIAE FRUCTUS",
+        "official_page_num": 308,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "鉴别检查含量测定",
+          "鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:47",
+      "name": "砂仁",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "砂仁"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 396,
+          "title": "砂仁",
+          "page_num": 313,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=396"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 396,
+      "title": "砂仁",
+      "page_num": 313,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=396",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "砂仁",
+        "official_pinyin_title": "Shɑren",
+        "official_e_title": "AMOMI FRUCTUS",
+        "official_page_num": 313,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:48",
+      "name": "胖大海",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "胖大海"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 413,
+          "title": "胖大海",
+          "page_num": 322,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=413"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 413,
+      "title": "胖大海",
+      "page_num": 322,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=413",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "胖大海",
+        "official_pinyin_title": "Pɑngdɑhɑi",
+        "official_e_title": "STERCULIAE LYCHNOPHORAE SEMEN",
+        "official_page_num": 322,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:49",
+      "name": "茯苓",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "茯苓"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 374,
+          "title": "茯苓",
+          "page_num": 300,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=374"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 374,
+      "title": "茯苓",
+      "page_num": 300,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=374",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "茯苓",
+        "official_pinyin_title": "Fuling",
+        "official_e_title": "PORIA",
+        "official_page_num": 300,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "炮制",
+          "性状鉴别检查浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:50",
+      "name": "香橼",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "香橼"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 407,
+          "title": "香橼",
+          "page_num": 319,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=407"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 407,
+      "title": "香橼",
+      "page_num": 319,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=407",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "香橼",
+        "official_pinyin_title": "Xiɑngyuɑn",
+        "official_e_title": "CITRI FRUCTUS",
+        "official_page_num": 319,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "含量测定",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:51",
+      "name": "香薷",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "香薷"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 408,
+          "title": "香薷",
+          "page_num": 320,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=408"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 408,
+      "title": "香薷",
+      "page_num": 320,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=408",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "香薷",
+        "official_pinyin_title": "Xiɑngru",
+        "official_e_title": "MOSLAE HERBA",
+        "official_page_num": 320,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:52",
+      "name": "桃仁",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "桃仁"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 437,
+          "title": "桃仁",
+          "page_num": 339,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=437"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 437,
+      "title": "桃仁",
+      "page_num": 339,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=437",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "桃仁",
+        "official_pinyin_title": "Tɑoren",
+        "official_e_title": "PERSICAE SEMEN",
+        "official_page_num": 339,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性状鉴别检查含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "注意",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:53",
+      "name": "桑叶",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "桑叶"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 471,
+          "title": "桑叶",
+          "page_num": 359,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=471"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 471,
+      "title": "桑叶",
+      "page_num": 359,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=471",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "桑叶",
+        "official_pinyin_title": "Sɑngye",
+        "official_e_title": "MORI FOLIUM",
+        "official_page_num": 359,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:54",
+      "name": "桑椹",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "桑椹"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 475,
+          "title": "桑椹",
+          "page_num": 362,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=475"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 475,
+      "title": "桑椹",
+      "page_num": 362,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=475",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "桑椹",
+        "official_pinyin_title": "Sɑngshen",
+        "official_e_title": "MORI FRUCTUS",
+        "official_page_num": 362,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:55",
+      "name": "桔红",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "桔红",
+        "橘红",
+        "化橘红"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 604,
+          "title": "橘红",
+          "page_num": 444,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=604"
+        },
+        {
+          "entry_id": 109,
+          "title": "化橘红",
+          "page_num": 125,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=109"
+        }
+      ],
+      "match_type": "declared_alias",
+      "review_status": "pending_review",
+      "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
+      "entry_id": 604,
+      "title": "橘红",
+      "page_num": 444,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=604",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "橘红",
+        "official_pinyin_title": "Juhong",
+        "official_e_title": "CITRI EXOCARPIUM RUBRUM",
+        "official_page_num": 444,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:56",
+      "name": "桔梗",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "桔梗"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 436,
+          "title": "桔梗",
+          "page_num": 338,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=436"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 436,
+      "title": "桔梗",
+      "page_num": 338,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=436",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "桔梗",
+        "official_pinyin_title": "Jiegeng",
+        "official_e_title": "PLATYCODONIS RADIX",
+        "official_page_num": 338,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "浸出物含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:57",
+      "name": "益智仁",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "益智仁",
+        "益智"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 458,
+          "title": "益智",
+          "page_num": 352,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=458"
+        }
+      ],
+      "match_type": "declared_alias",
+      "review_status": "pending_review",
+      "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
+      "entry_id": 458,
+      "title": "益智",
+      "page_num": 352,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=458",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "益智",
+        "official_pinyin_title": "Yizhi",
+        "official_e_title": "ALPINIAE OXYPHYLLAE FRUCTUS",
+        "official_page_num": 352,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:58",
+      "name": "荷叶",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "荷叶"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 434,
+          "title": "荷叶",
+          "page_num": 336,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=434"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 434,
+      "title": "荷叶",
+      "page_num": 336,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=434",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "荷叶",
+        "official_pinyin_title": "Heye",
+        "official_e_title": "NELUMBINIS FOLIUM",
+        "official_page_num": 336,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "鉴别检查浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:59",
+      "name": "莱菔子",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "莱菔子"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 428,
+          "title": "莱菔子",
+          "page_num": 333,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=428"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 428,
+      "title": "莱菔子",
+      "page_num": 333,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=428",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "莱菔子",
+        "official_pinyin_title": "Lɑifuzi",
+        "official_e_title": "RAPHANI SEMEN",
+        "official_page_num": 333,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "性状鉴别检查浸出物含量测定",
+          "鉴别检查浸出物含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:60",
+      "name": "莲子",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "莲子"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 429,
+          "title": "莲子",
+          "page_num": 334,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=429"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 429,
+      "title": "莲子",
+      "page_num": 334,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=429",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "莲子",
+        "official_pinyin_title": "Liɑnzi",
+        "official_e_title": "NELUMBINIS SEMEN",
+        "official_page_num": 334,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:61",
+      "name": "高良姜",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "高良姜"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 453,
+          "title": "高良姜",
+          "page_num": 349,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=453"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 453,
+      "title": "高良姜",
+      "page_num": 349,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=453",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "高良姜",
+        "official_pinyin_title": "Gɑoliɑngjiɑng",
+        "official_e_title": "ALPINIAE OFFICINARUM RHIZOMA",
+        "official_page_num": 349,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:62",
+      "name": "淡竹叶",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "淡竹叶"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 518,
+          "title": "淡竹叶",
+          "page_num": 391,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=518"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 518,
+      "title": "淡竹叶",
+      "page_num": 391,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=518",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "淡竹叶",
+        "official_pinyin_title": "Dɑnzhuye",
+        "official_e_title": "LOPHATHERI HERBA",
+        "official_page_num": 391,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "炮制",
+          "鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:63",
+      "name": "淡豆豉",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "淡豆豉"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 519,
+          "title": "淡豆豉",
+          "page_num": 391,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=519"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 519,
+      "title": "淡豆豉",
+      "page_num": 391,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=519",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "淡豆豉",
+        "official_pinyin_title": "Dɑndouchi",
+        "official_e_title": "SOJAE SEMEN PRAEPARATUM",
+        "official_page_num": 391,
+        "official_part_titles": [
+          "制法",
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:64",
+      "name": "菊花",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "菊花"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 490,
+          "title": "菊花",
+          "page_num": 372,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=490"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 490,
+      "title": "菊花",
+      "page_num": 372,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=490",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "菊花",
+        "official_pinyin_title": "Juhuɑ",
+        "official_e_title": "CHRYSANTHEMI FLOS",
+        "official_page_num": 372,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:65",
+      "name": "菊苣",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "菊苣"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 489,
+          "title": "菊苣",
+          "page_num": 372,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=489"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 489,
+      "title": "菊苣",
+      "page_num": 372,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=489",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "菊苣",
+        "official_pinyin_title": "Juju",
+        "official_e_title": "CICHORII HERBA CICHORII RADIX",
+        "official_page_num": 372,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "炮制",
+          "鉴别检查浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:66",
+      "name": "黄芥子",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "黄芥子"
+      ],
+      "candidate_matches": [],
+      "match_type": "none",
+      "review_status": "pending_review",
+      "review_reason": "未找到可直接对应的药材和饮片词条。"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:67",
+      "name": "黄精",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "黄精"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 484,
+          "title": "黄精",
+          "page_num": 368,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=484"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 484,
+      "title": "黄精",
+      "page_num": 368,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=484",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "黄精",
+        "official_pinyin_title": "Huɑngjing",
+        "official_e_title": "POLYGONATI RHIZOMA",
+        "official_page_num": 368,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "浸出物含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:68",
+      "name": "紫苏",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "紫苏",
+        "紫苏叶"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 538,
+          "title": "紫苏叶",
+          "page_num": 403,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=538"
+        }
+      ],
+      "match_type": "declared_alias",
+      "review_status": "pending_review",
+      "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
+      "entry_id": 538,
+      "title": "紫苏叶",
+      "page_num": 403,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=538",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "紫苏叶",
+        "official_pinyin_title": "Zisuye",
+        "official_e_title": "PERILLAE FOLIUM",
+        "official_page_num": 403,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:69",
+      "name": "紫苏籽",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "紫苏籽",
+        "紫苏子"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 537,
+          "title": "紫苏子",
+          "page_num": 402,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=537"
+        }
+      ],
+      "match_type": "declared_alias",
+      "review_status": "pending_review",
+      "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
+      "entry_id": 537,
+      "title": "紫苏子",
+      "page_num": 402,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=537",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "紫苏子",
+        "official_pinyin_title": "Zisuzi",
+        "official_e_title": "PERILLAE FRUCTUS",
+        "official_page_num": 402,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性状鉴别检查含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:70",
+      "name": "葛根",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "葛根"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 527,
+          "title": "葛根",
+          "page_num": 396,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=527"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 527,
+      "title": "葛根",
+      "page_num": 396,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=527",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "葛根",
+        "official_pinyin_title": "Gegen",
+        "official_e_title": "PUERARIAE LOBATAE RADIX",
+        "official_page_num": 396,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "鉴别浸出物含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:71",
+      "name": "黑芝麻",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "黑芝麻"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 546,
+          "title": "黑芝麻",
+          "page_num": 408,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=546"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 546,
+      "title": "黑芝麻",
+      "page_num": 408,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=546",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "黑芝麻",
+        "official_pinyin_title": "Heizhimɑ",
+        "official_e_title": "SESAMI SEMEN NIGRUM",
+        "official_page_num": 408,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "炮制",
+          "性状鉴别检查",
+          "鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:72",
+      "name": "黑胡椒",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "黑胡椒",
+        "胡椒"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 379,
+          "title": "胡椒",
+          "page_num": 303,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=379"
+        }
+      ],
+      "match_type": "declared_alias",
+      "review_status": "pending_review",
+      "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
+      "entry_id": 379,
+      "title": "胡椒",
+      "page_num": 303,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=379",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "胡椒",
+        "official_pinyin_title": "Hujiɑo",
+        "official_e_title": "PIPERIS FRUCTUS",
+        "official_page_num": 303,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:73",
+      "name": "槐米",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "槐米",
+        "槐花"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 563,
+          "title": "槐花",
+          "page_num": 419,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=563"
+        }
+      ],
+      "match_type": "declared_alias",
+      "review_status": "pending_review",
+      "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
+      "entry_id": 563,
+      "title": "槐花",
+      "page_num": 419,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=563",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "槐花",
+        "official_pinyin_title": "Huɑihuɑ",
+        "official_e_title": "SOPHORAE FLOS",
+        "official_page_num": 419,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "性状鉴别检查浸出物含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:74",
+      "name": "槐花",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "槐花"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 563,
+          "title": "槐花",
+          "page_num": 419,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=563"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 563,
+      "title": "槐花",
+      "page_num": 419,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=563",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "槐花",
+        "official_pinyin_title": "Huɑihuɑ",
+        "official_e_title": "SOPHORAE FLOS",
+        "official_page_num": 419,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "性状鉴别检查浸出物含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:75",
+      "name": "蒲公英",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "蒲公英"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 560,
+          "title": "蒲公英",
+          "page_num": 416,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=560"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 560,
+      "title": "蒲公英",
+      "page_num": 416,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=560",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "蒲公英",
+        "official_pinyin_title": "Pugongying",
+        "official_e_title": "TARAXACI HERBA",
+        "official_page_num": 416,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:76",
+      "name": "蜂蜜",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "蜂蜜"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 571,
+          "title": "蜂蜜",
+          "page_num": 423,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=571"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 571,
+      "title": "蜂蜜",
+      "page_num": 423,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=571",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": false,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "蜂蜜",
+        "official_pinyin_title": "Fengmi",
+        "official_e_title": "MEL",
+        "official_page_num": 423,
+        "official_part_titles": [
+          "性状",
+          "检查",
+          "含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:77",
+      "name": "榧子",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "榧子"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 579,
+          "title": "榧子",
+          "page_num": 429,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=579"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 579,
+      "title": "榧子",
+      "page_num": 429,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=579",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "榧子",
+        "official_pinyin_title": "Feizi",
+        "official_e_title": "TORREYAE SEMEN",
+        "official_page_num": 429,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:78",
+      "name": "酸枣仁",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "酸枣仁"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 583,
+          "title": "酸枣仁",
+          "page_num": 431,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=583"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 583,
+      "title": "酸枣仁",
+      "page_num": 431,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=583",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "酸枣仁",
+        "official_pinyin_title": "Suɑnzɑoren",
+        "official_e_title": "ZIZIPHI SPINOSAE SEMEN",
+        "official_page_num": 431,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性状鉴别检查",
+          "鉴别含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:79",
+      "name": "鲜白茅根",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "鲜白茅根",
+        "白茅根"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 157,
+          "title": "白茅根",
+          "page_num": 160,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=157"
+        }
+      ],
+      "match_type": "declared_alias",
+      "review_status": "pending_review",
+      "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
+      "entry_id": 157,
+      "title": "白茅根",
+      "page_num": 160,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=157",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "白茅根",
+        "official_pinyin_title": "Bɑimɑogen",
+        "official_e_title": "IMPERATAE RHIZOMA",
+        "official_page_num": 160,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "炮制",
+          "鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:80",
+      "name": "鲜芦根",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "鲜芦根",
+        "芦根"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 254,
+          "title": "芦根",
+          "page_num": 220,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=254"
+        }
+      ],
+      "match_type": "declared_alias",
+      "review_status": "pending_review",
+      "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
+      "entry_id": 254,
+      "title": "芦根",
+      "page_num": 220,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=254",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "芦根",
+        "official_pinyin_title": "Lugen",
+        "official_e_title": "PHRAGMITIS RHIZOMA",
+        "official_page_num": 220,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "炮制",
+          "浸出物",
+          "鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:81",
+      "name": "蝮蛇",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "蝮蛇"
+      ],
+      "candidate_matches": [],
+      "match_type": "none",
+      "review_status": "pending_review",
+      "review_reason": "未找到可直接对应的药材和饮片词条。"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:82",
+      "name": "橘皮",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "橘皮",
+        "陈皮"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 293,
+          "title": "陈皮",
+          "page_num": 248,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=293"
+        }
+      ],
+      "match_type": "declared_alias",
+      "review_status": "pending_review",
+      "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
+      "entry_id": 293,
+      "title": "陈皮",
+      "page_num": 248,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=293",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "陈皮",
+        "official_pinyin_title": "Chenpi",
+        "official_e_title": "CITRI RETICULATAE PERICARPIUM",
+        "official_page_num": 248,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:83",
+      "name": "薄荷",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "薄荷"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 602,
+          "title": "薄荷",
+          "page_num": 443,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=602"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 602,
+      "title": "薄荷",
+      "page_num": 443,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=602",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "薄荷",
+        "official_pinyin_title": "Bohe",
+        "official_e_title": "MENTHAE HAPLOCALYCIS HERBA",
+        "official_page_num": 443,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:84",
+      "name": "薏苡仁",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "薏苡仁"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 601,
+          "title": "薏苡仁",
+          "page_num": 442,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=601"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 601,
+      "title": "薏苡仁",
+      "page_num": 442,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=601",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "薏苡仁",
+        "official_pinyin_title": "Yiyiren",
+        "official_e_title": "COICIS SEMEN",
+        "official_page_num": 442,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "性状鉴别检查",
+          "浸出物含量测定",
+          "鉴别浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "注意",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:85",
+      "name": "薤白",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "薤白"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 600,
+          "title": "薤白",
+          "page_num": 441,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=600"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 600,
+      "title": "薤白",
+      "page_num": 441,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=600",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "薤白",
+        "official_pinyin_title": "Xiebɑi",
+        "official_e_title": "ALLII MACROSTEMONIS BULBUS",
+        "official_page_num": 441,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:86",
+      "name": "覆盆子",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "覆盆子"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 611,
+          "title": "覆盆子",
+          "page_num": 448,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=611"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 611,
+      "title": "覆盆子",
+      "page_num": 448,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=611",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "覆盆子",
+        "official_pinyin_title": "Fupenzi",
+        "official_e_title": "RUBI FRUCTUS",
+        "official_page_num": 448,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:87",
+      "name": "藿香",
+      "batch_id": "2002",
+      "batch_label": "2002年基础名单",
+      "catalog_source_id": "src-food-drug-materials-nhc-2002",
+      "food_scope": "按2002年既是食品又是药品的物品名单记录；实际生产经营仍须符合现行食品安全法律法规和标准。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "藿香",
+        "广藿香"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 62,
+          "title": "广藿香",
+          "page_num": 95,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=62"
+        }
+      ],
+      "match_type": "declared_alias",
+      "review_status": "pending_review",
+      "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
+      "entry_id": 62,
+      "title": "广藿香",
+      "page_num": 95,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=62",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "广藿香",
+        "official_pinyin_title": "Guɑnghuoxiɑng",
+        "official_e_title": "POGOSTEMONIS HERBA",
+        "official_page_num": 95,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2019-8:01",
+      "name": "当归",
+      "batch_id": "2019-8",
+      "batch_label": "2019年第8号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2019-6",
+      "food_scope": "仅作为香辛料和调味品使用。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "当归"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 204,
+          "title": "当归",
+          "page_num": 188,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=204"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 204,
+      "title": "当归",
+      "page_num": 188,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=204",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "当归",
+        "official_pinyin_title": "Dɑnggui",
+        "official_e_title": "ANGELICAE SINENSIS RADIX",
+        "official_page_num": 188,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "检查浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2019-8:02",
+      "name": "山柰",
+      "batch_id": "2019-8",
+      "batch_label": "2019年第8号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2019-6",
+      "food_scope": "仅作为香辛料和调味品使用。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "山柰"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 40,
+          "title": "山柰",
+          "page_num": 79,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=40"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 40,
+      "title": "山柰",
+      "page_num": 79,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=40",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "山柰",
+        "official_pinyin_title": "Shɑnnɑi",
+        "official_e_title": "KAEMPFERIAE RHIZOMA",
+        "official_page_num": 79,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2019-8:03",
+      "name": "西红花（藏红花）",
+      "batch_id": "2019-8",
+      "batch_label": "2019年第8号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2019-6",
+      "food_scope": "仅作为香辛料和调味品使用。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "西红花（藏红花）",
+        "西红花"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 198,
+          "title": "西红花",
+          "page_num": 183,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=198"
+        }
+      ],
+      "match_type": "declared_alias",
+      "review_status": "pending_review",
+      "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
+      "entry_id": 198,
+      "title": "西红花",
+      "page_num": 183,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=198",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "西红花",
+        "official_pinyin_title": "Xihonghuɑ",
+        "official_e_title": "CROCI STIGMA",
+        "official_page_num": 183,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "注意",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2019-8:04",
+      "name": "草果",
+      "batch_id": "2019-8",
+      "batch_label": "2019年第8号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2019-6",
+      "food_scope": "仅作为香辛料和调味品使用。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "草果"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 372,
+          "title": "草果",
+          "page_num": 298,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=372"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 372,
+      "title": "草果",
+      "page_num": 298,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=372",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "草果",
+        "official_pinyin_title": "Cɑoguo",
+        "official_e_title": "TSAOKO FRUCTUS",
+        "official_page_num": 298,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2019-8:05",
+      "name": "姜黄",
+      "batch_id": "2019-8",
+      "batch_label": "2019年第8号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2019-6",
+      "food_scope": "仅作为香辛料和调味品使用。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "姜黄"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 417,
+          "title": "姜黄",
+          "page_num": 325,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=417"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 417,
+      "title": "姜黄",
+      "page_num": 325,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=417",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "姜黄",
+        "official_pinyin_title": "Jiɑnghuɑng",
+        "official_e_title": "CURCUMAE LONGAE RHIZOMA",
+        "official_page_num": 325,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2019-8:06",
+      "name": "荜茇",
+      "batch_id": "2019-8",
+      "batch_label": "2019年第8号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2019-6",
+      "food_scope": "仅作为香辛料和调味品使用。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "荜茇"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 366,
+          "title": "荜茇",
+          "page_num": 295,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=366"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 366,
+      "title": "荜茇",
+      "page_num": 295,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=366",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "荜茇",
+        "official_pinyin_title": "Bibo",
+        "official_e_title": "PIPERIS LONGI FRUCTUS",
+        "official_page_num": 295,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性状鉴别检查含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:01",
+      "name": "党参",
+      "batch_id": "2023-9",
+      "batch_label": "2023年第9号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2023-9",
+      "food_scope": "按公告、食品安全标准及相应安全限量和适用条件使用；不等同于可自行入药。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "党参"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 443,
+          "title": "党参",
+          "page_num": 342,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=443"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 443,
+      "title": "党参",
+      "page_num": 342,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=443",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "党参",
+        "official_pinyin_title": "Dɑngshen",
+        "official_e_title": "CODONOPSIS RADIX",
+        "official_page_num": 342,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "炮制",
+          "鉴别检查浸出物",
+          "鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "注意",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:02",
+      "name": "肉苁蓉（荒漠）",
+      "batch_id": "2023-9",
+      "batch_label": "2023年第9号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2023-9",
+      "food_scope": "按公告、食品安全标准及相应安全限量和适用条件使用；不等同于可自行入药。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "肉苁蓉（荒漠）",
+        "肉苁蓉"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 207,
+          "title": "肉苁蓉",
+          "page_num": 189,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=207"
+        }
+      ],
+      "match_type": "declared_alias",
+      "review_status": "pending_review",
+      "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
+      "entry_id": 207,
+      "title": "肉苁蓉",
+      "page_num": 189,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=207",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "肉苁蓉",
+        "official_pinyin_title": "Roucongrong",
+        "official_e_title": "CISTANCHES HERBA",
+        "official_page_num": 189,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "鉴别检查浸出物含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:03",
+      "name": "铁皮石斛",
+      "batch_id": "2023-9",
+      "batch_label": "2023年第9号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2023-9",
+      "food_scope": "按公告、食品安全标准及相应安全限量和适用条件使用；不等同于可自行入药。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "铁皮石斛"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 445,
+          "title": "铁皮石斛",
+          "page_num": 344,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=445"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 445,
+      "title": "铁皮石斛",
+      "page_num": 344,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=445",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "铁皮石斛",
+        "official_pinyin_title": "Tiepishihu",
+        "official_e_title": "DENDROBII OFFICINALIS CAULIS",
+        "official_page_num": 344,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:04",
+      "name": "西洋参",
+      "batch_id": "2023-9",
+      "batch_label": "2023年第9号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2023-9",
+      "food_scope": "按公告、食品安全标准及相应安全限量和适用条件使用；不等同于可自行入药。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "西洋参"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 201,
+          "title": "西洋参",
+          "page_num": 185,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=201"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 201,
+      "title": "西洋参",
+      "page_num": 185,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=201",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "西洋参",
+        "official_pinyin_title": "Xiyɑngshen",
+        "official_e_title": "PANACIS QUINQUEFOLII RADIX",
+        "official_page_num": 185,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "鉴别检查含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "注意",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:05",
+      "name": "黄芪",
+      "batch_id": "2023-9",
+      "batch_label": "2023年第9号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2023-9",
+      "food_scope": "按公告、食品安全标准及相应安全限量和适用条件使用；不等同于可自行入药。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "黄芪"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 479,
+          "title": "黄芪",
+          "page_num": 364,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=479"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 479,
+      "title": "黄芪",
+      "page_num": 364,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=479",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "黄芪",
+        "official_pinyin_title": "Huɑngqi",
+        "official_e_title": "ASTRAGALI RADIX",
+        "official_page_num": 364,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "检查浸出物含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:06",
+      "name": "灵芝",
+      "batch_id": "2023-9",
+      "batch_label": "2023年第9号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2023-9",
+      "food_scope": "按公告、食品安全标准及相应安全限量和适用条件使用；不等同于可自行入药。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "灵芝"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 290,
+          "title": "灵芝",
+          "page_num": 244,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=290"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 290,
+      "title": "灵芝",
+      "page_num": 244,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=290",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "灵芝",
+        "official_pinyin_title": "Lingzhi",
+        "official_e_title": "GANODERMA",
+        "official_page_num": 244,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:07",
+      "name": "山茱萸",
+      "batch_id": "2023-9",
+      "batch_label": "2023年第9号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2023-9",
+      "food_scope": "按公告、食品安全标准及相应安全限量和适用条件使用；不等同于可自行入药。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "山茱萸"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 38,
+          "title": "山茱萸",
+          "page_num": 78,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=38"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 38,
+      "title": "山茱萸",
+      "page_num": 78,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=38",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "山茱萸",
+        "official_pinyin_title": "Shɑnzhuyu",
+        "official_e_title": "CORNI FRUCTUS",
+        "official_page_num": 78,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "性状鉴别检查",
+          "鉴别检查",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:08",
+      "name": "天麻",
+      "batch_id": "2023-9",
+      "batch_label": "2023年第9号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2023-9",
+      "food_scope": "按公告、食品安全标准及相应安全限量和适用条件使用；不等同于可自行入药。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "天麻"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 83,
+          "title": "天麻",
+          "page_num": 108,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=83"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 83,
+      "title": "天麻",
+      "page_num": 108,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=83",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "天麻",
+        "official_pinyin_title": "Tiɑnmɑ",
+        "official_e_title": "GASTRODIAE RHIZOMA",
+        "official_page_num": 108,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "特征图谱",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "浸出物含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:09",
+      "name": "杜仲叶",
+      "batch_id": "2023-9",
+      "batch_label": "2023年第9号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2023-9",
+      "food_scope": "按公告、食品安全标准及相应安全限量和适用条件使用；不等同于可自行入药。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "杜仲叶"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 258,
+          "title": "杜仲叶",
+          "page_num": 222,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=258"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 258,
+      "title": "杜仲叶",
+      "page_num": 222,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=258",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": false,
+          "贮藏": true
+        },
+        "official_title": "杜仲叶",
+        "official_pinyin_title": "Duzhongye",
+        "official_e_title": "EUCOMMIAE FOLIUM",
+        "official_page_num": 222,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2024-4:01",
+      "name": "地黄",
+      "batch_id": "2024-4",
+      "batch_label": "2024年第4号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2024-4",
+      "food_scope": "按公告的可食部位、污染物限量和食品安全要求使用；公告限量以干品为基础，鲜品需按规定折算。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "地黄"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 190,
+          "title": "地黄",
+          "page_num": 178,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=190"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 190,
+      "title": "地黄",
+      "page_num": 178,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=190",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "地黄",
+        "official_pinyin_title": "Dihuɑng",
+        "official_e_title": "REHMANNIAE RADIX",
+        "official_page_num": 178,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "检查浸出物含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2024-4:02",
+      "name": "麦冬",
+      "batch_id": "2024-4",
+      "batch_label": "2024年第4号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2024-4",
+      "food_scope": "按公告的可食部位、污染物限量和食品安全要求使用；公告限量以干品为基础，鲜品需按规定折算。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "麦冬"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 240,
+          "title": "麦冬",
+          "page_num": 211,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=240"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 240,
+      "title": "麦冬",
+      "page_num": 211,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=240",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "麦冬",
+        "official_pinyin_title": "Mɑidong",
+        "official_e_title": "OPHIOPOGONIS RADIX",
+        "official_page_num": 211,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "含量测定",
+          "炮制",
+          "鉴别检查含量测定",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2024-4:03",
+      "name": "天冬",
+      "batch_id": "2024-4",
+      "batch_label": "2024年第4号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2024-4",
+      "food_scope": "按公告的可食部位、污染物限量和食品安全要求使用；公告限量以干品为基础，鲜品需按规定折算。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "天冬"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 78,
+          "title": "天冬",
+          "page_num": 105,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=78"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 78,
+      "title": "天冬",
+      "page_num": 105,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=78",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "天冬",
+        "official_pinyin_title": "Tiɑndong",
+        "official_e_title": "ASPARAGI RADIX",
+        "official_page_num": 105,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "浸出物",
+          "炮制",
+          "鉴别检查浸出物",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2024-4:04",
+      "name": "化橘红",
+      "batch_id": "2024-4",
+      "batch_label": "2024年第4号公告新增",
+      "catalog_source_id": "src-food-medicinal-materials-nhc-2024-4",
+      "food_scope": "按公告的可食部位、污染物限量和食品安全要求使用；公告限量以干品为基础，鲜品需按规定折算。",
+      "official_database": "中华人民共和国药典：2020年版．一部",
+      "checked_at": "2026-08-28",
+      "query_names": [
+        "化橘红"
+      ],
+      "candidate_matches": [
+        {
+          "entry_id": 109,
+          "title": "化橘红",
+          "page_num": 125,
+          "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=109"
+        }
+      ],
+      "match_type": "exact",
+      "review_status": "approved",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "entry_id": 109,
+      "title": "化橘红",
+      "page_num": 125,
+      "source_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=109",
+      "detail": {
+        "has_source_paragraph": true,
+        "headings_present": {
+          "性状": true,
+          "鉴别": true,
+          "炮制": true,
+          "贮藏": true
+        },
+        "official_title": "化橘红",
+        "official_pinyin_title": "Huɑjuhong",
+        "official_e_title": "CITRI GRANDIS EXOCARPIUM",
+        "official_page_num": 125,
+        "official_part_titles": [
+          "性状",
+          "鉴别",
+          "检查",
+          "含量测定",
+          "炮制",
+          "性味与归经",
+          "功能与主治",
+          "用法与用量",
+          "贮藏"
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "total": 106,
+    "approved": 85,
+    "pending_review": 21
+  }
+}

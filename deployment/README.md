@@ -131,7 +131,10 @@ DEPLOY_VERIFY_WS_URL='https://convex.example.com/api/<客户端版本>/sync' \
 
 ```text
 VITE_CONVEX_URL=https://convex.healgardens.com
+VITE_GOOGLE_CLIENT_ID=<Google Auth Platform 的 Web 客户端 ID>
 ```
+
+`VITE_GOOGLE_CLIENT_ID` 是可公开的客户端标识，应放在 GitHub Variable，不是 Secret。后端服务器的 `clinic/backend/.env` 同时设置同一个 `GOOGLE_OAUTH_CLIENT_ID`，然后重启 API。本流程不使用 Google 客户端密钥，禁止将密钥写入前端变量、GitHub 或仓库文件。
 
 再在 Settings → Environments → `production` 配置以下 Variables：
 
