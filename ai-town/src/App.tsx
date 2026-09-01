@@ -125,9 +125,9 @@ export default function Home() {
 
         <TownAtlasPanel onClinicEntry={(sceneId) => { void handleClinicEntry(sceneId); }} />
 
-        <SeasonalChallengePanel />
-
         <Game />
+
+        <SeasonalChallengePanel />
 
         <DeferredPanel kicker="MY HOMETOWN" title="城市定制与像素名片" description="需要时展开，不影响小镇首屏加载。">
           <CityCustomizationPanel />
