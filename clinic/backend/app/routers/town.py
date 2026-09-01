@@ -133,6 +133,7 @@ APPROVED_KNOWLEDGE = [
         "title": "桂枝｜先分清桂枝、桂皮，再读本草字段",
         "summary": "从植物部位、名称辨析、传统性味字段和经典阅读入口认识桂枝。桂枝、桂皮、肉桂不能因为名称相近就互相替代；传统性味与归经是学习分类语言，不等于个人用药建议。",
         "source": "项目审核本草卡片 · v2（传统字段需核对原文）",
+        "evidence_complete": False,
         "scopes": ["herb", "classic"],
     },
     {
@@ -380,7 +381,7 @@ def npc_chat(body: TownNpcChatRequest, db: Session = Depends(get_db)):
             "sources": [], "knowledge_titles": [], "model_generated": False,
             "degraded": False, "risk": None, "safety": "无已审核证据时不生成知识性结论。",
         })
-    index_only = evidence and all(item["summary"].startswith("用于认识") for item in evidence)
+    index_only = evidence and all(item.get("evidence_complete", True) is False for item in context.get("items", [])[:8])
     if index_only:
         titles = "、".join(knowledge_titles)
         return ok({

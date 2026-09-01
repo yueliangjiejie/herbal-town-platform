@@ -7,6 +7,8 @@
 | 主题 | 编译页 | 当前状态 | 主要来源 |
 |---|---|---|---|
 | 经方与药材 | [entities/经方与药材.md](entities/经方与药材.md) | pending_review | `src-seed-knowledge`、`src-graph-catalog` |
+| 生姜食材与处理 | [entities/生姜.md](entities/生姜.md) | pending_review | `src-ginger-food-safety-nansha-2026`、`src-food-drug-materials-nhc-2002` |
+| 食药物质目录（106条） | [entities/食药物质目录-106.md](entities/食药物质目录-106.md) | pending_review | 四批国家卫健委/市场监管总局公告、`src-chinese-pharmacopoeia-official-site` |
 | 28 脉 | [entities/二十八脉.md](entities/二十八脉.md) | pending_review | `src-seed-knowledge` |
 | 2026 节气 | [concepts/节气-2026.md](concepts/节气-2026.md) | date approved / editorial pending | `src-solar-terms-2026` |
 | 南宁药膳小镇 | [city/nanning.md](city/nanning.md) | pending_review | `src-town-scene-catalog`、`src-city-assets-nanning` |
@@ -20,8 +22,8 @@
 - 原始资料说明：`knowledge/raw/README.md`
 - 迭代日志：[log.md](log.md)
 - 待处理冲突与审核说明：`knowledge/wiki/reviews/`
-- 最新夜间审查：[reviews/2026-08-16-2300-nightly-knowledge-review.md](reviews/2026-08-16-2300-nightly-knowledge-review.md)
-- 历史夜间审查：[2026-08-16 12:00](reviews/2026-08-16-nightly-knowledge-review.md)、[2026-08-14](reviews/2026-08-14-nightly-knowledge-review.md)、[2026-08-13](reviews/2026-08-13-nightly-knowledge-review.md)、[2026-08-12](reviews/2026-08-12-nightly-knowledge-review.md)
+- 最新夜间审查：[reviews/2026-08-31-nightly-knowledge-review.md](reviews/2026-08-31-nightly-knowledge-review.md)
+- 历史夜间审查：[2026-08-30](reviews/2026-08-30-nightly-knowledge-review.md)、[2026-08-29](reviews/2026-08-29-nightly-knowledge-review.md)、[2026-08-28](reviews/2026-08-28-nightly-knowledge-review.md)、[2026-08-27](reviews/2026-08-27-nightly-knowledge-review.md)、[2026-08-25](reviews/2026-08-25-nightly-knowledge-review.md)、[2026-08-24](reviews/2026-08-24-nightly-knowledge-review.md)、[2026-08-23](reviews/2026-08-23-nightly-knowledge-review.md)、[2026-08-22](reviews/2026-08-22-nightly-knowledge-review.md)、[2026-08-21](reviews/2026-08-21-nightly-knowledge-review.md)、[2026-08-16 23:00](reviews/2026-08-16-2300-nightly-knowledge-review.md)、[2026-08-16 12:00](reviews/2026-08-16-nightly-knowledge-review.md)、[2026-08-14](reviews/2026-08-14-nightly-knowledge-review.md)、[2026-08-13](reviews/2026-08-13-nightly-knowledge-review.md)、[2026-08-12](reviews/2026-08-12-nightly-knowledge-review.md)
 
 ## 发布规则
 

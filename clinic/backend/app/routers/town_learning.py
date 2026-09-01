@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.deps import get_current_user, get_db
 from app.models import KnowledgeItem, KnowledgeOutputCandidate, ReviewTask, TownLearningRecord, User
 from app.schemas import KnowledgeOutputCandidateCreate, TownLearningRecordCreate, ok
-from app.routers.town import APPROVED_KNOWLEDGE
+from app.routers.town import APPROVED_KNOWLEDGE, _knowledge_item_summary
 
 router = APIRouter(prefix="/api/town/learning-records", tags=["小镇学习记录"])
 
@@ -76,7 +76,7 @@ def _approved_items(db: Session, knowledge_ids: list[str]):
     builtins = [item for item in APPROVED_KNOWLEDGE if item["id"] in wanted]
     numeric = [int(item) for item in wanted if item.isdigit()]
     rows = db.scalars(select(KnowledgeItem).where(KnowledgeItem.status == 2, KnowledgeItem.id.in_(numeric))).all() if numeric else []
-    db_items = [{"id": str(item.id), "title": item.title, "summary": item.summary, "source": item.source, "version": item.version} for item in rows]
+    db_items = [{"id": str(item.id), "title": item.title, "summary": _knowledge_item_summary(item), "source": item.source, "version": item.version} for item in rows]
     return builtins + db_items
 
 
