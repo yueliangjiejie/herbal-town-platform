@@ -30,6 +30,7 @@ echo "[2/2] building TCM clinic at ${CLINIC_BASE_PATH}"
   (cd "$TCM_ROOT/frontend" && \
   VITE_BASE_PATH="$CLINIC_BASE_PATH" \
   VITE_TOWN_URL="${VITE_TOWN_URL:-/town}" \
+  VITE_GOOGLE_CLIENT_ID="${VITE_GOOGLE_CLIENT_ID:-}" \
   npm run build)
 
 echo "production artifacts ready"

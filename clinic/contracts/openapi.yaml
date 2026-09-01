@@ -84,6 +84,18 @@ paths:
             schema: {$ref: '#/components/schemas/LoginRequest'}
       responses:
         '200': {$ref: '#/components/responses/Success'}
+  /api/auth/google:
+    post:
+      operationId: loginWithGoogle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/GoogleLoginRequest'}
+      responses:
+        '200': {$ref: '#/components/responses/Success'}
+        '401': {description: Google 登录凭证无效}
+        '503': {description: Google 登录尚未配置}
   /api/auth/register:
     post:
       operationId: register
@@ -718,6 +730,11 @@ components:
       type: object
       required: [username, password]
       properties: {username: {type: string}, password: {type: string}}
+    GoogleLoginRequest:
+      type: object
+      required: [credential]
+      properties:
+        credential: {type: string, minLength: 100, maxLength: 4096}
     RegisterRequest:
       type: object
       required: [username, password, real_name]

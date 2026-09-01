@@ -1,10 +1,16 @@
+import hashlib
+import secrets
+
 from fastapi import APIRouter, Depends, HTTPException
+from google.auth.exceptions import GoogleAuthError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from app.core.config import settings
 from app.core.deps import get_current_user, get_db
 from app.core.security import create_token, hash_password, verify_password
 from app.models import User
-from app.schemas import LoginRequest, RegisterRequest, ok
+from app.schemas import GoogleLoginRequest, LoginRequest, RegisterRequest, ok
+from app.services.google_identity import verify_google_id_token
 
 router = APIRouter(prefix="/api/auth", tags=["认证"])
 
@@ -26,7 +32,35 @@ def login(body: LoginRequest, db: Session = Depends(get_db)):
         raise HTTPException(401, "用户名或密码错误")
     return ok({"token": create_token(user.id, user.role), "user": user_data(user)})
 
+@router.post("/google")
+def google_login(body: GoogleLoginRequest, db: Session = Depends(get_db)):
+    if not settings.google_oauth_client_id:
+        raise HTTPException(503, "Google 登录尚未配置")
+    try:
+        identity = verify_google_id_token(body.credential, settings.google_oauth_client_id)
+    except ValueError:
+        raise HTTPException(401, "Google 登录凭证无效")
+    except GoogleAuthError:
+        raise HTTPException(503, "Google 登录服务暂时不可用")
+
+    subject = str(identity["sub"])
+    username = "google_" + hashlib.sha256(subject.encode("utf-8")).hexdigest()[:32]
+    user = db.scalar(select(User).where(User.username == username))
+    if not user:
+        display_name = str(identity.get("name") or identity["email"].split("@", 1)[0])[:64]
+        avatar = str(identity.get("picture") or "")[:255]
+        user = User(
+            username=username,
+            real_name=display_name,
+            avatar=avatar,
+            role="user",
+            password_hash=hash_password(secrets.token_urlsafe(32)),
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+    return ok({"token": create_token(user.id, user.role), "user": user_data(user)})
+
 @router.get("/me")
 def me(user: User = Depends(get_current_user)):
     return ok(user_data(user))
-
