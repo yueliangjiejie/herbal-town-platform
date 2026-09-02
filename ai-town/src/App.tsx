@@ -7,7 +7,7 @@ import helpImg from '../assets/help.svg';
 // import { UserButton } from '@clerk/clerk-react';
 // import { Authenticated, Unauthenticated } from 'convex/react';
 // import LoginButton from './components/buttons/LoginButton.tsx';
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import ReactModal from 'react-modal';
 import MusicButton from './components/buttons/MusicButton.tsx';
 import Button from './components/buttons/Button.tsx';
@@ -15,8 +15,47 @@ import InteractButton from './components/buttons/InteractButton.tsx';
 import TownAtlasPanel from './components/TownAtlasPanel.tsx';
 import SeasonalChallengePanel from './components/SeasonalChallengePanel.tsx';
 
+const RealtimeTown = lazy(() => import('./components/Game.tsx'));
 const CityCustomizationPanel = lazy(() => import('./components/CityCustomizationPanel.tsx'));
 const FoodMemoryPanel = lazy(() => import('./components/FoodMemoryPanel.tsx'));
+
+function RealtimeTownStatus({ loading = false }: { loading?: boolean }) {
+  return (
+    <section className="town-realtime-status" aria-live="polite" aria-label="实时小镇加载状态">
+      <span className="town-kicker">REALTIME TOWN · 实时互动</span>
+      <h2>进入实时小镇</h2>
+      <p>{loading ? '正在载入实时地图和 NPC 互动模块…' : '向下滚动到这里后载入实时地图，与本草小镇中的 NPC 交流。'}</p>
+    </section>
+  );
+}
+
+function DeferredRealtimeTown() {
+  const [activated, setActivated] = useState(false);
+  const shellRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const shell = shellRef.current;
+    if (!shell) return undefined;
+    if (!('IntersectionObserver' in window)) {
+      setActivated(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setActivated(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '700px 0px' });
+    observer.observe(shell);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={shellRef} id="realtime-town-shell">
+      {activated ? <Suspense fallback={<RealtimeTownStatus loading />}><RealtimeTown /></Suspense> : <RealtimeTownStatus />}
+    </div>
+  );
+}
 
 function DeferredPanel({ kicker, title, description, children }: { kicker: string; title: string; description: string; children: ReactNode }) {
   const [activated, setActivated] = useState(false);
@@ -125,7 +164,7 @@ export default function Home() {
 
         <TownAtlasPanel onClinicEntry={(sceneId) => { void handleClinicEntry(sceneId); }} />
 
-        <Game />
+        <DeferredRealtimeTown />
 
         <SeasonalChallengePanel />
 

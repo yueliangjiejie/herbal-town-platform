@@ -5,11 +5,13 @@
 @font-face {
   font-family: 'Upheaval Pro';
   src: url(/assets/fonts/upheaval_pro.ttf);
+  font-display: swap;
 }
 
 @font-face {
   font-family: 'VCR OSD Mono';
   src: url(/assets/fonts/vcr_osd_mono.ttf);
+  font-display: swap;
 }
 
 .font-display {
@@ -122,6 +124,7 @@ body {
 .town-hero-cta b { position: absolute; top: 50%; right: 16px; font-size: 22px; transform: translateY(-50%); }
 
 @media (max-width: 640px) {
+  .game-background { background-attachment: scroll; }
   .town-hero { width: 100%; margin-bottom: 10px; padding: 10px 0 14px; text-align: left; }
   .town-hero-kicker { font-size: 9px; letter-spacing: .14em; }
   .town-hero h1 { font-size: clamp(38px, 13vw, 56px); line-height: 1.12; }
