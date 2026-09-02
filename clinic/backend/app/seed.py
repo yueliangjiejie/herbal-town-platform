@@ -1,6 +1,10 @@
+import os
+import secrets
+
 from sqlalchemy import select
 from app.core.database import SessionLocal
 from app.core.security import hash_password
+from app.core.config import settings
 from app.models import GraphRelation, KnowledgeItem, User
 from app.services.graph_catalog import sync_catalog
 from app.services.formulas import sync_formulas
@@ -22,11 +26,23 @@ KNOWLEDGE = [
     ("黄帝内经", "阴阳应象大论", "阴阳理论学习入口", "用于理解阴阳对待、消长与转化的理论框架。", "《黄帝内经·素问》"),
 ]
 
+def _seed_password() -> str:
+    configured = os.getenv("SEED_DEFAULT_PASSWORD", "").strip()
+    if configured:
+        if settings.environment == "production" and len(configured) < 16:
+            raise RuntimeError("生产环境的 SEED_DEFAULT_PASSWORD 至少需要 16 个字符。")
+        return configured
+    if settings.environment == "production":
+        raise RuntimeError("生产环境首次初始化必须设置 SEED_DEFAULT_PASSWORD；不会使用内置默认密码。")
+    return secrets.token_urlsafe(24)
+
+
 def seed():
     db = SessionLocal()
     try:
         if not db.scalar(select(User.id).limit(1)):
-            for username, name, role in USERS: db.add(User(username=username, real_name=name, role=role, password_hash=hash_password("123456")))
+            seed_password = _seed_password()
+            for username, name, role in USERS: db.add(User(username=username, real_name=name, role=role, password_hash=hash_password(seed_password)))
             db.flush()
         if not db.scalar(select(KnowledgeItem.id).limit(1)):
             for row in KNOWLEDGE: db.add(KnowledgeItem(item_type=row[0], title=row[1], summary=row[2], content=row[3], source=row[4], status=2, created_by=1))
