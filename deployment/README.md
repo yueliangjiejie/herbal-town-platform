@@ -154,3 +154,34 @@ DEPLOY_KNOWN_HOSTS   # 预先核验过的服务器 host key，禁止在 workflow
 ```
 
 Environment 应限制只允许 `main` 部署，并打开 Required reviewers。部署账号只授予发布目录写权限和 Caddy reload 所需的最小 sudo 权限；不要把私钥、Token 或生产 `.env` 提交到仓库。
+
+## Cloudflare Workers Builds（可选静态镜像）
+
+生产域名仍以 Caddy 源站为准，Cloudflare 负责 CDN、缓存和安全策略。仓库中的
+`wrangler.jsonc` 与 `deployment/build-cloudflare-worker.sh` 只用于 Cloudflare
+Workers Builds 中名为 `herbal-town-platform` 的静态镜像；它不是 API、Convex 或
+主生产部署的替代品。
+
+如果 Cloudflare Workers Builds 报 `Missing entry-point`，在该 Worker 的 Settings →
+Build 中确认以下配置：
+
+```text
+Root directory: /
+Build command: bash deployment/build-cloudflare-worker.sh
+Deploy command: npx wrangler deploy
+Version command: npx wrangler versions upload
+Production branch: main
+```
+
+构建变量只需要配置公开的前端构建参数：
+
+```text
+VITE_CONVEX_URL=https://convex.healgardens.com
+VITE_GOOGLE_CLIENT_ID=<Google Web client ID，可公开>
+```
+
+脚本会将两个 Vite 构建分别放到 `.cloudflare/dist/town` 和
+`.cloudflare/dist/clinic`，根路径只重定向到 `/town/`。不要把 API Key、Cloudflare
+Token、服务器私钥或生产 `.env` 配置到这里。Workers 构建通过后，仍需在生产域名上
+按 GitHub Actions 的 Caddy 流程验收；`workers.dev` 成功不能代替
+`https://healgardens.com` 的生产验收。

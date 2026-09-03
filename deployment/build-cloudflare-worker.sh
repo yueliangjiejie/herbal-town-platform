@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+OUTPUT_DIR="$ROOT_DIR/.cloudflare/dist"
+
+# The Cloudflare mirror uses the same public Convex endpoint as the Caddy
+# deployment. Allow an override for staging, but keep the connected build
+# self-contained because Workers Builds may not have build variables enabled.
+export VITE_CONVEX_URL="${VITE_CONVEX_URL:-https://convex.healgardens.com}"
+
+echo "[cloudflare] building production frontends"
+VITE_TOWN_URL="${VITE_TOWN_URL:-/town}"
+export VITE_TOWN_URL
+./deployment/build-production.sh
+
+echo "[cloudflare] assembling static assets"
+rm -rf "$OUTPUT_DIR"
+mkdir -p "$OUTPUT_DIR/town" "$OUTPUT_DIR/clinic"
+cp -R "$ROOT_DIR/ai-town/dist/." "$OUTPUT_DIR/town/"
+cp -R "$ROOT_DIR/clinic/frontend/dist/." "$OUTPUT_DIR/clinic/"
+
+cat > "$OUTPUT_DIR/index.html" <<'HTML'
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="0;url=/town/">
+    <title>本草纲目药膳小镇</title>
+  </head>
+  <body>
+    <p><a href="/town/">进入本草纲目药膳小镇</a></p>
+  </body>
+</html>
+HTML
+
+echo "[cloudflare] static assets ready: $OUTPUT_DIR"
