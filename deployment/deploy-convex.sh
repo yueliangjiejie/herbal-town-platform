@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 通过现有生产 SSH 通道部署自托管 Convex，并初始化默认世界。
+# 管理凭证只在本进程内短暂存在，不写入仓库、文件或 CI 输出。
+
+DEPLOY_SSH_TARGET="${DEPLOY_SSH_TARGET:?missing DEPLOY_SSH_TARGET}"
+RELEASE_VERSION="${RELEASE_VERSION:-manual}"
+CONVEX_LOCAL_URL="${CONVEX_LOCAL_URL:-http://127.0.0.1:13210}"
+CONVEX_APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../ai-town" && pwd)"
+SSH_CONTROL_SOCKET="${RUNNER_TEMP:-/private/tmp}/herbal-town-convex-ssh-$$.sock"
+SSH_CONTROL_STARTED=false
+
+cleanup() {
+  set +e
+  unset admin_key CONVEX_SELF_HOSTED_URL CONVEX_SELF_HOSTED_ADMIN_KEY
+  if [[ "$SSH_CONTROL_STARTED" == true ]]; then
+    ssh -S "$SSH_CONTROL_SOCKET" -O exit "$DEPLOY_SSH_TARGET" >/dev/null 2>&1 || true
+  fi
+  rm -f "$SSH_CONTROL_SOCKET"
+}
+trap cleanup EXIT INT TERM
+
+ssh -M -S "$SSH_CONTROL_SOCKET" \
+  -o IdentitiesOnly=yes \
+  -o IdentityAgent=none \
+  -o ControlPersist=no \
+  -o ExitOnForwardFailure=yes \
+  -fnNT \
+  -L 127.0.0.1:13210:127.0.0.1:3210 \
+  "$DEPLOY_SSH_TARGET"
+SSH_CONTROL_STARTED=true
+
+remote_docker="$(ssh -S "$SSH_CONTROL_SOCKET" "$DEPLOY_SSH_TARGET" \
+  'if docker ps >/dev/null 2>&1; then printf docker; elif sudo -n docker ps >/dev/null 2>&1; then printf "sudo -n docker"; else exit 1; fi')"
+convex_container="$(ssh -S "$SSH_CONTROL_SOCKET" "$DEPLOY_SSH_TARGET" \
+  "$remote_docker ps --filter publish=3210 --format '{{.ID}}' | head -n 1")"
+if [[ -z "$convex_container" ]]; then
+  echo "未找到运行中的生产 Convex 容器。" >&2
+  exit 1
+fi
+
+admin_key="$(ssh -S "$SSH_CONTROL_SOCKET" "$DEPLOY_SSH_TARGET" \
+  "$remote_docker exec '$convex_container' ./generate_admin_key.sh" | tail -n 1)"
+if [[ -z "$admin_key" ]]; then
+  echo "无法生成生产 Convex 管理凭证。" >&2
+  exit 1
+fi
+
+export CONVEX_SELF_HOSTED_URL="$CONVEX_LOCAL_URL"
+export CONVEX_SELF_HOSTED_ADMIN_KEY="$admin_key"
+cd "$CONVEX_APP_DIR"
+
+echo "→ 部署 Convex 函数（$RELEASE_VERSION）"
+npx convex deploy --typecheck enable --message "$RELEASE_VERSION"
+
+echo "→ 初始化生产默认世界"
+npx convex run init '{}'
+status="$(npx convex run world:defaultWorldStatus)"
+printf '%s\n' "$status" | grep -q 'worldId'
+printf '%s\n' "$status" | grep -q 'engineId'
+echo "Convex default world is ready"
