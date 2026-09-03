@@ -5,7 +5,7 @@
   "official_platform": "https://ydz.chp.org.cn/",
   "official_directory_endpoint": "https://ydz.chp.org.cn/front-api/children?bookId=1&directoryId=9",
   "checked_at": "2026-08-28",
-  "review_policy": "只有 exact match 且官方词条详情存在来源、性状字段的目录身份卡可进入 approved；别名、形态合并和食品边界仍需人工审核。鉴别、炮制、贮藏等字段按官方词条实际情况记录，不因缺少某一栏目而臆补。",
+  "review_policy": "自动 exact match 只形成审核候选，106 条均保持 pending_review；只有人工补齐来源、基原、部位、形态、食品边界、审核人和审核时间后，才可进入批准快照。鉴别、炮制、贮藏等字段按官方词条实际情况记录，不因缺少某一栏目而臆补。",
   "records": [
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:01",
@@ -28,8 +28,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 3,
       "title": "丁香",
       "page_num": 53,
@@ -59,7 +59,8 @@
           "注意",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:02",
@@ -82,8 +83,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 4,
       "title": "八角茴香",
       "page_num": 54,
@@ -109,7 +110,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:03",
@@ -132,8 +134,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 11,
       "title": "刀豆",
       "page_num": 61,
@@ -160,7 +162,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:04",
@@ -183,8 +186,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 66,
       "title": "小茴香",
       "page_num": 98,
@@ -213,7 +216,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:05",
@@ -236,8 +240,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 68,
       "title": "小蓟",
       "page_num": 99,
@@ -267,7 +271,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:06",
@@ -290,8 +295,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 39,
       "title": "山药",
       "page_num": 79,
@@ -321,7 +326,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:07",
@@ -344,8 +350,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 43,
       "title": "山楂",
       "page_num": 82,
@@ -375,7 +381,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:08",
@@ -398,8 +405,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 70,
       "title": "马齿苋",
       "page_num": 100,
@@ -426,7 +433,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:09",
@@ -449,8 +457,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 113,
       "title": "乌梢蛇",
       "page_num": 129,
@@ -478,7 +486,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:10",
@@ -501,8 +510,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 114,
       "title": "乌梅",
       "page_num": 130,
@@ -532,7 +541,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:11",
@@ -555,8 +565,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 87,
       "title": "木瓜",
       "page_num": 111,
@@ -586,7 +596,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:12",
@@ -609,8 +620,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 115,
       "title": "火麻仁",
       "page_num": 130,
@@ -636,7 +647,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:13",
@@ -653,7 +665,8 @@
       "candidate_matches": [],
       "match_type": "none",
       "review_status": "pending_review",
-      "review_reason": "未找到可直接对应的药材和饮片词条。"
+      "review_reason": "未找到可直接对应的药材和饮片词条。",
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:14",
@@ -676,8 +689,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 123,
       "title": "玉竹",
       "page_num": 135,
@@ -707,7 +720,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:15",
@@ -730,8 +744,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 126,
       "title": "甘草",
       "page_num": 137,
@@ -760,7 +774,8 @@
           "注意",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:16",
@@ -783,8 +798,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 155,
       "title": "白芷",
       "page_num": 158,
@@ -815,7 +830,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:17",
@@ -838,8 +854,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 159,
       "title": "白果",
       "page_num": 161,
@@ -869,7 +885,8 @@
           "注意",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:18",
@@ -892,8 +909,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 162,
       "title": "白扁豆",
       "page_num": 163,
@@ -921,7 +938,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:19",
@@ -938,7 +956,8 @@
       "candidate_matches": [],
       "match_type": "none",
       "review_status": "pending_review",
-      "review_reason": "未找到可直接对应的药材和饮片词条。"
+      "review_reason": "未找到可直接对应的药材和饮片词条。",
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:20",
@@ -990,7 +1009,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:21",
@@ -1013,8 +1033,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 223,
       "title": "决明子",
       "page_num": 200,
@@ -1043,7 +1063,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:22",
@@ -1066,8 +1087,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 202,
       "title": "百合",
       "page_num": 186,
@@ -1096,7 +1117,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:23",
@@ -1119,8 +1141,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 208,
       "title": "肉豆蔻",
       "page_num": 190,
@@ -1150,7 +1172,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:24",
@@ -1173,8 +1196,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 209,
       "title": "肉桂",
       "page_num": 191,
@@ -1204,7 +1227,8 @@
           "注意",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:25",
@@ -1227,8 +1251,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 277,
       "title": "余甘子",
       "page_num": 235,
@@ -1256,7 +1280,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:26",
@@ -1279,8 +1304,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 276,
       "title": "佛手",
       "page_num": 234,
@@ -1310,7 +1335,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:27",
@@ -1366,7 +1392,8 @@
           "注意",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:28",
@@ -1389,8 +1416,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 285,
       "title": "沙棘",
       "page_num": 240,
@@ -1418,7 +1445,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:29",
@@ -1441,8 +1469,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 269,
       "title": "牡蛎",
       "page_num": 229,
@@ -1470,7 +1498,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:30",
@@ -1493,8 +1522,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 252,
       "title": "芡实",
       "page_num": 219,
@@ -1523,7 +1552,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:31",
@@ -1546,8 +1576,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 247,
       "title": "花椒",
       "page_num": 215,
@@ -1574,7 +1604,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:32",
@@ -1597,8 +1628,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 243,
       "title": "赤小豆",
       "page_num": 214,
@@ -1627,7 +1658,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:33",
@@ -1650,8 +1682,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 291,
       "title": "阿胶",
       "page_num": 246,
@@ -1681,7 +1713,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:34",
@@ -1704,8 +1737,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 296,
       "title": "鸡内金",
       "page_num": 251,
@@ -1732,7 +1765,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:35",
@@ -1755,8 +1789,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 241,
       "title": "麦芽",
       "page_num": 212,
@@ -1784,7 +1818,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:36",
@@ -1807,8 +1842,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 324,
       "title": "昆布",
       "page_num": 267,
@@ -1838,7 +1873,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:37",
@@ -1893,7 +1929,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:38",
@@ -1916,8 +1953,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 328,
       "title": "罗汉果",
       "page_num": 270,
@@ -1945,7 +1982,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:39",
@@ -1968,8 +2006,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 321,
       "title": "郁李仁",
       "page_num": 265,
@@ -1999,7 +2037,8 @@
           "注意",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:40",
@@ -2022,8 +2061,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 342,
       "title": "金银花",
       "page_num": 279,
@@ -2051,7 +2090,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:41",
@@ -2074,8 +2114,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 303,
       "title": "青果",
       "page_num": 255,
@@ -2104,7 +2144,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:42",
@@ -2127,8 +2168,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 347,
       "title": "鱼腥草",
       "page_num": 283,
@@ -2157,7 +2198,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:43",
@@ -2217,7 +2259,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:44",
@@ -2234,7 +2277,8 @@
       "candidate_matches": [],
       "match_type": "none",
       "review_status": "pending_review",
-      "review_reason": "未找到可直接对应的药材和饮片词条。"
+      "review_reason": "未找到可直接对应的药材和饮片词条。",
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:45",
@@ -2257,8 +2301,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 390,
       "title": "枸杞子",
       "page_num": 309,
@@ -2286,7 +2330,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:46",
@@ -2309,8 +2354,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 388,
       "title": "栀子",
       "page_num": 308,
@@ -2340,7 +2385,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:47",
@@ -2363,8 +2409,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 396,
       "title": "砂仁",
       "page_num": 313,
@@ -2392,7 +2438,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:48",
@@ -2415,8 +2462,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 413,
       "title": "胖大海",
       "page_num": 322,
@@ -2442,7 +2489,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:49",
@@ -2465,8 +2513,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 374,
       "title": "茯苓",
       "page_num": 300,
@@ -2495,7 +2543,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:50",
@@ -2518,8 +2567,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 407,
       "title": "香橼",
       "page_num": 319,
@@ -2546,7 +2595,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:51",
@@ -2569,8 +2619,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 408,
       "title": "香薷",
       "page_num": 320,
@@ -2598,7 +2648,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:52",
@@ -2621,8 +2672,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 437,
       "title": "桃仁",
       "page_num": 339,
@@ -2652,7 +2703,8 @@
           "注意",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:53",
@@ -2675,8 +2727,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 471,
       "title": "桑叶",
       "page_num": 359,
@@ -2705,7 +2757,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:54",
@@ -2728,8 +2781,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 475,
       "title": "桑椹",
       "page_num": 362,
@@ -2756,7 +2809,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:55",
@@ -2816,7 +2870,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:56",
@@ -2839,8 +2894,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 436,
       "title": "桔梗",
       "page_num": 338,
@@ -2870,7 +2925,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:57",
@@ -2923,7 +2979,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:58",
@@ -2946,8 +3003,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 434,
       "title": "荷叶",
       "page_num": 336,
@@ -2977,7 +3034,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:59",
@@ -3000,8 +3058,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 428,
       "title": "莱菔子",
       "page_num": 333,
@@ -3032,7 +3090,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:60",
@@ -3055,8 +3114,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 429,
       "title": "莲子",
       "page_num": 334,
@@ -3083,7 +3142,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:61",
@@ -3106,8 +3166,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 453,
       "title": "高良姜",
       "page_num": 349,
@@ -3135,7 +3195,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:62",
@@ -3158,8 +3219,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 518,
       "title": "淡竹叶",
       "page_num": 391,
@@ -3187,7 +3248,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:63",
@@ -3210,8 +3272,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 519,
       "title": "淡豆豉",
       "page_num": 391,
@@ -3239,7 +3301,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:64",
@@ -3262,8 +3325,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 490,
       "title": "菊花",
       "page_num": 372,
@@ -3290,7 +3353,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:65",
@@ -3313,8 +3377,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 489,
       "title": "菊苣",
       "page_num": 372,
@@ -3343,7 +3407,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:66",
@@ -3360,7 +3425,8 @@
       "candidate_matches": [],
       "match_type": "none",
       "review_status": "pending_review",
-      "review_reason": "未找到可直接对应的药材和饮片词条。"
+      "review_reason": "未找到可直接对应的药材和饮片词条。",
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:67",
@@ -3383,8 +3449,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 484,
       "title": "黄精",
       "page_num": 368,
@@ -3414,7 +3480,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:68",
@@ -3468,7 +3535,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:69",
@@ -3522,7 +3590,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:70",
@@ -3545,8 +3614,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 527,
       "title": "葛根",
       "page_num": 396,
@@ -3576,7 +3645,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:71",
@@ -3599,8 +3669,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 546,
       "title": "黑芝麻",
       "page_num": 408,
@@ -3629,7 +3699,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:72",
@@ -3681,7 +3752,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:73",
@@ -3736,7 +3808,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:74",
@@ -3759,8 +3832,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 563,
       "title": "槐花",
       "page_num": 419,
@@ -3790,7 +3863,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:75",
@@ -3813,8 +3887,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 560,
       "title": "蒲公英",
       "page_num": 416,
@@ -3843,7 +3917,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:76",
@@ -3866,8 +3941,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 571,
       "title": "蜂蜜",
       "page_num": 423,
@@ -3893,7 +3968,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:77",
@@ -3916,8 +3992,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 579,
       "title": "榧子",
       "page_num": 429,
@@ -3944,7 +4020,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:78",
@@ -3967,8 +4044,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 583,
       "title": "酸枣仁",
       "page_num": 431,
@@ -3998,7 +4075,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:79",
@@ -4052,7 +4130,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:80",
@@ -4106,7 +4185,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:81",
@@ -4123,7 +4203,8 @@
       "candidate_matches": [],
       "match_type": "none",
       "review_status": "pending_review",
-      "review_reason": "未找到可直接对应的药材和饮片词条。"
+      "review_reason": "未找到可直接对应的药材和饮片词条。",
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:82",
@@ -4177,7 +4258,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:83",
@@ -4200,8 +4282,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 602,
       "title": "薄荷",
       "page_num": 443,
@@ -4230,7 +4312,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:84",
@@ -4253,8 +4336,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 601,
       "title": "薏苡仁",
       "page_num": 442,
@@ -4287,7 +4370,8 @@
           "注意",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:85",
@@ -4310,8 +4394,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 600,
       "title": "薤白",
       "page_num": 441,
@@ -4338,7 +4422,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:86",
@@ -4361,8 +4446,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 611,
       "title": "覆盆子",
       "page_num": 448,
@@ -4390,7 +4475,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2002:87",
@@ -4444,7 +4530,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2019-8:01",
@@ -4467,8 +4554,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 204,
       "title": "当归",
       "page_num": 188,
@@ -4498,7 +4585,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2019-8:02",
@@ -4521,8 +4609,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 40,
       "title": "山柰",
       "page_num": 79,
@@ -4550,7 +4638,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2019-8:03",
@@ -4604,7 +4693,8 @@
           "注意",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2019-8:04",
@@ -4627,8 +4717,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 372,
       "title": "草果",
       "page_num": 298,
@@ -4656,7 +4746,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2019-8:05",
@@ -4679,8 +4770,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 417,
       "title": "姜黄",
       "page_num": 325,
@@ -4710,7 +4801,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2019-8:06",
@@ -4733,8 +4825,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 366,
       "title": "荜茇",
       "page_num": 295,
@@ -4763,7 +4855,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2023-9:01",
@@ -4786,8 +4879,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 443,
       "title": "党参",
       "page_num": 342,
@@ -4818,7 +4911,8 @@
           "注意",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2023-9:02",
@@ -4873,7 +4967,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "needs_human_review"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2023-9:03",
@@ -4896,8 +4991,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 445,
       "title": "铁皮石斛",
       "page_num": 344,
@@ -4925,7 +5020,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2023-9:04",
@@ -4948,8 +5044,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 201,
       "title": "西洋参",
       "page_num": 185,
@@ -4980,7 +5076,8 @@
           "注意",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2023-9:05",
@@ -5003,8 +5100,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 479,
       "title": "黄芪",
       "page_num": 364,
@@ -5034,7 +5131,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2023-9:06",
@@ -5057,8 +5155,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 290,
       "title": "灵芝",
       "page_num": 244,
@@ -5086,7 +5184,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2023-9:07",
@@ -5109,8 +5208,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 38,
       "title": "山茱萸",
       "page_num": 78,
@@ -5141,7 +5240,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2023-9:08",
@@ -5164,8 +5264,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 83,
       "title": "天麻",
       "page_num": 108,
@@ -5196,7 +5296,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2023-9:09",
@@ -5219,8 +5320,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 258,
       "title": "杜仲叶",
       "page_num": 222,
@@ -5248,7 +5349,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2024-4:01",
@@ -5271,8 +5373,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 190,
       "title": "地黄",
       "page_num": 178,
@@ -5302,7 +5404,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2024-4:02",
@@ -5325,8 +5428,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 240,
       "title": "麦冬",
       "page_num": 211,
@@ -5356,7 +5459,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2024-4:03",
@@ -5379,8 +5483,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 78,
       "title": "天冬",
       "page_num": 105,
@@ -5409,7 +5513,8 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     },
     {
       "catalog_item_id": "food-medicinal-materials-106:2024-4:04",
@@ -5432,8 +5537,8 @@
         }
       ],
       "match_type": "exact",
-      "review_status": "approved",
-      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
+      "review_status": "pending_review",
+      "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；这是人工审核候选，不等于批准。",
       "entry_id": 109,
       "title": "化橘红",
       "page_num": 125,
@@ -5461,12 +5566,14 @@
           "用法与用量",
           "贮藏"
         ]
-      }
+      },
+      "automated_match_status": "exact_match"
     }
   ],
   "summary": {
     "total": 106,
-    "approved": 85,
-    "pending_review": 21
+    "exact_match": 85,
+    "needs_human_review": 21,
+    "pending_review": 106
   }
 }

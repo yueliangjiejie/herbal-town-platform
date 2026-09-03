@@ -8,10 +8,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:02",
@@ -21,10 +18,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:03",
@@ -34,10 +28,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:04",
@@ -47,10 +38,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:05",
@@ -60,10 +48,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:06",
@@ -73,10 +58,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:07",
@@ -86,10 +68,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:08",
@@ -99,10 +78,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:09",
@@ -112,10 +88,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:10",
@@ -125,10 +98,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:11",
@@ -138,10 +108,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:12",
@@ -151,10 +118,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:13",
@@ -164,10 +128,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "未找到可直接对应的药材和饮片词条。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:14",
@@ -177,10 +138,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:15",
@@ -190,10 +148,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:16",
@@ -203,10 +158,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:17",
@@ -216,10 +168,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:18",
@@ -229,10 +178,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:19",
@@ -242,10 +188,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "未找到可直接对应的药材和饮片词条。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:20",
@@ -256,10 +199,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:21",
@@ -269,10 +209,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:22",
@@ -282,10 +219,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:23",
@@ -295,10 +229,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:24",
@@ -308,10 +239,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:25",
@@ -321,10 +249,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:26",
@@ -334,10 +259,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:27",
@@ -349,10 +271,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:28",
@@ -362,10 +281,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:29",
@@ -375,10 +291,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:30",
@@ -388,10 +301,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:31",
@@ -401,10 +311,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:32",
@@ -414,10 +321,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:33",
@@ -427,10 +331,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:34",
@@ -440,10 +341,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:35",
@@ -453,10 +351,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:36",
@@ -466,10 +361,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:37",
@@ -482,10 +374,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:38",
@@ -495,10 +384,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:39",
@@ -508,10 +394,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:40",
@@ -521,10 +404,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:41",
@@ -534,10 +414,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:42",
@@ -547,10 +424,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:43",
@@ -562,10 +436,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:44",
@@ -575,10 +446,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "未找到可直接对应的药材和饮片词条。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:45",
@@ -588,10 +456,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:46",
@@ -601,10 +466,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:47",
@@ -614,10 +476,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:48",
@@ -627,10 +486,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:49",
@@ -640,10 +496,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:50",
@@ -653,10 +506,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:51",
@@ -666,10 +516,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:52",
@@ -679,10 +526,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:53",
@@ -692,10 +536,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:54",
@@ -705,10 +546,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:55",
@@ -720,10 +558,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:56",
@@ -733,10 +568,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:57",
@@ -747,10 +579,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:58",
@@ -760,10 +589,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:59",
@@ -773,10 +599,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:60",
@@ -786,10 +609,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:61",
@@ -799,10 +619,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:62",
@@ -812,10 +629,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:63",
@@ -825,10 +639,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:64",
@@ -838,10 +649,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:65",
@@ -851,10 +659,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:66",
@@ -864,10 +669,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "未找到可直接对应的药材和饮片词条。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:67",
@@ -877,10 +679,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:68",
@@ -891,10 +690,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:69",
@@ -905,10 +701,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:70",
@@ -918,10 +711,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:71",
@@ -931,10 +721,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:72",
@@ -945,10 +732,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:73",
@@ -959,10 +743,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:74",
@@ -972,10 +753,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:75",
@@ -985,10 +763,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:76",
@@ -998,10 +773,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:77",
@@ -1011,10 +783,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:78",
@@ -1024,10 +793,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:79",
@@ -1038,10 +804,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:80",
@@ -1052,10 +815,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:81",
@@ -1065,10 +825,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "未找到可直接对应的药材和饮片词条。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:82",
@@ -1079,10 +836,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2002:83",
@@ -1092,10 +846,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:84",
@@ -1105,10 +856,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:85",
@@ -1118,10 +866,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:86",
@@ -1131,10 +876,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2002:87",
@@ -1145,10 +887,7 @@ module.exports = [
     ],
     "batch_id": "2002",
     "batch_label": "2002年基础名单",
-    "review_status": "pending_review",
-    "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2019-8:01",
@@ -1158,10 +897,7 @@ module.exports = [
     ],
     "batch_id": "2019-8",
     "batch_label": "2019年第8号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2019-8:02",
@@ -1171,10 +907,7 @@ module.exports = [
     ],
     "batch_id": "2019-8",
     "batch_label": "2019年第8号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2019-8:03",
@@ -1185,10 +918,7 @@ module.exports = [
     ],
     "batch_id": "2019-8",
     "batch_label": "2019年第8号公告新增",
-    "review_status": "pending_review",
-    "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2019-8:04",
@@ -1198,10 +928,7 @@ module.exports = [
     ],
     "batch_id": "2019-8",
     "batch_label": "2019年第8号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2019-8:05",
@@ -1211,10 +938,7 @@ module.exports = [
     ],
     "batch_id": "2019-8",
     "batch_label": "2019年第8号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2019-8:06",
@@ -1224,10 +948,7 @@ module.exports = [
     ],
     "batch_id": "2019-8",
     "batch_label": "2019年第8号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2023-9:01",
@@ -1237,10 +958,7 @@ module.exports = [
     ],
     "batch_id": "2023-9",
     "batch_label": "2023年第9号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2023-9:02",
@@ -1251,10 +969,7 @@ module.exports = [
     ],
     "batch_id": "2023-9",
     "batch_label": "2023年第9号公告新增",
-    "review_status": "pending_review",
-    "review_reason": "官方平台有声明别名词条，但目录名称与药典标题不完全一致；需人工确认食用目录形态与药典基原/部位后再批准。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "needs_human_review"
   },
   {
     "id": "food-medicinal-materials-106:2023-9:03",
@@ -1264,10 +979,7 @@ module.exports = [
     ],
     "batch_id": "2023-9",
     "batch_label": "2023年第9号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2023-9:04",
@@ -1277,10 +989,7 @@ module.exports = [
     ],
     "batch_id": "2023-9",
     "batch_label": "2023年第9号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2023-9:05",
@@ -1290,10 +999,7 @@ module.exports = [
     ],
     "batch_id": "2023-9",
     "batch_label": "2023年第9号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2023-9:06",
@@ -1303,10 +1009,7 @@ module.exports = [
     ],
     "batch_id": "2023-9",
     "batch_label": "2023年第9号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2023-9:07",
@@ -1316,10 +1019,7 @@ module.exports = [
     ],
     "batch_id": "2023-9",
     "batch_label": "2023年第9号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2023-9:08",
@@ -1329,10 +1029,7 @@ module.exports = [
     ],
     "batch_id": "2023-9",
     "batch_label": "2023年第9号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2023-9:09",
@@ -1342,10 +1039,7 @@ module.exports = [
     ],
     "batch_id": "2023-9",
     "batch_label": "2023年第9号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2024-4:01",
@@ -1355,10 +1049,7 @@ module.exports = [
     ],
     "batch_id": "2024-4",
     "batch_label": "2024年第4号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2024-4:02",
@@ -1368,10 +1059,7 @@ module.exports = [
     ],
     "batch_id": "2024-4",
     "batch_label": "2024年第4号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2024-4:03",
@@ -1381,10 +1069,7 @@ module.exports = [
     ],
     "batch_id": "2024-4",
     "batch_label": "2024年第4号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   },
   {
     "id": "food-medicinal-materials-106:2024-4:04",
@@ -1394,9 +1079,6 @@ module.exports = [
     ],
     "batch_id": "2024-4",
     "batch_label": "2024年第4号公告新增",
-    "review_status": "approved",
-    "review_reason": "官方平台药材和饮片词条名称直接匹配，且详情含来源、性状字段；批准范围仅为目录身份学习卡。",
-    "reviewed_by": null,
-    "reviewed_at": null
+    "verification_status": "exact_match"
   }
 ];
