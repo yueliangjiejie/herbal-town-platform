@@ -218,3 +218,23 @@
 - unstructured: `google_identity.py`、`__pycache__`、收件箱说明和测试库未审候选仅记日志；原因是不构成新信源或已通过成果
 - verification: 见 [reviews/2026-08-31-nightly-knowledge-review.md](reviews/2026-08-31-nightly-knowledge-review.md)
 - next: 管理员/后端先隔离自动发布链；知识运营、药典审核人、食品安全、老中医、版权与城市运营按报告复核
+
+## [2026-09-01] health_check | 夜间知识库迭代 | nightly-2026-09-01
+
+- changed: 无新增或变更知识信源；确认食药卡人工签名门禁已将 85 张未签名卡隔离，新增本轮审查报告
+- evidence: A/C/D；本轮仅作增量与健康检查，不将生产实现、登录代码或测试数据当作知识证据
+- review: pending_review；生产库与 e2e 库候选为 0；测试库 9 条均为 `status=1`，未读取正文、未摄取
+- conflicts: 85 张卡当前运行时可用数为 0，旧越级发布 P0 已在代码层隔离；远程快照、seed 哈希、派生登记、英文卡公开端点、水印文件、体质判断文案和默认批准缺口仍未解除
+- unstructured: 食药卡门禁、公共资产门禁、Google 登录实现和测试库未审候选仅记日志；原因是不构成新信源或已通过成果
+- verification: 见 [reviews/2026-09-01-nightly-knowledge-review.md](reviews/2026-09-01-nightly-knowledge-review.md)
+- next: 知识运营完成食药卡人工签名与来源治理；管理员、版权、城市运营和后端继续处理公开暴露与默认批准风险
+
+## [2026-09-03] implement | 食药物质人工审核与发布门禁 | catalog-v2
+
+- changed: 自动匹配与人工审核状态彻底拆分；106 条均保持 `pending_review`，新增审核快照导出、签名校验、知识卡构建和小程序同步门禁
+- evidence: A/D；85 条仅为官方标题 `exact_match` 候选，21 条需重点人工核验；自动匹配不能替代基原、部位、形态、食品范围和审核签名
+- review: pending_review；人工批准快照、网页/NPC 派生卡和小程序派生卡均为 0 条
+- conflicts: 既有远程来源快照、seed 哈希、英文卡、城市版权/水印、体质判断文案和默认 `status=2` 风险不在本次 PR 中处理
+- unstructured: 审核台与同步脚本属于发布治理实现，不作为新的中医或药膳知识主张
+- verification: 见 [reviews/2026-09-03-food-medicinal-review-gate.md](reviews/2026-09-03-food-medicinal-review-gate.md)
+- next: 管理员或老中医在审核台逐条复核并导出签名快照；合并代码不等于批准任何知识条目
