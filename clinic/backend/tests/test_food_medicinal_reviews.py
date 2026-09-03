@@ -3,11 +3,37 @@ import os
 os.environ["DATABASE_URL"] = "sqlite:///./test_nihaisha.db"
 
 from fastapi.testclient import TestClient
+import pytest
+from sqlalchemy import delete
 
+from app.core.database import SessionLocal
 from app.main import app
+from app.models import FoodMedicinalReview
 
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def clear_food_medicinal_reviews():
+    with SessionLocal() as db:
+        db.execute(delete(FoodMedicinalReview))
+        db.commit()
+
+
+def complete_review_payload() -> dict:
+    return {
+        "decision": "approved",
+        "official_title": "八角茴香",
+        "official_entry_id": 17,
+        "official_url": "https://ydz.chp.org.cn/#/item?bookId=1&entryId=17",
+        "pharmacopoeia_version": "中华人民共和国药典 2020 年版·一部",
+        "origin": "依官方词条复核的植物基原",
+        "medicinal_part": "干燥成熟果实",
+        "material_form": "完整或破碎的干燥成熟果实",
+        "food_scope_confirmation": "依食药物质目录范围使用",
+        "review_comment": "已逐项核对正名、基原、部位和形态",
+    }
 
 
 def token(username: str) -> str:
@@ -26,7 +52,9 @@ def test_food_medicinal_review_station_lists_all_106_records():
     data = response.json()["data"]
     assert data["total"] == 106
     assert len(data["items"]) == 106
-    assert sum(item["review_status"] == "pending_review" for item in data["items"]) == 21
+    assert sum(item["automated_match_status"] == "needs_human_review" for item in data["items"]) == 21
+    assert sum(item["automated_match_status"] == "exact_match" for item in data["items"]) == 85
+    assert all(item["human_review"]["decision"] == "in_review" for item in data["items"])
     assert all("candidate_matches" in item and "human_review" in item for item in data["items"])
 
 
@@ -61,3 +89,24 @@ def test_admin_approval_requires_complete_evidence_fields():
     )
     assert incomplete.status_code == 422
     assert "基原" in incomplete.json()["msg"]
+
+    invalid_source = client.put(
+        "/api/food-medicinal-reviews/food-medicinal-materials-106:2002:03",
+        json={**complete_review_payload(), "official_url": "https://example.com/not-official"},
+        headers=headers("admin"),
+    )
+    assert invalid_source.status_code == 422
+    assert "ydz.chp.org.cn" in invalid_source.json()["msg"]
+
+
+def test_admin_can_approve_and_export_a_complete_human_review():
+    item_id = "food-medicinal-materials-106:2002:03"
+    payload = complete_review_payload()
+    saved = client.put(f"/api/food-medicinal-reviews/{item_id}", json=payload, headers=headers("admin"))
+    assert saved.status_code == 200
+    exported = client.get("/api/food-medicinal-reviews/export/approved", headers=headers("admin"))
+    assert exported.status_code == 200
+    snapshot = exported.json()["data"]
+    review = next(item for item in snapshot["reviews"] if item["catalog_item_id"] == item_id)
+    assert review["reviewed_by"] == "admin"
+    assert review["reviewed_at"]

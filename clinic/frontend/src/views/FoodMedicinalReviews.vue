@@ -81,6 +81,18 @@ async function save(decision: 'in_review' | 'approved' | 'rejected') {
   }
 }
 
+async function exportApproved() {
+  const response: any = await request.get('/food-medicinal-reviews/export/approved')
+  const payload = JSON.stringify(response.data, null, 2)
+  const url = URL.createObjectURL(new Blob([`${payload}\n`], { type: 'application/json' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = 'food_medicinal_review_decisions.json'
+  link.click()
+  URL.revokeObjectURL(url)
+  ElMessage.success(`已导出 ${response.data.approved_count} 条人工批准记录；尚未发布`)
+}
+
 onMounted(load)
 </script>
 
@@ -92,7 +104,10 @@ onMounted(load)
         <h1>106 条食药物质</h1>
         <p>逐条确认药典身份、基原、部位、形态和食品目录范围；审核记录不会自动发布。</p>
       </div>
-      <el-button :loading="loading" @click="load">刷新</el-button>
+      <div>
+        <el-button v-if="canApprove" @click="exportApproved">导出已批准快照</el-button>
+        <el-button :loading="loading" @click="load">刷新</el-button>
+      </div>
     </div>
 
     <el-alert

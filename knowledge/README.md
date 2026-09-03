@@ -31,3 +31,21 @@ knowledge/
 4. 运营人员、老中医或管理员审核后，才同步生产数据。
 
 当前首批目录是对既有生产资料的登记和编译，不代表所有内容都已重新完成事实审核。
+
+## 106 条食药物质发布边界
+
+`knowledge/catalog/food_medicinal_materials_106_verification.json` 只记录自动匹配结果，其中的精确匹配不等于人工批准。管理员或老中医在 `/clinic/food-medicinal-reviews` 逐条审核，再点击“导出已批准快照”。导出文件经人工复核后替换：
+
+```text
+knowledge/catalog/food_medicinal_review_decisions.json
+```
+
+发布前显式执行：
+
+```bash
+python3 knowledge/scripts/build_food_medicinal_cards.py
+node miniprogram/scripts/sync-food-medicinal-cards.mjs
+node miniprogram/scripts/test-release.mjs
+```
+
+只有同时具备 `decision=approved`、`reviewed_by`、`reviewed_at` 和完整证据字段的记录才会生成公开卡。自动核验、导出和构建都不会自动提交、合并或部署。

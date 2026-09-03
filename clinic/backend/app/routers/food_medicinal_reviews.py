@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
@@ -28,6 +29,25 @@ def _load_json(path: Path, fallback: dict) -> dict:
 def _records() -> list[dict]:
     verification = _load_json(VERIFICATION_PATH, {"records": []})
     return [record for record in verification.get("records", []) if record.get("catalog_item_id")]
+
+
+def _is_publishable_review(row: FoodMedicinalReview) -> bool:
+    required = (
+        row.official_title,
+        row.official_url,
+        row.pharmacopoeia_version,
+        row.origin,
+        row.medicinal_part,
+        row.material_form,
+        row.food_scope_confirmation,
+        row.review_comment,
+        row.reviewer_id,
+        row.reviewed_at,
+    )
+    fields_complete = all(value.strip() if isinstance(value, str) else value for value in required)
+    parsed_url = urlparse(row.official_url.strip())
+    official_url = parsed_url.scheme == "https" and parsed_url.hostname == "ydz.chp.org.cn"
+    return row.decision == "approved" and fields_complete and official_url
 
 
 def _review_payload(row: FoodMedicinalReview | None) -> dict:
@@ -61,7 +81,8 @@ def _record_payload(record: dict, review: FoodMedicinalReview | None) -> dict:
         "query_names": record.get("query_names", []),
         "candidate_matches": record.get("candidate_matches", []),
         "match_type": record.get("match_type", ""),
-        "review_status": record.get("review_status", "pending_review"),
+        "automated_match_status": record.get("automated_match_status")
+        or ("exact_match" if record.get("review_status") == "approved" else "needs_human_review"),
         "review_reason": record.get("review_reason", ""),
         "entry_id": record.get("entry_id"),
         "title": record.get("title", ""),
@@ -92,11 +113,48 @@ def list_food_medicinal_reviews(
         records = [record for record in records if saved.get(record["catalog_item_id"]) and saved[record["catalog_item_id"]].decision == "approved"]
     elif review_status == "pending_review":
         records = [record for record in records if not saved.get(record["catalog_item_id"]) or saved[record["catalog_item_id"]].decision != "approved"]
-    records.sort(key=lambda record: (record.get("review_status") == "approved", record.get("name", "")))
+    records.sort(key=lambda record: (record.get("automated_match_status") == "exact_match", record.get("name", "")))
     total = len(records)
     start = (page - 1) * page_size
     items = [_record_payload(record, saved.get(record["catalog_item_id"])) for record in records[start : start + page_size]]
     return ok({"total": total, "items": items, "page": page, "page_size": page_size})
+
+
+@router.get("/export/approved")
+def export_approved_food_medicinal_reviews(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("admin", "doctor")),
+):
+    """导出可纳入 Git 的人工批准快照；导出本身不发布任何内容。"""
+    verification = _load_json(VERIFICATION_PATH, {})
+    rows = [row for row in db.scalars(select(FoodMedicinalReview)).all() if _is_publishable_review(row)]
+    reviews = []
+    for row in rows:
+        reviewer = db.get(User, row.reviewer_id)
+        reviews.append({
+            "catalog_item_id": row.catalog_item_id,
+            "decision": row.decision,
+            "official_title": row.official_title,
+            "official_entry_id": row.official_entry_id,
+            "official_url": row.official_url,
+            "pharmacopoeia_version": row.pharmacopoeia_version,
+            "origin": row.origin,
+            "medicinal_part": row.medicinal_part,
+            "material_form": row.material_form,
+            "food_scope_confirmation": row.food_scope_confirmation,
+            "review_comment": row.review_comment,
+            "reviewed_by": reviewer.username if reviewer else f"user:{row.reviewer_id}",
+            "reviewed_at": row.reviewed_at.isoformat(),
+        })
+    reviews.sort(key=lambda item: item["catalog_item_id"])
+    return ok({
+        "schema_version": "1.0",
+        "catalog_id": verification.get("catalog_id", "food-medicinal-materials-106"),
+        "catalog_version": verification.get("catalog_version", ""),
+        "exported_at": datetime.utcnow().isoformat(),
+        "approved_count": len(reviews),
+        "reviews": reviews,
+    })
 
 
 @router.get("/{catalog_item_id}")
@@ -138,6 +196,9 @@ def update_food_medicinal_review(
         missing = [label for label, value in required.items() if not value.strip()]
         if missing:
             raise HTTPException(422, "批准前必须补齐：" + "、".join(missing))
+        parsed_url = urlparse(body.official_url.strip())
+        if parsed_url.scheme != "https" or parsed_url.hostname != "ydz.chp.org.cn":
+            raise HTTPException(422, "药典来源链接必须来自 https://ydz.chp.org.cn/")
     review = db.scalar(select(FoodMedicinalReview).where(FoodMedicinalReview.catalog_item_id == catalog_item_id))
     if review is None:
         review = FoodMedicinalReview(catalog_item_id=catalog_item_id)
