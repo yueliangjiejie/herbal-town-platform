@@ -180,6 +180,9 @@ VITE_CONVEX_URL=https://convex.healgardens.com
 VITE_GOOGLE_CLIENT_ID=<Google Web client ID，可公开>
 ```
 
+保存构建设置后，需要重新推送一个提交或在构建详情页点击“重试构建”；之前已经排队
+的失败构建不会自动读取新设置。
+
 脚本会将两个 Vite 构建分别放到 `.cloudflare/dist/town` 和
 `.cloudflare/dist/clinic`，根路径只重定向到 `/town/`。不要把 API Key、Cloudflare
 Token、服务器私钥或生产 `.env` 配置到这里。Workers 构建通过后，仍需在生产域名上

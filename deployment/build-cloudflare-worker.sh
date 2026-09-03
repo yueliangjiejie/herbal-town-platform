@@ -20,6 +20,13 @@ mkdir -p "$OUTPUT_DIR/town" "$OUTPUT_DIR/clinic"
 cp -R "$ROOT_DIR/ai-town/dist/." "$OUTPUT_DIR/town/"
 cp -R "$ROOT_DIR/clinic/frontend/dist/." "$OUTPUT_DIR/clinic/"
 
+for entry in "$OUTPUT_DIR/town/index.html" "$OUTPUT_DIR/clinic/index.html"; do
+  if [[ ! -s "$entry" ]]; then
+    echo "[cloudflare] missing build entry: $entry" >&2
+    exit 1
+  fi
+done
+
 cat > "$OUTPUT_DIR/index.html" <<'HTML'
 <!doctype html>
 <html lang="zh-CN">
