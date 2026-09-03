@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 OUTPUT_DIR="$ROOT_DIR/.cloudflare/dist"
+cd "$ROOT_DIR"
 
 # The Cloudflare mirror uses the same public Convex endpoint as the Caddy
 # deployment. Allow an override for staging, but keep the connected build
@@ -12,6 +13,12 @@ export VITE_CONVEX_URL="${VITE_CONVEX_URL:-https://convex.healgardens.com}"
 echo "[cloudflare] building production frontends"
 VITE_TOWN_URL="${VITE_TOWN_URL:-/town}"
 export VITE_TOWN_URL
+
+# Workers Builds does not discover package manifests nested in this monorepo.
+# Install both frontend workspaces explicitly before the shared build script.
+echo "[cloudflare] installing frontend dependencies"
+(cd "$ROOT_DIR/ai-town" && npm ci --no-audit --no-fund)
+(cd "$ROOT_DIR/clinic/frontend" && npm ci --no-audit --no-fund)
 ./deployment/build-production.sh
 
 echo "[cloudflare] assembling static assets"
