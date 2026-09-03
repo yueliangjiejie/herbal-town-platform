@@ -47,6 +47,7 @@ jobs:
         run: |
           bash -n deployment/build-production.sh
           bash -n deployment/deploy-on-server.sh
+          bash -n deployment/deploy-convex.sh
 
       - name: Upload release artifact
         uses: actions/upload-artifact@v4
@@ -59,8 +60,54 @@ jobs:
             deployment/Caddyfile.healgardens
             deployment/deploy-on-server.sh
 
-  deploy:
+  convex:
     needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    env:
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      RELEASE_VERSION: ${{ github.sha }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install AI Town dependencies
+        working-directory: ai-town
+        run: npm ci
+
+      - name: Check Convex production credentials
+        run: |
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!name:-}" ]; then
+              echo "Missing production environment value: $name" >&2
+              exit 1
+            fi
+          done
+
+      - name: Configure SSH trust
+        run: |
+          umask 077
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
+
+      - name: Deploy Convex functions
+        run: DEPLOY_SSH_TARGET="$DEPLOY_USER@$DEPLOY_HOST" ./deployment/deploy-convex.sh
+
+  deploy:
+    needs: [build, convex]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:

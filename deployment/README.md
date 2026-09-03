@@ -125,7 +125,11 @@ DEPLOY_VERIFY_WS_URL='https://convex.example.com/api/<客户端版本>/sync' \
 
 ## GitHub Actions 生产部署
 
-`.github/workflows/deploy-production.yml` 使用 GitHub `production` Environment 部署 `main`：先构建并校验两套前端，再将版本暂存到服务器；远端通过 `caddy validate` 后才切换 `dist` 目录并 reload Caddy，失败时恢复上一版本。
+`.github/workflows/deploy-production.yml` 使用 GitHub `production` Environment 部署 `main`：先通过现有 SSH 通道部署并初始化生产 Convex 函数与默认世界，再构建并校验两套前端，最后将版本暂存到服务器；远端通过 `caddy validate` 后才切换 `dist` 目录并 reload Caddy，失败时恢复上一版本。
+
+### Convex 生产部署
+
+工作流复用已有的 `DEPLOY_SSH_KEY`、`DEPLOY_KNOWN_HOSTS`、`DEPLOY_HOST` 和 `DEPLOY_USER`。部署脚本通过 SSH 隧道访问服务器本机 Convex，临时生成管理员凭证，完成函数部署、`init` 和默认世界校验后立即清理。无需新增或保存 Convex 管理密钥；不得把临时凭证写入聊天、仓库、日志或命令参数。
 
 在仓库 Settings → Actions → Variables 配置构建所需的仓库 Variable：
 
