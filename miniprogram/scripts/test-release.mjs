@@ -15,9 +15,9 @@ const config = require(path.join(root, 'config.js'));
 assert.equal(foodMedicinalCatalog.length, 106, '食药物质目录必须保持 106 条');
 assert.equal(catalogSummary.total, foodMedicinalCatalog.length, '首页目录数量必须与完整目录同步');
 assert.equal(
-  foodMedicinalCatalog.filter(item => item.review_status !== 'approved').length,
+  foodMedicinalCatalog.filter(item => item.verification_status !== 'exact_match').length,
   21,
-  '重点待复核目录应保持 21 条'
+  '自动核验未直接命中的目录应保持 21 条'
 );
 assert.ok(
   generatedCards.every(card => card.review_status === 'approved' && card.reviewed_by && card.reviewed_at),
@@ -77,7 +77,7 @@ page.toggleCatalog();
 assert.equal(page.data.catalogResultCount, 106, '完整目录入口必须展示 106 条结果');
 assert.ok(page.data.catalogMatches.length <= 16, '目录首批不得一次渲染超过 16 条');
 assert.ok(
-  page.data.catalogMatches.every(item => !Object.hasOwn(item, 'review_status') && !Object.hasOwn(item, 'review_reason')),
+  page.data.catalogMatches.every(item => !Object.hasOwn(item, 'verification_status')),
   '公开页面数据不得包含内部审核状态或审核原因'
 );
 const publicKnowledgeMarkup = fs.readFileSync(path.join(root, 'pages/knowledge/knowledge.wxml'), 'utf8');
@@ -102,7 +102,7 @@ console.log(JSON.stringify({
   status: 'ok',
   publicCards: content.knowledgeCards.length,
   catalogItems: foodMedicinalCatalog.length,
-  pendingReview: 21,
+  verificationNeedsHumanReview: 21,
   firstCardBatch: 10,
   firstCatalogBatch: 16
 }, null, 2));

@@ -60,23 +60,21 @@ def sync_food_medicinal_catalog(db) -> int:
         row = db.scalar(select(KnowledgeItem).where(KnowledgeItem.title == card["title"]))
         if row is not None:
             row.status = 0
-    # 把未通过直接匹配的项目保留在基础库的待审核队列，供运营继续处理；
-    # 这些记录没有进入 APPROVED_KNOWLEDGE，也不会进入 NPC 上下文。
+    # 自动精确匹配只是人工审核候选，106 条全部保留为 status=0；
+    # 只有携带审核人和审核时间的编译卡才会在上方变为 status=2。
     try:
         verification = json.loads(VERIFICATION_PATH.read_text(encoding="utf-8"))
     except (OSError, TypeError, ValueError):
         verification = {"records": []}
     for record in verification.get("records", []):
-        if record.get("review_status") == "approved":
-            continue
-        title = f"{record['name']}｜食药物质目录待复核"
+        title = f"{record['name']}｜食药物质目录待人工复核"
         row = db.scalar(select(KnowledgeItem).where(KnowledgeItem.title == title))
         if row is None:
             db.add(KnowledgeItem(
                 item_type="herb",
                 title=title,
-                summary=f"目录名称“{record['name']}”尚未完成官方药典身份/形态核对：{record.get('review_reason', '待复核')}",
-                content=json.dumps({"review_status": "pending_review", "record": record}, ensure_ascii=False),
+                summary=f"目录名称“{record['name']}”尚未完成人工证据审核：{record.get('review_reason', '待复核')}",
+                content=json.dumps({"review_status": "pending_review", "automated_verification": record}, ensure_ascii=False),
                 source="；".join([record.get("catalog_source_id", ""), "src-chinese-pharmacopoeia-official-site"]),
                 status=0,
                 version=1,

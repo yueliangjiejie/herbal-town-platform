@@ -11,6 +11,9 @@ const output = path.join(root, 'miniprogram/data/food_medicinal_cards.js');
 const payload = JSON.parse(await readFile(input, 'utf8'));
 const verification = JSON.parse(await readFile(verificationInput, 'utf8'));
 const queryNamesByOfficialTitle = new Map((verification.records || []).map(record => [record.name, record.query_names || []]));
+const rejectedCount = (payload.cards || []).filter((card) => !(
+  card.status === 'approved' && card.reviewed_by && card.reviewed_at
+)).length;
 const cards = (payload.cards || []).filter((card) => (
   card.status === 'approved' && card.reviewed_by && card.reviewed_at
 )).map((card) => ({
@@ -34,3 +37,6 @@ await writeFile(
   'utf8',
 );
 console.log(JSON.stringify({ approved_cards: cards.length, output }));
+if (rejectedCount) {
+  console.warn(JSON.stringify({ skipped_unreviewed_cards: rejectedCount }));
+}
