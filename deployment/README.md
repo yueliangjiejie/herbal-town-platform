@@ -165,13 +165,20 @@ Workers Builds 中名为 `herbal-town-platform` 的静态镜像；它不是 API�
 如果 Cloudflare Workers Builds 报 `Missing entry-point`，在该 Worker 的 Settings →
 Build 中确认以下配置：
 
+当前这个“仅静态资产” Worker 的构建日志实际执行的是“版本命令”，因此按下面的配置填写，
+避免构建命令被平台跳过：
+
 ```text
 Root directory: /
-Build command: bash deployment/build-cloudflare-worker.sh
+Build command: 留空
 Deploy command: npx wrangler deploy
-Version command: npx wrangler versions upload
+Version command: bash deployment/build-cloudflare-worker.sh && npx wrangler versions upload
 Production branch: main
 ```
+
+保存后重新点击“重试构建”，并在新的构建日志中确认出现
+`[cloudflare] building production frontends`。如果构建详情仍显示旧的
+`npx wrangler versions upload`，说明设置没有保存成功，需要回到 Settings → Build 再保存一次。
 
 构建变量只需要配置公开的前端构建参数：
 
