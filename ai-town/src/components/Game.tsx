@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import PixiGame from './PixiGame.tsx';
 
 import { useElementSize } from 'usehooks-ts';
@@ -11,6 +11,7 @@ import { useHistoricalTime } from '../hooks/useHistoricalTime.ts';
 import { DebugTimeManager } from './DebugTimeManager.tsx';
 import { GameId } from '../../convex/aiTown/ids.ts';
 import { useServerGame } from '../hooks/serverGame.ts';
+import { reloadConvexConnection, useConvexConnectionState } from '../hooks/useConvexConnectionState.ts';
 
 export const SHOW_DEBUG_UI = !!import.meta.env.VITE_SHOW_DEBUG_UI;
 
@@ -33,11 +34,34 @@ export default function Game() {
 
   const worldState = useQuery(api.world.worldState, worldId ? { worldId } : 'skip');
   const { historicalTime, timeManager } = useHistoricalTime(worldState?.engine);
+  const connectionState = useConvexConnectionState();
+  const [connectionTimedOut, setConnectionTimedOut] = useState(false);
 
   const scrollViewRef = useRef<HTMLDivElement>(null);
 
-  if (!worldId || !engineId || !game) {
-    return null;
+  const realtimeReady = !!worldId && !!engineId && !!game;
+
+  useEffect(() => {
+    if (realtimeReady) {
+      setConnectionTimedOut(false);
+      return undefined;
+    }
+    const timeout = window.setTimeout(() => setConnectionTimedOut(true), 8000);
+    return () => window.clearTimeout(timeout);
+  }, [realtimeReady]);
+
+  if (!realtimeReady) {
+    const hasConnectionFailure = connectionTimedOut || connectionState.connectionRetries > 0;
+    return (
+      <section id="realtime-town" className="town-realtime-status" aria-live="polite" aria-label="实时小镇连接状态">
+        <span className="town-kicker">REALTIME TOWN · 实时互动</span>
+        <h2>进入实时小镇</h2>
+        <p>{hasConnectionFailure ? '实时小镇暂时无法连接，可能是实时服务或网络连接异常。' : '正在连接实时小镇，马上就可以与 NPC 互动。'}</p>
+        {hasConnectionFailure && (
+          <button type="button" onClick={reloadConvexConnection}>重新连接</button>
+        )}
+      </section>
+    );
   }
   return (
     <>

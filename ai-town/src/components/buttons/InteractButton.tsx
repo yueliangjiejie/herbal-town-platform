@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { waitForInput } from '../../hooks/sendInput';
 import { useServerGame } from '../../hooks/serverGame';
+import { reloadConvexConnection, useConvexConnectionState } from '../../hooks/useConvexConnectionState';
 import {
   getHumanSession,
   getPreferredHumanName,
@@ -28,6 +29,7 @@ export default function InteractButton() {
   const worldStatus = useQuery(api.world.defaultWorldStatus);
   const worldId = worldStatus?.worldId;
   const game = useServerGame(worldId);
+  const connectionState = useConvexConnectionState();
   const humanTokenIdentifier = useQuery(
     api.world.userStatus,
     worldId ? { worldId, tokenIdentifier: session.tokenIdentifier } : 'skip',
@@ -40,6 +42,7 @@ export default function InteractButton() {
   const leave = useMutation(api.world.leaveWorld);
   const isPlaying = !!userPlayerId;
   const realtimeReady = !!worldId && game !== undefined;
+  const realtimeConnectionFailed = connectionState.connectionRetries > 0;
 
   useEffect(() => {
     if (assignedCharacter && assignedCharacter !== session.character) {
@@ -162,7 +165,7 @@ export default function InteractButton() {
             <p className="mb-4 text-sm">请设置其他游客和 NPC 能看到的名字（1至32个字符）。</p>
             {!realtimeReady && (
               <p className="mb-4 border-l-4 border-amber-500 bg-amber-100 px-3 py-2 text-sm">
-                实时世界正在连接，连接完成后即可确认进入。
+                {realtimeConnectionFailed ? '实时世界连接失败，请重新连接后再进入。' : '实时世界正在连接，连接完成后即可确认进入。'}
               </p>
             )}
             <label className="mb-2 block font-bold" htmlFor="realtime-player-name">小镇名称</label>
@@ -205,11 +208,17 @@ export default function InteractButton() {
               <button type="button" className="border-3 border-brown-900 bg-white px-4 py-2 font-bold" onClick={() => setNameDialogOpen(false)}>取消</button>
               <button
                 type="button"
-                disabled={!realtimeReady || pending}
+                disabled={(!realtimeReady && !realtimeConnectionFailed) || pending}
                 className="border-3 border-brown-900 bg-emerald-800 px-4 py-2 font-bold text-white disabled:cursor-wait disabled:opacity-50"
-                onClick={() => void joinWithName()}
+                onClick={() => {
+                  if (realtimeConnectionFailed && !realtimeReady) {
+                    reloadConvexConnection();
+                    return;
+                  }
+                  void joinWithName();
+                }}
               >
-                {realtimeReady ? '确认进入' : '正在连接…'}
+                {realtimeReady ? '确认进入' : realtimeConnectionFailed ? '重新连接' : '正在连接…'}
               </button>
             </div>
           </form>
