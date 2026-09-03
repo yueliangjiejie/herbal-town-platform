@@ -251,6 +251,12 @@ paths:
         - {name: page, in: query, schema: {type: integer, minimum: 1, default: 1}}
         - {name: page_size, in: query, schema: {type: integer, minimum: 1, maximum: 106, default: 20}}
       responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/food-medicinal-reviews/export/approved:
+    get:
+      operationId: exportApprovedFoodMedicinalReviews
+      summary: 导出已完成人工证据审核的知识卡快照
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
   /api/food-medicinal-reviews/{catalog_item_id}:
     get:
       operationId: getFoodMedicinalReview
