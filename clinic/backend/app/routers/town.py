@@ -50,7 +50,10 @@ def _is_casual_npc_message(message: str) -> bool:
     normalized = message.lower().strip(" \t\r\n，,。.!！?？呀啊哦呢嘛～~")
     if normalized in {"你好", "您好", "嗨", "哈喽", "hello", "hi", "你是谁", "你能做什么", "谢谢", "多谢"}:
         return True
-    return any(fragment in normalized for fragment in ("怎么玩", "怎么聊", "怎么操作", "介绍小镇", "小镇玩法"))
+    navigation_fragments = (
+        "怎么玩", "怎么聊", "怎么操作", "介绍小镇", "小镇玩法", "能聊什么", "能做什么",
+    )
+    return any(fragment in normalized for fragment in navigation_fragments)
 
 
 def _convex_action(path: str, args: dict) -> dict:
