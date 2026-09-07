@@ -48,6 +48,7 @@ jobs:
           bash -n deployment/build-production.sh
           bash -n deployment/deploy-on-server.sh
           bash -n deployment/deploy-convex.sh
+          bash -n deployment/deploy-backend.sh
 
       - name: Upload release artifact
         uses: actions/upload-artifact@v4
@@ -60,8 +61,54 @@ jobs:
             deployment/Caddyfile.healgardens
             deployment/deploy-on-server.sh
 
-  convex:
+  backend:
     needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    env:
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+      DEPLOY_ROOT: ${{ vars.DEPLOY_ROOT }}
+      DEPLOY_PUBLIC_URL: ${{ vars.DEPLOY_PUBLIC_URL }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Check deployment configuration
+        run: |
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_ROOT DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!name:-}" ]; then
+              echo "Missing production environment value: $name" >&2
+              exit 1
+            fi
+          done
+          case "$DEPLOY_ROOT" in /*) ;; *) echo "DEPLOY_ROOT must be absolute" >&2; exit 1 ;; esac
+
+      - name: Configure SSH trust
+        run: |
+          umask 077
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
+
+      - name: Deploy and verify FastAPI backend
+        run: DEPLOY_SSH_TARGET="$DEPLOY_USER@$DEPLOY_HOST" ./deployment/deploy-backend.sh
+
+      - name: Verify public knowledge-context POST
+        run: |
+          curl --fail --silent --show-error \
+            "$DEPLOY_PUBLIC_URL/api/town/knowledge-context" \
+            -H 'Content-Type: application/json' \
+            --data '{"scene_id":"classic-school","keyword":"生姜怎么储存"}' >/dev/null
+
+  convex:
+    needs: [build, backend]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
@@ -107,7 +154,7 @@ jobs:
         run: DEPLOY_SSH_TARGET="$DEPLOY_USER@$DEPLOY_HOST" ./deployment/deploy-convex.sh
 
   deploy:
-    needs: [build, convex]
+    needs: [build, backend, convex]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
