@@ -62,8 +62,7 @@ printf '%s\n' "$status" | grep -q 'engineId'
 echo "Convex default world is ready"
 
 # 同步模型供应商配置（密钥只经 GitHub production 环境的 secret 传入，不落仓库/日志）。
-# 与旧版不同：三家的密钥全部同步（而非只同步优先级最高的一家），
-# 这样线上"一键换模型"按钮才能在 DeepSeek / 智谱 / OpenCode Zen 之间自由切换。
+# 已配置的供应商密钥全部同步，便于管理员在经方医馆后台切换模型。
 # 未配置任何密钥时保留既有 Convex 环境不变，仅给出醒目提示。
 echo "→ 同步模型供应商环境"
 base_provider=""
@@ -100,7 +99,7 @@ fi
 if [[ -n "$base_provider" ]]; then
   npx convex env set LLM_PROVIDER "$base_provider" >/dev/null
   echo "默认供应商：$base_provider；已同步：${synced_labels[*]}"
-  echo "线上可在地图左上角「模型」按钮中一键切换已配密钥的供应商。"
+  echo "线上可由经方医馆管理员后台切换已配密钥的供应商。"
 else
   echo "⚠️ GitHub production 环境未配置 DEEPSEEK_API_KEY / ZHIPU_API_KEY / TOKENDANCE_API_KEY / OPENCODE_ZEN_API_KEY，NPC 对话将继续退化为降级话术" >&2
 fi
