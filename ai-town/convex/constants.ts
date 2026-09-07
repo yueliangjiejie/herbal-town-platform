@@ -27,6 +27,10 @@ export const ACTIVITY_COOLDOWN = 10_000;
 // Don't talk to a player within 60s of talking to them.
 export const PLAYER_CONVERSATION_COOLDOWN = 60000;
 
+// NPC 之间自主闲聊的冷却：每对角色一次对话结束后至少间隔 3 分钟再开新话题，
+// 降低无效闲聊频率，也让每次对话的内容由模型生成、有实际意义。
+export const NPC_AUTONOMOUS_CHAT_COOLDOWN = 3 * 60_000;
+
 // Invite 80% of invites that come from other agents.
 export const INVITE_ACCEPT_PROBABILITY = 0.8;
 

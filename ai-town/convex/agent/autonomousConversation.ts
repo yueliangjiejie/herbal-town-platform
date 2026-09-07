@@ -1,9 +1,5 @@
 export type AutonomousMessageType = 'start' | 'continue' | 'leave';
 
-export function shouldUsePaidModel(otherPlayerHuman?: string): boolean {
-  return Boolean(otherPlayerHuman);
-}
-
 export function autonomousNpcMessage(
   speaker: string,
   listener: string,

@@ -1,6 +1,5 @@
 import {
   autonomousNpcMessage,
-  shouldUsePaidModel,
   degradedHumanNpcReply,
   DEGRADED_REPLY_SUFFIX,
 } from './autonomousConversation';
@@ -32,11 +31,6 @@ describe('degraded human-NPC replies', () => {
 });
 
 describe('autonomous NPC conversations', () => {
-  test('only conversations with a human may use the paid model', () => {
-    expect(shouldUsePaidModel(undefined)).toBe(false);
-    expect(shouldUsePaidModel('visitor-token')).toBe(true);
-  });
-
   test('local templates never trip the NPC safety filter', () => {
     const names = ['李时珍', '老药工'];
     for (const type of ['start', 'continue', 'leave'] as const) {
@@ -49,7 +43,7 @@ describe('autonomous NPC conversations', () => {
   });
 
 
-  test('NPC to NPC messages are generated locally', () => {
+  test('local templates stay available as the NPC-NPC failure fallback', () => {
     expect(autonomousNpcMessage('李时珍', '老药工', 'start', 'message-1')).toContain('老药工');
     expect(autonomousNpcMessage('李时珍', '老药工', 'continue', 'message-2')).not.toHaveLength(0);
   });

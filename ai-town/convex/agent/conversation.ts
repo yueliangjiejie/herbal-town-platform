@@ -166,15 +166,18 @@ export async function continueConversationMessage(
     .find((message) => message.author === otherPlayer.id)?.text.trim() ?? '';
   const casual = casualReply(player.name, visitorMessage);
   if (otherPlayer.human && casual) return casual;
+  // 真人对话：知识库是硬依赖，不可用时不得补写事实。
+  // NPC 之间：知识库仅为best-effort素材，取不到也让模型正常闲聊，避免固定台词循环。
   const groundedResult = await fetchGroundedContext(player.name, visitorMessage);
-  if (!groundedResult.available) {
+  const groundedAvailable = groundedResult.available;
+  const grounded = groundedResult.available ? groundedResult.context : undefined;
+  if (otherPlayer.human && !groundedAvailable) {
     return '我暂时无法连接已审核知识库，因此不先补写事实。请稍后重试；如果涉及个人健康，请进入经方医馆由专业人员复核。';
   }
-  const grounded = groundedResult.context;
-  if (grounded.risk) {
+  if (grounded?.risk) {
     return grounded.notice ?? '这个问题需要先经过安全分流，我不会直接给出诊断或用药建议。请进入经方医馆由专业人员复核。';
   }
-  if (!grounded.items.length) {
+  if (otherPlayer.human && grounded && !grounded.items.length) {
     return noEvidenceReply(player.name);
   }
   // Current conversation and approved evidence are sufficient for a visitor reply.
@@ -197,12 +200,14 @@ export async function continueConversationMessage(
     );
   }
   prompt.push(...agentPrompts(player, otherPlayer, agent, otherAgent ?? null));
-  prompt.push(
-    '# 本轮已审核知识证据',
-    buildGroundedEvidence(grounded.items),
-    '事实约束：只能使用上述已审核证据回答当前访客问题。聊天记忆只能作为对话背景，不能作为药材、方剂、功效、做法或安全结论的来源。证据没有写出的字段、名称、步骤、数值和疗效不得补写。',
-    `本轮访客问题：${visitorMessage}`,
-  );
+  if (grounded && grounded.items.length) {
+    prompt.push(
+      '# 本轮已审核知识证据',
+      buildGroundedEvidence(grounded.items),
+      '事实约束：只能使用上述已审核证据回答当前访客问题。聊天记忆只能作为对话背景，不能作为药材、方剂、功效、做法或安全结论的来源。证据没有写出的字段、名称、步骤、数值和疗效不得补写。',
+    );
+  }
+  prompt.push(`本轮对方发言：${visitorMessage}`);
   prompt.push(...relatedMemoriesPrompt(memories));
   prompt.push(
     `Below is the current chat history between you and ${otherPlayer.name}.`,
