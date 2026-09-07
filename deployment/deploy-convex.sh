@@ -79,9 +79,9 @@ elif [[ -n "${ZHIPU_API_KEY:-}" ]]; then
 elif [[ -n "${OPENCODE_ZEN_API_KEY:-}" ]]; then
   printf '%s' "$OPENCODE_ZEN_API_KEY" | npx convex env set LLM_API_KEY >/dev/null
   npx convex env set LLM_API_URL "https://opencode.ai/zen" >/dev/null
-  npx convex env set LLM_MODEL "${OPENCODE_ZEN_MODEL:-hy3-free}" >/dev/null
+  npx convex env set LLM_MODEL "${OPENCODE_ZEN_MODEL:-deepseek-v4-flash-free}" >/dev/null
   npx convex env set LLM_EMBEDDING_MODEL "local-hash-1024" >/dev/null
-  echo "模型供应商：OpenCode Zen 免费档（${OPENCODE_ZEN_MODEL:-hy3-free}）；注意免费档可能限速/下架"
+  echo "模型供应商：OpenCode Zen 免费档（${OPENCODE_ZEN_MODEL:-deepseek-v4-flash-free}）；注意免费档可能限速/下架"
 else
   echo "⚠️ GitHub production 环境未配置 DEEPSEEK_API_KEY / ZHIPU_API_KEY，NPC 对话将继续退化为降级话术" >&2
 fi
