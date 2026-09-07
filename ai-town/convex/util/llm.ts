@@ -35,7 +35,7 @@ export function detectMismatchedLLMProvider() {
 }
 
 export interface LLMConfig {
-  provider: 'openai' | 'together' | 'deepseek' | 'zhipu' | 'ollama' | 'custom';
+  provider: 'openai' | 'together' | 'deepseek' | 'zhipu' | 'ollama' | 'custom' | 'tokendance';
   url: string; // Should not have a trailing slash
   chatPath: string;
   chatModel: string;
@@ -48,11 +48,11 @@ export interface LLMConfig {
  * 运行时模型覆盖：由 llmSettings 表驱动（前端"一键换模型"按钮写入），
  * 在每个 LLM action 入口通过 loadLLMOverride(ctx) 加载到模块级变量。
  * Convex 每次函数调用的模块状态相互隔离，因此在 action 内设置是安全的。
- * 覆盖只允许在 deepseek / zhipu / custom（OpenCode Zen）三个 OpenAI 兼容
- * 供应商间切换——它们统一使用 local-hash-1024 嵌入，切换不会影响记忆向量。
+ * 覆盖只允许在 deepseek / zhipu / custom（OpenCode Zen）/ tokendance（TokenDance 网关）
+ * 四个 OpenAI 兼容供应商间切换——它们统一使用 local-hash-1024 嵌入，切换不会影响记忆向量。
  */
 export interface LLMRuntimeOverride {
-  provider: 'deepseek' | 'zhipu' | 'custom';
+  provider: 'deepseek' | 'zhipu' | 'custom' | 'tokendance';
   chatModel: string;
 }
 
@@ -126,6 +126,20 @@ export function getBaseLLMConfig(): LLMConfig {
       apiKey: process.env.ZHIPU_API_KEY,
     };
   }
+  if (provider === 'tokendance' || (!provider && process.env.TOKENDANCE_API_KEY)) {
+    if (!process.env.TOKENDANCE_API_KEY) {
+      throw new Error('TOKENDANCE_API_KEY is required when LLM_PROVIDER=tokendance');
+    }
+    return {
+      provider: 'tokendance',
+      url: process.env.TOKENDANCE_API_URL ?? 'https://tokendance.space/gateway',
+      chatPath: '/v1/chat/completions',
+      chatModel: process.env.TOKENDANCE_CHAT_MODEL ?? 'glm-4.5-air',
+      embeddingModel: 'local-hash-1024',
+      stopWords: [],
+      apiKey: process.env.TOKENDANCE_API_KEY,
+    };
+  }
   if (process.env.LLM_API_URL) {
     const apiKey = process.env.LLM_API_KEY;
     const url = process.env.LLM_API_URL;
@@ -192,6 +206,21 @@ export function getLLMConfig(): LLMConfig {
             provider: 'zhipu',
             url: process.env.ZHIPU_API_URL ?? 'https://open.bigmodel.cn/api/paas/v4',
             chatPath: '/chat/completions',
+            chatModel: override.chatModel,
+            embeddingModel: 'local-hash-1024',
+            stopWords: [],
+            apiKey,
+          };
+        }
+        break;
+      }
+      case 'tokendance': {
+        const apiKey = process.env.TOKENDANCE_API_KEY;
+        if (apiKey) {
+          return {
+            provider: 'tokendance',
+            url: process.env.TOKENDANCE_API_URL ?? 'https://tokendance.space/gateway',
+            chatPath: '/v1/chat/completions',
             chatModel: override.chatModel,
             embeddingModel: 'local-hash-1024',
             stopWords: [],
@@ -328,6 +357,7 @@ export async function fetchEmbeddingBatch(texts: string[]) {
   if (
     config.provider === 'deepseek' ||
     config.provider === 'zhipu' ||
+    config.provider === 'tokendance' ||
     // custom 网关（如 OpenCode Zen）可能只有 chat 接口；声明 local-hash 即走本地哈希
     (config.provider === 'custom' && config.embeddingModel === 'local-hash-1024')
   ) {
