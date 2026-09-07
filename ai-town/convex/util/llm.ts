@@ -245,7 +245,12 @@ export async function tryPullOllama(model: string, error: string) {
 
 export async function fetchEmbeddingBatch(texts: string[]) {
   const config = getLLMConfig();
-  if (config.provider === 'deepseek' || config.provider === 'zhipu') {
+  if (
+    config.provider === 'deepseek' ||
+    config.provider === 'zhipu' ||
+    // custom 网关（如 OpenCode Zen）可能只有 chat 接口；声明 local-hash 即走本地哈希
+    (config.provider === 'custom' && config.embeddingModel === 'local-hash-1024')
+  ) {
     return {
       ollama: false as const,
       embeddings: texts.map(localHashEmbedding),
