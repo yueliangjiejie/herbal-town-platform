@@ -15,6 +15,7 @@ import { insertInput } from './aiTown/insertInput';
 import { fetchEmbedding } from './util/llm';
 import { chatCompletion } from './util/llm';
 import { startConversationMessage } from './agent/conversation';
+import { loadLLMOverride } from './llmSettings';
 import { GameId } from './aiTown/ids';
 
 // Clear all of the tables except for the embeddings cache.
@@ -178,6 +179,7 @@ export const testEmbedding = internalAction({
 export const testCompletion = internalAction({
   args: {},
   handler: async (ctx, args) => {
+    await loadLLMOverride(ctx);
     return await chatCompletion({
       messages: [
         { content: 'You are helpful', role: 'system' },

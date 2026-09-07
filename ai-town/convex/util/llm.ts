@@ -44,7 +44,30 @@ export interface LLMConfig {
   apiKey: string | undefined;
 }
 
-export function getLLMConfig(): LLMConfig {
+/**
+ * 运行时模型覆盖：由 llmSettings 表驱动（前端"一键换模型"按钮写入），
+ * 在每个 LLM action 入口通过 loadLLMOverride(ctx) 加载到模块级变量。
+ * Convex 每次函数调用的模块状态相互隔离，因此在 action 内设置是安全的。
+ * 覆盖只允许在 deepseek / zhipu / custom（OpenCode Zen）三个 OpenAI 兼容
+ * 供应商间切换——它们统一使用 local-hash-1024 嵌入，切换不会影响记忆向量。
+ */
+export interface LLMRuntimeOverride {
+  provider: 'deepseek' | 'zhipu' | 'custom';
+  chatModel: string;
+}
+
+let llmRuntimeOverride: LLMRuntimeOverride | null = null;
+
+export function setLLMRuntimeOverride(override: LLMRuntimeOverride | null) {
+  llmRuntimeOverride = override;
+}
+
+export function getLLMRuntimeOverride(): LLMRuntimeOverride | null {
+  return llmRuntimeOverride;
+}
+
+/** 环境变量决定的基础配置（无运行时覆盖时的默认供应商）。 */
+export function getBaseLLMConfig(): LLMConfig {
   let provider = process.env.LLM_PROVIDER;
   if (provider ? provider === 'openai' : process.env.OPENAI_API_KEY) {
     if (EMBEDDING_DIMENSION !== OPENAI_EMBEDDING_DIMENSION) {
@@ -140,6 +163,63 @@ export function getLLMConfig(): LLMConfig {
     stopWords: ['<|eot_id|>'],
     apiKey: undefined,
   };
+}
+
+/** 生效配置 = 运行时覆盖（密钥齐备时优先）→ 环境变量基础配置。 */
+export function getLLMConfig(): LLMConfig {
+  const override = llmRuntimeOverride;
+  if (override) {
+    switch (override.provider) {
+      case 'deepseek': {
+        const apiKey = process.env.DEEPSEEK_API_KEY;
+        if (apiKey) {
+          return {
+            provider: 'deepseek',
+            url: process.env.DEEPSEEK_API_URL ?? 'https://api.deepseek.com',
+            chatPath: '/v1/chat/completions',
+            chatModel: override.chatModel,
+            embeddingModel: 'local-hash-1024',
+            stopWords: [],
+            apiKey,
+          };
+        }
+        break;
+      }
+      case 'zhipu': {
+        const apiKey = process.env.ZHIPU_API_KEY;
+        if (apiKey) {
+          return {
+            provider: 'zhipu',
+            url: process.env.ZHIPU_API_URL ?? 'https://open.bigmodel.cn/api/paas/v4',
+            chatPath: '/chat/completions',
+            chatModel: override.chatModel,
+            embeddingModel: 'local-hash-1024',
+            stopWords: [],
+            apiKey,
+          };
+        }
+        break;
+      }
+      case 'custom': {
+        const apiKey = process.env.LLM_API_KEY;
+        const url = process.env.LLM_API_URL;
+        if (apiKey && url) {
+          return {
+            provider: 'custom',
+            url,
+            chatPath: '/v1/chat/completions',
+            chatModel: override.chatModel,
+            embeddingModel: 'local-hash-1024',
+            stopWords: [],
+            apiKey,
+          };
+        }
+        break;
+      }
+    }
+  }
+  // 覆盖不可用（未设置或密钥缺失）时回退到环境变量基础配置。
+  return getBaseLLMConfig();
 }
 
 const AuthHeaders = (): Record<string, string> =>

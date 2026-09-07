@@ -1,11 +1,13 @@
 import { internalAction } from '../_generated/server';
 import { chatCompletion, getLLMConfig } from '../util/llm';
+import { loadLLMOverride } from '../llmSettings';
 
 // 生产 LLM 链路自检：部署后由 CI 调用，直接暴露模型配置问题
 // （密钥缺失、Key 失效、余额不足、供应商不可达），避免线上只能看到降级话术。
 export const llmPing = internalAction({
   args: {},
-  handler: async () => {
+  handler: async (ctx) => {
+    await loadLLMOverride(ctx);
     const config = getLLMConfig();
     const started = Date.now();
     try {

@@ -10,6 +10,7 @@
 
 import type * as agent_autonomousConversation from "../agent/autonomousConversation.js";
 import type * as agent_conversation from "../agent/conversation.js";
+import type * as agent_diagnostics from "../agent/diagnostics.js";
 import type * as agent_embeddingsCache from "../agent/embeddingsCache.js";
 import type * as agent_memory from "../agent/memory.js";
 import type * as agent_safety from "../agent/safety.js";
@@ -38,6 +39,7 @@ import type * as engine_abstractGame from "../engine/abstractGame.js";
 import type * as engine_historicalObject from "../engine/historicalObject.js";
 import type * as http from "../http.js";
 import type * as init from "../init.js";
+import type * as llmSettings from "../llmSettings.js";
 import type * as messages from "../messages.js";
 import type * as migrations from "../migrations.js";
 import type * as music from "../music.js";
@@ -66,6 +68,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   "agent/autonomousConversation": typeof agent_autonomousConversation;
   "agent/conversation": typeof agent_conversation;
+  "agent/diagnostics": typeof agent_diagnostics;
   "agent/embeddingsCache": typeof agent_embeddingsCache;
   "agent/memory": typeof agent_memory;
   "agent/safety": typeof agent_safety;
@@ -94,6 +97,7 @@ declare const fullApi: ApiFromModules<{
   "engine/historicalObject": typeof engine_historicalObject;
   http: typeof http;
   init: typeof init;
+  llmSettings: typeof llmSettings;
   messages: typeof messages;
   migrations: typeof migrations;
   music: typeof music;
