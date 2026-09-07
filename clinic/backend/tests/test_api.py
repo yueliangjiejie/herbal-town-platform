@@ -213,6 +213,20 @@ def test_canvas_npc_chat_allows_natural_greeting_and_role_fallback(monkeypatch):
     assert "四时食坊" in data["reply"]
     assert "没有检索到" not in data["reply"]
 
+def test_canvas_npc_chat_compound_greeting_uses_role_fallback(monkeypatch):
+    monkeypatch.setattr(
+        "app.routers.town.httpx.post",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(httpx.ConnectError("模型不可用")),
+    )
+    response = client.post("/api/town/npc-chat", json={
+        "npc_id": "li-shizhen", "message": "你好，请介绍一下你在小镇里能聊什么", "history": [],
+    })
+    data = response.json()["data"]
+    assert response.status_code == 200
+    assert data["degraded"] is True
+    assert "本草书院" in data["reply"]
+    assert "维护中" not in data["reply"]
+
 def test_model_settings_are_admin_only_and_never_return_secret_values(monkeypatch):
     captured = {}
     class Response:
