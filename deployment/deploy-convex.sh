@@ -61,6 +61,25 @@ printf '%s\n' "$status" | grep -q 'worldId'
 printf '%s\n' "$status" | grep -q 'engineId'
 echo "Convex default world is ready"
 
+# 同步模型供应商配置（密钥只经 GitHub production 环境的 secret 传入，不落仓库/日志）。
+# 未配置密钥时保留既有 Convex 环境不变，仅给出醒目提示。
+echo "→ 同步模型供应商环境"
+if [[ -n "${DEEPSEEK_API_KEY:-}" ]]; then
+  printf '%s' "$DEEPSEEK_API_KEY" | npx convex env set DEEPSEEK_API_KEY >/dev/null
+  npx convex env set LLM_PROVIDER deepseek >/dev/null
+  npx convex env set DEEPSEEK_CHAT_MODEL "${DEEPSEEK_CHAT_MODEL:-deepseek-v4-flash}" >/dev/null
+  npx convex env set DEEPSEEK_API_URL "https://api.deepseek.com" >/dev/null
+  echo "模型供应商：DeepSeek（密钥已同步，${DEEPSEEK_CHAT_MODEL:-deepseek-v4-flash}）"
+elif [[ -n "${ZHIPU_API_KEY:-}" ]]; then
+  printf '%s' "$ZHIPU_API_KEY" | npx convex env set ZHIPU_API_KEY >/dev/null
+  npx convex env set LLM_PROVIDER zhipu >/dev/null
+  npx convex env set ZHIPU_CHAT_MODEL "${ZHIPU_CHAT_MODEL:-glm-4.7-flash}" >/dev/null
+  npx convex env set ZHIPU_API_URL "https://open.bigmodel.cn/api/paas/v4" >/dev/null
+  echo "模型供应商：智谱（密钥已同步，${ZHIPU_CHAT_MODEL:-glm-4.7-flash}）"
+else
+  echo "⚠️ GitHub production 环境未配置 DEEPSEEK_API_KEY / ZHIPU_API_KEY，NPC 对话将继续退化为降级话术" >&2
+fi
+
 echo "→ 生产 LLM 链路自检"
 if npx convex run agent/diagnostics:llmPing '{}'; then
   echo "LLM ping 完成（ok=false 时请查看上方 error 字段：多为密钥缺失/失效/欠费）"
