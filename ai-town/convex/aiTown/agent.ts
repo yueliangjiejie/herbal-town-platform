@@ -3,7 +3,7 @@ import { agentId, conversationId, playerId } from './ids';
 import { serializedPlayer } from './player';
 import { MutationCtx, internalMutation, internalQuery } from '../_generated/server';
 import { distance } from '../util/geometry';
-import { PLAYER_CONVERSATION_COOLDOWN } from '../constants';
+import { PLAYER_CONVERSATION_COOLDOWN, NPC_AUTONOMOUS_CHAT_COOLDOWN } from '../constants';
 import { internal } from '../_generated/api';
 import { insertInput } from './insertInput';
 
@@ -79,7 +79,10 @@ export const findConversationCandidate = internalQuery({
         .order('desc')
         .first();
       if (lastMember) {
-        if (now < lastMember.ended + PLAYER_CONVERSATION_COOLDOWN) {
+        // NPC 之间用更长的自主闲聊冷却；涉及真人的配对维持 60 秒。
+        const bothNpc = !player.human && !otherPlayer.human;
+        const cooldown = bothNpc ? NPC_AUTONOMOUS_CHAT_COOLDOWN : PLAYER_CONVERSATION_COOLDOWN;
+        if (now < lastMember.ended + cooldown) {
           continue;
         }
       }
