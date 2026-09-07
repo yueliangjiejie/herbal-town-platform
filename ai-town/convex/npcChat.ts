@@ -4,6 +4,7 @@ import { enforceNpcSafety } from './agent/safety';
 import { buildGroundedEvidence, type GroundedEvidence } from './agent/groundedKnowledge';
 import { npcAgentPrompts } from './npcAgents.generated';
 import { LLMMessage, chatCompletion } from './util/llm';
+import { loadLLMOverride } from './llmSettings';
 
 type Evidence = GroundedEvidence;
 type HistoryItem = { role: 'user' | 'assistant'; text: string };
@@ -27,7 +28,8 @@ export const reply = action({
     history: v.array(v.object({ role: v.union(v.literal('user'), v.literal('assistant')), text: v.string() })),
     evidence: v.array(v.object({ title: v.string(), summary: v.string(), source: v.string(), version: v.optional(v.string()) })),
   },
-  handler: async (_ctx, args) => {
+  handler: async (ctx, args) => {
+    await loadLLMOverride(ctx);
     const message = args.message.trim();
     if (!message || message.length > 500) throw new Error('问题需为 1至500 个字符');
     const { content } = await chatCompletion({

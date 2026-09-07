@@ -16,6 +16,7 @@ import { api, internal } from '../_generated/api';
 import { sleep } from '../util/sleep';
 import { serializedPlayer } from './player';
 import { autonomousNpcMessage, degradedHumanNpcReply } from '../agent/autonomousConversation';
+import { loadLLMOverride } from '../llmSettings';
 
 export const agentRememberConversation = internalAction({
   args: {
@@ -57,6 +58,7 @@ export const agentGenerateMessage = internalAction({
     messageUuid: v.string(),
   },
   handler: async (ctx, args) => {
+    await loadLLMOverride(ctx);
     const promptData = await ctx.runQuery(internal.agent.conversation.queryPromptData, {
       worldId: args.worldId,
       playerId: args.playerId,

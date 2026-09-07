@@ -62,28 +62,40 @@ printf '%s\n' "$status" | grep -q 'engineId'
 echo "Convex default world is ready"
 
 # 同步模型供应商配置（密钥只经 GitHub production 环境的 secret 传入，不落仓库/日志）。
-# 未配置密钥时保留既有 Convex 环境不变，仅给出醒目提示。
+# 与旧版不同：三家的密钥全部同步（而非只同步优先级最高的一家），
+# 这样线上"一键换模型"按钮才能在 DeepSeek / 智谱 / OpenCode Zen 之间自由切换。
+# 未配置任何密钥时保留既有 Convex 环境不变，仅给出醒目提示。
 echo "→ 同步模型供应商环境"
+base_provider=""
+synced_labels=()
 if [[ -n "${DEEPSEEK_API_KEY:-}" ]]; then
   printf '%s' "$DEEPSEEK_API_KEY" | npx convex env set DEEPSEEK_API_KEY >/dev/null
-  npx convex env set LLM_PROVIDER deepseek >/dev/null
-  npx convex env set DEEPSEEK_CHAT_MODEL "${DEEPSEEK_CHAT_MODEL:-deepseek-v4-flash}" >/dev/null
   npx convex env set DEEPSEEK_API_URL "https://api.deepseek.com" >/dev/null
-  echo "模型供应商：DeepSeek（密钥已同步，${DEEPSEEK_CHAT_MODEL:-deepseek-v4-flash}）"
-elif [[ -n "${ZHIPU_API_KEY:-}" ]]; then
+  npx convex env set DEEPSEEK_CHAT_MODEL "${DEEPSEEK_CHAT_MODEL:-deepseek-v4-flash}" >/dev/null
+  base_provider="deepseek"
+  synced_labels+=("DeepSeek（${DEEPSEEK_CHAT_MODEL:-deepseek-v4-flash}）")
+fi
+if [[ -n "${ZHIPU_API_KEY:-}" ]]; then
   printf '%s' "$ZHIPU_API_KEY" | npx convex env set ZHIPU_API_KEY >/dev/null
-  npx convex env set LLM_PROVIDER zhipu >/dev/null
-  npx convex env set ZHIPU_CHAT_MODEL "${ZHIPU_CHAT_MODEL:-glm-4.7-flash}" >/dev/null
   npx convex env set ZHIPU_API_URL "https://open.bigmodel.cn/api/paas/v4" >/dev/null
-  echo "模型供应商：智谱（密钥已同步，${ZHIPU_CHAT_MODEL:-glm-4.7-flash}）"
-elif [[ -n "${OPENCODE_ZEN_API_KEY:-}" ]]; then
+  npx convex env set ZHIPU_CHAT_MODEL "${ZHIPU_CHAT_MODEL:-glm-4.7-flash}" >/dev/null
+  base_provider="${base_provider:-zhipu}"
+  synced_labels+=("智谱（${ZHIPU_CHAT_MODEL:-glm-4.7-flash}）")
+fi
+if [[ -n "${OPENCODE_ZEN_API_KEY:-}" ]]; then
   printf '%s' "$OPENCODE_ZEN_API_KEY" | npx convex env set LLM_API_KEY >/dev/null
   npx convex env set LLM_API_URL "https://opencode.ai/zen" >/dev/null
   npx convex env set LLM_MODEL "${OPENCODE_ZEN_MODEL:-deepseek-v4-flash-free}" >/dev/null
   npx convex env set LLM_EMBEDDING_MODEL "local-hash-1024" >/dev/null
-  echo "模型供应商：OpenCode Zen 免费档（${OPENCODE_ZEN_MODEL:-deepseek-v4-flash-free}）；注意免费档可能限速/下架"
+  base_provider="${base_provider:-custom}"
+  synced_labels+=("OpenCode Zen 免费档（${OPENCODE_ZEN_MODEL:-deepseek-v4-flash-free}）")
+fi
+if [[ -n "$base_provider" ]]; then
+  npx convex env set LLM_PROVIDER "$base_provider" >/dev/null
+  echo "默认供应商：$base_provider；已同步：${synced_labels[*]}"
+  echo "线上可在地图左上角「模型」按钮中一键切换已配密钥的供应商。"
 else
-  echo "⚠️ GitHub production 环境未配置 DEEPSEEK_API_KEY / ZHIPU_API_KEY，NPC 对话将继续退化为降级话术" >&2
+  echo "⚠️ GitHub production 环境未配置 DEEPSEEK_API_KEY / ZHIPU_API_KEY / OPENCODE_ZEN_API_KEY，NPC 对话将继续退化为降级话术" >&2
 fi
 
 echo "→ 生产 LLM 链路自检"
