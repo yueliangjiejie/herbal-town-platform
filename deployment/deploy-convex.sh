@@ -62,7 +62,7 @@ printf '%s\n' "$status" | grep -q 'engineId'
 echo "Convex default world is ready"
 
 echo "→ 生产 LLM 链路自检"
-if npx convex run agentDiagnostics:llmPing '{}'; then
+if npx convex run agent/diagnostics:llmPing '{}'; then
   echo "LLM ping 完成（ok=false 时请查看上方 error 字段：多为密钥缺失/失效/欠费）"
 else
   echo "⚠️ LLM 自检调用失败，NPC 对话将退化为降级话术，请优先排查模型配置" >&2
