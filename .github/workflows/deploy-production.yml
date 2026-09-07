@@ -49,6 +49,7 @@ jobs:
           bash -n deployment/deploy-on-server.sh
           bash -n deployment/deploy-convex.sh
           bash -n deployment/deploy-backend.sh
+          bash -n deployment/verify-npc-readiness.sh
 
       - name: Upload release artifact
         uses: actions/upload-artifact@v4
@@ -234,6 +235,24 @@ jobs:
           curl --fail --silent --show-error "$base$asset" -o /dev/null
           missing_status="$(curl --silent --show-error -o /dev/null -w '%{http_code}' "$base/town/assets/deploy-missing-${RELEASE_VERSION}.js")"
           test "$missing_status" = 404
+
+  # 网站已部署后独立验收 NPC：失败不回滚网站，但工作流不会假绿。
+  npc-readiness:
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.DEPLOY_PUBLIC_URL }}
+    env:
+      DEPLOY_PUBLIC_URL: ${{ vars.DEPLOY_PUBLIC_URL }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Verify production NPC model path
+        run: ./deployment/verify-npc-readiness.sh "$DEPLOY_PUBLIC_URL"
 
   # 云托管同步：构建 web-view 专用版本并部署到微信云开发静态托管，
   # 使小程序实时小镇与 healgardens.com 同步发版（配置 TCB_SECRET_ID/TCB_SECRET_KEY 后生效）

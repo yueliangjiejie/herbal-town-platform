@@ -1,5 +1,5 @@
 import { v } from 'convex/values';
-import { action, internalMutation, internalQuery, query } from './_generated/server';
+import { action, internalMutation, internalQuery } from './_generated/server';
 import { internal } from './_generated/api';
 import { MODEL_PRESETS, findModelPreset, type PresetProvider } from './modelPresets';
 import { getLLMConfig, setLLMRuntimeOverride } from './util/llm';
@@ -35,6 +35,8 @@ type LlmSettingsDoc = {
   provider: string;
   chatModel: string;
   updatedAt: number;
+  updatedByRole?: string;
+  updatedBySub?: string;
 };
 
 /**
@@ -56,31 +58,16 @@ export const currentDoc = internalQuery({
   },
 });
 
-/** 前端查询：当前生效模型 + 全部预设 + 各供应商密钥可用性。 */
-export const current = query({
+export const adminState = internalQuery({
   args: {},
   handler: async (ctx) => {
     const doc = (await readActiveDoc(ctx)) as LlmSettingsDoc | null;
-    const override = doc
-      ? { presetId: doc.presetId, provider: doc.provider, chatModel: doc.chatModel }
-      : null;
-    // 生效配置（含覆盖）；本查询内临时应用后立即还原，不影响其他调用。
-    setLLMRuntimeOverride(
-      override ? { provider: override.provider as PresetProvider, chatModel: override.chatModel } : null,
-    );
-    const effective = getLLMConfig();
-    setLLMRuntimeOverride(null);
-    return {
-      override,
-      effective: { provider: effective.provider, model: effective.chatModel },
-      presets: MODEL_PRESETS,
-      keyStatus: {
-        deepseek: providerKeyConfigured('deepseek'),
-        zhipu: providerKeyConfigured('zhipu'),
-        zen: providerKeyConfigured('custom'),
-        tokendance: providerKeyConfigured('tokendance'),
-      },
-    };
+    const audits = await ctx.db
+      .query('llmSettingAudits')
+      .withIndex('createdAt')
+      .order('desc')
+      .take(20);
+    return { doc, audits };
   },
 });
 
@@ -91,6 +78,10 @@ export const current = query({
 
 const ALLOWED_SWITCH_ROLES = ['admin', 'operator'];
 const BASE64URL_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+function isBase64Url(input: string): boolean {
+  return input.length > 0 && /^[A-Za-z0-9_-]+$/.test(input);
+}
 
 function base64UrlToBytes(input: string): Uint8Array {
   let acc = 0;
@@ -122,7 +113,7 @@ export async function verifyAdminToken(token: string): Promise<{ role: string; s
     throw new Error('服务端未同步 JWT_SECRET，暂时无法校验管理员身份');
   }
   const parts = token.split('.');
-  if (parts.length !== 3) {
+  if (parts.length !== 3 || !parts.every(isBase64Url)) {
     throw new Error('无效的登录凭证，请先用经方医馆管理员账号登录');
   }
   const [headerB64, payloadB64, signatureB64] = parts;
@@ -156,14 +147,65 @@ export async function verifyAdminToken(token: string): Promise<{ role: string; s
   } catch {
     throw new Error('无效的登录凭证，请重新登录');
   }
-  if (typeof payload.exp === 'number' && payload.exp * 1000 < Date.now()) {
+  if (typeof payload.exp !== 'number') {
+    throw new Error('登录凭证缺少有效期，请重新登录');
+  }
+  if (payload.exp * 1000 < Date.now()) {
     throw new Error('登录已过期，请重新登录');
+  }
+  if (!payload.sub) {
+    throw new Error('登录凭证缺少用户身份，请重新登录');
   }
   if (!payload.role || !ALLOWED_SWITCH_ROLES.includes(payload.role)) {
     throw new Error('切换模型需要管理员或运营角色');
   }
-  return { role: payload.role, sub: payload.sub ?? '' };
+  return { role: payload.role, sub: payload.sub };
 }
+
+/** 只供经方医馆管理后台使用，不向公开地图暴露密钥状态。 */
+export const adminCurrent = action({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    await verifyAdminToken(args.token);
+    const state = (await ctx.runQuery(internal.llmSettings.adminState, {})) as {
+      doc: LlmSettingsDoc | null;
+      audits: Array<{
+        presetId: string;
+        provider: string;
+        chatModel: string;
+        actorRole: string;
+        actorSub: string;
+        createdAt: number;
+      }>;
+    };
+    const override = state.doc
+      ? {
+          presetId: state.doc.presetId,
+          provider: state.doc.provider,
+          chatModel: state.doc.chatModel,
+        }
+      : null;
+    setLLMRuntimeOverride(
+      override
+        ? { provider: override.provider as PresetProvider, chatModel: override.chatModel }
+        : null,
+    );
+    const effective = getLLMConfig();
+    setLLMRuntimeOverride(null);
+    return {
+      override,
+      effective: { provider: effective.provider, model: effective.chatModel },
+      presets: MODEL_PRESETS,
+      keyStatus: {
+        deepseek: providerKeyConfigured('deepseek'),
+        zhipu: providerKeyConfigured('zhipu'),
+        zen: providerKeyConfigured('custom'),
+        tokendance: providerKeyConfigured('tokendance'),
+      },
+      audits: state.audits,
+    };
+  },
+});
 
 /** 管理员切换模型：验签经方医馆 JWT（admin/operator），通过后写入激活预设。 */
 export const requestSwitch = action({
@@ -183,13 +225,15 @@ export const requestSwitch = action({
     const identity = await verifyAdminToken(args.token);
     const result = await ctx.runMutation(internal.llmSettings.setActiveInternal, {
       presetId: args.presetId,
+      actorRole: identity.role,
+      actorSub: identity.sub,
     });
     return { ...result, switchedByRole: identity.role };
   },
 });
 
 export const setActiveInternal = internalMutation({
-  args: { presetId: v.string() },
+  args: { presetId: v.string(), actorRole: v.string(), actorSub: v.string() },
   handler: async (ctx, args) => {
     const preset = findModelPreset(args.presetId);
     if (!preset) {
@@ -205,12 +249,22 @@ export const setActiveInternal = internalMutation({
       provider: preset.provider,
       chatModel: preset.model,
       updatedAt: Date.now(),
+      updatedByRole: args.actorRole,
+      updatedBySub: args.actorSub,
     };
     if (existing) {
       await ctx.db.patch(existing._id, fields);
     } else {
       await ctx.db.insert('llmSettings', fields);
     }
+    await ctx.db.insert('llmSettingAudits', {
+      presetId: preset.presetId,
+      provider: preset.provider,
+      chatModel: preset.model,
+      actorRole: args.actorRole,
+      actorSub: args.actorSub,
+      createdAt: fields.updatedAt,
+    });
     return { ok: true, provider: preset.provider, chatModel: preset.model, label: preset.label };
   },
 });

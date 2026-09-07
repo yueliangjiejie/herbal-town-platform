@@ -132,7 +132,7 @@ def test_canvas_npc_chat_uses_role_model_with_approved_evidence(monkeypatch):
     captured = {}
     class Response:
         def raise_for_status(self): pass
-        def json(self): return {"status": "success", "value": {"reply": "已审核卡片中，桂枝可用于学习来源与性味字段。你想先看来源还是版本？"}}
+        def json(self): return {"status": "success", "value": {"reply": "已审核卡片中，桂枝可用于学习来源与性味字段。你想先看来源还是版本？", "model_generated": True}}
     def fake_post(url, **kwargs):
         captured.update({"url": url, **kwargs})
         return Response()
@@ -174,28 +174,31 @@ def test_canvas_npc_chat_follow_up_reuses_previous_topic(monkeypatch):
     assert captured["json"]["args"][0]["evidence"][0]["title"].startswith("经方")
 
 def test_canvas_npc_chat_does_not_expand_index_only_evidence(monkeypatch):
-    def should_not_call_model(*_args, **_kwargs):
-        raise AssertionError("目录卡不应交给模型补写事实")
-    monkeypatch.setattr("app.routers.town.httpx.post", should_not_call_model)
+    class Response:
+        def raise_for_status(self): pass
+        def json(self): return {"status": "success", "value": {"reply": "当前没有可支撑本轮回答的已审核资料。", "model_generated": False, "reason": "no_approved_evidence"}}
+    monkeypatch.setattr("app.routers.town.httpx.post", lambda *_args, **_kwargs: Response())
     response = client.post("/api/town/npc-chat", json={
         "npc_id": "li-shizhen", "message": "桂枝的来源是什么？", "history": [],
     })
     data = response.json()["data"]
     assert response.status_code == 200
     assert data["model_generated"] is False
-    assert "没有收录具体原文和字段值" in data["reply"]
+    assert data["reason"] == "no_approved_evidence"
+    assert data["sources"] == []
 
 def test_canvas_npc_chat_does_not_answer_knowledge_without_evidence(monkeypatch):
-    def should_not_call_model(*_args, **_kwargs):
-        raise AssertionError("无审核证据的知识问题不应交给模型")
-    monkeypatch.setattr("app.routers.town.httpx.post", should_not_call_model)
+    class Response:
+        def raise_for_status(self): pass
+        def json(self): return {"status": "success", "value": {"reply": "当前没有已审核证据，我不会补写减肥建议。", "model_generated": False, "reason": "no_approved_evidence"}}
+    monkeypatch.setattr("app.routers.town.httpx.post", lambda *_args, **_kwargs: Response())
     response = client.post("/api/town/npc-chat", json={
         "npc_id": "seasonal-dietitian", "message": "夏天如何减肥？", "history": [],
     })
     data = response.json()["data"]
     assert response.status_code == 200
     assert data["model_generated"] is False
-    assert "没有检索到" in data["reply"]
+    assert data["reason"] == "no_approved_evidence"
 
 def test_canvas_npc_chat_allows_natural_greeting_and_role_fallback(monkeypatch):
     def unavailable(*_args, **_kwargs):
@@ -209,6 +212,33 @@ def test_canvas_npc_chat_allows_natural_greeting_and_role_fallback(monkeypatch):
     assert data["degraded"] is True
     assert "四时食坊" in data["reply"]
     assert "没有检索到" not in data["reply"]
+
+def test_model_settings_are_admin_only_and_never_return_secret_values(monkeypatch):
+    captured = {}
+    class Response:
+        def raise_for_status(self): pass
+        def json(self): return {"status": "success", "value": {
+            "effective": {"provider": "zhipu", "model": "glm-test"},
+            "override": None, "presets": [],
+            "keyStatus": {"zhipu": True, "deepseek": False}, "audits": [],
+        }}
+    def fake_post(_url, **kwargs):
+        captured.update(kwargs)
+        return Response()
+    monkeypatch.setattr("app.routers.town.httpx.post", fake_post)
+    denied = client.get(
+        "/api/town/admin/model-settings",
+        headers={"Authorization": f"Bearer {token('user')}"},
+    )
+    assert denied.status_code == 403
+    allowed = client.get(
+        "/api/town/admin/model-settings",
+        headers={"Authorization": f"Bearer {token('admin')}"},
+    )
+    assert allowed.status_code == 200
+    assert allowed.json()["data"]["keyStatus"]["zhipu"] is True
+    assert "api_key" not in json.dumps(allowed.json()).lower()
+    assert captured["json"]["path"] == "llmSettings:adminCurrent"
 
 def test_town_map_tasks_progress_and_one_time_clinic_ticket():
     headers = {"Authorization": f"Bearer {token('user')}"}

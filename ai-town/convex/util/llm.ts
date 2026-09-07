@@ -306,6 +306,7 @@ export async function chatCompletion(
       },
 
       body: JSON.stringify(requestBody),
+      signal: AbortSignal.timeout(15_000),
     });
     if (!result.ok) {
       const error = await result.text();
@@ -328,7 +329,7 @@ export async function chatCompletion(
       }
       return content;
     }
-  });
+  }, [500]);
 
   return {
     content,
@@ -481,9 +482,10 @@ type RetryError = { retry: boolean; error: any };
 
 export async function retryWithBackoff<T>(
   fn: () => Promise<T>,
+  backoff: readonly number[] = RETRY_BACKOFF,
 ): Promise<{ retries: number; result: T; ms: number }> {
   let i = 0;
-  for (; i <= RETRY_BACKOFF.length; i++) {
+  for (; i <= backoff.length; i++) {
     try {
       const start = Date.now();
       const result = await fn();
@@ -491,14 +493,14 @@ export async function retryWithBackoff<T>(
       return { result, retries: i, ms };
     } catch (e) {
       const retryError = e as RetryError;
-      if (i < RETRY_BACKOFF.length) {
+      if (i < backoff.length) {
         if (retryError.retry) {
           console.log(
-            `Attempt ${i + 1} failed, waiting ${RETRY_BACKOFF[i]}ms to retry...`,
+            `Attempt ${i + 1} failed, waiting ${backoff[i]}ms to retry...`,
             Date.now(),
           );
           await new Promise((resolve) =>
-            setTimeout(resolve, RETRY_BACKOFF[i] + RETRY_JITTER * Math.random()),
+            setTimeout(resolve, backoff[i] + RETRY_JITTER * Math.random()),
           );
           continue;
         }

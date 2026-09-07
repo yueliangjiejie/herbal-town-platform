@@ -29,7 +29,18 @@ export default defineSchema({
     provider: v.string(),
     chatModel: v.string(),
     updatedAt: v.number(),
+    updatedByRole: v.optional(v.string()),
+    updatedBySub: v.optional(v.string()),
   }).index('key', ['key']),
+
+  llmSettingAudits: defineTable({
+    presetId: v.string(),
+    provider: v.string(),
+    chatModel: v.string(),
+    actorRole: v.string(),
+    actorSub: v.string(),
+    createdAt: v.number(),
+  }).index('createdAt', ['createdAt']),
 
   ...agentTables,
   ...aiTownTables,

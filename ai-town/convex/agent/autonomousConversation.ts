@@ -1,5 +1,9 @@
 export type AutonomousMessageType = 'start' | 'continue' | 'leave';
 
+export function conversationGenerationMode(otherIsHuman: boolean): 'model' | 'local-template' {
+  return otherIsHuman ? 'model' : 'local-template';
+}
+
 export function autonomousNpcMessage(
   speaker: string,
   listener: string,
