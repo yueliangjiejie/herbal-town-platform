@@ -8,8 +8,68 @@ import * as embeddingsCache from './embeddingsCache';
 import { GameId, conversationId, playerId } from '../aiTown/ids';
 import { NUM_MEMORIES_TO_SEARCH } from '../constants';
 import { npcAgentPrompts } from '../npcAgents.generated';
+import {
+  buildGroundedEvidence,
+  casualReply,
+  noEvidenceReply,
+  NPC_SCENE_BY_NAME,
+  type GroundedEvidence,
+} from './groundedKnowledge';
 
 const selfInternal = internal.agent.conversation;
+
+type GroundedContext = {
+  scene?: unknown;
+  items: GroundedEvidence[];
+  risk?: { type?: string; redirect?: string };
+  notice?: string;
+  safety?: string;
+};
+
+async function fetchGroundedContext(
+  npcName: string,
+  message: string,
+): Promise<{ available: true; context: GroundedContext } | { available: false }> {
+  const sceneId = NPC_SCENE_BY_NAME[npcName];
+  if (!sceneId || !message.trim()) return { available: false };
+
+  try {
+    const endpoint = new URL(
+      process.env.TOWN_KNOWLEDGE_CONTEXT_URL ?? 'https://healgardens.com/api/town/knowledge-context',
+    );
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store',
+      },
+      body: JSON.stringify({ scene_id: sceneId, keyword: message.slice(0, 80) }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return { available: false };
+
+    const payload = (await response.json()) as { data?: GroundedContext } & GroundedContext;
+    const context = payload.data ?? payload;
+    return {
+      available: true,
+      context: {
+        scene: context.scene,
+        items: Array.isArray(context.items)
+          ? context.items
+              .filter((item) => item?.title && item?.summary && item?.source)
+              .slice(0, 8)
+          : [],
+        risk: context.risk,
+        notice: context.notice,
+        safety: context.safety,
+      },
+    };
+  } catch {
+    console.error('NPC approved knowledge retrieval unavailable');
+    return { available: false };
+  }
+}
 
 export async function startConversationMessage(
   ctx: ActionCtx,
@@ -27,6 +87,9 @@ export async function startConversationMessage(
       conversationId,
     },
   );
+  if (otherPlayer.human) {
+    return `${otherPlayer.name}，你好，我是${player.name}。欢迎来小镇！你想聊什么？`;
+  }
   const embedding = await embeddingsCache.fetch(
     ctx,
     `${player.name} is talking to ${otherPlayer.name}`,
@@ -45,13 +108,6 @@ export async function startConversationMessage(
   const prompt = [
     `You are ${player.name}, and you just started a conversation with ${otherPlayer.name}.`,
   ];
-  if (otherPlayer.human) {
-    prompt.push(
-      '请使用自然、简洁的中文交流。一次只回答一个问题，并用一个友好的短问题引导访客继续探索。',
-      '不得诊断、开方、给出具体克数或个体化用量；涉及个人健康时引导访客进入经方医馆。',
-      '访客未主动点击结束交谈前，不要主动结束对话。',
-    );
-  }
   prompt.push(...agentPrompts(player, otherPlayer, agent, otherAgent ?? null));
   prompt.push(...previousConversationPrompt(otherPlayer, lastConversation));
   prompt.push(...relatedMemoriesPrompt(memories));
@@ -101,11 +157,34 @@ export async function continueConversationMessage(
   );
   const now = Date.now();
   const started = new Date(conversation.created);
-  const embedding = await embeddingsCache.fetch(
+  const messages = await ctx.runQuery(api.messages.listMessages, {
+    worldId,
+    conversationId: conversation.id as GameId<'conversations'>,
+  });
+  const visitorMessage = [...messages]
+    .reverse()
+    .find((message) => message.author === otherPlayer.id)?.text.trim() ?? '';
+  const casual = casualReply(player.name, visitorMessage);
+  if (otherPlayer.human && casual) return casual;
+  const groundedResult = await fetchGroundedContext(player.name, visitorMessage);
+  if (!groundedResult.available) {
+    return '我暂时无法连接已审核知识库，因此不先补写事实。请稍后重试；如果涉及个人健康，请进入经方医馆由专业人员复核。';
+  }
+  const grounded = groundedResult.context;
+  if (grounded.risk) {
+    return grounded.notice ?? '这个问题需要先经过安全分流，我不会直接给出诊断或用药建议。请进入经方医馆由专业人员复核。';
+  }
+  if (!grounded.items.length) {
+    return noEvidenceReply(player.name);
+  }
+  // Current conversation and approved evidence are sufficient for a visitor reply.
+  // An unavailable embedding service must not block the chat model.
+  const memories = otherPlayer.human ? [] : await memory.searchMemories(
     ctx,
-    `What do you think about ${otherPlayer.name}?`,
+    player.id as GameId<'players'>,
+    await embeddingsCache.fetch(ctx, `What do you think about ${otherPlayer.name}?`),
+    3,
   );
-  const memories = await memory.searchMemories(ctx, player.id as GameId<'players'>, embedding, 3);
   const prompt = [
     `You are ${player.name}, and you're currently in a conversation with ${otherPlayer.name}.`,
     `The conversation started at ${started.toLocaleString()}. It's now ${now.toLocaleString()}.`,
@@ -118,6 +197,12 @@ export async function continueConversationMessage(
     );
   }
   prompt.push(...agentPrompts(player, otherPlayer, agent, otherAgent ?? null));
+  prompt.push(
+    '# 本轮已审核知识证据',
+    buildGroundedEvidence(grounded.items),
+    '事实约束：只能使用上述已审核证据回答当前访客问题。聊天记忆只能作为对话背景，不能作为药材、方剂、功效、做法或安全结论的来源。证据没有写出的字段、名称、步骤、数值和疗效不得补写。',
+    `本轮访客问题：${visitorMessage}`,
+  );
   prompt.push(...relatedMemoriesPrompt(memories));
   prompt.push(
     `Below is the current chat history between you and ${otherPlayer.name}.`,
@@ -129,13 +214,7 @@ export async function continueConversationMessage(
       role: 'system',
       content: prompt.join('\n'),
     },
-    ...(await previousMessages(
-      ctx,
-      worldId,
-      player,
-      otherPlayer,
-      conversation.id as GameId<'conversations'>,
-    )),
+    ...previousMessages(messages, player, otherPlayer),
   ];
   const lastPrompt = `${player.name} to ${otherPlayer.name}:`;
   llmMessages.push({ role: 'user', content: lastPrompt });
@@ -173,18 +252,16 @@ export async function leaveConversationMessage(
     `Below is the current chat history between you and ${otherPlayer.name}.`,
     `How would you like to tell them that you're leaving? Your response should be brief and within 200 characters.`,
   );
+  const messages = await ctx.runQuery(api.messages.listMessages, {
+    worldId,
+    conversationId: conversation.id as GameId<'conversations'>,
+  });
   const llmMessages: LLMMessage[] = [
     {
       role: 'system',
       content: prompt.join('\n'),
     },
-    ...(await previousMessages(
-      ctx,
-      worldId,
-      player,
-      otherPlayer,
-      conversation.id as GameId<'conversations'>,
-    )),
+    ...previousMessages(messages, player, otherPlayer),
   ];
   const lastPrompt = `${player.name} to ${otherPlayer.name}:`;
   llmMessages.push({ role: 'user', content: lastPrompt });
@@ -250,7 +327,7 @@ function previousConversationPrompt(
 function relatedMemoriesPrompt(memories: memory.Memory[]): string[] {
   const prompt = [];
   if (memories.length > 0) {
-    prompt.push(`Here are some related memories in decreasing relevance order:`);
+    prompt.push('以下记忆仅用于保持对话连贯，不是药材、方剂或安全结论的事实依据：');
     for (const memory of memories) {
       prompt.push(' - ' + memory.description);
     }
@@ -258,15 +335,12 @@ function relatedMemoriesPrompt(memories: memory.Memory[]): string[] {
   return prompt;
 }
 
-async function previousMessages(
-  ctx: ActionCtx,
-  worldId: Id<'worlds'>,
+function previousMessages(
+  prevMessages: Array<{ author: string; text: string }>,
   player: { id: string; name: string },
   otherPlayer: { id: string; name: string },
-  conversationId: GameId<'conversations'>,
 ) {
   const llmMessages: LLMMessage[] = [];
-  const prevMessages = await ctx.runQuery(api.messages.listMessages, { worldId, conversationId });
   for (const message of prevMessages) {
     const author = message.author === player.id ? player : otherPlayer;
     const recipient = message.author === player.id ? otherPlayer : player;

@@ -98,6 +98,23 @@ def test_npc_output_is_grounded_and_enters_reviewable_knowledge_loop():
     reviews = client.get("/api/reviews", headers={"Authorization": f"Bearer {token('admin')}"}).json()["data"]["items"]
     assert any(item["resource_type"] == "knowledge-output" and item["resource_id"] == candidate["id"] for item in reviews)
 
+def test_realtime_knowledge_context_reuses_controlled_search_rules():
+    query = {"scene_id": "classic-school", "keyword": "桂枝"}
+    get_response = client.get("/api/town/knowledge-context", params=query)
+    post_response = client.post("/api/town/knowledge-context", json=query)
+    assert get_response.status_code == 200
+    assert post_response.status_code == 200
+    assert [item["title"] for item in post_response.json()["data"]["items"]] == [
+        item["title"] for item in get_response.json()["data"]["items"]
+    ]
+
+    risk_response = client.post(
+        "/api/town/knowledge-context",
+        json={"scene_id": "herb-garden", "keyword": "突然胸痛"},
+    )
+    assert risk_response.status_code == 200
+    assert risk_response.json()["data"]["risk"]["type"] == "critical"
+
 def test_npc_output_never_generates_without_approved_evidence():
     headers = {"Authorization": f"Bearer {token('user')}"}
     context = client.get("/api/town/knowledge-context", params={"scene_id": "classic-school", "keyword": "不存在的草药"}, headers=headers)

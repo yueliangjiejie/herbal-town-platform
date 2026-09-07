@@ -10,8 +10,10 @@ export async function waitForInput(convex: ConvexReactClient, inputId: Id<'input
   // been processed yet.
   if (result === undefined || result === null) {
     let dispose: undefined | (() => void);
+    let timeout: ReturnType<typeof setTimeout> | undefined;
     try {
       await new Promise<void>((resolve, reject) => {
+        timeout = setTimeout(() => reject(new Error('小镇操作等待超时，请检查连接后重试。')), 15000);
         dispose = watch.onUpdate(() => {
           try {
             result = watch.localQueryResult();
@@ -25,6 +27,7 @@ export async function waitForInput(convex: ConvexReactClient, inputId: Id<'input
         });
       });
     } finally {
+      clearTimeout(timeout);
       if (dispose) {
         dispose();
       }

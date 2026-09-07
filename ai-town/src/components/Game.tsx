@@ -5,6 +5,7 @@ import { useElementSize } from 'usehooks-ts';
 import { Stage } from '@pixi/react';
 import { ConvexProvider, useConvex, useQuery } from 'convex/react';
 import PlayerDetails from './PlayerDetails.tsx';
+import InteractButton from './buttons/InteractButton.tsx';
 import { api } from '../../convex/_generated/api';
 import { useWorldHeartbeat } from '../hooks/useWorldHeartbeat.ts';
 import { useHistoricalTime } from '../hooks/useHistoricalTime.ts';
@@ -65,6 +66,12 @@ export default function Game() {
   }
   return (
     <>
+      <section className="town-realtime-status" aria-label="实时互动入口">
+        <span className="town-kicker">REALTIME TOWN · 实时小镇</span>
+        <h2>与小镇居民聊一聊</h2>
+        <p>先进入互动，再选择一位居民发起交谈。可以打个招呼，或聊聊你想了解的本草文化。</p>
+        <InteractButton inline />
+      </section>
       {SHOW_DEBUG_UI && <DebugTimeManager timeManager={timeManager} width={200} height={100} />}
       <div
         id="realtime-town"

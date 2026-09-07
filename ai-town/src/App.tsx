@@ -1,4 +1,3 @@
-import Game from './components/Game.tsx';
 import { AnalyticsScripts } from './components/Analytics.tsx';
 
 import { ToastContainer } from 'react-toastify';

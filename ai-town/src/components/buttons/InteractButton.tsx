@@ -19,7 +19,7 @@ import {
   updateHumanSessionName,
 } from '../../lib/humanSession';
 
-export default function InteractButton() {
+export default function InteractButton({ inline = false }: { inline?: boolean }) {
   const [session, setSession] = useState(getHumanSession);
   const [pending, setPending] = useState(false);
   const [nameDialogOpen, setNameDialogOpen] = useState(false);
@@ -38,11 +38,22 @@ export default function InteractButton() {
     game && [...game.world.players.values()].find((p) => p.human === humanTokenIdentifier)?.id;
   const assignedCharacter =
     userPlayerId && game ? game.playerDescriptions.get(userPlayerId)?.character : undefined;
+  const activeName = userPlayerId && game ? game.playerDescriptions.get(userPlayerId)?.name : session.name;
   const join = useMutation(api.world.joinWorld);
   const leave = useMutation(api.world.leaveWorld);
   const isPlaying = !!userPlayerId;
   const realtimeReady = !!worldId && game !== undefined;
-  const realtimeConnectionFailed = connectionState.connectionRetries > 0;
+  const [connectionTimedOut, setConnectionTimedOut] = useState(false);
+  const realtimeConnectionFailed = connectionTimedOut || connectionState.connectionRetries > 0;
+
+  useEffect(() => {
+    if (realtimeReady) {
+      setConnectionTimedOut(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setConnectionTimedOut(true), 8000);
+    return () => window.clearTimeout(timer);
+  }, [realtimeReady]);
 
   useEffect(() => {
     if (assignedCharacter && assignedCharacter !== session.character) {
@@ -136,19 +147,28 @@ export default function InteractButton() {
   // }
   return (
     <>
-      <Button
+      {inline ? (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => void joinOrLeaveGame()}
+          className="rounded border border-amber-300 bg-emerald-800 px-5 py-3 font-bold text-white disabled:opacity-50"
+        >
+          {pending ? '正在处理…' : isPlaying ? '退出实时互动' : '进入实时互动'}
+        </button>
+      ) : <Button
         plain
         imgUrl={interactImg}
         onClick={() => void joinOrLeaveGame()}
         title={isPlaying ? '离开当前小镇互动角色' : '进入实时小镇，与地图中的 NPC 交流'}
       >
         <span className="town-footer-label town-footer-label-wide">
-          {pending ? '连接中…' : isPlaying ? `离开·${session.name}` : '实时互动'}
+          {pending ? '连接中…' : isPlaying ? `离开·${activeName}` : '实时互动'}
         </span>
         <span className="town-footer-label town-footer-label-compact">
           {pending ? '连接中' : isPlaying ? '离开' : '互动'}
         </span>
-      </Button>
+      </Button>}
       {nameDialogOpen && createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4">
           <form

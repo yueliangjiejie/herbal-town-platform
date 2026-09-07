@@ -30,8 +30,7 @@ export function autonomousNpcMessage(
   return choices[index % choices.length];
 }
 
-// 真人对话 LLM 失败时的降级回复：保留角色内模板并明确标注服务降级，
-// 避免游客端「无法作答」的死胡同体验。
+// 真人对话失败时不能挪用 NPC 之间的随机闲聊，避免答非所问。
 export const DEGRADED_REPLY_SUFFIX = '（网络繁忙，简答）';
 
 export function degradedHumanNpcReply(
@@ -40,5 +39,7 @@ export function degradedHumanNpcReply(
   type: AutonomousMessageType,
   seed: string,
 ): string {
-  return `${autonomousNpcMessage(speaker, listener, type, seed)}${DEGRADED_REPLY_SUFFIX}`;
+  if (type === 'start') return `${listener}，你好，我是${speaker}。欢迎来小镇，你想聊些什么？`;
+  if (type === 'leave') return `${listener}，下次想聊时，再来找我就好。`;
+  return `抱歉，这次回复暂时没能完成。请稍后重新发送你的问题，或先阅读知识卡。${DEGRADED_REPLY_SUFFIX}`;
 }

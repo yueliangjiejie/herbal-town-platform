@@ -9,9 +9,9 @@ describe('degraded human-NPC replies', () => {
   test('template reply carries the explicit degradation marker', () => {
     const reply = degradedHumanNpcReply('李时珍', '游客小月', 'continue', 'seed-1');
     expect(reply.endsWith(DEGRADED_REPLY_SUFFIX)).toBe(true);
-    expect(reply.slice(0, -DEGRADED_REPLY_SUFFIX.length)).toBe(
-      autonomousNpcMessage('李时珍', '游客小月', 'continue', 'seed-1'),
-    );
+    expect(reply).toContain('回复暂时没能完成');
+    expect(reply).not.toContain('这倒提醒了我');
+    expect(reply).not.toContain('我也赞同');
   });
 
   test('degraded start replies still address the visitor by name', () => {

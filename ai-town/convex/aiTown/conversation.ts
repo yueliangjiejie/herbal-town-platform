@@ -66,6 +66,15 @@ export class Conversation {
     // If the players are both in the "walkingOver" state and they're sufficiently close, transition both
     // of them to "participating" and stop their paths.
     if (member1.status.kind === 'walkingOver' && member2.status.kind === 'walkingOver') {
+      // Visitor chat is selected from the resident list: pathfinding must not gate the input box.
+      // Keep both map positions unchanged; autonomous NPC-to-NPC encounters still require proximity.
+      if (Boolean(player1.human) !== Boolean(player2.human)) {
+        stopPlayer(player1);
+        stopPlayer(player2);
+        member1.status = { kind: 'participating', started: now };
+        member2.status = { kind: 'participating', started: now };
+        return;
+      }
       if (playerDistance < CONVERSATION_DISTANCE) {
         console.log(`Starting conversation between ${player1.id} and ${player2.id}`);
 

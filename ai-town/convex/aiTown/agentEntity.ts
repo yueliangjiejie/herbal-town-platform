@@ -78,6 +78,8 @@ export class Agent {
         player: player.serialize(),
         otherFreePlayers: [...game.world.players.values()]
           .filter((p) => p.id !== player.id)
+          // Visitors choose whom to talk to; autonomous invitations must not interrupt that choice.
+          .filter((p) => !p.human)
           .filter(
             (p) => ![...game.world.conversations.values()].find((c) => c.participants.has(p.id)),
           )
