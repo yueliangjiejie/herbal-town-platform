@@ -21,7 +21,11 @@ export function MessageInput({
   const descriptions = useQuery(api.world.gameDescriptions, { worldId });
   const humanName = descriptions?.playerDescriptions.find((p) => p.playerId === humanPlayer.id)
     ?.name;
-  const inputRef = useRef<HTMLParagraphElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const [text, setText] = useState('');
+  const [sending, setSending] = useState(false);
+  const sendingRef = useRef(false);
+  const [error, setError] = useState('');
   const inflightUuid = useRef<string | undefined>();
   const writeMessage = useMutation(api.messages.writeMessage);
   const startTyping = useSendInput(engineId, 'startTyping');
@@ -31,8 +35,8 @@ export function MessageInput({
     e.stopPropagation();
 
     // Set the typing indicator if we're not submitting.
-    if (e.key !== 'Enter') {
-      console.log(inflightUuid.current);
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+    if (e.key !== 'Enter' || e.shiftKey) {
       if (currentlyTyping || inflightUuid.current !== undefined) {
         return;
       }
@@ -44,6 +48,8 @@ export function MessageInput({
           conversationId: conversation.id,
           messageUuid: inflightUuid.current,
         });
+      } catch {
+        // A typing-indicator failure must not prevent sending the message.
       } finally {
         inflightUuid.current = undefined;
       }
@@ -52,26 +58,34 @@ export function MessageInput({
 
     // Send the current message.
     e.preventDefault();
-    if (!inputRef.current) {
-      return;
-    }
-    const text = inputRef.current.innerText;
-    inputRef.current.innerText = '';
-    if (!text) {
-      return;
-    }
+    await sendMessage();
+  };
+
+  const sendMessage = async () => {
+    if (!text.trim() || sendingRef.current) return;
+    sendingRef.current = true;
+    setSending(true);
+    setError('');
     let messageUuid = inflightUuid.current;
     if (currentlyTyping && currentlyTyping.playerId === humanPlayer.id) {
       messageUuid = currentlyTyping.messageUuid;
     }
     messageUuid = messageUuid || crypto.randomUUID();
-    await writeMessage({
-      worldId,
-      playerId: humanPlayer.id,
-      conversationId: conversation.id,
-      text,
-      messageUuid,
-    });
+    try {
+      await writeMessage({
+        worldId,
+        playerId: humanPlayer.id,
+        conversationId: conversation.id,
+        text: text.trim(),
+        messageUuid,
+      });
+      setText('');
+    } catch {
+      setError('消息未发送成功，内容已保留，请重试。');
+    } finally {
+      sendingRef.current = false;
+      setSending(false);
+    }
   };
   return (
     <div className="leading-tight mb-6">
@@ -79,17 +93,26 @@ export function MessageInput({
         <span className="uppercase flex-grow">{humanName}</span>
       </div>
       <div className={clsx('bubble', 'bubble-mine')}>
-        <p
-          className="bg-white -mx-3 -my-1"
+        <textarea
+          className="w-full resize-none rounded border border-emerald-800 bg-white p-2 text-base text-slate-900"
           ref={inputRef}
-          contentEditable
-          style={{ outline: 'none' }}
-          tabIndex={0}
-          aria-label="输入交谈内容，按回车发送"
-          data-placeholder="输入内容，按回车发送"
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          disabled={sending}
+          maxLength={500}
+          rows={3}
+          aria-label="输入交谈内容"
+          placeholder="输入想聊的内容…"
           onKeyDown={(e) => onKeyDown(e)}
         />
       </div>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <span className="hidden text-xs sm:block sm:mr-auto">回车发送 · Shift + 回车换行</span>
+        <button type="button" onClick={() => void sendMessage()} disabled={sending || !text.trim()} className="shrink-0 whitespace-nowrap rounded bg-emerald-800 px-4 py-2 font-bold text-white disabled:opacity-50">
+          {sending ? '发送中…' : '发送'}
+        </button>
+      </div>
+      {error && <p role="alert" className="mt-2 text-sm text-red-800">{error}</p>}
     </div>
   );
 }

@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.deps import get_current_user, get_db, require_roles
 from app.models import KnowledgeItem, TownCityAsset, TownCityProfile, TownEntryTicket, TownEntryTicketEvent, TownTaskProgress, User
-from app.schemas import TownCityAssetGovernanceUpdate, TownCityAssetReviewDecision, TownCityProfileUpsert, TownEntryTicketConsume, TownNpcChatRequest, TownTaskProgressUpdate, ok
+from app.schemas import TownCityAssetGovernanceUpdate, TownCityAssetReviewDecision, TownCityProfileUpsert, TownEntryTicketConsume, TownKnowledgeContextRequest, TownNpcChatRequest, TownTaskProgressUpdate, ok
 from app.services.city_assets import ASSET_STATUS_LABEL, asset_payload
 from app.services.citypack import validate_citypack, convert_legacy_asset, load_schema
 from app.services.npc_guard import precheck_risk, check_scene_authority, format_response_with_sources, compose_grounded_output
@@ -301,8 +301,7 @@ def npcs(user: User = Depends(get_current_user)):
     return ok([{**npc, "knowledge_cards": [cards[item_id] for item_id in npc["knowledge_ids"] if item_id in cards]} for npc in NPCS])
 
 
-@router.get("/knowledge-context")
-def knowledge_context(scene_id: str = Query(...), keyword: str = Query("", max_length=80), db: Session = Depends(get_db)):
+def _knowledge_context_data(scene_id: str, keyword: str, db: Session):
     scene = next((item for item in SCENES if item["id"] == scene_id), None)
     if not scene:
         raise HTTPException(404, "小镇场景不存在")
@@ -310,20 +309,20 @@ def knowledge_context(scene_id: str = Query(...), keyword: str = Query("", max_l
     # 医馆场景不通过 NPC 检索
     auth = check_scene_authority(scene_id)
     if not auth["authorized"]:
-        return ok({"scene": scene, "items": [], "sources": [], "notice": auth["reason"], "safety": "个人健康资料不会注入小镇 NPC 记忆。"})
+        return {"scene": scene, "items": [], "sources": [], "notice": auth["reason"], "safety": "个人健康资料不会注入小镇 NPC 记忆。"}
 
     # 风险预检
     if keyword:
         risk = precheck_risk(keyword)
         if risk["has_risk"]:
-            return ok({
+            return {
                 "scene": scene,
                 "items": [],
                 "sources": [],
                 "risk": {"type": risk["risk_type"], "redirect": risk["redirect"]},
                 "notice": risk["message"],
                 "safety": "越界医疗问题被安全引导。",
-            })
+            }
 
     scopes = set(scene["knowledge_scopes"])
     approved = [item for item in APPROVED_KNOWLEDGE if scopes.intersection(item["scopes"])]
@@ -347,7 +346,18 @@ def knowledge_context(scene_id: str = Query(...), keyword: str = Query("", max_l
     # 格式化响应，附引用来源和安全声明
     response = format_response_with_sources(all_items, scene["name"])
     response["grounded_output"] = compose_grounded_output(all_items)
-    return ok({"scene": scene, **response})
+    return {"scene": scene, **response}
+
+
+@router.get("/knowledge-context")
+def knowledge_context(scene_id: str = Query(...), keyword: str = Query("", max_length=80), db: Session = Depends(get_db)):
+    return ok(_knowledge_context_data(scene_id, keyword, db))
+
+
+@router.post("/knowledge-context")
+def knowledge_context_post(body: TownKnowledgeContextRequest, db: Session = Depends(get_db)):
+    """供实时 Convex 对话复用同一套审核、风险和场景检索规则。"""
+    return ok(_knowledge_context_data(body.scene_id, body.keyword, db))
 
 
 @router.post("/npc-chat")
@@ -355,14 +365,14 @@ def npc_chat(body: TownNpcChatRequest, db: Session = Depends(get_db)):
     """漫游记 NPC 问答：先做风险与已审核知识检索，再由 Convex 服务端模型按角色生成回答。"""
     message = body.message.strip()
     scene_id = NPC_CHAT_SCENES[body.npc_id]
-    context = knowledge_context(scene_id=scene_id, keyword=message, db=db)["data"]
+    context = _knowledge_context_data(scene_id, message, db)
     if not context.get("items"):
         previous_user_message = next(
             (item.text.strip() for item in reversed(body.history) if item.role == "user" and item.text.strip()),
             "",
         )
         if previous_user_message:
-            context = knowledge_context(scene_id=scene_id, keyword=previous_user_message[:80], db=db)["data"]
+            context = _knowledge_context_data(scene_id, previous_user_message[:80], db)
     if context.get("risk"):
         return ok({
             "reply": context["notice"], "sources": [], "model_generated": False,

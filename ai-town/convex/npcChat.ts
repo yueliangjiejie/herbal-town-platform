@@ -1,16 +1,15 @@
 import { v } from 'convex/values';
 import { action } from './_generated/server';
 import { enforceNpcSafety } from './agent/safety';
+import { buildGroundedEvidence, type GroundedEvidence } from './agent/groundedKnowledge';
 import { npcAgentPrompts } from './npcAgents.generated';
 import { LLMMessage, chatCompletion } from './util/llm';
 
-type Evidence = { title: string; summary: string; source: string; version?: string };
+type Evidence = GroundedEvidence;
 type HistoryItem = { role: 'user' | 'assistant'; text: string };
 
 export function buildNpcMessages(agentId: keyof typeof npcAgentPrompts, message: string, evidence: Evidence[], history: HistoryItem[]): LLMMessage[] {
-  const evidenceText = evidence.length
-    ? evidence.map((item, index) => `[${index + 1}] ${item.title}\n内容：${item.summary}\n来源：${item.source}\n版本：${item.version ?? '未标注'}`).join('\n\n')
-    : '未检索到已审核证据。';
+  const evidenceText = buildGroundedEvidence(evidence);
   return [
     {
       role: 'system',

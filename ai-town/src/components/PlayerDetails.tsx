@@ -120,7 +120,11 @@ export default function PlayerDetails({
       return;
     }
     console.log(`Starting conversation`);
-    await toastOnError(startConversation({ playerId: humanPlayer.id, invitee: playerId }));
+    try {
+      await toastOnError(startConversation({ playerId: humanPlayer.id, invitee: playerId }));
+    } catch {
+      // The toast explains a concurrent invitation; keep the current conversation controls usable.
+    }
   };
   const onAcceptInvite = async () => {
     if (!humanPlayer || !humanConversation || !playerId) {
@@ -145,7 +149,7 @@ export default function PlayerDetails({
     );
   };
   const onLeaveConversation = async () => {
-    if (!humanPlayer || !inConversationWithMe || !humanConversation) {
+    if (!humanPlayer || !humanConversation) {
       return;
     }
     await toastOnError(
@@ -167,15 +171,20 @@ export default function PlayerDetails({
             {playerDescription?.name}
           </h2>
         </div>
-        <a
+        <button
+          type="button"
+          aria-label="返回居民列表"
           className="button text-white shadow-solid text-2xl cursor-pointer pointer-events-auto"
           onClick={() => setSelectedElement(undefined)}
         >
           <h2 className="h-full bg-clay-700">
             <img className="w-4 h-4 sm:w-5 sm:h-5" src={closeImg} />
           </h2>
-        </a>
+        </button>
       </div>
+      {!isMe && !sameConversation && playerConversationHasHuman && (
+        <p role="status" className="mt-4 text-amber-100">这位居民正在与其他游客交谈，请返回居民列表选择其他居民。</p>
+      )}
       {canInvite && (
         <a
           className={
@@ -202,6 +211,11 @@ export default function PlayerDetails({
             <span>NPC 正在走近…</span>
           </div>
         </a>
+      )}
+      {(waitingForAccept || waitingForNearby) && (
+        <button type="button" className="mt-3 rounded border border-amber-300 px-3 py-2" onClick={onLeaveConversation}>
+          取消等待
+        </button>
       )}
       {inConversationWithMe && (
         <a
