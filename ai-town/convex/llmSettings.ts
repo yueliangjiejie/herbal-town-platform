@@ -1,5 +1,5 @@
 import { v } from 'convex/values';
-import { internalQuery, mutation, query } from './_generated/server';
+import { action, internalMutation, internalQuery, query } from './_generated/server';
 import { internal } from './_generated/api';
 import { MODEL_PRESETS, findModelPreset, type PresetProvider } from './modelPresets';
 import { getLLMConfig, setLLMRuntimeOverride } from './util/llm';
@@ -81,8 +81,111 @@ export const current = query({
   },
 });
 
-/** 前端写入：切换激活模型（全局生效，影响所有 NPC 与访客对话）。 */
-export const setActive = mutation({
+// ── 管理员鉴权（与经方医馆 FastAPI 后端同一套 JWT）──
+// 后端 clinic/backend/app/core/security.py 用 HS256 签发 {sub, role, exp}，
+// 这里用同一 jwt_secret（Convex 环境变量 JWT_SECRET，经 GitHub secret 同步）本地验签，
+// 无需 Convex 容器回连 FastAPI（宿主机 127.0.0.1:8000 对容器不可达）。
+
+const ALLOWED_SWITCH_ROLES = ['admin', 'operator'];
+const BASE64URL_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+function base64UrlToBytes(input: string): Uint8Array {
+  let acc = 0;
+  let bits = 0;
+  const out: number[] = [];
+  for (const ch of input) {
+    const idx = BASE64URL_ALPHABET.indexOf(ch);
+    if (idx < 0) continue;
+    acc = (acc << 6) | idx;
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out.push((acc >> bits) & 0xff);
+    }
+  }
+  return new Uint8Array(out);
+}
+
+function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
+export async function verifyAdminToken(token: string): Promise<{ role: string; sub: string }> {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    throw new Error('服务端未同步 JWT_SECRET，暂时无法校验管理员身份');
+  }
+  const parts = token.split('.');
+  if (parts.length !== 3) {
+    throw new Error('无效的登录凭证，请先用经方医馆管理员账号登录');
+  }
+  const [headerB64, payloadB64, signatureB64] = parts;
+  let header: { alg?: string };
+  try {
+    header = JSON.parse(new TextDecoder().decode(base64UrlToBytes(headerB64)));
+  } catch {
+    throw new Error('无效的登录凭证，请重新登录');
+  }
+  if (header.alg !== 'HS256') {
+    throw new Error('不支持的登录凭证算法');
+  }
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const signature = await crypto.subtle.sign(
+    'HMAC',
+    key,
+    new TextEncoder().encode(`${headerB64}.${payloadB64}`),
+  );
+  if (!timingSafeEqual(new Uint8Array(signature), base64UrlToBytes(signatureB64))) {
+    throw new Error('登录凭证校验失败，请重新登录');
+  }
+  let payload: { sub?: string; role?: string; exp?: number };
+  try {
+    payload = JSON.parse(new TextDecoder().decode(base64UrlToBytes(payloadB64)));
+  } catch {
+    throw new Error('无效的登录凭证，请重新登录');
+  }
+  if (typeof payload.exp === 'number' && payload.exp * 1000 < Date.now()) {
+    throw new Error('登录已过期，请重新登录');
+  }
+  if (!payload.role || !ALLOWED_SWITCH_ROLES.includes(payload.role)) {
+    throw new Error('切换模型需要管理员或运营角色');
+  }
+  return { role: payload.role, sub: payload.sub ?? '' };
+}
+
+/** 管理员切换模型：验签经方医馆 JWT（admin/operator），通过后写入激活预设。 */
+export const requestSwitch = action({
+  args: { presetId: v.string(), token: v.string() },
+  // 显式返回类型：断开 "requestSwitch → internal.llmSettings → typeof llmSettings → requestSwitch"
+  // 的循环类型推断（不标注会让整个 api/internal 类型表退化为 any）。
+  handler: async (
+    ctx,
+    args,
+  ): Promise<{
+    ok: boolean;
+    provider: string;
+    chatModel: string;
+    label: string;
+    switchedByRole: string;
+  }> => {
+    const identity = await verifyAdminToken(args.token);
+    const result = await ctx.runMutation(internal.llmSettings.setActiveInternal, {
+      presetId: args.presetId,
+    });
+    return { ...result, switchedByRole: identity.role };
+  },
+});
+
+export const setActiveInternal = internalMutation({
   args: { presetId: v.string() },
   handler: async (ctx, args) => {
     const preset = findModelPreset(args.presetId);

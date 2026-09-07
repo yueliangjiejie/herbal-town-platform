@@ -122,6 +122,7 @@ jobs:
       ZHIPU_API_KEY: ${{ secrets.ZHIPU_API_KEY }}
       OPENCODE_ZEN_API_KEY: ${{ secrets.OPENCODE_ZEN_API_KEY }}
       OPENCODE_ZEN_MODEL: ${{ vars.OPENCODE_ZEN_MODEL }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
       RELEASE_VERSION: ${{ github.sha }}
 
     steps:
