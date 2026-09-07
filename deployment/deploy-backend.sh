@@ -14,10 +14,16 @@ case "$DEPLOY_ROOT" in
 esac
 
 echo "== rsync app code to $TARGET:$DEPLOY_ROOT/clinic/backend/app =="
+# 目标目录归 herbal-town 服务用户所有，远端 rsync 需经 sudo 提权写入，
+# 并统一落地为 herbal-town:herbal-town，避免服务读不到文件。
 rsync -az --delete \
+  --rsync-path="sudo -n rsync" \
+  --chown=herbal-town:herbal-town \
   --exclude '__pycache__' \
   --exclude '*.pyc' \
   "$BACKEND_SRC/" "$TARGET:$DEPLOY_ROOT/clinic/backend/app/"
+
+ssh "$TARGET" "sudo -n chown -R herbal-town:herbal-town '$DEPLOY_ROOT/clinic/backend/app'"
 
 echo "== restart herbal-town-api =="
 ssh "$TARGET" "sudo -n systemctl restart herbal-town-api"
@@ -25,7 +31,7 @@ ssh "$TARGET" "sudo -n systemctl restart herbal-town-api"
 echo "== wait for health =="
 ssh "$TARGET" 'for i in $(seq 1 20); do
   if curl --fail --silent http://127.0.0.1:8000/health >/dev/null; then
-    echo "healthy after ${i}0s window"
+    echo "healthy after ~${i}s"
     exit 0
   fi
   sleep 1
