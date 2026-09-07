@@ -1,9 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
-import { useMutation, useQuery } from 'convex/react';
+import { useAction, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { TIER_LABEL, type ModelPreset } from '../../convex/modelPresets';
 
 const VENDOR_ORDER = ['OpenCode Zen', '智谱', 'DeepSeek'] as const;
+
+/** 与经方医馆后端 require_roles("admin", "operator") 对齐的角色白名单。 */
+const CAN_MANAGE_ROLES = ['admin', 'operator'];
+
+function readClinicIdentity(): { token: string; role?: string; name?: string } {
+  const token = localStorage.getItem('token') ?? '';
+  let role: string | undefined;
+  let name: string | undefined;
+  try {
+    const user = JSON.parse(localStorage.getItem('user') ?? 'null') as
+      | { role?: string; real_name?: string; username?: string }
+      | null;
+    role = typeof user?.role === 'string' ? user.role : undefined;
+    name = user?.real_name || user?.username || undefined;
+  } catch {
+    // localStorage 内容不可信时仅视为未登录，真实校验在 Convex 验签。
+  }
+  return { token, role, name };
+}
 
 /**
  * 对话页面的"一键换模型"按钮。
@@ -13,11 +32,17 @@ const VENDOR_ORDER = ['OpenCode Zen', '智谱', 'DeepSeek'] as const;
  */
 export function ModelSwitcher() {
   const current = useQuery(api.llmSettings.current);
-  const setActive = useMutation(api.llmSettings.setActive);
+  const requestSwitch = useAction(api.llmSettings.requestSwitch);
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState<string | null>(null);
   const [error, setError] = useState('');
   const rootRef = useRef<HTMLDivElement>(null);
+  // 登录态只在打开下拉时读取一次，避免 localStorage 变化不触发重渲染。
+  const [identity, setIdentity] = useState(() => readClinicIdentity());
+
+  useEffect(() => {
+    if (open) setIdentity(readClinicIdentity());
+  }, [open]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -31,6 +56,8 @@ export function ModelSwitcher() {
   }, [open]);
 
   if (!current) return null;
+
+  const canManage = !!identity.token && CAN_MANAGE_ROLES.includes(identity.role ?? '');
 
   const isAvailable = (preset: ModelPreset) => {
     switch (preset.provider) {
@@ -53,11 +80,11 @@ export function ModelSwitcher() {
       : `默认 · ${current.effective.model}`;
 
   const onPick = async (preset: ModelPreset) => {
-    if (!isAvailable(preset) || pending) return;
+    if (!canManage || !isAvailable(preset) || pending) return;
     setPending(preset.presetId);
     setError('');
     try {
-      await setActive({ presetId: preset.presetId });
+      await requestSwitch({ presetId: preset.presetId, token: identity.token });
       setOpen(false);
     } catch (e) {
       setError(String((e as Error)?.message ?? e));
@@ -83,7 +110,9 @@ export function ModelSwitcher() {
       {open && (
         <div className="absolute left-0 top-full z-30 mt-1 max-h-[70vh] w-80 overflow-y-auto border border-amber-300/70 bg-emerald-950 p-3 text-left shadow-2xl">
           <p className="mb-2 text-xs leading-snug text-white/70">
-            切换后立即对全站 NPC 与访客对话生效，无需重新部署。
+            {canManage
+              ? '切换后立即对全站 NPC 与访客对话生效，无需重新部署。'
+              : '模型切换仅限管理员 / 运营：请先用经方医馆管理员账号登录平台。'}
           </p>
           {VENDOR_ORDER.map((vendor) => {
             const presets = current.presets.filter((p) => p.vendor === vendor);
@@ -95,7 +124,7 @@ export function ModelSwitcher() {
                 </div>
                 <div className="space-y-1">
                   {presets.map((preset) => {
-                    const available = isAvailable(preset);
+                    const available = isAvailable(preset) && canManage;
                     const isActive = current.override
                       ? current.override.presetId === preset.presetId
                       : false;
@@ -125,11 +154,13 @@ export function ModelSwitcher() {
                           {isActive && <span aria-hidden>✓</span>}
                         </span>
                         <span className="mt-0.5 block text-xs text-white/60">
-                          {!available
-                            ? '密钥未配置，暂不可选'
-                            : pending === preset.presetId
-                              ? '切换中…'
-                              : preset.note}
+                          {!canManage
+                            ? '需要管理员 / 运营账号'
+                            : !isAvailable(preset)
+                              ? '密钥未配置，暂不可选'
+                              : pending === preset.presetId
+                                ? '切换中…'
+                                : preset.note}
                         </span>
                       </button>
                     );

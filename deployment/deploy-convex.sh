@@ -98,6 +98,15 @@ else
   echo "⚠️ GitHub production 环境未配置 DEEPSEEK_API_KEY / ZHIPU_API_KEY / OPENCODE_ZEN_API_KEY，NPC 对话将继续退化为降级话术" >&2
 fi
 
+# 同步经方医馆 JWT 验证密钥（与 FastAPI 后端 jwt_secret 同值），
+# 供 Convex 本地验签「一键换模型」的管理员凭证（admin/operator）。
+if [[ -n "${JWT_SECRET:-}" ]]; then
+  printf '%s' "$JWT_SECRET" | npx convex env set JWT_SECRET >/dev/null
+  echo "已同步管理员 JWT 验证密钥（换模型按钮鉴权用）"
+else
+  echo "⚠️ 未配置 JWT_SECRET，线上换模型按钮将无法通过管理员校验" >&2
+fi
+
 echo "→ 生产 LLM 链路自检"
 if npx convex run agent/diagnostics:llmPing '{}'; then
   echo "LLM ping 完成（ok=false 时请查看上方 error 字段：多为密钥缺失/失效/欠费）"
