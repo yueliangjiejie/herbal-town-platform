@@ -76,6 +76,12 @@ elif [[ -n "${ZHIPU_API_KEY:-}" ]]; then
   npx convex env set ZHIPU_CHAT_MODEL "${ZHIPU_CHAT_MODEL:-glm-4.7-flash}" >/dev/null
   npx convex env set ZHIPU_API_URL "https://open.bigmodel.cn/api/paas/v4" >/dev/null
   echo "模型供应商：智谱（密钥已同步，${ZHIPU_CHAT_MODEL:-glm-4.7-flash}）"
+elif [[ -n "${OPENCODE_ZEN_API_KEY:-}" ]]; then
+  printf '%s' "$OPENCODE_ZEN_API_KEY" | npx convex env set LLM_API_KEY >/dev/null
+  npx convex env set LLM_API_URL "https://opencode.ai/zen" >/dev/null
+  npx convex env set LLM_MODEL "${OPENCODE_ZEN_MODEL:-hy3-free}" >/dev/null
+  npx convex env set LLM_EMBEDDING_MODEL "local-hash-1024" >/dev/null
+  echo "模型供应商：OpenCode Zen 免费档（${OPENCODE_ZEN_MODEL:-hy3-free}）；注意免费档可能限速/下架"
 else
   echo "⚠️ GitHub production 环境未配置 DEEPSEEK_API_KEY / ZHIPU_API_KEY，NPC 对话将继续退化为降级话术" >&2
 fi
