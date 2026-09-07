@@ -16,6 +16,8 @@ function providerKeyConfigured(provider: PresetProvider): boolean {
     case 'custom':
       // OpenCode Zen：部署脚本把密钥写入 LLM_API_KEY、网关地址写入 LLM_API_URL。
       return !!(process.env.LLM_API_KEY && process.env.LLM_API_URL);
+    case 'tokendance':
+      return !!process.env.TOKENDANCE_API_KEY;
   }
 }
 
@@ -76,6 +78,7 @@ export const current = query({
         deepseek: providerKeyConfigured('deepseek'),
         zhipu: providerKeyConfigured('zhipu'),
         zen: providerKeyConfigured('custom'),
+        tokendance: providerKeyConfigured('tokendance'),
       },
     };
   },

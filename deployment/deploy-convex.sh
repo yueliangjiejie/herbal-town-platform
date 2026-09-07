@@ -82,6 +82,13 @@ if [[ -n "${ZHIPU_API_KEY:-}" ]]; then
   base_provider="${base_provider:-zhipu}"
   synced_labels+=("智谱（${ZHIPU_CHAT_MODEL:-glm-4.7-flash}）")
 fi
+if [[ -n "${TOKENDANCE_API_KEY:-}" ]]; then
+  printf '%s' "$TOKENDANCE_API_KEY" | npx convex env set TOKENDANCE_API_KEY >/dev/null
+  npx convex env set TOKENDANCE_API_URL "${TOKENDANCE_API_URL:-https://tokendance.space/gateway}" >/dev/null
+  npx convex env set TOKENDANCE_CHAT_MODEL "${TOKENDANCE_CHAT_MODEL:-glm-4.5-air}" >/dev/null
+  base_provider="${base_provider:-tokendance}"
+  synced_labels+=("TokenDance 网关（${TOKENDANCE_CHAT_MODEL:-glm-4.5-air}）")
+fi
 if [[ -n "${OPENCODE_ZEN_API_KEY:-}" ]]; then
   printf '%s' "$OPENCODE_ZEN_API_KEY" | npx convex env set LLM_API_KEY >/dev/null
   npx convex env set LLM_API_URL "https://opencode.ai/zen" >/dev/null
@@ -95,7 +102,7 @@ if [[ -n "$base_provider" ]]; then
   echo "默认供应商：$base_provider；已同步：${synced_labels[*]}"
   echo "线上可在地图左上角「模型」按钮中一键切换已配密钥的供应商。"
 else
-  echo "⚠️ GitHub production 环境未配置 DEEPSEEK_API_KEY / ZHIPU_API_KEY / OPENCODE_ZEN_API_KEY，NPC 对话将继续退化为降级话术" >&2
+  echo "⚠️ GitHub production 环境未配置 DEEPSEEK_API_KEY / ZHIPU_API_KEY / TOKENDANCE_API_KEY / OPENCODE_ZEN_API_KEY，NPC 对话将继续退化为降级话术" >&2
 fi
 
 # 同步经方医馆 JWT 验证密钥（与 FastAPI 后端 jwt_secret 同值），

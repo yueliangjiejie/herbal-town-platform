@@ -3,7 +3,7 @@
 // 免费档随时可能下架/限速（OpenCode Zen 免费池 rotates），清单需定期核对线上目录：
 // https://opencode.ai/zen/v1/models
 
-export type PresetProvider = 'deepseek' | 'zhipu' | 'custom';
+export type PresetProvider = 'deepseek' | 'zhipu' | 'custom' | 'tokendance';
 
 export type PresetTier = 'free' | 'cheap';
 
@@ -84,6 +84,53 @@ export const MODEL_PRESETS: ModelPreset[] = [
     vendor: '智谱',
     tier: 'cheap',
     note: '限时 5 折：0.4/0.8 元每百万 tokens',
+  },
+  // ── TokenDance 聚合网关（OpenAI 兼容，多供应商低价路线，实时目录：
+  //    https://tokendance.space/gateway/v1/models ）──
+  {
+    presetId: 'tk-glm-4.5-air',
+    provider: 'tokendance',
+    model: 'glm-4.5-air',
+    label: 'GLM-4.5-Air',
+    vendor: 'TokenDance',
+    tier: 'cheap',
+    note: '智谱轻量版，低价+质量均衡',
+  },
+  {
+    presetId: 'tk-qwen3.5-flash',
+    provider: 'tokendance',
+    model: 'qwen3.5-flash',
+    label: 'Qwen3.5-Flash',
+    vendor: 'TokenDance',
+    tier: 'cheap',
+    note: 'Qwen 闪电档，1M 上下文',
+  },
+  {
+    presetId: 'tk-step-3.5-flash',
+    provider: 'tokendance',
+    model: 'step-3.5-flash',
+    label: 'Step-3.5-Flash',
+    vendor: 'TokenDance',
+    tier: 'cheap',
+    note: '阶跃星辰极速档',
+  },
+  {
+    presetId: 'tk-seed-2.0-mini',
+    provider: 'tokendance',
+    model: 'seed-2.0-mini',
+    label: 'Seed-2.0-Mini',
+    vendor: 'TokenDance',
+    tier: 'cheap',
+    note: '字节 Seed 迷你档，最省',
+  },
+  {
+    presetId: 'tk-deepseek-chat-v3-0324',
+    provider: 'tokendance',
+    model: 'deepseek-chat-v3-0324',
+    label: 'DeepSeek V3 经典',
+    vendor: 'TokenDance',
+    tier: 'cheap',
+    note: 'DeepSeek V3.1 稳定版',
   },
   // ── DeepSeek 官方 API（无免费档，主打低价稳定）──
   {

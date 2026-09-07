@@ -3,7 +3,7 @@ import { useAction, useQuery } from 'convex/react';
 import { api } from '../../convex/_generated/api';
 import { TIER_LABEL, type ModelPreset } from '../../convex/modelPresets';
 
-const VENDOR_ORDER = ['OpenCode Zen', '智谱', 'DeepSeek'] as const;
+const VENDOR_ORDER = ['OpenCode Zen', '智谱', 'TokenDance', 'DeepSeek'] as const;
 
 /** 与经方医馆后端 require_roles("admin", "operator") 对齐的角色白名单。 */
 const CAN_MANAGE_ROLES = ['admin', 'operator'];
@@ -67,6 +67,8 @@ export function ModelSwitcher() {
         return current.keyStatus.zhipu;
       case 'custom':
         return current.keyStatus.zen;
+      case 'tokendance':
+        return current.keyStatus.tokendance;
     }
   };
 
