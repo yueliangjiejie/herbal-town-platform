@@ -122,6 +122,9 @@ class TownNpcChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=500)
     history: list[TownNpcChatHistoryItem] = Field(default_factory=list, max_length=6)
 
+class TownModelSwitchRequest(BaseModel):
+    preset_id: str = Field(min_length=1, max_length=64, pattern=r"^[a-z0-9][a-z0-9.-]*$")
+
 class TownKnowledgeContextRequest(BaseModel):
     scene_id: str = Field(min_length=1, max_length=64)
     keyword: str = Field(default="", max_length=80)

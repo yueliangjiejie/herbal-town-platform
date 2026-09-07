@@ -388,6 +388,14 @@ paths:
         - {name: scene_id, in: query, required: true, schema: {type: string}}
         - {name: keyword, in: query, required: false, schema: {type: string}}
       responses: {'200': {$ref: '#/components/responses/Success'}}
+    post:
+      operationId: postTownKnowledgeContext
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TownKnowledgeContextRequest'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
   /api/town/npc-chat:
     post:
       operationId: chatWithTownNpc
@@ -397,6 +405,26 @@ paths:
           application/json:
             schema: {$ref: '#/components/schemas/TownNpcChatRequest'}
       responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/admin/model-settings:
+    get:
+      operationId: getTownModelSettings
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {$ref: '#/components/responses/Success'}
+        '403': {description: 需要管理员或运营角色}
+        '503': {description: 模型配置服务暂不可用}
+    post:
+      operationId: updateTownModelSettings
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TownModelSwitchRequest'}
+      responses:
+        '200': {$ref: '#/components/responses/Success'}
+        '403': {description: 需要管理员或运营角色}
+        '502': {description: 模型切换失败}
   /api/town/town-entry:
     post:
       operationId: issueTownEntryTicket
@@ -757,6 +785,17 @@ components:
             properties:
               role: {type: string, enum: [user, assistant]}
               text: {type: string, minLength: 1, maxLength: 1000}
+    TownModelSwitchRequest:
+      type: object
+      required: [preset_id]
+      properties:
+        preset_id: {type: string, minLength: 1, maxLength: 64, pattern: '^[a-z0-9][a-z0-9.-]*$'}
+    TownKnowledgeContextRequest:
+      type: object
+      required: [scene_id]
+      properties:
+        scene_id: {type: string, minLength: 1, maxLength: 64}
+        keyword: {type: string, maxLength: 80}
     LoginRequest:
       type: object
       required: [username, password]

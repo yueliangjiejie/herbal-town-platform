@@ -11,8 +11,10 @@ import { npcAgentPrompts } from '../npcAgents.generated';
 import {
   buildGroundedEvidence,
   NPC_SCENE_BY_NAME,
+  noEvidenceReply,
   type GroundedEvidence,
 } from './groundedKnowledge';
+import { npcKnowledgePolicy, requiresApprovedEvidence } from './npcPolicy';
 
 const selfInternal = internal.agent.conversation;
 
@@ -55,7 +57,13 @@ async function fetchGroundedContext(
         scene: context.scene,
         items: Array.isArray(context.items)
           ? context.items
-              .filter((item) => item?.title && item?.summary && item?.source)
+              .filter(
+                (item) =>
+                  item?.title &&
+                  item?.summary &&
+                  item?.source &&
+                  item.evidence_complete !== false,
+              )
               .slice(0, 8)
           : [],
         risk: context.risk,
@@ -169,6 +177,10 @@ export async function continueConversationMessage(
   if (grounded?.risk) {
     return grounded.notice ?? '这个问题需要先经过安全分流，我不会直接给出诊断或用药建议。请进入经方医馆由专业人员复核。';
   }
+  const approvedEvidence = grounded?.items ?? [];
+  if (!approvedEvidence.length && requiresApprovedEvidence(visitorMessage)) {
+    return noEvidenceReply(player.name);
+  }
   // Current conversation is sufficient for a reply.
   // An unavailable embedding/knowledge service must not block the chat model.
   const memories = otherPlayer.human ? [] : await memory.searchMemories(
@@ -188,17 +200,12 @@ export async function continueConversationMessage(
       '访客未主动点击结束交谈前，不要主动结束对话，也不要输出告别语。',
     );
   }
+  prompt.push(...npcKnowledgePolicy(approvedEvidence));
   prompt.push(...agentPrompts(player, otherPlayer, agent, otherAgent ?? null));
-  if (grounded && grounded.items.length) {
+  if (approvedEvidence.length) {
     prompt.push(
       '# 本轮已审核知识证据',
-      buildGroundedEvidence(grounded.items),
-      '事实约束：药材功效、方剂、做法与安全结论优先采用上述已审核证据；证据没有写出的字段、名称、步骤、数值和疗效不得补写。证据之外的饮食文化闲聊可以正常进行。',
-    );
-  } else {
-    prompt.push(
-      '# 本轮没有匹配的已审核资料',
-      '处理方式：像真人掌柜一样自然回应——节气饮食文化、习俗、招呼闲聊都可以直接聊；涉及药材功效、方剂、做法细节时使用“传统上认为”“常用于”等文化性措辞，不作疗效保证、不诊断、不开方、不给个体化剂量；若对方明确问治疗、用药或剂量，坦诚说明这里只能聊饮食文化，具体健康问题请进入经方医馆。不要重复上一次回复的原话。',
+      buildGroundedEvidence(approvedEvidence),
     );
   }
   prompt.push(`本轮对方发言：${visitorMessage}`);

@@ -13,7 +13,6 @@ import { DebugTimeManager } from './DebugTimeManager.tsx';
 import { GameId } from '../../convex/aiTown/ids.ts';
 import { useServerGame } from '../hooks/serverGame.ts';
 import { reloadConvexConnection, useConvexConnectionState } from '../hooks/useConvexConnectionState.ts';
-import { ModelSwitcher } from './ModelSwitcher.tsx';
 
 export const SHOW_DEBUG_UI = !!import.meta.env.VITE_SHOW_DEBUG_UI;
 
@@ -88,7 +87,6 @@ export default function Game() {
               <span className="ml-2 font-normal text-white/80">拖动地图寻找，或从右侧居民列表选择
               </span>
             </div>
-            <ModelSwitcher />
           </div>
           <div className="absolute inset-0">
             <div className="container">

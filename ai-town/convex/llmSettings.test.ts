@@ -42,6 +42,16 @@ test('rejects an expired token', async () => {
   await expect(verifyAdminToken(token)).rejects.toThrow('登录已过期');
 });
 
+test('rejects a token without an expiry', async () => {
+  const token = signToken({ sub: '1', role: 'admin' });
+  await expect(verifyAdminToken(token)).rejects.toThrow('缺少有效期');
+});
+
+test('rejects a token without a subject', async () => {
+  const token = signToken({ role: 'admin', exp: Math.floor(Date.now() / 1000) + 600 });
+  await expect(verifyAdminToken(token)).rejects.toThrow('缺少用户身份');
+});
+
 test('rejects a regular user role', async () => {
   const token = signToken({ sub: '2', role: 'user', exp: Math.floor(Date.now() / 1000) + 600 });
   await expect(verifyAdminToken(token)).rejects.toThrow('管理员或运营角色');
@@ -62,6 +72,10 @@ test('rejects a token signed with a different secret', async () => {
     'attacker-secret',
   );
   await expect(verifyAdminToken(token)).rejects.toThrow('登录凭证校验失败');
+});
+
+test('rejects malformed base64url segments', async () => {
+  await expect(verifyAdminToken('bad+.payload.signature')).rejects.toThrow('无效的登录凭证');
 });
 
 test('fails clearly when JWT_SECRET is not synced to Convex', async () => {

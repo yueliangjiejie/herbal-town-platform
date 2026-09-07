@@ -3,6 +3,7 @@ export type GroundedEvidence = {
   summary: string;
   source: string;
   version?: string;
+  evidence_complete?: boolean;
 };
 
 export const NPC_SCENE_BY_NAME: Record<string, string> = {

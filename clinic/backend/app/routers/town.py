@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from app.core.config import settings
 from app.core.deps import get_current_user, get_db, require_roles
 from app.models import KnowledgeItem, TownCityAsset, TownCityProfile, TownEntryTicket, TownEntryTicketEvent, TownTaskProgress, User
-from app.schemas import TownCityAssetGovernanceUpdate, TownCityAssetReviewDecision, TownCityProfileUpsert, TownEntryTicketConsume, TownKnowledgeContextRequest, TownNpcChatRequest, TownTaskProgressUpdate, ok
+from app.schemas import TownCityAssetGovernanceUpdate, TownCityAssetReviewDecision, TownCityProfileUpsert, TownEntryTicketConsume, TownKnowledgeContextRequest, TownModelSwitchRequest, TownNpcChatRequest, TownTaskProgressUpdate, ok
 from app.services.city_assets import ASSET_STATUS_LABEL, asset_payload
 from app.services.citypack import validate_citypack, convert_legacy_asset, load_schema
 from app.services.npc_guard import precheck_risk, check_scene_authority, format_response_with_sources, compose_grounded_output
@@ -48,7 +48,24 @@ NPC_CASUAL_FALLBACKS = {
 
 def _is_casual_npc_message(message: str) -> bool:
     normalized = message.lower().strip(" \t\r\n，,。.!！?？呀啊哦呢嘛～~")
-    return normalized in {"你好", "您好", "嗨", "哈喽", "hello", "hi", "你是谁", "你能做什么", "谢谢", "多谢"}
+    if normalized in {"你好", "您好", "嗨", "哈喽", "hello", "hi", "你是谁", "你能做什么", "谢谢", "多谢"}:
+        return True
+    return any(fragment in normalized for fragment in ("怎么玩", "怎么聊", "怎么操作", "介绍小镇", "小镇玩法"))
+
+
+def _convex_action(path: str, args: dict) -> dict:
+    response = httpx.post(
+        f"{settings.convex_url.rstrip('/')}/api/action",
+        json={"path": path, "format": "convex_encoded_json", "args": [args]},
+        headers={"Convex-Client": "herbal-town-fastapi"},
+        timeout=30.0,
+        trust_env=False,
+    )
+    response.raise_for_status()
+    payload = response.json()
+    if payload.get("status") != "success":
+        raise RuntimeError(payload.get("errorMessage", "Convex action failed"))
+    return payload.get("value", {})
 
 
 def _knowledge_item_summary(item: KnowledgeItem) -> str:
@@ -379,27 +396,17 @@ def npc_chat(body: TownNpcChatRequest, db: Session = Depends(get_db)):
             "degraded": False, "risk": context["risk"], "safety": context["safety"],
         })
 
+    approved_items = [
+        item for item in context.get("items", [])[:8]
+        if item.get("evidence_complete", True) is not False
+    ]
     evidence = [{
         "title": str(item.get("title", "")), "summary": str(item.get("summary", "")),
         "source": str(item.get("source", "未标注来源")), "version": str(item.get("version", "未标注")),
-    } for item in context.get("items", [])[:8]]
+        "evidence_complete": True,
+    } for item in approved_items]
     knowledge_titles = [item["title"] for item in evidence]
     casual = _is_casual_npc_message(message)
-    if not evidence and not casual:
-        return ok({
-            "reply": "我理解你的问题，但当前没有检索到能够支撑回答的已审核知识卡。我不会用模型常识补写药膳、功效或做法；你可以换用药材名、方剂名或条文标题查询，也可请运营人员先补充与审核相关资料。",
-            "sources": [], "knowledge_titles": [], "model_generated": False,
-            "degraded": False, "risk": None, "safety": "无已审核证据时不生成知识性结论。",
-        })
-    index_only = evidence and all(item.get("evidence_complete", True) is False for item in context.get("items", [])[:8])
-    if index_only:
-        titles = "、".join(knowledge_titles)
-        return ok({
-            "reply": f"我查到了已审核卡片“{titles}”，但当前摘要只标明了可学习的字段，没有收录具体原文和字段值。此时继续讲具体来源、性味或归经会变成无依据补写；请先由运营人员补齐并审核原文，之后我再按你的问题逐项讲解。",
-            "sources": context.get("sources", []), "knowledge_titles": knowledge_titles,
-            "model_generated": False, "degraded": False, "risk": None,
-            "safety": context.get("safety", "证据摘要未收录的事实不由模型补写。"),
-        })
     request_body = {
         "path": "npcChat:reply", "format": "convex_encoded_json",
         "args": [{
@@ -410,27 +417,56 @@ def npc_chat(body: TownNpcChatRequest, db: Session = Depends(get_db)):
     try:
         response = httpx.post(
             f"{settings.convex_url.rstrip('/')}/api/action", json=request_body,
-            headers={"Convex-Client": "herbal-town-fastapi"}, timeout=60.0, trust_env=False,
+            headers={"Convex-Client": "herbal-town-fastapi"}, timeout=25.0, trust_env=False,
         )
         response.raise_for_status()
         payload = response.json()
         if payload.get("status") != "success" or not payload.get("value", {}).get("reply"):
             raise RuntimeError(payload.get("errorMessage", "Convex NPC action failed"))
+        model_generated = bool(payload["value"].get("model_generated", True))
         return ok({
-            "reply": payload["value"]["reply"], "sources": context.get("sources", []),
+            "reply": payload["value"]["reply"], "sources": [item["source"] for item in evidence],
             "knowledge_titles": knowledge_titles,
-            "model_generated": True, "degraded": False, "risk": None,
+            "model_generated": model_generated, "degraded": False, "risk": None,
+            "reason": payload["value"].get("reason", "model" if model_generated else "policy"),
             "safety": context.get("safety", "仅用于文化学习，不构成诊断或处方。"),
         })
     except (httpx.HTTPError, ValueError, RuntimeError, KeyError):
-        grounded = context.get("grounded_output")
-        reply = NPC_CASUAL_FALLBACKS[body.npc_id] if casual else (grounded["text"] if grounded else context.get("notice", "暂时无法查阅已审核知识，请稍后重试。"))
+        grounded = context.get("grounded_output") if evidence else None
+        reply = NPC_CASUAL_FALLBACKS[body.npc_id] if casual else (grounded["text"] if grounded else "NPC 智能对话暂时维护中。你仍可以浏览已审核知识卡，或稍后重新发送这个问题。")
         return ok({
             "reply": reply, "sources": context.get("sources", []),
             "knowledge_titles": knowledge_titles,
             "model_generated": False, "degraded": True, "risk": None,
             "safety": context.get("safety", "模型不可用时仅返回已审核知识。"),
         })
+
+
+@router.get("/admin/model-settings")
+def admin_model_settings(user: User = Depends(require_roles("admin", "operator"))):
+    """模型配置只从经方医馆管理后台读取；返回密钥存在状态，不返回密钥值。"""
+    try:
+        return ok(_convex_action(
+            "llmSettings:adminCurrent",
+            {"token": create_token(user.id, user.role)},
+        ))
+    except (httpx.HTTPError, ValueError, RuntimeError, KeyError) as exc:
+        raise HTTPException(status_code=503, detail="模型配置服务暂时不可用") from exc
+
+
+@router.post("/admin/model-settings")
+def switch_admin_model(
+    body: TownModelSwitchRequest,
+    user: User = Depends(require_roles("admin", "operator")),
+):
+    """管理员切换全局 NPC 模型；Convex 会再次验签并写入审计记录。"""
+    try:
+        return ok(_convex_action(
+            "llmSettings:requestSwitch",
+            {"presetId": body.preset_id, "token": create_token(user.id, user.role)},
+        ))
+    except (httpx.HTTPError, ValueError, RuntimeError, KeyError) as exc:
+        raise HTTPException(status_code=502, detail="模型切换失败：请检查密钥状态与 Convex 服务") from exc
 
 
 @router.get("/tasks")

@@ -1,5 +1,6 @@
 import {
   autonomousNpcMessage,
+  conversationGenerationMode,
   degradedHumanNpcReply,
   DEGRADED_REPLY_SUFFIX,
 } from './autonomousConversation';
@@ -31,6 +32,11 @@ describe('degraded human-NPC replies', () => {
 });
 
 describe('autonomous NPC conversations', () => {
+  test('paid model calls are reserved for conversations with a human', () => {
+    expect(conversationGenerationMode(true)).toBe('model');
+    expect(conversationGenerationMode(false)).toBe('local-template');
+  });
+
   test('local templates never trip the NPC safety filter', () => {
     const names = ['李时珍', '老药工'];
     for (const type of ['start', 'continue', 'leave'] as const) {
@@ -43,7 +49,7 @@ describe('autonomous NPC conversations', () => {
   });
 
 
-  test('local templates stay available as the NPC-NPC failure fallback', () => {
+  test('local templates power NPC-NPC background conversations', () => {
     expect(autonomousNpcMessage('李时珍', '老药工', 'start', 'message-1')).toContain('老药工');
     expect(autonomousNpcMessage('李时珍', '老药工', 'continue', 'message-2')).not.toHaveLength(0);
   });

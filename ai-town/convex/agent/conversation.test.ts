@@ -41,22 +41,24 @@ test('visitor welcome stays deterministic without external services', async () =
   expect(spy).not.toHaveBeenCalled();
 });
 
-test('no matching evidence still has a natural model conversation (never a canned reply)', async () => {
-  const { spy, modelBodies } = mockLLMWorld({ data: { items: [] } });
-  const reply = await continueConversationMessage(context('今日白露，你推荐什么食物呢'), ...ids);
-  expect(reply).toBe('白露适合喝银耳百合羹，传统上认为能润燥。');
+test('no matching evidence still allows natural navigation conversation', async () => {
+  const { spy, modelBodies } = mockLLMWorld(
+    { data: { items: [] } },
+    '你可以先从地图上的学习地标开始，也可以直接选一位居民聊天。',
+  );
+  const reply = await continueConversationMessage(context('请介绍一下小镇怎么玩'), ...ids);
+  expect(reply).toContain('学习地标');
   // 一次知识检索 + 至少一次模型调用
   expect(spy.mock.calls.length).toBeGreaterThanOrEqual(2);
-  // 模型 prompt 携带"无证据也要自然对话"的指令，而不是固定话术
-  expect(modelBodies.join('\n')).toContain('没有匹配的已审核资料');
-  expect(modelBodies.join('\n')).not.toContain('没有检索到');
+  expect(modelBodies.join('\n')).toContain('没有匹配的已审核证据');
 });
 
-test('knowledge service outage no longer blocks the conversation', async () => {
-  const { modelBodies } = mockLLMWorld(new Response('{}', { status: 405 }));
+test('knowledge questions do not reach the model without approved evidence', async () => {
+  const { spy, modelBodies } = mockLLMWorld({ data: { items: [] } });
   const reply = await continueConversationMessage(context('生姜怎么储存'), ...ids);
-  expect(reply).toBe('白露适合喝银耳百合羹，传统上认为能润燥。');
-  expect(modelBodies.join('\n')).toContain('没有匹配的已审核资料');
+  expect(reply).toContain('没有检索到可支撑回答的已审核资料');
+  expect(spy).toHaveBeenCalledTimes(1);
+  expect(modelBodies).toHaveLength(0);
 });
 
 test('mixed medical-risk message still undergoes safety triage', async () => {
@@ -75,4 +77,14 @@ test('approved evidence is injected into the model prompt when available', async
   await continueConversationMessage(context('白露吃什么'), ...ids);
   expect(modelBodies.join('\n')).toContain('已审核知识证据');
   expect(modelBodies.join('\n')).toContain('银耳百合羹');
+});
+
+test('index-only evidence is excluded and cannot support factual generation', async () => {
+  const { spy, modelBodies } = mockLLMWorld({ data: { items: [{
+    title: '桂枝目录卡', summary: '待补原文', source: '项目索引', evidence_complete: false,
+  }] } });
+  const reply = await continueConversationMessage(context('桂枝的性味和归经是什么'), ...ids);
+  expect(reply).toContain('已审核资料');
+  expect(spy).toHaveBeenCalledTimes(1);
+  expect(modelBodies).toHaveLength(0);
 });
