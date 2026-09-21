@@ -3,29 +3,37 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+from collections import defaultdict, deque
 import hashlib
-import httpx
 import json
 from pathlib import Path
+import re
 import secrets
+from threading import Lock
+import time
 from zoneinfo import ZoneInfo
 from urllib.parse import urlencode, urlparse
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.deps import get_current_user, get_db, require_roles
 from app.models import KnowledgeItem, TownCityAsset, TownCityProfile, TownEntryTicket, TownEntryTicketEvent, TownTaskProgress, User
-from app.schemas import TownCityAssetGovernanceUpdate, TownCityAssetReviewDecision, TownCityProfileUpsert, TownEntryTicketConsume, TownKnowledgeContextRequest, TownModelSwitchRequest, TownNpcChatRequest, TownTaskProgressUpdate, ok
+from app.schemas import TownCityAssetGovernanceUpdate, TownCityAssetReviewDecision, TownCityProfileUpsert, TownEntryTicketConsume, TownKnowledgeContextRequest, TownModelCredentialInput, TownModelSwitchRequest, TownNpcChatRequest, TownTaskProgressUpdate, ok
 from app.services.city_assets import ASSET_STATUS_LABEL, asset_payload
 from app.services.citypack import validate_citypack, convert_legacy_asset, load_schema
 from app.services.npc_guard import precheck_risk, check_scene_authority, format_response_with_sources, compose_grounded_output
 from app.services.food_medicinal_catalog import APPROVED_FOOD_MEDICINAL_CARDS
+from app.services.model_credentials import ModelCredentialError, activate_credential, active_completion, audit as audit_model_credential, delete_credential, model_settings_state, save_credential, test_connection
 from app.core.security import create_token
 
 router = APIRouter(prefix="/api/town", tags=["本草药膳小镇"])
+
+_MODEL_CONFIG_ATTEMPTS: dict[int, deque[float]] = defaultdict(deque)
+_MODEL_CONFIG_ATTEMPTS_LOCK = Lock()
+_EVIDENCE_REQUIRED = re.compile(r"功效|作用|主治|疗效|治疗|治愈|处方|开方|剂量|用量|多少克|怎么吃|一起吃|同食|做法|食谱|菜谱|烹饪步骤|煮多久|储存|保存|怎么挑|来源|产地|药膳|方剂|经方|配伍|禁忌|归经|性味|炮制|减肥|孕期|孕妇|儿童|过敏|症状|病情|能不能吃|可不可以吃|适不适合吃")
 
 NPC_CHAT_SCENES = {
     "li-shizhen": "classic-school",
@@ -45,6 +53,84 @@ NPC_CASUAL_FALLBACKS = {
     "safety-inspector": "你好，我负责资料来源、配伍规则和发布边界。你可以让我核对一条已审核规则，或了解为什么某些回答需要转到医馆。",
 }
 
+NPC_AGENT_BRIEFS = {
+    "li-shizhen": "你是李时珍，本草书院的虚构学习型 NPC，擅长帮助访客辨认资料层次、来源与版本。",
+    "old-herbalist": "你是老药工，百草园的虚构学习型 NPC，擅长药材鉴别、储存与炮制资料导航。",
+    "seasonal-dietitian": "你是节气食养师，四时食坊的虚构学习型 NPC，擅长节气与饮食文化观察。",
+    "diet-kitchenkeeper": "你是药膳掌柜，药膳食坊的虚构学习型 NPC，擅长地方药膳文化与投稿审核引导。",
+    "clinic-guide": "你是经方医馆先生，负责介绍医馆学习流程与安全边界，不在小镇代替医师诊疗。",
+    "safety-inspector": "你是安全巡检官，擅长解释来源审核、配伍复核与发布边界。",
+}
+
+
+def _limit_model_config_attempts(user_id: int) -> None:
+    now = time.monotonic()
+    with _MODEL_CONFIG_ATTEMPTS_LOCK:
+        attempts = _MODEL_CONFIG_ATTEMPTS[user_id]
+        while attempts and now - attempts[0] > 60:
+            attempts.popleft()
+        if len(attempts) >= 8:
+            raise HTTPException(status_code=429, detail="操作过于频繁，请一分钟后再试")
+        attempts.append(now)
+
+
+def _require_trusted_origin(request: Request) -> None:
+    origin = request.headers.get("origin", "").rstrip("/")
+    if not origin:
+        return
+    origin_host = urlparse(origin).netloc.lower()
+    request_host = request.headers.get("host", "").lower()
+    if origin_host and origin_host == request_host:
+        return
+    allowed = {item.strip().rstrip("/") for item in settings.cors_origins.split(",") if item.strip()}
+    allowed.update({settings.clinic_frontend_url.rstrip("/"), settings.town_frontend_url.rstrip("/")})
+    if origin not in allowed:
+        raise HTTPException(status_code=403, detail="不允许从该页面修改生产模型配置")
+
+
+def _npc_model_messages(
+    npc_id: str,
+    message: str,
+    history: list,
+    evidence: list[dict],
+    conversation_kind: str = "visitor",
+    counterpart_name: str = "",
+    message_type: str = "continue",
+) -> list[dict[str, str]]:
+    evidence_text = "\n".join(
+        f"- {item['title']}：{item['summary']}（来源：{item['source']}；版本：{item['version']}）"
+        for item in evidence
+    ) or "本轮没有匹配的已审核证据。"
+    safe_counterpart = counterpart_name.replace("\n", " ").replace("\r", " ").strip()[:32]
+    if conversation_kind == "npc":
+        counterpart_rule = (
+            f"你正在与另一位小镇居民“{safe_counterpart or '小镇居民'}”自主交谈，不要把对方称为访客。"
+            "用自然中文承接对方，不要循环问候；可以聊小镇见闻、学习地标和资料审核，"
+            "但不得凭模型常识补写任何药材、方剂、药膳或医疗事实。"
+        )
+        turn_rule = {
+            "start": "本轮请自然开启话题，并给对方留下可回应的内容。",
+            "continue": "本轮请直接承接对方最后一句，推进一个具体话题。",
+            "leave": "本轮请用一句自然的话结束交谈，不再提出新问题。",
+        }[message_type]
+    else:
+        counterpart_rule = "你正在与一位小镇访客交谈，直接回应当前问题。"
+        turn_rule = "访客未主动结束前不要告别，并在合适时给出一个可选的下一步问题。"
+    system = (
+        f"{NPC_AGENT_BRIEFS[npc_id]}\n"
+        f"{counterpart_rule}\n{turn_rule}\n"
+        "问候、玩法、导航和普通交流要自然直接，不复述用户整句问题，不重复自我介绍。\n"
+        "通常用40至160字回答。\n"
+        "不诊断、不开方、不给具体剂量或个体化用药建议；个人健康问题引导进入经方医馆。\n"
+        "药材、方剂、药膳做法、地方习俗和医疗相关事实只能使用下列已审核证据，证据未写出的内容不得补写。\n"
+        f"# 已审核证据\n{evidence_text}"
+    )
+    return [
+        {"role": "system", "content": system},
+        *[{"role": item.role, "content": item.text} for item in history[-6:]],
+        {"role": "user", "content": message},
+    ]
+
 
 def _is_casual_npc_message(message: str) -> bool:
     normalized = message.lower().strip(" \t\r\n，,。.!！?？呀啊哦呢嘛～~")
@@ -54,21 +140,6 @@ def _is_casual_npc_message(message: str) -> bool:
         "怎么玩", "怎么聊", "怎么操作", "介绍小镇", "小镇玩法", "能聊什么", "能做什么",
     )
     return any(fragment in normalized for fragment in navigation_fragments)
-
-
-def _convex_action(path: str, args: dict) -> dict:
-    response = httpx.post(
-        f"{settings.convex_url.rstrip('/')}/api/action",
-        json={"path": path, "format": "convex_encoded_json", "args": [args]},
-        headers={"Convex-Client": "herbal-town-fastapi"},
-        timeout=30.0,
-        trust_env=False,
-    )
-    response.raise_for_status()
-    payload = response.json()
-    if payload.get("status") != "success":
-        raise RuntimeError(payload.get("errorMessage", "Convex action failed"))
-    return payload.get("value", {})
 
 
 def _knowledge_item_summary(item: KnowledgeItem) -> str:
@@ -382,7 +453,7 @@ def knowledge_context_post(body: TownKnowledgeContextRequest, db: Session = Depe
 
 @router.post("/npc-chat")
 def npc_chat(body: TownNpcChatRequest, db: Session = Depends(get_db)):
-    """漫游记 NPC 问答：先做风险与已审核知识检索，再由 Convex 服务端模型按角色生成回答。"""
+    """两种小镇共用的 NPC 问答：受控检索后调用管理员配置的平台模型。"""
     message = body.message.strip()
     scene_id = NPC_CHAT_SCENES[body.npc_id]
     context = _knowledge_context_data(scene_id, message, db)
@@ -410,66 +481,123 @@ def npc_chat(body: TownNpcChatRequest, db: Session = Depends(get_db)):
     } for item in approved_items]
     knowledge_titles = [item["title"] for item in evidence]
     casual = _is_casual_npc_message(message)
-    request_body = {
-        "path": "npcChat:reply", "format": "convex_encoded_json",
-        "args": [{
-            "agentId": body.npc_id, "message": message,
-            "history": [item.model_dump() for item in body.history[-6:]], "evidence": evidence,
-        }],
-    }
-    try:
-        response = httpx.post(
-            f"{settings.convex_url.rstrip('/')}/api/action", json=request_body,
-            headers={"Convex-Client": "herbal-town-fastapi"}, timeout=25.0, trust_env=False,
-        )
-        response.raise_for_status()
-        payload = response.json()
-        if payload.get("status") != "success" or not payload.get("value", {}).get("reply"):
-            raise RuntimeError(payload.get("errorMessage", "Convex NPC action failed"))
-        model_generated = bool(payload["value"].get("model_generated", True))
+    if not evidence and _EVIDENCE_REQUIRED.search(message):
         return ok({
-            "reply": payload["value"]["reply"], "sources": [item["source"] for item in evidence],
+            "reply": f"{NPC_CASUAL_FALLBACKS[body.npc_id]} 但这个问题需要已审核资料支持，目前没有找到匹配证据。",
+            "sources": [], "knowledge_titles": [], "model_generated": False,
+            "degraded": False, "risk": None, "reason": "no_approved_evidence",
+            "safety": "无证据时不补造药材、药膳或医疗事实。",
+        })
+    try:
+        reply, model_meta = active_completion(
+            db,
+            _npc_model_messages(
+                body.npc_id,
+                message,
+                body.history,
+                evidence,
+                body.conversation_kind,
+                body.counterpart_name,
+                body.message_type,
+            ),
+            max_tokens=350,
+        )
+        return ok({
+            "reply": reply[:1200], "sources": [item["source"] for item in evidence],
             "knowledge_titles": knowledge_titles,
-            "model_generated": model_generated, "degraded": False, "risk": None,
-            "reason": payload["value"].get("reason", "model" if model_generated else "policy"),
+            "model_generated": True, "degraded": False, "risk": None,
+            "reason": "model", "model": model_meta,
             "safety": context.get("safety", "仅用于文化学习，不构成诊断或处方。"),
         })
-    except (httpx.HTTPError, ValueError, RuntimeError, KeyError):
+    except ModelCredentialError as exc:
         grounded = context.get("grounded_output") if evidence else None
         reply = NPC_CASUAL_FALLBACKS[body.npc_id] if casual else (grounded["text"] if grounded else "NPC 智能对话暂时维护中。你仍可以浏览已审核知识卡，或稍后重新发送这个问题。")
         return ok({
             "reply": reply, "sources": context.get("sources", []),
             "knowledge_titles": knowledge_titles,
             "model_generated": False, "degraded": True, "risk": None,
+            "reason": exc.category,
             "safety": context.get("safety", "模型不可用时仅返回已审核知识。"),
         })
 
 
 @router.get("/admin/model-settings")
-def admin_model_settings(user: User = Depends(require_roles("admin", "operator"))):
-    """模型配置只从经方医馆管理后台读取；返回密钥存在状态，不返回密钥值。"""
-    try:
-        return ok(_convex_action(
-            "llmSettings:adminCurrent",
-            {"token": create_token(user.id, user.role)},
-        ))
-    except (httpx.HTTPError, ValueError, RuntimeError, KeyError) as exc:
-        raise HTTPException(status_code=503, detail="模型配置服务暂时不可用") from exc
+def admin_model_settings(db: Session = Depends(get_db), _: User = Depends(require_roles("admin"))):
+    """返回供应商、模型与脱敏凭证元数据；永不返回密钥或密文。"""
+    return ok(model_settings_state(db))
 
 
 @router.post("/admin/model-settings")
 def switch_admin_model(
     body: TownModelSwitchRequest,
-    user: User = Depends(require_roles("admin", "operator")),
+    request: Request,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("admin")),
 ):
-    """管理员切换全局 NPC 模型；Convex 会再次验签并写入审计记录。"""
+    """管理员切换到已保存的全局 NPC 模型。"""
+    _require_trusted_origin(request)
+    _limit_model_config_attempts(user.id)
     try:
-        return ok(_convex_action(
-            "llmSettings:requestSwitch",
-            {"presetId": body.preset_id, "token": create_token(user.id, user.role)},
-        ))
-    except (httpx.HTTPError, ValueError, RuntimeError, KeyError) as exc:
-        raise HTTPException(status_code=502, detail="模型切换失败：请检查密钥状态与 Convex 服务") from exc
+        activate_credential(db, body.provider, body.model, user.id)
+        return ok(model_settings_state(db), "模型已切换")
+    except ModelCredentialError as exc:
+        raise HTTPException(status_code=400, detail=exc.public_message) from exc
+
+
+@router.post("/admin/model-credentials/test")
+def test_admin_model_credential(
+    body: TownModelCredentialInput,
+    request: Request,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("admin")),
+):
+    """低成本验证管理员输入的 Key；不保存、不回显，也不记录供应商响应正文。"""
+    _require_trusted_origin(request)
+    _limit_model_config_attempts(user.id)
+    try:
+        result = test_connection(body.provider, body.model, body.api_key)
+        audit_model_credential(db, "test", body.provider, body.model, user.id, "success")
+        db.commit()
+        return ok(result, "连接成功")
+    except ModelCredentialError as exc:
+        audit_model_credential(db, "test", body.provider, body.model, user.id, "failed", exc.category)
+        db.commit()
+        raise HTTPException(status_code=400, detail=exc.public_message) from exc
+
+
+@router.put("/admin/model-credentials")
+def put_admin_model_credential(
+    body: TownModelCredentialInput,
+    request: Request,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("admin")),
+):
+    """验证后加密保存平台级模型 Key，并将该模型设为全站生效。"""
+    _require_trusted_origin(request)
+    _limit_model_config_attempts(user.id)
+    try:
+        test_connection(body.provider, body.model, body.api_key)
+        save_credential(db, body.provider, body.model, body.api_key, user.id)
+        return ok(model_settings_state(db), "模型已安全保存并启用")
+    except ModelCredentialError as exc:
+        raise HTTPException(status_code=400, detail=exc.public_message) from exc
+
+
+@router.delete("/admin/model-credentials/{provider}")
+def delete_admin_model_credential(
+    provider: str,
+    request: Request,
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("admin")),
+):
+    """立即删除指定供应商密文；删除后无法从系统恢复明文。"""
+    _require_trusted_origin(request)
+    _limit_model_config_attempts(user.id)
+    try:
+        delete_credential(db, provider, user.id)
+        return ok(model_settings_state(db), "模型凭证已删除")
+    except ModelCredentialError as exc:
+        raise HTTPException(status_code=404, detail=exc.public_message) from exc
 
 
 @router.get("/tasks")

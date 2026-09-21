@@ -417,8 +417,7 @@ paths:
       security: [{bearerAuth: []}]
       responses:
         '200': {$ref: '#/components/responses/Success'}
-        '403': {description: 需要管理员或运营角色}
-        '503': {description: 模型配置服务暂不可用}
+        '403': {description: 需要管理员角色}
     post:
       operationId: updateTownModelSettings
       security: [{bearerAuth: []}]
@@ -429,8 +428,49 @@ paths:
             schema: {$ref: '#/components/schemas/TownModelSwitchRequest'}
       responses:
         '200': {$ref: '#/components/responses/Success'}
-        '403': {description: 需要管理员或运营角色}
-        '502': {description: 模型切换失败}
+        '400': {description: 模型或已保存凭证不可用}
+        '403': {description: 需要管理员角色或请求来源不受信任}
+        '429': {description: 操作过于频繁}
+  /api/town/admin/model-credentials/test:
+    post:
+      operationId: testTownModelCredential
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TownModelCredentialInput'}
+      responses:
+        '200': {$ref: '#/components/responses/Success'}
+        '400': {description: 凭证、模型或供应商验证失败}
+        '403': {description: 需要管理员角色或请求来源不受信任}
+        '429': {description: 操作过于频繁}
+  /api/town/admin/model-credentials:
+    put:
+      operationId: saveAndActivateTownModelCredential
+      security: [{bearerAuth: []}]
+      description: 服务端验证后以 AES-GCM 加密保存，并设为全站 NPC 生效模型；不返回明文或密文。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TownModelCredentialInput'}
+      responses:
+        '200': {$ref: '#/components/responses/Success'}
+        '400': {description: 凭证、模型或服务器密钥保护配置不可用}
+        '403': {description: 需要管理员角色或请求来源不受信任}
+        '429': {description: 操作过于频繁}
+  /api/town/admin/model-credentials/{provider}:
+    delete:
+      operationId: deleteTownModelCredential
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: provider, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {$ref: '#/components/responses/Success'}
+        '403': {description: 需要管理员角色或请求来源不受信任}
+        '404': {description: 未找到该供应商凭证}
+        '429': {description: 操作过于频繁}
   /api/town/town-entry:
     post:
       operationId: issueTownEntryTicket
@@ -791,11 +831,25 @@ components:
             properties:
               role: {type: string, enum: [user, assistant]}
               text: {type: string, minLength: 1, maxLength: 1000}
+        conversation_kind: {type: string, enum: [visitor, npc], default: visitor}
+        counterpart_name: {type: string, maxLength: 64, default: ''}
+        message_type: {type: string, enum: [start, continue, leave], default: continue}
     TownModelSwitchRequest:
       type: object
-      required: [preset_id]
+      required: [provider, model]
       properties:
-        preset_id: {type: string, minLength: 1, maxLength: 64, pattern: '^[a-z0-9][a-z0-9.-]*$'}
+        provider: {$ref: '#/components/schemas/TownModelProvider'}
+        model: {type: string, minLength: 1, maxLength: 128, pattern: '^[a-z0-9][a-z0-9./_-]*$'}
+    TownModelCredentialInput:
+      type: object
+      required: [provider, model, api_key]
+      properties:
+        provider: {$ref: '#/components/schemas/TownModelProvider'}
+        model: {type: string, minLength: 1, maxLength: 128, pattern: '^[a-z0-9][a-z0-9./_-]*$'}
+        api_key: {type: string, format: password, minLength: 8, maxLength: 512, writeOnly: true}
+    TownModelProvider:
+      type: string
+      enum: [tencent-token-plan, opencode-zen, tokendance, zhipu, deepseek]
     TownKnowledgeContextRequest:
       type: object
       required: [scene_id]

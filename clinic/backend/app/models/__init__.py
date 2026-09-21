@@ -345,6 +345,36 @@ class TownSeasonalChallengeIntent(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
+class TownModelCredential(Base):
+    """管理员配置的全站 NPC 模型凭证；只保存 AES-GCM 密文和展示用末四位。"""
+    __tablename__ = "town_model_credentials"
+    __table_args__ = (UniqueConstraint("provider", name="uq_town_model_credential_provider"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    provider: Mapped[str] = mapped_column(String(64), index=True)
+    model: Mapped[str] = mapped_column(String(128))
+    secret_ciphertext: Mapped[str] = mapped_column(Text)
+    secret_nonce: Mapped[str] = mapped_column(String(64))
+    secret_last_four: Mapped[str] = mapped_column(String(4))
+    is_active: Mapped[int] = mapped_column(Integer, default=0, index=True)
+    validation_status: Mapped[str] = mapped_column(String(24), default="validated")
+    validated_at: Mapped[datetime] = mapped_column(DateTime)
+    created_by: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    updated_by: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+class TownModelCredentialAudit(Base):
+    """模型凭证审计只记录动作与结果，不记录密钥、请求体或供应商响应正文。"""
+    __tablename__ = "town_model_credential_audits"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    action: Mapped[str] = mapped_column(String(32), index=True)
+    provider: Mapped[str] = mapped_column(String(64), index=True)
+    model: Mapped[str] = mapped_column(String(128), default="")
+    actor_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    result: Mapped[str] = mapped_column(String(24))
+    detail: Mapped[str] = mapped_column(String(160), default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, index=True)
+
 class TongueReport(Base):
     __tablename__ = "tongue_reports"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

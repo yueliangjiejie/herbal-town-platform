@@ -15,12 +15,7 @@ import { ACTIVITIES, ACTIVITY_COOLDOWN, CONVERSATION_COOLDOWN } from '../constan
 import { api, internal } from '../_generated/api';
 import { sleep } from '../util/sleep';
 import { serializedPlayer } from './player';
-import {
-  autonomousNpcMessage,
-  conversationGenerationMode,
-  degradedHumanNpcReply,
-} from '../agent/autonomousConversation';
-import { loadLLMOverride } from '../llmSettings';
+import { autonomousNpcMessage, degradedHumanNpcReply } from '../agent/autonomousConversation';
 
 export const agentRememberConversation = internalAction({
   args: {
@@ -84,43 +79,34 @@ export const agentGenerateMessage = internalAction({
     }
     let text: string;
     const otherIsHuman = Boolean(promptData.otherPlayer.human);
-    const generationMode = conversationGenerationMode(otherIsHuman);
-    if (generationMode === 'local-template') {
+    try {
       console.log({
-        event: 'npc_local_generation',
-        purpose: 'npc_to_npc',
+        event: 'npc_platform_call',
+        purpose: otherIsHuman ? 'npc_to_human' : 'npc_to_npc',
         type: args.type,
       });
-      text = autonomousNpcMessage(
-        promptData.player.name,
-        promptData.otherPlayer.name,
-        args.type,
-        args.messageUuid,
+      text = await completionFn(
+        ctx,
+        args.worldId,
+        args.conversationId as GameId<'conversations'>,
+        args.playerId as GameId<'players'>,
+        args.otherPlayerId as GameId<'players'>,
       );
-    } else {
-      try {
-        await loadLLMOverride(ctx);
-        console.log({
-          event: 'npc_llm_call',
-          purpose: 'npc_to_human',
-          type: args.type,
-        });
-        text = await completionFn(
-          ctx,
-          args.worldId,
-          args.conversationId as GameId<'conversations'>,
-          args.playerId as GameId<'players'>,
-          args.otherPlayerId as GameId<'players'>,
-        );
-      } catch (error) {
-        console.error('NPC message generation failed, falling back to local template', error);
-        text = degradedHumanNpcReply(
-          promptData.player.name,
-          promptData.otherPlayer.name,
-          args.type,
-          args.messageUuid,
-        );
-      }
+    } catch (error) {
+      console.error('NPC platform generation failed, using local fallback', error);
+      text = otherIsHuman
+        ? degradedHumanNpcReply(
+            promptData.player.name,
+            promptData.otherPlayer.name,
+            args.type,
+            args.messageUuid,
+          )
+        : autonomousNpcMessage(
+            promptData.player.name,
+            promptData.otherPlayer.name,
+            args.type,
+            args.messageUuid,
+          );
     }
 
     await ctx.runMutation(internal.aiTown.agent.agentSendMessage, {
