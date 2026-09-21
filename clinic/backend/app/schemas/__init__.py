@@ -121,9 +121,18 @@ class TownNpcChatRequest(BaseModel):
     npc_id: Literal["li-shizhen", "old-herbalist", "seasonal-dietitian", "diet-kitchenkeeper", "clinic-guide", "safety-inspector"]
     message: str = Field(min_length=1, max_length=500)
     history: list[TownNpcChatHistoryItem] = Field(default_factory=list, max_length=6)
+    conversation_kind: Literal["visitor", "npc"] = "visitor"
+    counterpart_name: str = Field(default="", max_length=64)
+    message_type: Literal["start", "continue", "leave"] = "continue"
 
 class TownModelSwitchRequest(BaseModel):
-    preset_id: str = Field(min_length=1, max_length=64, pattern=r"^[a-z0-9][a-z0-9.-]*$")
+    provider: Literal["tencent-token-plan", "opencode-zen", "tokendance", "zhipu", "deepseek"]
+    model: str = Field(min_length=1, max_length=128, pattern=r"^[a-z0-9][a-z0-9./_-]*$")
+
+class TownModelCredentialInput(BaseModel):
+    provider: Literal["tencent-token-plan", "opencode-zen", "tokendance", "zhipu", "deepseek"]
+    model: str = Field(min_length=1, max_length=128, pattern=r"^[a-z0-9][a-z0-9./_-]*$")
+    api_key: str = Field(min_length=8, max_length=512)
 
 class TownKnowledgeContextRequest(BaseModel):
     scene_id: str = Field(min_length=1, max_length=64)

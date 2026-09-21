@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 部署 FastAPI 后端（clinic/backend/app 代码）到生产服务器并重启 systemd 服务。
-# 只同步应用代码，不触碰服务器上的 .env、.venv、数据文件。
+# 同步应用代码；只在缺失时为凭证库生成服务端主密钥，不读取或覆盖其他 .env 配置。
 # 用法：DEPLOY_SSH_TARGET=ubuntu@1.2.3.4 DEPLOY_ROOT=/srv/herbal-town-platform ./deployment/deploy-backend.sh
 set -euo pipefail
 
@@ -24,6 +24,28 @@ rsync -az --delete \
   "$BACKEND_SRC/" "$TARGET:$DEPLOY_ROOT/clinic/backend/app/"
 
 ssh "$TARGET" "sudo -n chown -R herbal-town:herbal-town '$DEPLOY_ROOT/clinic/backend/app'"
+
+echo "== ensure encrypted model vault master key =="
+ssh "$TARGET" "sudo -n bash -s -- '$DEPLOY_ROOT/clinic/backend/.env'" <<'REMOTE_SCRIPT'
+set -euo pipefail
+env_file="$1"
+umask 077
+mkdir -p "$(dirname "$env_file")"
+touch "$env_file"
+model_vault_key="$(sed -n 's/^MODEL_SECRET_MASTER_KEY=//p' "$env_file" | tail -n 1)"
+if [[ -z "$model_vault_key" || "$model_vault_key" == replace-with-64-hex-character-server-only-secret ]]; then
+  model_vault_key="$(openssl rand -hex 32)"
+  sed -i.bak '/^MODEL_SECRET_MASTER_KEY=/d' "$env_file"
+  printf 'MODEL_SECRET_MASTER_KEY=%s\n' "$model_vault_key" >> "$env_file"
+  rm -f "$env_file.bak"
+elif [[ ! "$model_vault_key" =~ ^[0-9A-Fa-f]{64}$ ]]; then
+  echo "MODEL_SECRET_MASTER_KEY must be a 64-character hex value" >&2
+  exit 1
+fi
+unset model_vault_key
+chown herbal-town:herbal-town "$env_file"
+chmod 600 "$env_file"
+REMOTE_SCRIPT
 
 echo "== restart herbal-town-api =="
 ssh "$TARGET" "sudo -n systemctl restart herbal-town-api"

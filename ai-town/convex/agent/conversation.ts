@@ -1,80 +1,65 @@
 import { v } from 'convex/values';
 import { Id } from '../_generated/dataModel';
 import { ActionCtx, internalQuery } from '../_generated/server';
-import { LLMMessage, chatCompletion } from '../util/llm';
-import * as memory from './memory';
 import { api, internal } from '../_generated/api';
-import * as embeddingsCache from './embeddingsCache';
 import { GameId, conversationId, playerId } from '../aiTown/ids';
-import { NUM_MEMORIES_TO_SEARCH } from '../constants';
-import { npcAgentPrompts } from '../npcAgents.generated';
-import {
-  buildGroundedEvidence,
-  NPC_SCENE_BY_NAME,
-  noEvidenceReply,
-  type GroundedEvidence,
-} from './groundedKnowledge';
-import { npcKnowledgePolicy, requiresApprovedEvidence } from './npcPolicy';
 
 const selfInternal = internal.agent.conversation;
 
-type GroundedContext = {
-  scene?: unknown;
-  items: GroundedEvidence[];
-  risk?: { type?: string; redirect?: string };
-  notice?: string;
-  safety?: string;
+const NPC_ID_BY_NAME: Record<string, string> = {
+  李时珍: 'li-shizhen',
+  老药工: 'old-herbalist',
+  节气食养师: 'seasonal-dietitian',
+  食养师: 'seasonal-dietitian',
+  药膳掌柜: 'diet-kitchenkeeper',
+  经方医馆先生: 'clinic-guide',
+  经方先生: 'clinic-guide',
+  安全巡检官: 'safety-inspector',
 };
 
-async function fetchGroundedContext(
+type ConversationMessage = { author: string; text: string };
+
+async function fetchPlatformNpcReply(
   npcName: string,
+  counterpartName: string,
+  messageType: 'start' | 'continue' | 'leave',
   message: string,
-): Promise<{ available: true; context: GroundedContext } | { available: false }> {
-  const sceneId = NPC_SCENE_BY_NAME[npcName];
-  if (!sceneId || !message.trim()) return { available: false };
-
-  try {
-    const endpoint = new URL(
-      process.env.TOWN_KNOWLEDGE_CONTEXT_URL ?? 'https://healgardens.com/api/town/knowledge-context',
-    );
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json',
-        'Content-Type': 'application/json',
-        'Cache-Control': 'no-store',
-      },
-      body: JSON.stringify({ scene_id: sceneId, keyword: message.slice(0, 80) }),
-      signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) return { available: false };
-
-    const payload = (await response.json()) as { data?: GroundedContext } & GroundedContext;
-    const context = payload.data ?? payload;
-    return {
-      available: true,
-      context: {
-        scene: context.scene,
-        items: Array.isArray(context.items)
-          ? context.items
-              .filter(
-                (item) =>
-                  item?.title &&
-                  item?.summary &&
-                  item?.source &&
-                  item.evidence_complete !== false,
-              )
-              .slice(0, 8)
-          : [],
-        risk: context.risk,
-        notice: context.notice,
-        safety: context.safety,
-      },
-    };
-  } catch {
-    console.error('NPC approved knowledge retrieval unavailable');
-    return { available: false };
-  }
+  history: ConversationMessage[],
+  npcPlayerId: string,
+  counterpartPlayerId: string,
+  counterpartIsHuman: boolean,
+): Promise<string> {
+  const npcId = NPC_ID_BY_NAME[npcName];
+  if (!npcId) throw new Error('NPC 未配置统一模型身份');
+  const endpoint = process.env.TOWN_NPC_CHAT_URL ?? 'https://healgardens.com/api/town/npc-chat';
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store',
+    },
+    body: JSON.stringify({
+      npc_id: npcId,
+      message,
+      conversation_kind: counterpartIsHuman ? 'visitor' : 'npc',
+      counterpart_name: counterpartName,
+      message_type: messageType,
+      history: history
+        .filter((item) => item.author === npcPlayerId || item.author === counterpartPlayerId)
+        .slice(-6)
+        .map((item) => ({
+          role: item.author === counterpartPlayerId ? 'user' : 'assistant',
+          text: item.text.slice(0, 1000),
+        })),
+    }),
+    signal: AbortSignal.timeout(25_000),
+  });
+  if (!response.ok) throw new Error('统一 NPC 服务暂时不可用');
+  const payload = (await response.json()) as { data?: { reply?: string } };
+  const reply = payload.data?.reply?.trim();
+  if (!reply) throw new Error('统一 NPC 服务未返回有效内容');
+  return reply;
 }
 
 export async function startConversationMessage(
@@ -84,65 +69,25 @@ export async function startConversationMessage(
   playerId: GameId<'players'>,
   otherPlayerId: GameId<'players'>,
 ): Promise<string> {
-  const { player, otherPlayer, agent, otherAgent, lastConversation } = await ctx.runQuery(
-    selfInternal.queryPromptData,
-    {
-      worldId,
-      playerId,
-      otherPlayerId,
-      conversationId,
-    },
-  );
+  const { player, otherPlayer } = await ctx.runQuery(selfInternal.queryPromptData, {
+    worldId,
+    playerId,
+    otherPlayerId,
+    conversationId,
+  });
   if (otherPlayer.human) {
     return `${otherPlayer.name}，你好，我是${player.name}。欢迎来小镇！你想聊什么？`;
   }
-  const embedding = await embeddingsCache.fetch(
-    ctx,
-    `${player.name} is talking to ${otherPlayer.name}`,
+  return await fetchPlatformNpcReply(
+    player.name,
+    otherPlayer.name,
+    'start',
+    '请自然开启本轮对话。',
+    [],
+    player.id,
+    otherPlayer.id,
+    false,
   );
-
-  const memories = await memory.searchMemories(
-    ctx,
-    player.id as GameId<'players'>,
-    embedding,
-    Number(process.env.NUM_MEMORIES_TO_SEARCH) || NUM_MEMORIES_TO_SEARCH,
-  );
-
-  const memoryWithOtherPlayer = memories.find(
-    (m) => m.data.type === 'conversation' && m.data.playerIds.includes(otherPlayerId),
-  );
-  const prompt = [
-    `You are ${player.name}, and you just started a conversation with ${otherPlayer.name}.`,
-  ];
-  prompt.push(...agentPrompts(player, otherPlayer, agent, otherAgent ?? null));
-  prompt.push(...previousConversationPrompt(otherPlayer, lastConversation));
-  prompt.push(...relatedMemoriesPrompt(memories));
-  if (memoryWithOtherPlayer) {
-    prompt.push(
-      `Be sure to include some detail or question about a previous conversation in your greeting.`,
-    );
-  }
-  const lastPrompt = `${player.name} to ${otherPlayer.name}:`;
-  prompt.push(lastPrompt);
-
-  const { content } = await chatCompletion({
-    messages: [
-      {
-        role: 'system',
-        content: prompt.join('\n'),
-      },
-    ],
-    max_tokens: 300,
-    stop: stopWords(otherPlayer.name, player.name),
-  });
-  return trimContentPrefx(content, lastPrompt);
-}
-
-function trimContentPrefx(content: string, prompt: string) {
-  if (content.startsWith(prompt)) {
-    return content.slice(prompt.length).trim();
-  }
-  return content;
 }
 
 export async function continueConversationMessage(
@@ -152,85 +97,31 @@ export async function continueConversationMessage(
   playerId: GameId<'players'>,
   otherPlayerId: GameId<'players'>,
 ): Promise<string> {
-  const { player, otherPlayer, conversation, agent, otherAgent } = await ctx.runQuery(
-    selfInternal.queryPromptData,
-    {
-      worldId,
-      playerId,
-      otherPlayerId,
-      conversationId,
-    },
-  );
-  const now = Date.now();
-  const started = new Date(conversation.created);
+  const { player, otherPlayer, conversation } = await ctx.runQuery(selfInternal.queryPromptData, {
+    worldId,
+    playerId,
+    otherPlayerId,
+    conversationId,
+  });
   const messages = await ctx.runQuery(api.messages.listMessages, {
     worldId,
     conversationId: conversation.id as GameId<'conversations'>,
   });
-  const visitorMessage = [...messages]
+  const counterpartMessage = [...messages]
     .reverse()
-    .find((message) => message.author === otherPlayer.id)?.text.trim() ?? '';
-  // 知识证据只做增强上下文（ai-town 风格），不再是硬门禁：
-  // 只有真实医疗风险（critical 分流）才固定话术，其余一律交给模型自然对话。
-  const groundedResult = await fetchGroundedContext(player.name, visitorMessage);
-  const grounded = groundedResult.available ? groundedResult.context : undefined;
-  if (grounded?.risk) {
-    return grounded.notice ?? '这个问题需要先经过安全分流，我不会直接给出诊断或用药建议。请进入经方医馆由专业人员复核。';
-  }
-  const approvedEvidence = grounded?.items ?? [];
-  if (!approvedEvidence.length && requiresApprovedEvidence(visitorMessage)) {
-    return noEvidenceReply(player.name);
-  }
-  // Current conversation is sufficient for a reply.
-  // An unavailable embedding/knowledge service must not block the chat model.
-  const memories = otherPlayer.human ? [] : await memory.searchMemories(
-    ctx,
-    player.id as GameId<'players'>,
-    await embeddingsCache.fetch(ctx, `What do you think about ${otherPlayer.name}?`),
-    3,
+    .find((item) => item.author === otherPlayer.id)
+    ?.text.trim();
+  if (!counterpartMessage) throw new Error('没有可回复的对方消息');
+  return await fetchPlatformNpcReply(
+    player.name,
+    otherPlayer.name,
+    'continue',
+    counterpartMessage,
+    messages,
+    player.id,
+    otherPlayer.id,
+    Boolean(otherPlayer.human),
   );
-  const prompt = [
-    `You are ${player.name}, and you're currently in a conversation with ${otherPlayer.name}.`,
-    `The conversation started at ${started.toLocaleString()}. It's now ${now.toLocaleString()}.`,
-  ];
-  if (otherPlayer.human) {
-    prompt.push(
-      '请使用自然、简洁的中文直接回应访客当前问题，并在结尾给出一个可选的下一步问题。',
-      '不得诊断、开方、给出具体克数或个体化用量；涉及个人健康时引导访客进入经方医馆。',
-      '访客未主动点击结束交谈前，不要主动结束对话，也不要输出告别语。',
-    );
-  }
-  prompt.push(...npcKnowledgePolicy(approvedEvidence));
-  prompt.push(...agentPrompts(player, otherPlayer, agent, otherAgent ?? null));
-  if (approvedEvidence.length) {
-    prompt.push(
-      '# 本轮已审核知识证据',
-      buildGroundedEvidence(approvedEvidence),
-    );
-  }
-  prompt.push(`本轮对方发言：${visitorMessage}`);
-  prompt.push(...relatedMemoriesPrompt(memories));
-  prompt.push(
-    `Below is the current chat history between you and ${otherPlayer.name}.`,
-    `DO NOT greet them again. Do NOT use the word "Hey" too often. Your response should be brief and within 200 characters.`,
-  );
-
-  const llmMessages: LLMMessage[] = [
-    {
-      role: 'system',
-      content: prompt.join('\n'),
-    },
-    ...previousMessages(messages, player, otherPlayer),
-  ];
-  const lastPrompt = `${player.name} to ${otherPlayer.name}:`;
-  llmMessages.push({ role: 'user', content: lastPrompt });
-
-  const { content } = await chatCompletion({
-    messages: llmMessages,
-    max_tokens: 300,
-    stop: stopWords(otherPlayer.name, player.name),
-  });
-  return trimContentPrefx(content, lastPrompt);
 }
 
 export async function leaveConversationMessage(
@@ -240,122 +131,29 @@ export async function leaveConversationMessage(
   playerId: GameId<'players'>,
   otherPlayerId: GameId<'players'>,
 ): Promise<string> {
-  const { player, otherPlayer, conversation, agent, otherAgent } = await ctx.runQuery(
-    selfInternal.queryPromptData,
-    {
-      worldId,
-      playerId,
-      otherPlayerId,
-      conversationId,
-    },
-  );
-  const prompt = [
-    `You are ${player.name}, and you're currently in a conversation with ${otherPlayer.name}.`,
-    `You've decided to leave the question and would like to politely tell them you're leaving the conversation.`,
-  ];
-  prompt.push(...agentPrompts(player, otherPlayer, agent, otherAgent ?? null));
-  prompt.push(
-    `Below is the current chat history between you and ${otherPlayer.name}.`,
-    `How would you like to tell them that you're leaving? Your response should be brief and within 200 characters.`,
-  );
+  const { player, otherPlayer, conversation } = await ctx.runQuery(selfInternal.queryPromptData, {
+    worldId,
+    playerId,
+    otherPlayerId,
+    conversationId,
+  });
+  if (otherPlayer.human) {
+    return `${otherPlayer.name}，下次想聊时，再来找我就好。`;
+  }
   const messages = await ctx.runQuery(api.messages.listMessages, {
     worldId,
     conversationId: conversation.id as GameId<'conversations'>,
   });
-  const llmMessages: LLMMessage[] = [
-    {
-      role: 'system',
-      content: prompt.join('\n'),
-    },
-    ...previousMessages(messages, player, otherPlayer),
-  ];
-  const lastPrompt = `${player.name} to ${otherPlayer.name}:`;
-  llmMessages.push({ role: 'user', content: lastPrompt });
-
-  const { content } = await chatCompletion({
-    messages: llmMessages,
-    max_tokens: 300,
-    stop: stopWords(otherPlayer.name, player.name),
-  });
-  return trimContentPrefx(content, lastPrompt);
-}
-
-function agentPrompts(
-  player: { name: string },
-  otherPlayer: { name: string },
-  agent: { identity: string; plan: string } | null,
-  otherAgent: { identity: string; plan: string } | null,
-): string[] {
-  const prompt = [];
-  if (agent) {
-    prompt.push(`About you: ${agent.identity}`);
-    prompt.push(`Your goals for the conversation: ${agent.plan}`);
-    prompt.push(
-      '表达约束：谈论药膳、食材与节气时只作传统饮食文化描述，使用“传统上认为”“常用于”等措辞，不使用“能治疗”“确实能”“保证见效”等疗效断言。',
-      '输出约束：仅使用中文和常用中文标点，不要夹杂英文单词、代码符号或乱码。',
-    );
-    const sharedProfile = sharedNpcProfile(player.name);
-    if (sharedProfile) prompt.push(`Shared NPC profile used by every town entrance:\n${sharedProfile}`);
-  }
-  if (otherAgent) {
-    prompt.push(`About ${otherPlayer.name}: ${otherAgent.identity}`);
-  }
-  return prompt;
-}
-
-function sharedNpcProfile(name: string): string | undefined {
-  const idByName: Record<string, keyof typeof npcAgentPrompts> = {
-    '李时珍': 'li-shizhen', '老药工': 'old-herbalist', '节气食养师': 'seasonal-dietitian',
-    '食养师': 'seasonal-dietitian', '药膳掌柜': 'diet-kitchenkeeper',
-    '经方医馆先生': 'clinic-guide', '经方先生': 'clinic-guide', '安全巡检官': 'safety-inspector',
-  };
-  const id = idByName[name];
-  return id ? npcAgentPrompts[id] : undefined;
-}
-
-function previousConversationPrompt(
-  otherPlayer: { name: string },
-  conversation: { created: number } | null,
-): string[] {
-  const prompt = [];
-  if (conversation) {
-    const prev = new Date(conversation.created);
-    const now = new Date();
-    prompt.push(
-      `Last time you chatted with ${
-        otherPlayer.name
-      } it was ${prev.toLocaleString()}. It's now ${now.toLocaleString()}.`,
-    );
-  }
-  return prompt;
-}
-
-function relatedMemoriesPrompt(memories: memory.Memory[]): string[] {
-  const prompt = [];
-  if (memories.length > 0) {
-    prompt.push('以下记忆仅用于保持对话连贯，不是药材、方剂或安全结论的事实依据：');
-    for (const memory of memories) {
-      prompt.push(' - ' + memory.description);
-    }
-  }
-  return prompt;
-}
-
-function previousMessages(
-  prevMessages: Array<{ author: string; text: string }>,
-  player: { id: string; name: string },
-  otherPlayer: { id: string; name: string },
-) {
-  const llmMessages: LLMMessage[] = [];
-  for (const message of prevMessages) {
-    const author = message.author === player.id ? player : otherPlayer;
-    const recipient = message.author === player.id ? otherPlayer : player;
-    llmMessages.push({
-      role: 'user',
-      content: `${author.name} to ${recipient.name}: ${message.text}`,
-    });
-  }
-  return llmMessages;
+  return await fetchPlatformNpcReply(
+    player.name,
+    otherPlayer.name,
+    'leave',
+    '请自然结束本轮对话。',
+    messages,
+    player.id,
+    otherPlayer.id,
+    false,
+  );
 }
 
 export const queryPromptData = internalQuery({

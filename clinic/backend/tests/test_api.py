@@ -4,12 +4,12 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 import yaml
-import httpx
 os.environ["DATABASE_URL"] = "sqlite:///./test_nihaisha.db"
 from fastapi.testclient import TestClient
 from app.main import app
 from app.core.database import SessionLocal
-from app.models import TownEntryTicket, TownEntryTicketEvent
+from app.models import TownEntryTicket, TownEntryTicketEvent, TownModelCredential, TownModelCredentialAudit
+from app.services.model_credentials import ModelCredentialError, decrypt_api_key, test_connection as verify_model_connection
 from app.services.city_assets import load_city_asset_files
 
 client = TestClient(app)
@@ -130,25 +130,41 @@ def test_npc_output_never_generates_without_approved_evidence():
 
 def test_canvas_npc_chat_uses_role_model_with_approved_evidence(monkeypatch):
     captured = {}
-    class Response:
-        def raise_for_status(self): pass
-        def json(self): return {"status": "success", "value": {"reply": "已审核卡片中，桂枝可用于学习来源与性味字段。你想先看来源还是版本？", "model_generated": True}}
-    def fake_post(url, **kwargs):
-        captured.update({"url": url, **kwargs})
-        return Response()
-    monkeypatch.setattr("app.routers.town.httpx.post", fake_post)
+    def fake_completion(_db, messages, max_tokens):
+        captured.update({"messages": messages, "max_tokens": max_tokens})
+        return "已审核卡片中，可学习来源与版本。", {"provider": "test", "model": "test", "latency_ms": 1}
+    monkeypatch.setattr("app.routers.town.active_completion", fake_completion)
     response = client.post("/api/town/npc-chat", json={"npc_id": "li-shizhen", "message": "经方条文阅读方法", "history": []})
     assert response.status_code == 200
     assert response.json()["data"]["model_generated"] is True
     assert response.json()["data"]["sources"] == ["经方学习导读 · 版本、原文与医案需逐条核对"]
-    action_args = captured["json"]["args"][0]
-    assert action_args["agentId"] == "li-shizhen"
-    assert action_args["evidence"][0]["title"].startswith("经方")
+    assert captured["max_tokens"] == 350
+    assert "经方条文" in captured["messages"][0]["content"]
+
+def test_realtime_npc_autonomous_chat_uses_model_with_npc_framing(monkeypatch):
+    captured = {}
+    def fake_completion(_db, messages, max_tokens):
+        captured.update({"messages": messages, "max_tokens": max_tokens})
+        return "老药工，我们先核对一条来源，再去百草园看看。", {"provider": "test", "model": "test", "latency_ms": 1}
+    monkeypatch.setattr("app.routers.town.active_completion", fake_completion)
+    response = client.post("/api/town/npc-chat", json={
+        "npc_id": "li-shizhen",
+        "message": "请自然开启本轮对话。",
+        "history": [],
+        "conversation_kind": "npc",
+        "counterpart_name": "老药工",
+        "message_type": "start",
+    })
+    data = response.json()["data"]
+    assert response.status_code == 200
+    assert data["model_generated"] is True
+    assert "另一位小镇居民“老药工”" in captured["messages"][0]["content"]
+    assert "不要把对方称为访客" in captured["messages"][0]["content"]
 
 def test_canvas_npc_chat_degrades_to_grounded_output(monkeypatch):
     def unavailable(*_args, **_kwargs):
-        raise httpx.ConnectError("offline")
-    monkeypatch.setattr("app.routers.town.httpx.post", unavailable)
+        raise ModelCredentialError("network", "无法连接模型服务")
+    monkeypatch.setattr("app.routers.town.active_completion", unavailable)
     response = client.post("/api/town/npc-chat", json={"npc_id": "li-shizhen", "message": "经方条文阅读方法", "history": []})
     assert response.status_code == 200
     assert response.json()["data"]["degraded"] is True
@@ -156,13 +172,10 @@ def test_canvas_npc_chat_degrades_to_grounded_output(monkeypatch):
 
 def test_canvas_npc_chat_follow_up_reuses_previous_topic(monkeypatch):
     captured = {}
-    class Response:
-        def raise_for_status(self): pass
-        def json(self): return {"status": "success", "value": {"reply": "上一轮的桂枝内容来自审核本草卡片。"}}
-    def fake_post(_url, **kwargs):
-        captured.update(kwargs)
-        return Response()
-    monkeypatch.setattr("app.routers.town.httpx.post", fake_post)
+    def fake_completion(_db, messages, max_tokens):
+        captured.update({"messages": messages, "max_tokens": max_tokens})
+        return "上一轮内容来自审核知识卡。", {"provider": "test", "model": "test", "latency_ms": 1}
+    monkeypatch.setattr("app.routers.town.active_completion", fake_completion)
     response = client.post("/api/town/npc-chat", json={
         "npc_id": "li-shizhen", "message": "那应该怎么读呢？",
         "history": [
@@ -171,13 +184,11 @@ def test_canvas_npc_chat_follow_up_reuses_previous_topic(monkeypatch):
         ],
     })
     assert response.status_code == 200
-    assert captured["json"]["args"][0]["evidence"][0]["title"].startswith("经方")
+    assert "经方条文" in captured["messages"][0]["content"]
+    assert captured["messages"][1]["content"] == "经方条文阅读方法"
 
 def test_canvas_npc_chat_does_not_expand_index_only_evidence(monkeypatch):
-    class Response:
-        def raise_for_status(self): pass
-        def json(self): return {"status": "success", "value": {"reply": "当前没有可支撑本轮回答的已审核资料。", "model_generated": False, "reason": "no_approved_evidence"}}
-    monkeypatch.setattr("app.routers.town.httpx.post", lambda *_args, **_kwargs: Response())
+    monkeypatch.setattr("app.routers.town.active_completion", lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("无证据时不应调用模型")))
     response = client.post("/api/town/npc-chat", json={
         "npc_id": "li-shizhen", "message": "桂枝的来源是什么？", "history": [],
     })
@@ -188,10 +199,7 @@ def test_canvas_npc_chat_does_not_expand_index_only_evidence(monkeypatch):
     assert data["sources"] == []
 
 def test_canvas_npc_chat_does_not_answer_knowledge_without_evidence(monkeypatch):
-    class Response:
-        def raise_for_status(self): pass
-        def json(self): return {"status": "success", "value": {"reply": "当前没有已审核证据，我不会补写减肥建议。", "model_generated": False, "reason": "no_approved_evidence"}}
-    monkeypatch.setattr("app.routers.town.httpx.post", lambda *_args, **_kwargs: Response())
+    monkeypatch.setattr("app.routers.town.active_completion", lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("无证据时不应调用模型")))
     response = client.post("/api/town/npc-chat", json={
         "npc_id": "seasonal-dietitian", "message": "夏天如何减肥？", "history": [],
     })
@@ -202,8 +210,8 @@ def test_canvas_npc_chat_does_not_answer_knowledge_without_evidence(monkeypatch)
 
 def test_canvas_npc_chat_allows_natural_greeting_and_role_fallback(monkeypatch):
     def unavailable(*_args, **_kwargs):
-        raise httpx.ConnectError("offline")
-    monkeypatch.setattr("app.routers.town.httpx.post", unavailable)
+        raise ModelCredentialError("network", "无法连接模型服务")
+    monkeypatch.setattr("app.routers.town.active_completion", unavailable)
     response = client.post("/api/town/npc-chat", json={
         "npc_id": "seasonal-dietitian", "message": "你好呀！", "history": [],
     })
@@ -215,8 +223,8 @@ def test_canvas_npc_chat_allows_natural_greeting_and_role_fallback(monkeypatch):
 
 def test_canvas_npc_chat_compound_greeting_uses_role_fallback(monkeypatch):
     monkeypatch.setattr(
-        "app.routers.town.httpx.post",
-        lambda *_args, **_kwargs: (_ for _ in ()).throw(httpx.ConnectError("模型不可用")),
+        "app.routers.town.active_completion",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(ModelCredentialError("network", "模型不可用")),
     )
     response = client.post("/api/town/npc-chat", json={
         "npc_id": "li-shizhen", "message": "你好，请介绍一下你在小镇里能聊什么", "history": [],
@@ -228,18 +236,15 @@ def test_canvas_npc_chat_compound_greeting_uses_role_fallback(monkeypatch):
     assert "维护中" not in data["reply"]
 
 def test_model_settings_are_admin_only_and_never_return_secret_values(monkeypatch):
-    captured = {}
-    class Response:
-        def raise_for_status(self): pass
-        def json(self): return {"status": "success", "value": {
-            "effective": {"provider": "zhipu", "model": "glm-test"},
-            "override": None, "presets": [],
-            "keyStatus": {"zhipu": True, "deepseek": False}, "audits": [],
-        }}
-    def fake_post(_url, **kwargs):
-        captured.update(kwargs)
-        return Response()
-    monkeypatch.setattr("app.routers.town.httpx.post", fake_post)
+    secret = "sk-" + "tp-TEST-ONLY-NOT-A-REAL-CREDENTIAL-1234"
+    monkeypatch.setattr(
+        "app.services.model_credentials._request_completion",
+        lambda provider, model, api_key, messages, max_tokens: ("连接成功", 12),
+    )
+    with SessionLocal() as db:
+        db.query(TownModelCredentialAudit).delete()
+        db.query(TownModelCredential).delete()
+        db.commit()
     denied = client.get(
         "/api/town/admin/model-settings",
         headers={"Authorization": f"Bearer {token('user')}"},
@@ -250,9 +255,99 @@ def test_model_settings_are_admin_only_and_never_return_secret_values(monkeypatc
         headers={"Authorization": f"Bearer {token('admin')}"},
     )
     assert allowed.status_code == 200
-    assert allowed.json()["data"]["keyStatus"]["zhipu"] is True
-    assert "api_key" not in json.dumps(allowed.json()).lower()
-    assert captured["json"]["path"] == "llmSettings:adminCurrent"
+    assert any(item["id"] == "tencent-token-plan" for item in allowed.json()["data"]["providers"])
+
+    saved = client.put(
+        "/api/town/admin/model-credentials",
+        json={"provider": "tencent-token-plan", "model": "tc-code-latest", "api_key": secret},
+        headers={"Authorization": f"Bearer {token('admin')}"},
+    )
+    assert saved.status_code == 200
+    serialized = json.dumps(saved.json())
+    assert secret not in serialized
+    assert saved.json()["data"]["credentials"][0]["last_four"] == "1234"
+    with SessionLocal() as db:
+        credential = db.query(TownModelCredential).one()
+        assert secret not in credential.secret_ciphertext
+        assert decrypt_api_key(credential) == secret
+
+    chat = client.post(
+        "/api/town/npc-chat",
+        json={"npc_id": "li-shizhen", "message": "你好", "history": []},
+    )
+    assert chat.status_code == 200
+    assert chat.json()["data"]["model_generated"] is True
+
+    removed = client.delete(
+        "/api/town/admin/model-credentials/tencent-token-plan",
+        headers={"Authorization": f"Bearer {token('admin')}"},
+    )
+    assert removed.status_code == 200
+    assert removed.json()["data"]["credentials"] == []
+
+def test_tencent_token_plan_uses_official_openai_compatible_endpoint(monkeypatch):
+    captured = {}
+    secret = "sk-" + "tp-TEST-ONLY-NOT-A-REAL-CREDENTIAL-5678"
+
+    class Response:
+        status_code = 200
+        is_success = True
+
+        @staticmethod
+        def json():
+            return {"choices": [{"message": {"content": "连接成功"}}]}
+
+    class Client:
+        def __init__(self, **kwargs):
+            captured["client"] = kwargs
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def post(self, url, **kwargs):
+            captured.update({"url": url, "request": kwargs})
+            return Response()
+
+    monkeypatch.setattr("app.services.model_credentials.httpx.Client", Client)
+    result = verify_model_connection("tencent-token-plan", "glm-5.3-flash", secret)
+    assert result["ok"] is True
+    assert captured["url"] == "https://api.lkeap.cloud.tencent.com/plan/v3/chat/completions"
+    assert captured["client"] == {"timeout": 20.0, "trust_env": False}
+    assert captured["request"]["headers"]["Authorization"] == f"Bearer {secret}"
+    assert captured["request"]["json"]["model"] == "glm-5.3-flash"
+
+def test_model_provider_error_is_sanitized(monkeypatch):
+    class Response:
+        status_code = 401
+        is_success = False
+
+    class Client:
+        def __init__(self, **_kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def post(self, _url, **_kwargs):
+            return Response()
+
+    monkeypatch.setattr("app.services.model_credentials.httpx.Client", Client)
+    try:
+        verify_model_connection(
+            "tencent-token-plan",
+            "tc-code-latest",
+            "sk-" + "tp-TEST-ONLY-NOT-A-REAL-CREDENTIAL-9999",
+        )
+        assert False, "invalid credential should fail"
+    except ModelCredentialError as exc:
+        assert exc.category == "authentication"
+        assert exc.public_message == "API Key 无效或已失效"
 
 def test_town_map_tasks_progress_and_one_time_clinic_ticket():
     headers = {"Authorization": f"Bearer {token('user')}"}
