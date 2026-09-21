@@ -1,5 +1,14 @@
 # 知识库迭代日志
 
+## [2026-08-31] decision | 城市页 sitemap 收录门禁决策 | city-sitemap-gating
+
+- changed: 无内容变更；运营决策记录——城市页（南宁/桂林/玉林/防城港）接受"可访问但不进 sitemap"的现状
+- evidence: C；生产库四城 `TownCityAsset` 均为导入草稿（`reviewer_id=None`，备注"等待补充来源、版权与事实核验"），公开端点按 `public_ready=true` 门禁返回空列表，静态页生成器相应不再收录城市页
+- review: 决策由网站负责人确认（选项 A：合规优先）；四城回流 sitemap 的前提是运营补齐来源与版权核验并在后台将 `public_ready` 置真，届时自动回流，不做代码改动
+- conflicts: 不解除既有"城市事实来源"未决冲突；与 85 张派生卡自动发布链 P0 问题相互独立
+- unstructured: 本决策不产生新知识页；仅登记于日志
+- next: 城市运营按审核清单补四城来源/版权/事实核验 → 后台逐城标记 `public_ready=true` → 验证 sitemap 回流；SEO 主体以知识卡 + 英文 TCM 页先行
+
 ## [2026-08-30 23:00] health_check | 夜间知识库迭代 | nightly-2026-08-30
 
 - changed: 相对 2026-08-30 01:27 CST 基线无新增或变更信源；时间较新的扫描项仅为 Python 字节码缓存；本轮仅新增 review 并更新日志与索引入口
@@ -238,3 +247,80 @@
 - unstructured: 审核台与同步脚本属于发布治理实现，不作为新的中医或药膳知识主张
 - verification: 见 [reviews/2026-09-03-food-medicinal-review-gate.md](reviews/2026-09-03-food-medicinal-review-gate.md)
 - next: 管理员或老中医在审核台逐条复核并导出签名快照；合并代码不等于批准任何知识条目
+
+## [2026-09-04] health_check | 夜间知识库迭代 | nightly-2026-09-04
+
+- changed: 无新增知识信源；食药卡编译产物已收紧为 0 张的 `awaiting_human_review` 空快照，新增本轮审查报告
+- evidence: A/C/D；本轮只做增量与健康检查，不将发布门禁实现、空快照或待审数据当作知识证据
+- review: pending_review；生产库 2 条、测试库 10 条候选均为 `status=1`，e2e 库为 0，无已通过成果，未读取正文或摄取
+- conflicts: 远程快照、seed 哈希、派生登记、英文卡公开端点、水印文件、三城体质判断文案和默认批准缺口未解除
+- unstructured: 收件箱说明、食药卡空快照、门禁实现与未通过候选仅记日志；原因是不构成新信源、已通过成果或独立再加工价值
+- verification: 见 [reviews/2026-09-04-nightly-knowledge-review.md](reviews/2026-09-04-nightly-knowledge-review.md)
+- next: 知识运营与药典审核人逐条完成人工决定；隐私审核人处理 2 条生产待审成果；管理员、版权、城市运营和后端继续处理既有 P0/P1
+
+## [2026-09-04 23:00] health_check | 夜间知识库迭代复查 | nightly-2026-09-04-2300
+
+- changed: 相对同日 20:10 CST 基线无新增或变更知识信源；生产库待审成果从 2 条增至 3 条，同日审查报告升级为 v2
+- evidence: A/C/D；本轮只作增量与健康检查，不读取待审正文，不将运行状态当作知识证据
+- review: pending_review；生产库 3 条、测试库 10 条均为 `status=1`，e2e 库为 0；无 `status=2` 已通过成果
+- conflicts: 21/22 登记本地文件哈希匹配，`src-seed-knowledge` 漂移；6 条远程来源快照/哈希、派生链、英文卡端点、水印文件、三城体质文案和默认批准缺口未解除
+- unstructured: 新增的 1 条生产待审候选仅记状态增量；因未通过且可能涉及隐私，不读取、不摄取、不结构化
+- verification: 见 [reviews/2026-09-04-nightly-knowledge-review.md](reviews/2026-09-04-nightly-knowledge-review.md)；相关测试 59 passed
+- next: 运营/隐私审核人处理 3 条生产待审成果；其余角色按 v2 报告的 P0/P1 清单复核
+
+## [2026-09-05] health_check | 夜间知识库迭代 | nightly-2026-09-05
+
+- changed: 相对 2026-09-04 23:08 CST 基线无新增或变更知识信源；生产库待审成果从 3 条增至 4 条；新增本轮审查报告
+- evidence: A/C/D；本轮只作增量与健康检查，不读取未通过候选正文，不将运行状态当作知识证据
+- review: pending_review；生产库 4 条、测试库 10 条均为 `status=1`，e2e 库为 0；无 `status=2` 已通过成果
+- conflicts: 21/22 登记本地文件哈希匹配，`src-seed-knowledge` 漂移；6 条远程来源快照/哈希、派生链、英文卡端点、水印文件、三城体质文案和默认批准缺口未解除
+- unstructured: 新增的 1 条生产待审候选仅记状态增量；因未通过且可能涉及隐私，不读取、不摄取、不结构化
+- verification: 见 [reviews/2026-09-05-nightly-knowledge-review.md](reviews/2026-09-05-nightly-knowledge-review.md)；相关测试 61 passed
+- next: 运营/隐私审核人处理 4 条生产待审成果；其余角色按报告 P0/P1 清单复核
+
+## [2026-09-06] ingest | 夜间知识库健康检查 | nightly-2026-09-06
+- changed: review-nightly-2026-09-06 / version 1；更新 index 最新入口；新增结构化知识、图谱关系与 generated 草稿均为 0。
+- evidence: D（本地审计）；截至 2026-09-06 23:03:28 CST，19 条来源、22 个登记本地文件/工件中 21 个哈希匹配；src-seed-knowledge 漂移。6 条远程来源缺 SHA-256，不视为字段完整。
+- review: pending_review
+- conflicts: [本轮审查](reviews/2026-09-06-nightly-knowledge-review.md)；远程快照、seed 版本、派生链、英文卡公开端点、public 水印、三城体质/调理文案、默认 status=2 和 5 个既有主题页 frontmatter 缺口仍待审。
+- 不结构化：inbox/generated/raw 仅说明文件；扫描所得既有 README、service 实现与空卡快照无新增知识主张；缓存无知识价值；生产成果由 4 增至 5 条仅有审计价值且全部 status=1，测试库 10 条 status=1、e2e 0，不读取正文、不摄取。
+- lint: 61 passed（81 条既有弃用警告）；9 个定向 JSON 可解析；30 个 Markdown 0 断链、8 个主题页 0 孤儿，已声明复核日期的主题页无过期项；5 个主题页缺 frontmatter，日期覆盖不完整。git diff --check 通过。
+- next: 运营/隐私审核人处理 5 条生产待审成果；知识运营补来源/派生登记；管理员与城市内容负责人处理公开内容和版权风险。人工决定 0、卡片 0，未同步、未发布、未改生产代码/数据库/原始信源，未 push/PR。
+
+## [2026-09-07] ingest | 夜间知识库健康检查 | nightly-2026-09-07
+- changed: review-nightly-2026-09-07 / version 1；同步 index；15 个新增输入指纹见报告。
+- evidence: D；运行时间 2026-09-07T23:04:06.353743+08:00；转换稿不是官方不可变原件。
+- review: pending_review
+- conflicts: [本轮审查](reviews/2026-09-07-nightly-knowledge-review.md)；新 PDF 快照/登记和独立测试缺失，既有 seed 漂移、6 远程来源与公开内容风险待审。
+- 不结构化：新增转换稿及 14 个派生候选有复用价值但证据准入未完成，不重复建页；生产候选 5→6 均 status=1，仅统计、不读取正文；服务代码和说明文件无新增知识主张。
+- lint: 21/22 登记本地哈希匹配；9 JSON 通过；62 passed、81 既有弃用警告；主题页 8，5 页缺 frontmatter。
+- next: 运营补原件与正式登记，专业审核人核对映射，独立审核人执行候选测试，隐私审核人处理 6 条生产成果。未发布或改生产数据。
+
+## [2026-09-08] ingest | 夜间健康检查 | nightly-2026-09-08
+- changed: review-nightly-2026-09-08 / v1；index 最新入口；运行时间 2026-09-08T23:03:36.846254+08:00
+- evidence: D；本地哈希、只读状态聚合与静态检查
+- review: pending_review
+- conflicts: [本轮审查](reviews/2026-09-08-nightly-knowledge-review.md)；seed 漂移、6 远程缺快照、公开内容与来源门禁冲突未解除
+- value: 无新增信源；15 既有候选哈希未变，证据门禁未齐，暂不结构化；新增 1 条生产待审成果仅状态审计，不结构化；README/实现代码无新增知识主张，不结构化
+- lint: 21/22 哈希匹配；16 JSON 通过；无断链/主题孤儿；5 页缺 frontmatter；19 历史审查超过复查日；63 passed，81 warnings
+- next: 运营审核 7 条待审成果；来源负责人补快照/派生登记；管理员与专业审核人处理公开门禁及文案。未发布。
+
+## [2026-09-10] ingest | 夜间知识库补执行健康检查 | review-nightly-2026-09-10
+- changed: review-nightly-2026-09-10 / v1；更新 index；实际执行 07:29 CST，相对 09-08 23:03:58 基线。
+- evidence: D（本地检查证据；不新增医疗或城市事实主张）
+- review: pending_review
+- conflicts: src-seed-knowledge 哈希漂移；6 远程来源缺快照/哈希；PDF 原件与派生链登记、公开英文卡、三城体质文案、默认 status=2、水印版权及页面规范缺口继续待审。
+- 不结构化：15 个候选输入哈希未变且证据门禁未满足；15 个服务实现、README 和空卡快照无新增知识主张；新增 1 条 NPC 待审成果只做状态审计，不读取正文。新增知识页、图谱关系与成果草稿均 0。
+- lint: 19 来源、21/22 本地哈希匹配；17 JSON 可解析；写入前 32 Markdown 无断链、8 主题无孤儿；5 页缺 frontmatter，21 份历史审查超过复查日；63 passed / 81 warnings（9.56s）。
+- next: 运营/隐私审核人处理 8 条 status=1 成果；知识运营补来源证据与登记；专业审核人复核 106 条目录和三城文案；管理员/版权/后端负责人处理公开与默认批准风险。
+- boundary: 原始信源、manifest、生产代码与生产数据库未修改；未同步、批准、发布、push 或 PR；未执行前端构建/回滚演练。详见 [本轮审查](reviews/2026-09-10-nightly-knowledge-review.md)。
+
+
+## [2026-09-12] ingest | 夜间健康检查 | nightly-2026-09-12
+- changed: review-nightly-2026-09-12 / v1；index 最新审查入口；新增知识页、图谱与成果摘要均为 0。
+- evidence: D；本地只读状态和哈希审计，不构成医疗或城市事实核验。
+- review: pending_review
+- conflicts: 见 [本轮报告](reviews/2026-09-12-nightly-knowledge-review.md)。19 来源、22 本地对象中 21 哈希匹配，seed 漂移，6 远程来源缺快照/哈希；5 主题缺 frontmatter，22 历史审查过期。
+- value: 无新资料；15 个候选哈希不变且原始 PDF/正式登记缺失，暂不结构化；既有 README/实现代码/空卡无新知识主张，不结构化。新增 1 条生产待审成果仅有状态审计价值，不结构化。
+- lint: 17 JSON 可解析；最终 34 Markdown 无断链、8 主题无孤儿；63 passed / 81 warnings（11.32s）；git diff --check 通过。生产候选 9 条均 status=1，测试 10、e2e 0；未读取候选正文。食药卡和人工决定均 0。
+- next: 运营/隐私审核人处理 9 条候选；知识运营补快照、版本和派生登记；专业审核人复核食药条目与三城文案；管理员/版权/后端负责人处理公开门禁、默认批准与水印资产。未修改生产代码/生产数据库、原始信源或 manifest，未同步、发布、push 或 PR。
