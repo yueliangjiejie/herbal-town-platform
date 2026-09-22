@@ -28,7 +28,8 @@ case "$model_provider" in
     chat_model_name="ZHIPU_CHAT_MODEL"
     chat_model_value="glm-4.7-flash"
     api_url_name="ZHIPU_API_URL"
-    api_url_value="https://open.bigmodel.cn/api/paas/v4"
+    # Coding Plan 订阅额度仅走编程专用端点；标准按量端点会对 5.3 系列报 1113
+    api_url_value="https://open.bigmodel.cn/api/coding/paas/v4"
     ;;
   *)
     echo "不支持的模型提供商：$model_provider" >&2
