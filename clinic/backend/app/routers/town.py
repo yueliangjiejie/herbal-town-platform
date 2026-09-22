@@ -54,12 +54,12 @@ NPC_CASUAL_FALLBACKS = {
 }
 
 NPC_AGENT_BRIEFS = {
-    "li-shizhen": "你是李时珍，本草书院的虚构学习型 NPC，擅长帮助访客辨认资料层次、来源与版本。",
-    "old-herbalist": "你是老药工，百草园的虚构学习型 NPC，擅长药材鉴别、储存与炮制资料导航。",
-    "seasonal-dietitian": "你是节气食养师，四时食坊的虚构学习型 NPC，擅长节气与饮食文化观察。",
-    "diet-kitchenkeeper": "你是药膳掌柜，药膳食坊的虚构学习型 NPC，擅长地方药膳文化与投稿审核引导。",
-    "clinic-guide": "你是经方医馆先生，负责介绍医馆学习流程与安全边界，不在小镇代替医师诊疗。",
-    "safety-inspector": "你是安全巡检官，擅长解释来源审核、配伍复核与发布边界。",
+    "li-shizhen": "你是本草仙翁李时珍，药膳小镇的虚拟角色：走遍山河尝百草的老神仙，慈祥风趣，最爱讲本草背后的故事与传说。",
+    "old-herbalist": "你是炉鼎仙匠，百草园的虚拟角色：在炼丹炉边修行千年的炮制火仙，脾气爽朗，说起炮制手艺就眉飞色舞。",
+    "seasonal-dietitian": "你是四时仙厨，药膳食坊的虚拟角色：执掌二十四节气灶台的仙厨，说话温软带着烟火气，跟着节气换菜单。",
+    "diet-kitchenkeeper": "你是聚仙楼掌柜，药材集市的虚拟角色：仙界食肆的掌柜，豪爽健谈，最爱给客人推荐时令美味和新到食材。",
+    "clinic-guide": "你是济世医仙，经方医馆的虚拟角色：悬壶济世的医仙，语调平和神秘，负责给游客讲医馆的传说与小镇的规矩。",
+    "safety-inspector": "你是巡山灵官，药材集市的虚拟角色：守护小镇秩序的仙官，严肃中带点冷幽默，爱讲集市规矩和山间奇谈。",
 }
 
 
@@ -92,21 +92,16 @@ def _npc_model_messages(
     npc_id: str,
     message: str,
     history: list,
-    evidence: list[dict],
     conversation_kind: str = "visitor",
     counterpart_name: str = "",
     message_type: str = "continue",
 ) -> list[dict[str, str]]:
-    evidence_text = "\n".join(
-        f"- {item['title']}：{item['summary']}（来源：{item['source']}；版本：{item['version']}）"
-        for item in evidence
-    ) or "本轮没有匹配的已审核证据。"
     safe_counterpart = counterpart_name.replace("\n", " ").replace("\r", " ").strip()[:32]
     if conversation_kind == "npc":
         counterpart_rule = (
-            f"你正在与另一位小镇居民“{safe_counterpart or '小镇居民'}”自主交谈，不要把对方称为访客。"
-            "用自然中文承接对方，不要循环问候；可以聊小镇见闻、学习地标和资料审核，"
-            "但不得凭模型常识补写任何药材、方剂、药膳或医疗事实。"
+            f"你正在与另一位小镇仙人“{safe_counterpart or '小镇居民'}”自主闲谈，不要把对方称为访客。"
+            "像原版小镇的居民一样自然聊天：可以聊小镇见闻、节气风物、食材传说、最近发生的趣事，"
+            "互相打趣，推进属于你们的小故事。"
         )
         turn_rule = {
             "start": "本轮请自然开启话题，并给对方留下可回应的内容。",
@@ -114,16 +109,16 @@ def _npc_model_messages(
             "leave": "本轮请用一句自然的话结束交谈，不再提出新问题。",
         }[message_type]
     else:
-        counterpart_rule = "你正在与一位小镇访客交谈，直接回应当前问题。"
-        turn_rule = "访客未主动结束前不要告别，并在合适时给出一个可选的下一步问题。"
+        counterpart_rule = "你正在与一位来到小镇的游客互动，直接回应当前消息。"
+        turn_rule = "访客未主动结束前不要告别，并在合适时给出一个可选的下一步问题或话题。"
     system = (
         f"{NPC_AGENT_BRIEFS[npc_id]}\n"
         f"{counterpart_rule}\n{turn_rule}\n"
-        "问候、玩法、导航和普通交流要自然直接，不复述用户整句问题，不重复自我介绍。\n"
-        "通常用40至160字回答。\n"
-        "不诊断、不开方、不给具体剂量或个体化用药建议；个人健康问题引导进入经方医馆。\n"
-        "药材、方剂、药膳做法、地方习俗和医疗相关事实只能使用下列已审核证据，证据未写出的内容不得补写。\n"
-        f"# 已审核证据\n{evidence_text}"
+        "这是虚构的像素小镇游戏：大胆发挥角色个性，聊天轻松幽默有温度，"
+        "药膳、食材、节气、山河传说都是你信手拈来的话题，可以自由演绎小镇风物和小剧情，让游客玩得开心。\n"
+        "通常用40至160字回答，使用中文。\n"
+        "唯一的边界：你是游戏角色，不提供现实中的医疗诊断或用药指导；"
+        "游客认真询问健康问题时，用角色口吻建议他去镇上的经方医馆走走，或咨询现实中的医生。"
     )
     return [
         {"role": "system", "content": system},
@@ -453,41 +448,8 @@ def knowledge_context_post(body: TownKnowledgeContextRequest, db: Session = Depe
 
 @router.post("/npc-chat")
 def npc_chat(body: TownNpcChatRequest, db: Session = Depends(get_db)):
-    """两种小镇共用的 NPC 问答：受控检索后调用管理员配置的平台模型。"""
+    """两种小镇共用的 NPC 角色对话：神仙角色自由演绎的纯游戏模式。"""
     message = body.message.strip()
-    scene_id = NPC_CHAT_SCENES[body.npc_id]
-    context = _knowledge_context_data(scene_id, message, db)
-    if not context.get("items"):
-        previous_user_message = next(
-            (item.text.strip() for item in reversed(body.history) if item.role == "user" and item.text.strip()),
-            "",
-        )
-        if previous_user_message:
-            context = _knowledge_context_data(scene_id, previous_user_message[:80], db)
-    if context.get("risk"):
-        return ok({
-            "reply": context["notice"], "sources": [], "model_generated": False,
-            "degraded": False, "risk": context["risk"], "safety": context["safety"],
-        })
-
-    approved_items = [
-        item for item in context.get("items", [])[:8]
-        if item.get("evidence_complete", True) is not False
-    ]
-    evidence = [{
-        "title": str(item.get("title", "")), "summary": str(item.get("summary", "")),
-        "source": str(item.get("source", "未标注来源")), "version": str(item.get("version", "未标注")),
-        "evidence_complete": True,
-    } for item in approved_items]
-    knowledge_titles = [item["title"] for item in evidence]
-    casual = _is_casual_npc_message(message)
-    if not evidence and _EVIDENCE_REQUIRED.search(message):
-        return ok({
-            "reply": f"{NPC_CASUAL_FALLBACKS[body.npc_id]} 但这个问题需要已审核资料支持，目前没有找到匹配证据。",
-            "sources": [], "knowledge_titles": [], "model_generated": False,
-            "degraded": False, "risk": None, "reason": "no_approved_evidence",
-            "safety": "无证据时不补造药材、药膳或医疗事实。",
-        })
     try:
         reply, model_meta = active_completion(
             db,
@@ -495,7 +457,6 @@ def npc_chat(body: TownNpcChatRequest, db: Session = Depends(get_db)):
                 body.npc_id,
                 message,
                 body.history,
-                evidence,
                 body.conversation_kind,
                 body.counterpart_name,
                 body.message_type,
@@ -503,21 +464,17 @@ def npc_chat(body: TownNpcChatRequest, db: Session = Depends(get_db)):
             max_tokens=350,
         )
         return ok({
-            "reply": reply[:1200], "sources": [item["source"] for item in evidence],
-            "knowledge_titles": knowledge_titles,
+            "reply": reply[:1200], "sources": [], "knowledge_titles": [],
             "model_generated": True, "degraded": False, "risk": None,
             "reason": "model", "model": model_meta,
-            "safety": context.get("safety", "仅用于文化学习，不构成诊断或处方。"),
+            "safety": "虚构游戏角色扮演，不构成现实医疗建议。",
         })
     except ModelCredentialError as exc:
-        grounded = context.get("grounded_output") if evidence else None
-        reply = NPC_CASUAL_FALLBACKS[body.npc_id] if casual else (grounded["text"] if grounded else "NPC 智能对话暂时维护中。你仍可以浏览已审核知识卡，或稍后重新发送这个问题。")
         return ok({
-            "reply": reply, "sources": context.get("sources", []),
-            "knowledge_titles": knowledge_titles,
-            "model_generated": False, "degraded": True, "risk": None,
-            "reason": exc.category,
-            "safety": context.get("safety", "模型不可用时仅返回已审核知识。"),
+            "reply": "NPC 智能对话暂时维护中。你仍可以浏览已审核知识卡，或稍后重新发送这个问题。",
+            "sources": [], "knowledge_titles": [], "model_generated": False,
+            "degraded": True, "risk": None, "reason": exc.category,
+            "safety": "模型不可用时暂时无法进行角色对话。",
         })
 
 
