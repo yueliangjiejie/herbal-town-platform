@@ -1,19 +1,24 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 const router = useRouter()
+const townUrl = ((import.meta.env.VITE_TOWN_URL as string | undefined) || '/town').replace(/\/$/, '')
 const features = [
   ['多轮问诊', '围绕寒热、汗出、饮食、睡眠与二便循证追问。'],
   ['舌脉体质', '结构化舌象观察、28 脉知识、PPG 与九种体质筛查。'],
   ['经方知识', '检索条文、方剂、药材、穴位和医案，保留来源证据。'],
   ['图谱与安全', '图谱路径探索与配伍禁忌校验，不代替医师决策。'],
 ]
+
+function backToTown() {
+  window.location.href = `${townUrl}/`
+}
 </script>
 
 <template>
   <div class="landing">
     <header class="landing-nav">
       <div class="landing-brand"><span class="seal">经</span><div><b>仲景经方</b><small>辨证学习与协作平台</small></div></div>
-      <div><el-button text @click="router.push('/login')">登录</el-button><el-button type="primary" @click="router.push('/register')">开始使用</el-button></div>
+      <div class="landing-nav-actions"><el-button text @click="backToTown">← 药膳小镇</el-button><el-button text @click="router.push('/login')">登录</el-button><el-button type="primary" @click="router.push('/register')">开始使用</el-button></div>
     </header>
     <main>
       <section class="landing-hero">
