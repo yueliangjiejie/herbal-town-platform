@@ -142,6 +142,9 @@ def validate_selection(provider: str, model: str, api_key: str | None = None) ->
 def _request_completion(provider: str, model: str, api_key: str, messages: list[dict[str, str]], max_tokens: int, base_url: str | None = None) -> tuple[str, int]:
     config = validate_selection(provider, model, api_key)
     endpoint = (base_url or "").strip() or config["url"]
+    # glm-5.3 系列为常思考模型：思考本身消耗 token 预算，上限过小会导致正文为空
+    if model.startswith("glm-5.3"):
+        max_tokens = max(max_tokens, 2048)
     started = time.monotonic()
     try:
         with httpx.Client(timeout=20.0, trust_env=False) as client:
