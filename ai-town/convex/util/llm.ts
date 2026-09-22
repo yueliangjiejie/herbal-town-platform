@@ -285,7 +285,10 @@ export async function chatCompletion(
   if (config.stopWords) stopWords.push(...config.stopWords);
   const requestBody =
     config.provider === 'deepseek' || config.provider === 'zhipu'
-      ? { ...body, thinking: { type: 'disabled' as const } }
+      ? // glm-5.3 系列为常思考模型，只接受 low/high/max；其余型号仍可关闭思考
+        config.chatModel.startsWith('glm-5.3')
+        ? { ...body, thinking: { type: 'enabled' as const } }
+        : { ...body, thinking: { type: 'disabled' as const } }
       : body;
   console.log({
     provider: config.provider,
