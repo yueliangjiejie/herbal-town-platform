@@ -1,5 +1,14 @@
 # 知识库迭代日志
 
+## [2026-09-22] implement | NPC 生成模型切换至智谱 GLM 5.3 Flash | llm-zhipu-migration
+
+- changed: 生产 Convex 环境切换 LLM_PROVIDER=zhipu、ZHIPU_CHAT_MODEL=glm-5.3-flash；关键修复有二——①ZHIPU_API_URL 须用 Coding Plan 编程专用端点（/api/coding/paas/v4），标准按量端点对 5.3 系列报 1113 误示余额不足；②glm-5.3 系列为常思考模型，请求须 thinking:enabled（llm.ts 按型号自适应）
+- evidence: C；服务器侧 testCompletion 实测返回真实生成文本（6.4s，零重试）；选型依据 TokenDance 比价（GLM 5.3 Flash ¥0.72/2.52 每百万 tokens，flash 档最低价之一）
+- review: 账户为 GLM Coding Plan 包年订阅（额度 5h/周/MCP 三维计），不覆盖标准按量端点；密钥经隐藏输入写入 Convex 服务端，全程未入聊天或仓库
+- conflicts: none
+- next: 观察 NPC 真人对话质量与 Coding Plan 配额消耗（5h/周限额）；过载或配额告警时备选切 glm-4.7-flash（计费通过但偶发 1305 过载）
+- verification: 连通测试通过 + 生产环境变量核验；兼容修复已入 git（llm.ts、set-deepseek-key.sh）
+
 ## [2026-08-31] decision | 城市页 sitemap 收录门禁决策 | city-sitemap-gating
 
 - changed: 无内容变更；运营决策记录——城市页（南宁/桂林/玉林/防城港）接受"可访问但不进 sitemap"的现状
