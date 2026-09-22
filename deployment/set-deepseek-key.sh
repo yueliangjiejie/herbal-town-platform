@@ -91,13 +91,13 @@ ssh -M -S "$ssh_control_socket" \
 ssh_master_started=true
 
 for _ in {1..20}; do
-  if curl --fail --silent --max-time 1 "$local_convex_url/version" >/dev/null; then
+  if curl --noproxy "*" --fail --silent --max-time 1 "$local_convex_url/version" >/dev/null; then
     break
   fi
   sleep 0.5
 done
 
-if ! curl --fail --silent --max-time 2 "$local_convex_url/version" >/dev/null; then
+if ! curl --noproxy "*" --fail --silent --max-time 2 "$local_convex_url/version" >/dev/null; then
   echo "无法连接服务器 Convex，已停止；未写入密钥。" >&2
   exit 1
 fi
