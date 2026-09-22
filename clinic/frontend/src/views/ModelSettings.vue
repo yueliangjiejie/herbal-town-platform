@@ -9,6 +9,7 @@ type Provider = {
   label: string;
   models: ModelOption[];
   docs: string;
+  url: string;
 };
 type Credential = {
   provider: string;
@@ -44,6 +45,7 @@ const form = reactive({
   provider: "tencent-token-plan",
   model: "tc-code-latest",
   api_key: "",
+  base_url: "",
 });
 
 const selectedProvider = computed(() =>
@@ -71,6 +73,7 @@ watch(
   () => {
     if (!modelOptions.value.some((item) => item.id === form.model))
       form.model = modelOptions.value[0]?.id || "";
+    form.base_url = selectedProvider.value?.url || "";
   },
 );
 
@@ -86,6 +89,7 @@ async function load() {
 
 function openModelDialog(credential?: Credential) {
   form.provider = credential?.provider || "tencent-token-plan";
+  form.base_url = form.base_url || selectedProvider.value?.url || "";
   form.model =
     credential?.model ||
     state.value?.providers.find((item) => item.id === form.provider)?.models[0]
@@ -328,6 +332,17 @@ onMounted(load);
               :label="model.label"
               :value="model.id"
           /></el-select>
+        </el-form-item>
+        <el-form-item label="接口地址">
+          <el-input
+            v-model="form.base_url"
+            placeholder="已按供应商预填官方地址；如使用订阅专用端点可修改"
+            clearable
+          />
+          <div class="field-hint">
+            已预填该供应商的官方地址。若你的账户使用订阅制或专用网关（如智谱
+            Coding Plan），请以供应商控制台公布的地址为准修改后测试。
+          </div>
         </el-form-item>
       </el-form>
       <template #footer

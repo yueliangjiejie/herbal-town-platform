@@ -555,7 +555,7 @@ def test_admin_model_credential(
     _require_trusted_origin(request)
     _limit_model_config_attempts(user.id)
     try:
-        result = test_connection(body.provider, body.model, body.api_key)
+        result = test_connection(body.provider, body.model, body.api_key, body.base_url)
         audit_model_credential(db, "test", body.provider, body.model, user.id, "success")
         db.commit()
         return ok(result, "连接成功")
@@ -576,8 +576,8 @@ def put_admin_model_credential(
     _require_trusted_origin(request)
     _limit_model_config_attempts(user.id)
     try:
-        test_connection(body.provider, body.model, body.api_key)
-        save_credential(db, body.provider, body.model, body.api_key, user.id)
+        test_connection(body.provider, body.model, body.api_key, body.base_url)
+        save_credential(db, body.provider, body.model, body.api_key, user.id, body.base_url)
         return ok(model_settings_state(db), "模型已安全保存并启用")
     except ModelCredentialError as exc:
         raise HTTPException(status_code=400, detail=exc.public_message) from exc

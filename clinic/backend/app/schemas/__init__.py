@@ -133,6 +133,7 @@ class TownModelCredentialInput(BaseModel):
     provider: Literal["tencent-token-plan", "opencode-zen", "tokendance", "zhipu", "deepseek"]
     model: str = Field(min_length=1, max_length=128, pattern=r"^[a-z0-9][a-z0-9./_-]*$")
     api_key: str = Field(min_length=8, max_length=512)
+    base_url: str | None = Field(default=None, max_length=256)
 
 class TownKnowledgeContextRequest(BaseModel):
     scene_id: str = Field(min_length=1, max_length=64)

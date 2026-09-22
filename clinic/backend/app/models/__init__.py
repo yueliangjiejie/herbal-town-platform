@@ -355,6 +355,7 @@ class TownModelCredential(Base):
     secret_ciphertext: Mapped[str] = mapped_column(Text)
     secret_nonce: Mapped[str] = mapped_column(String(64))
     secret_last_four: Mapped[str] = mapped_column(String(4))
+    base_url: Mapped[str | None] = mapped_column(String(256), nullable=True)
     is_active: Mapped[int] = mapped_column(Integer, default=0, index=True)
     validation_status: Mapped[str] = mapped_column(String(24), default="validated")
     validated_at: Mapped[datetime] = mapped_column(DateTime)

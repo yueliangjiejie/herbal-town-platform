@@ -63,7 +63,7 @@ PROVIDER_CATALOG: dict[str, dict[str, Any]] = {
     },
     "zhipu": {
         "label": "智谱 BigModel",
-        "url": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+        "url": "https://open.bigmodel.cn/api/coding/paas/v4/chat/completions",
         "models": [("glm-4.7-flash", "GLM-4.7-Flash"), ("glm-5.3-flash", "GLM-5.3-Flash")],
         "docs": "https://open.bigmodel.cn/dev/api/normal-model/glm-4",
     },
@@ -139,15 +139,19 @@ def validate_selection(provider: str, model: str, api_key: str | None = None) ->
     return config
 
 
-def _request_completion(provider: str, model: str, api_key: str, messages: list[dict[str, str]], max_tokens: int) -> tuple[str, int]:
+def _request_completion(provider: str, model: str, api_key: str, messages: list[dict[str, str]], max_tokens: int, base_url: str | None = None) -> tuple[str, int]:
     config = validate_selection(provider, model, api_key)
+    endpoint = (base_url or "").strip() or config["url"]
     started = time.monotonic()
     try:
         with httpx.Client(timeout=20.0, trust_env=False) as client:
             response = client.post(
-                config["url"],
+                endpoint,
                 headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-                json={"model": model, "messages": messages, "stream": False, "max_tokens": max_tokens},
+                json={
+                    "model": model, "messages": messages, "stream": False, "max_tokens": max_tokens,
+                    **({"thinking": {"type": "enabled"}} if model.startswith("glm-5.3") else {}),
+                },
             )
     except httpx.TimeoutException as exc:
         raise ModelCredentialError("timeout", "模型服务响应超时") from exc
@@ -173,13 +177,14 @@ def _request_completion(provider: str, model: str, api_key: str, messages: list[
     return content, latency_ms
 
 
-def test_connection(provider: str, model: str, api_key: str) -> dict[str, Any]:
+def test_connection(provider: str, model: str, api_key: str, base_url: str | None = None) -> dict[str, Any]:
     _, latency_ms = _request_completion(
         provider,
         model,
         api_key,
         [{"role": "user", "content": "仅回复：连接成功"}],
         8,
+        base_url,
     )
     return {"ok": True, "provider": provider, "model": model, "latency_ms": latency_ms}
 
@@ -191,7 +196,7 @@ def audit(db: Session, action: str, provider: str, model: str, actor_id: int, re
     ))
 
 
-def save_credential(db: Session, provider: str, model: str, api_key: str, actor_id: int) -> TownModelCredential:
+def save_credential(db: Session, provider: str, model: str, api_key: str, actor_id: int, base_url: str | None = None) -> TownModelCredential:
     validate_selection(provider, model, api_key)
     ciphertext, nonce = encrypt_api_key(provider, api_key)
     now = datetime.utcnow()
@@ -199,6 +204,7 @@ def save_credential(db: Session, provider: str, model: str, api_key: str, actor_
     db.execute(update(TownModelCredential).values(is_active=0))
     if existing:
         existing.model = model
+        existing.base_url = (base_url or "").strip() or None
         existing.secret_ciphertext = ciphertext
         existing.secret_nonce = nonce
         existing.secret_last_four = api_key[-4:]
@@ -259,6 +265,7 @@ def model_settings_state(db: Session) -> dict[str, Any]:
                 "label": config["label"],
                 "models": [{"id": model_id, "label": label} for model_id, label in config["models"]],
                 "docs": config["docs"],
+                "url": config["url"],
             }
             for provider, config in PROVIDER_CATALOG.items()
         ],
@@ -296,5 +303,6 @@ def active_completion(db: Session, messages: list[dict[str, str]], max_tokens: i
     api_key = decrypt_api_key(credential)
     content, latency_ms = _request_completion(
         credential.provider, credential.model, api_key, messages, max_tokens,
+        getattr(credential, "base_url", None),
     )
     return content, {"provider": credential.provider, "model": credential.model, "latency_ms": latency_ms}
