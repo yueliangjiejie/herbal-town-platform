@@ -32,32 +32,42 @@ async function fetchPlatformNpcReply(
   const npcId = NPC_ID_BY_NAME[npcName];
   if (!npcId) throw new Error('NPC 未配置统一模型身份');
   const endpoint = process.env.TOWN_NPC_CHAT_URL ?? 'https://healgardens.com/api/town/npc-chat';
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      'Cache-Control': 'no-store',
-    },
-    body: JSON.stringify({
-      npc_id: npcId,
-      message,
-      conversation_kind: counterpartIsHuman ? 'visitor' : 'npc',
-      counterpart_name: counterpartName,
-      message_type: messageType,
-      history: history
-        .filter((item) => item.author === npcPlayerId || item.author === counterpartPlayerId)
-        .slice(-6)
-        .map((item) => ({
-          role: item.author === counterpartPlayerId ? 'user' : 'assistant',
-          text: item.text.slice(0, 1000),
-        })),
-    }),
-    signal: AbortSignal.timeout(25_000),
+  const body = JSON.stringify({
+    npc_id: npcId,
+    message,
+    conversation_kind: counterpartIsHuman ? 'visitor' : 'npc',
+    counterpart_name: counterpartName,
+    message_type: messageType,
+    history: history
+      .filter((item) => item.author === npcPlayerId || item.author === counterpartPlayerId)
+      .slice(-6)
+      .map((item) => ({
+        role: item.author === counterpartPlayerId ? 'user' : 'assistant',
+        text: item.text.slice(0, 1000),
+      })),
   });
-  if (!response.ok) throw new Error('统一 NPC 服务暂时不可用');
-  const payload = (await response.json()) as { data?: { reply?: string } };
-  const reply = payload.data?.reply?.trim();
+  // 思考型模型生成较慢，且偶发网络抖动：放宽超时并对超时/网络错误重试一次
+  let reply = '';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store',
+        },
+        body,
+        signal: AbortSignal.timeout(90_000),
+      });
+      if (!response.ok) throw new Error('统一 NPC 服务暂时不可用');
+      const payload = (await response.json()) as { data?: { reply?: string } };
+      reply = payload.data?.reply?.trim() ?? '';
+      break;
+    } catch (error) {
+      if (attempt === 1) throw error;
+    }
+  }
   if (!reply) throw new Error('统一 NPC 服务未返回有效内容');
   return reply;
 }
