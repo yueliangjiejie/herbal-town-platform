@@ -158,6 +158,20 @@ export class Conversation {
         ],
       }),
     );
+    // 双方相向而行：创建对话时立即给非人类角色下发走向玩家的寻路指令，
+    // 恢复"NPC 走到跟前"的经典体验（仅靠 walkingOver 状态机的引擎驱动并不稳定）。
+    const walker = player.human ? invitee : player;
+    const target = player.human ? invitee : player;
+    if (!walker.human) {
+      try {
+        movePlayer(game, now, walker, {
+          x: Math.floor(target.position.x),
+          y: Math.floor(target.position.y),
+        });
+      } catch (e) {
+        console.log(`Walk-over route failed for ${walker.id}: ${e}`);
+      }
+    }
     return { conversationId };
   }
 

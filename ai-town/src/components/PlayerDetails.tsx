@@ -59,6 +59,7 @@ export default function PlayerDetails({
   const acceptInvite = useSendInput(engineId, 'acceptInvite');
   const rejectInvite = useSendInput(engineId, 'rejectInvite');
   const leaveConversation = useSendInput(engineId, 'leaveConversation');
+  const moveTo = useSendInput(engineId, 'moveTo');
 
   if (!playerId) {
     return (
@@ -122,6 +123,16 @@ export default function PlayerDetails({
     console.log(`Starting conversation`);
     try {
       await toastOnError(startConversation({ playerId: humanPlayer.id, invitee: playerId }));
+      // 原版行为：发起后自己的角色自动走向对方，双方相向而行走到一起
+      const target = game.world.players.get(playerId);
+      if (target) {
+        await toastOnError(
+          moveTo({
+            playerId: humanPlayer.id,
+            destination: { x: target.position.x, y: target.position.y },
+          }),
+        );
+      }
     } catch {
       // The toast explains a concurrent invitation; keep the current conversation controls usable.
     }
