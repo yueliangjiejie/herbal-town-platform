@@ -249,37 +249,37 @@ const npcs = [
   {
     "id": "li-shizhen",
     "name": "李时珍",
-    "role": "本草整理者",
+    "role": "本草仙翁",
     "scene": "本草书院"
   },
   {
     "id": "old-herbalist",
     "name": "老药工",
-    "role": "炮制与鉴别者",
+    "role": "炉鼎仙匠",
     "scene": "百草园"
   },
   {
     "id": "seasonal-dietitian",
     "name": "节气食养师",
-    "role": "食养教育者",
+    "role": "四时仙厨",
     "scene": "药膳食坊"
   },
   {
     "id": "diet-kitchenkeeper",
     "name": "药膳掌柜",
-    "role": "药膳与任务引导者",
+    "role": "聚仙楼掌柜",
     "scene": "药膳食坊"
   },
   {
     "id": "clinic-guide",
     "name": "经方医馆先生",
-    "role": "医馆入口引导者",
+    "role": "济世医仙",
     "scene": "经方医馆"
   },
   {
     "id": "safety-inspector",
     "name": "安全巡检官",
-    "role": "配伍风险提示者",
+    "role": "巡山灵官",
     "scene": "药材集市"
   }
 ];

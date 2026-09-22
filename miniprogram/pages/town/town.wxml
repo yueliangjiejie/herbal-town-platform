@@ -19,7 +19,7 @@
     <text class="card-title">本地 NPC</text>
     <block wx:for="{{npcs}}" wx:key="id">
       <view class="npc-row" data-npc="{{item.name}}" bindtap="selectNpc">
-        <view class="npc-badge">{{item.initial}}</view>
+        <image class="npc-avatar" src="/assets/npcs/{{item.id}}.png" mode="aspectFill" />
         <view class="npc-main"><text class="npc-name">{{item.name}}</text><text class="npc-role">{{item.role}}</text></view>
         <text class="arrow">›</text>
       </view>

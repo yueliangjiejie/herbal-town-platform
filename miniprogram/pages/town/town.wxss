@@ -6,3 +6,5 @@
 .live-tag { align-self: flex-start; background: #173f35; color: #ffd97a; font-size: 21rpx; font-weight: 600; padding: 4rpx 16rpx; border-radius: 999rpx; letter-spacing: 2rpx; margin-bottom: 10rpx; }
 .live-title { font-size: 34rpx; font-weight: 700; color: #223c31; }
 .live-sub { color: #7d857a; font-size: 24rpx; margin-top: 6rpx; }
+
+.npc-avatar { width: 72rpx; height: 72rpx; border-radius: 50%; background: #f4e9d4; border: 1rpx solid #d9cfb4; margin-right: 20rpx; flex-shrink: 0; }
