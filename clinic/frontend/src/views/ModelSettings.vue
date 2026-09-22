@@ -58,6 +58,13 @@ const canSave = computed(() =>
 const providerLabel = (provider: string) =>
   state.value?.providers.find((item) => item.id === provider)?.label ||
   provider;
+const formatAuditTime = (value: string) => {
+  if (!value) return "";
+  const normalized = value.includes("T") ? value : value.replace(" ", "T");
+  const date = new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(normalized) ? normalized : normalized + "Z");
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString("zh-CN", { hour12: false });
+};
+
 const actionLabel: Record<string, string> = {
   create: "新增",
   replace: "替换",
@@ -232,7 +239,7 @@ onMounted(load);
         >
         <el-table-column label="验证时间" min-width="180"
           ><template #default="scope">{{
-            new Date(scope.row.validated_at).toLocaleString("zh-CN")
+            formatAuditTime(scope.row.validated_at)
           }}</template></el-table-column
         >
         <el-table-column label="操作" width="230" fixed="right">
@@ -259,7 +266,7 @@ onMounted(load);
       <el-table :data="state?.audits || []" empty-text="暂无操作记录">
         <el-table-column label="时间" min-width="180"
           ><template #default="scope">{{
-            new Date(scope.row.created_at).toLocaleString("zh-CN")
+            formatAuditTime(scope.row.created_at)
           }}</template></el-table-column
         >
         <el-table-column label="动作" width="90"
