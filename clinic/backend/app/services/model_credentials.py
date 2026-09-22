@@ -146,20 +146,28 @@ def _request_completion(provider: str, model: str, api_key: str, messages: list[
     if model.startswith("glm-5.3"):
         max_tokens = max(max_tokens, 2048)
     started = time.monotonic()
-    try:
-        with httpx.Client(timeout=20.0, trust_env=False) as client:
-            response = client.post(
-                endpoint,
-                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-                json={
-                    "model": model, "messages": messages, "stream": False, "max_tokens": max_tokens,
-                    **({"thinking": {"type": "enabled"}} if model.startswith("glm-5.3") else {}),
-                },
-            )
-    except httpx.TimeoutException as exc:
-        raise ModelCredentialError("timeout", "模型服务响应超时") from exc
-    except httpx.HTTPError as exc:
-        raise ModelCredentialError("network", "无法连接模型服务") from exc
+    # 思考模型（glm-5.3 系列）推理时间明显更长，放宽超时并允许一次重试
+    timeout_seconds = 90.0 if model.startswith("glm-5.3") else 20.0
+    payload = {
+        "model": model, "messages": messages, "stream": False, "max_tokens": max_tokens,
+        **({"thinking": {"type": "enabled"}} if model.startswith("glm-5.3") else {}),
+    }
+    response = None
+    for attempt in range(2):
+        try:
+            with httpx.Client(timeout=timeout_seconds, trust_env=False) as client:
+                response = client.post(
+                    endpoint,
+                    headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                    json=payload,
+                )
+            break
+        except httpx.TimeoutException as exc:
+            if attempt == 1:
+                raise ModelCredentialError("timeout", "模型服务响应超时") from exc
+            time.sleep(2)
+        except httpx.HTTPError as exc:
+            raise ModelCredentialError("network", "无法连接模型服务") from exc
     latency_ms = round((time.monotonic() - started) * 1000)
     if response.status_code == 401:
         raise ModelCredentialError("authentication", "API Key 无效或已失效")
