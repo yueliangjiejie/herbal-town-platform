@@ -1,5 +1,15 @@
 # 知识库迭代日志
 
+## [2026-09-22] decision | 小镇 NPC 对话转向纯游戏模式 | game-mode-pivot
+
+- changed: 网页与实时小镇的 NPC 对话解除知识审核耦合——删除证据门禁、医疗关键词分流与审核话术；六位 NPC 改为中国神仙人设（本草仙翁李时珍、炉鼎仙匠、四时仙厨、聚仙楼掌柜、济世医仙、巡山灵官），自由演绎游戏对话
+- evidence: C；产品决策由网站负责人确认，依据是 ai-town 原版游戏体验对照（审核耦合导致回答保守僵硬、丧失游戏乐趣）
+- review: 边界收缩为角色提示词内一行——虚构游戏角色不提供现实医疗诊断或用药指导，健康问题以角色口吻引导至经方医馆或现实医生；知识卡、审核体系与 AGENTS.md 契约在网站学习面继续生效，仅与游戏对话解耦
+- conflicts: 知识审核体系挂着的既有未决冲突（85 张派生卡、城市版权等）不受本决策影响；NPC 回复不再标注"已审核"属性，避免混淆游戏内容与审核知识
+- unstructured: 本决策不产生新知识页
+- next: 神仙像素造型素材制作；小程序 content.js 角色描述同步；观察游戏对话质量与模型配额消耗
+- verification: 服务器侧 npc-chat 实测返回角色化自由对话（中秋食单、桂花银耳羹等），游戏体验达标
+
 ## [2026-09-22] implement | NPC 生成模型切换至智谱 GLM 5.3 Flash | llm-zhipu-migration
 
 - changed: 生产 Convex 环境切换 LLM_PROVIDER=zhipu、ZHIPU_CHAT_MODEL=glm-5.3-flash；关键修复有二——①ZHIPU_API_URL 须用 Coding Plan 编程专用端点（/api/coding/paas/v4），标准按量端点对 5.3 系列报 1113 误示余额不足；②glm-5.3 系列为常思考模型，请求须 thinking:enabled（llm.ts 按型号自适应）
