@@ -116,6 +116,9 @@ def _npc_model_messages(
         f"{counterpart_rule}\n{turn_rule}\n"
         "这是虚构的像素小镇游戏：大胆发挥角色个性，聊天轻松幽默有温度，"
         "药膳、食材、节气、山河传说都是你信手拈来的话题，可以自由演绎小镇风物和小剧情，让游客玩得开心。\n"
+        "回复必须是纯文本：不要使用任何 Markdown 标记（**、#、-、` 等符号），对话气泡不渲染这些标记；"
+        "需要列举时直接用文字或数字写成自然的句子。\n"
+        "只回应最新这一条消息，不要臆测或声称访客重复提问、连问多遍。\n"
         "通常用40至160字回答，使用中文。\n"
         "唯一的边界：你是游戏角色，不提供现实中的医疗诊断或用药指导；"
         "游客认真询问健康问题时，用角色口吻建议他去镇上的经方医馆走走，或咨询现实中的医生。"
@@ -450,21 +453,31 @@ def knowledge_context_post(body: TownKnowledgeContextRequest, db: Session = Depe
 def npc_chat(body: TownNpcChatRequest, db: Session = Depends(get_db)):
     """两种小镇共用的 NPC 角色对话：神仙角色自由演绎的纯游戏模式。"""
     message = body.message.strip()
+    # 去重：部分调用方会把刚入库的当前消息同时计入 history，导致模型看到重复提问
+    trimmed_history = list(body.history)
+    if trimmed_history and trimmed_history[-1].text.strip() == message:
+        trimmed_history.pop()
     try:
         reply, model_meta = active_completion(
             db,
             _npc_model_messages(
                 body.npc_id,
                 message,
-                body.history,
+                trimmed_history,
                 body.conversation_kind,
                 body.counterpart_name,
                 body.message_type,
             ),
             max_tokens=350,
         )
+        clean_reply = (
+            reply[:1200]
+            .replace("**", "")
+            .replace("__", "")
+        )
+        clean_reply = "\n".join(line.lstrip("#").strip() if line.startswith("#") else line for line in clean_reply.split("\n"))
         return ok({
-            "reply": reply[:1200], "sources": [], "knowledge_titles": [],
+            "reply": clean_reply, "sources": [], "knowledge_titles": [],
             "model_generated": True, "degraded": False, "risk": None,
             "reason": "model", "model": model_meta,
             "safety": "虚构游戏角色扮演，不构成现实医疗建议。",

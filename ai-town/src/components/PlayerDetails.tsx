@@ -217,19 +217,6 @@ export default function PlayerDetails({
           取消等待
         </button>
       )}
-      {inConversationWithMe && (
-        <a
-          className={
-            'mt-6 button text-white shadow-solid text-xl cursor-pointer pointer-events-auto' +
-            pendingSuffix('leaveConversation')
-          }
-          onClick={onLeaveConversation}
-        >
-          <div className="h-full bg-clay-700 text-center">
-            <span>结束交谈</span>
-          </div>
-        </a>
-      )}
       {haveInvite && (
         <>
           <a
@@ -299,6 +286,19 @@ export default function PlayerDetails({
             scrollViewRef={scrollViewRef}
           />
         </>
+      )}
+      {inConversationWithMe && (
+        <a
+          className={
+            'mt-6 button text-white shadow-solid text-xl cursor-pointer pointer-events-auto' +
+            pendingSuffix('leaveConversation')
+          }
+          onClick={onLeaveConversation}
+        >
+          <div className="h-full bg-clay-700 text-center">
+            <span>结束交谈</span>
+          </div>
+        </a>
       )}
     </>
   );
