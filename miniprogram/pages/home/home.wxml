@@ -3,17 +3,17 @@
     <text class="eyebrow">HERBAL ATLAS · 研习入口</text>
     <text class="title">本草纲目</text>
     <text class="title">药膳小镇</text>
-    <text class="subtitle">进入实时小镇漫游，也可以先查已审核知识卡与 106 条食药物质目录。</text>
+    <text class="subtitle">进入像素小镇漫游，也可以先查已审核知识卡与 106 条食药物质目录。</text>
   </view>
 
   <view class="card cta-card">
     <image class="cta-banner" src="/assets/town/nanning.jpg" mode="aspectFill" />
     <view class="cta-overlay">
-      <text class="cta-live-tag">● 实时互动</text>
+      <text class="cta-live-tag">● 像素漫游</text>
     </view>
     <view class="cta-head">
       <view class="cta-text">
-        <text class="card-title">进入实时小镇</text>
+        <text class="card-title">进入像素小镇漫游</text>
         <text class="muted">在小程序内体验像素地图、NPC 与本草文化学习</text>
       </view>
     </view>

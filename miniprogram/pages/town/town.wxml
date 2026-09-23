@@ -2,16 +2,16 @@
   <view class="hero">
     <text class="eyebrow">南宁 · 百草与节气</text>
     <text class="title">与小镇 NPC 学本草</text>
-    <text class="subtitle">进入实时小镇漫游，或先选择 NPC 检索已审核学习卡。</text>
+    <text class="subtitle">进入像素小镇漫游，或先选择 NPC 检索已审核学习卡。</text>
     <button class="button-secondary share-button" open-type="share">转发 NPC 学习入口</button>
     <text class="share-hint">右上角“…”还可以复制小程序链接</text>
   </view>
   <view class="card live-banner" bindtap="enterFullTown" hover-class="live-banner-hover">
     <image class="live-image" src="/assets/town/nanning.jpg" mode="aspectFill" />
     <view class="live-panel">
-      <text class="live-tag">● 实时互动</text>
-      <text class="live-title">进入实时小镇</text>
-      <text class="live-sub">与 NPC 和访客在线互动 · 点击进入</text>
+      <text class="live-tag">● 像素漫游</text>
+      <text class="live-title">进入像素小镇漫游</text>
+      <text class="live-sub">操控小人逛像素地图 · 与 NPC 对话 · 点击进入</text>
     </view>
   </view>
   <view wx:if="{{notice}}" class="notice">{{notice}}</view>
