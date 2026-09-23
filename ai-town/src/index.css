@@ -103,6 +103,14 @@ body {
   line-height: 1.45;
 }
 
+.town-hero-hint {
+  margin: 10px auto 0;
+  max-width: 720px;
+  color: rgba(255, 244, 207, .66);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 .town-hero-cta {
   position: relative;
   display: grid;
@@ -130,6 +138,7 @@ body {
   .town-hero h1 { font-size: clamp(38px, 13vw, 56px); line-height: 1.12; }
   .town-hero-actions { align-items: stretch; flex-direction: column; gap: 10px; margin-top: 8px; }
   .town-hero-summary { font-size: 14px; }
+  .town-hero-hint { margin-top: 6px; font-size: 11px; }
   .town-hero-cta { width: 100%; min-width: 0; }
 }
 

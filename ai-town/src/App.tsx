@@ -112,7 +112,7 @@ export default function Home() {
           </div>
           <p>这里是百草、节气、药膳与经方知识的互动学习入口。游客可以浏览公开内容；登录经方医馆账号后可保留学习进度和 NPC 知识检索记录。</p>
           <h2 className="mt-6 text-2xl font-bold text-amber-200">一、从哪里开始</h2>
-          <p className="mt-2">总览页提供五处学习地标、家乡像素名片和家乡药膳记录。点击顶部“进入本草药膳漫游记”，可以进入南宁像素地图，操控人物探索采集点。</p>
+          <p className="mt-2">总览页提供五处学习地标、家乡像素名片和家乡药膳记录。点击顶部“进入像素小镇漫游”，可以进入南宁像素地图，操控人物探索采集点；地图下方的“实时小镇”则是在线区域，可与 NPC 实时交流。</p>
           <h2 className="mt-6 text-2xl font-bold text-amber-200">二、漫游与采集</h2>
           <ul className="mt-2 list-disc space-y-2 pl-6">
             <li>电脑使用 WASD、方向键或点击地面移动；手机使用方向按钮。</li>
@@ -154,11 +154,12 @@ export default function Home() {
           </Unauthenticated> */}
             </div>
             <a href={canvasTownUrl} className="town-hero-cta">
-              <span>开始漫游</span>
-              <small>进入本草药膳漫游记</small>
+              <span>进入像素小镇漫游</span>
+              <small>单机探索 · 南宁像素地图，操控小人采药材、集知识卡</small>
               <b aria-hidden="true">→</b>
             </a>
           </div>
+          <p className="town-hero-hint">两种玩法：「像素小镇漫游」离线逛地图采集；「实时小镇」在线与 NPC 交流，入口在研习地图下方。</p>
         </header>
 
         <TownAtlasPanel onClinicEntry={(sceneId) => { void handleClinicEntry(sceneId); }} />
