@@ -329,19 +329,30 @@ LEGACY_SOLAR_TERMS_2026_PATH = Path(__file__).resolve().parents[1] / "data" / "s
 SOLAR_TERMS_FALLBACK = [(1, 5, "小寒"), (1, 20, "大寒"), (2, 4, "立春"), (2, 19, "雨水"), (3, 5, "惊蛰"), (3, 20, "春分"), (4, 4, "清明"), (4, 20, "谷雨"), (5, 5, "立夏"), (5, 21, "小满"), (6, 5, "芒种"), (6, 21, "夏至"), (7, 7, "小暑"), (7, 23, "大暑"), (8, 7, "立秋"), (8, 23, "处暑"), (9, 7, "白露"), (9, 23, "秋分"), (10, 8, "寒露"), (10, 23, "霜降"), (11, 7, "立冬"), (11, 22, "小雪"), (12, 7, "大雪"), (12, 22, "冬至")]
 
 
+# 节气日历按年份进程内缓存：/progress、/tasks 每个请求都会用到，避免重复读文件
+_SOLAR_TERMS_CACHE: dict[int, list[tuple[int, int, str]]] = {}
+
+
 def _load_solar_terms(year: int) -> list[tuple[int, int, str]]:
+    cached = _SOLAR_TERMS_CACHE.get(year)
+    if cached:
+        return cached
     try:
         payload = json.loads(SOLAR_TERMS_DATA_PATH.read_text(encoding="utf-8"))
         year_entry = payload["years"].get(str(year))
         if year_entry:
-            return [(item["month"], item["day"], item["name"]) for item in year_entry["terms"]]
+            terms = [(item["month"], item["day"], item["name"]) for item in year_entry["terms"]]
+            _SOLAR_TERMS_CACHE[year] = terms
+            return terms
     except (OSError, KeyError, TypeError, ValueError):
         pass
     if year == 2026:
         # 兼容旧版单年份文件（2026 香港天文台对照数据保留作锚点）
         try:
             payload = json.loads(LEGACY_SOLAR_TERMS_2026_PATH.read_text(encoding="utf-8"))
-            return [(item["month"], item["day"], item["name"]) for item in payload["terms"]]
+            terms = [(item["month"], item["day"], item["name"]) for item in payload["terms"]]
+            _SOLAR_TERMS_CACHE[year] = terms
+            return terms
         except (OSError, KeyError, TypeError, ValueError):
             pass
     return SOLAR_TERMS_FALLBACK

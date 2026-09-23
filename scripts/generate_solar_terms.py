@@ -103,9 +103,6 @@ def main() -> None:
         raise SystemExit(f"算法与 2026 年香港天文台锚点不一致，拒绝写入：{mismatch}")
 
     start, end = (2027, 2030) if len(sys.argv) < 3 else (int(sys.argv[1]), int(sys.argv[2]))
-    existing = {}
-    if OUTPUT_PATH.exists():
-        existing = json.loads(OUTPUT_PATH.read_text(encoding="utf-8")).get("years", {})
     # 2026 直接沿用已核对的香港天文台条目（含项目策划字段）。
     years = {
         "2026": {
