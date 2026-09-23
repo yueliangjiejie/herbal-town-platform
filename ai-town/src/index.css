@@ -545,6 +545,19 @@ body {
 .town-memorial-card strong { display: block; margin: 6px 0; color: #5a3a10; font-family: 'Noto Serif SC', serif; font-size: 26px; letter-spacing: .12em; }
 .town-memorial-card p { margin: 4px 0; font-size: 13px; line-height: 1.6; }
 .town-memorial-card small { display: block; margin-top: 6px; color: rgba(90, 58, 16, .72); font-size: 10px; line-height: 1.6; }
+.town-memorial-download {
+  margin-top: 10px;
+  padding: 6px 18px;
+  color: #fff4cf;
+  font-weight: 700;
+  letter-spacing: .06em;
+  background: rgba(19, 72, 59, .94);
+  border: 2px solid #b98a3e;
+  cursor: pointer;
+  transition: transform .15s ease, background-color .15s ease;
+}
+.town-memorial-download:hover { transform: translateY(-1px); background: #185f4d; }
+.town-memorial-download:focus-visible { outline: 3px solid #fff3bc; outline-offset: 3px; }
 .town-map { position: relative; min-height: 410px; overflow: hidden; background: radial-gradient(circle at 50% 38%, rgba(189, 151, 95, .3), transparent 34%), linear-gradient(145deg, #6b795b, #314e4a 48%, #263b45); border: 8px solid rgba(20, 28, 30, .72); box-shadow: inset 0 0 0 2px rgba(242, 205, 120, .28); }
 .town-map::before { position: absolute; inset: 13% 22%; content: ''; border: 1px solid rgba(239, 205, 126, .22); border-radius: 48% 52% 45% 55%; transform: rotate(-7deg); }
 .town-map-grid { position: absolute; inset: 0; opacity: .18; background-image: linear-gradient(rgba(255,255,255,.2) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.2) 1px, transparent 1px); background-size: 32px 32px; }

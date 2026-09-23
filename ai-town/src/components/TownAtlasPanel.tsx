@@ -35,6 +35,40 @@ function displayName(): string {
   }
 }
 
+// 用 canvas 绘制纪念卡并下载 PNG（与页面 DOM 卡片同款版式）
+function drawMemorialCard(unit: UnitProgress, name: string, term: string, date: string): HTMLCanvasElement | null {
+  const canvas = document.createElement('canvas');
+  canvas.width = 800;
+  canvas.height = 450;
+  const g = canvas.getContext('2d');
+  if (!g) return null;
+  const background = g.createLinearGradient(0, 0, 800, 450);
+  background.addColorStop(0, '#f7ecd2');
+  background.addColorStop(1, '#eddfb8');
+  g.fillStyle = background;
+  g.fillRect(0, 0, 800, 450);
+  g.strokeStyle = '#b98a3e';
+  g.lineWidth = 8;
+  g.strokeRect(14, 14, 772, 422);
+  g.textAlign = 'center';
+  g.fillStyle = '#8a5a1e';
+  g.font = '600 20px system-ui, sans-serif';
+  g.fillText('HERBAL TOWN · 学习纪念', 400, 84);
+  g.fillStyle = '#5a3a10';
+  g.font = '900 72px "Noto Serif SC", "Songti SC", serif';
+  g.fillText(unit.title, 400, 196);
+  g.fillStyle = '#3c2a12';
+  g.font = '400 26px system-ui, sans-serif';
+  g.fillText(`${name} 完成本单元 ${unit.total_count} 项研习任务`, 400, 268);
+  g.fillStyle = 'rgba(90, 58, 16, .82)';
+  g.font = '400 20px system-ui, sans-serif';
+  g.fillText(`${term} · ${date}`, 400, 324);
+  g.fillStyle = 'rgba(90, 58, 16, .6)';
+  g.font = '400 15px system-ui, sans-serif';
+  g.fillText('文化学习记录，不构成诊断、处方或个体化用药建议', 400, 404);
+  return canvas;
+}
+
 const demoProgress = (): ProgressState => {
   const saved = localStorage.getItem(STORAGE_KEY);
   const values = saved ? (JSON.parse(saved) as Record<string, number>) : {};
@@ -97,6 +131,19 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
     setActiveSceneId(sceneId);
     const scene = TOWN_SCENES.find((item) => item.id === sceneId);
     if (scene) setNotice(`${scene.name}：${scene.description}`);
+  }
+
+  function saveMemorialCard(unit: UnitProgress, term: string) {
+    const canvas = drawMemorialCard(unit, displayName(), term, new Date().toLocaleDateString('zh-CN'));
+    if (!canvas) return;
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `药膳小镇-${unit.title}-纪念卡.png`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }, 'image/png');
   }
 
   async function completeTask(taskId: string) {
@@ -191,6 +238,7 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
                 <strong>{unit.title}</strong>
                 <p>{displayName()} 完成本单元 {unit.total_count} 项研习任务</p>
                 <small>{solarTermLabel} · {new Date().toLocaleDateString('zh-CN')} · 文化学习记录，不构成诊断、处方或个体化用药建议</small>
+                <button type="button" className="town-memorial-download" onClick={() => saveMemorialCard(unit, solarTermLabel)}>保存为图片</button>
               </div>
             ))}
           </div>
