@@ -88,11 +88,11 @@ export default function SeasonalChallengePanel() {
         <span className="town-kicker">SEASONAL CHALLENGE · 意向测试</span>
         <h2>{challenge?.title ?? '2026 秋季本草药膳漫游挑战'}</h2>
         <p>首发面向中国大陆中文用户。用一季时间完成城市漫游、节气学习与个人记录。</p>
-        <ul>{(challenge?.benefits ?? ['季节主题城市漫游任务', '已审核节气与药膳学习卡', '个人挑战记录与数字纪念卡']).map((item) => <li key={item}>{item}</li>)}</ul>
+        <ul>{(challenge?.benefits ?? ['季节主题城市漫游任务（研习地图打卡）', '已审核节气与药膳学习卡', '个人挑战记录与 NPC 学习足迹', '单元学习纪念卡（规划中，上线后开放）']).map((item) => <li key={item}>{item}</li>)}</ul>
       </div>
       <div className="seasonal-challenge-cta">
         <strong>{challenge?.price_label ?? '¥39/季'}</strong>
-        <small>{challenge?.notice ?? '当前仅登记付费意向，不扣款、不创建订单。'}</small>
+        <small>{challenge?.notice ?? '意向测试：当前未开放支付，不会扣款、不创建订单。'}</small>
         {!challenge?.registered && <input type="text" value={contact} onChange={(event) => setContact(event.target.value)} placeholder="中国大陆手机号或邮箱" aria-label="通知联系方式" />}
         {!challenge?.registered && <label><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />我理解当前不会扣款，并同意仅用此联系方式接收本挑战开放通知</label>}
         <button type="button" disabled={busy || challenge?.registered} onClick={() => { void register(); }}>
