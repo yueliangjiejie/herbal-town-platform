@@ -582,6 +582,7 @@
     $('#npcChatClose').onclick=()=>{$('#npcChat').classList.remove('open');canvas.focus()};
     $('#npcChatSend').onclick=sendNpcMessage;
     $('#npcChatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendNpcMessage()});
+    $('#npcChatLookup').onclick=lookupApprovedKnowledge;
     $('#authLogin').onclick=()=>location.href=clinicAuthUrl('login');
     $('#npcLogin').onclick=()=>location.href=clinicAuthUrl('login');
     $('#profileLogin').onclick=()=>location.href=clinicAuthUrl('login');
@@ -602,9 +603,43 @@
     const prior=npcChatHistory.map(item=>`<div class="npc-msg ${item.role==='user'?'npc-user':'npc-bot'}">${esc(item.text)}</div>`).join('');
     $('#npcChatMessages').innerHTML=prior||`<div class="npc-msg npc-bot">你好，我是${npcName}。${NPC_ROLES[npcName]||'欢迎来到药膳小镇'}。请问你想了解什么？</div>`;
     $('#npcChatSources').innerHTML='';
+    $('#npcChatKnowledge').innerHTML='';
+    knowledgeResults=[];
     $('#npcAuthHint').hidden=Boolean(session().token);
     $('#npcChat').classList.add('open');
     setTimeout(()=>$('#npcChatInput').focus(),100);
+  }
+
+  // 已审核知识检索：与 npc 同场景的知识上下文接口（只出已审核卡），并把学习足迹/成果草稿落库
+  let knowledgeResults=[];
+  const NPC_SCENE_IDS={'li-shizhen':'classic-school','old-herbalist':'herb-garden','seasonal-dietitian':'food-kitchen','diet-kitchenkeeper':'food-kitchen','clinic-guide':'clinic','safety-inspector':'herb-market'};
+  async function lookupApprovedKnowledge(){
+    const box=$('#npcChatKnowledge'),npcName=$('#npcChatName').textContent;
+    const keyword=[...npcChatHistory].reverse().find(m=>m.role==='user')?.text||'';
+    box.innerHTML='<div class="knowledge-item"><small>正在检索已审核知识…</small></div>';
+    try{
+      const res=await fetch(`${API_BASE}/api/town/knowledge-context?scene_id=${NPC_SCENE_IDS[NPC_AGENT_IDS[npcName]]||'classic-school'}&keyword=${encodeURIComponent(keyword)}`);
+      if(!res.ok)throw new Error('knowledge lookup '+res.status);
+      const data=(await res.json()).data||{};
+      const items=(data.items||[]).slice(0,3);
+      knowledgeResults=items;
+      if(!items.length){box.innerHTML=`<div class="knowledge-item"><small>${esc(data.notice||'未找到匹配的已审核知识。')}</small></div>`;return;}
+      const loggedIn=Boolean(session().token);
+      box.innerHTML=`<div class="knowledge-item"><small>${esc(data.notice||'以下内容仅来自已审核知识，用于文化学习，不构成诊断或用药建议。')}</small></div>`+items.map((item,i)=>`<div class="knowledge-item"><b>${esc(item.title)}</b><br>${esc(item.summary||'')}<br><small>来源：${esc(item.source||'未标注来源')}${loggedIn?` · <button class="knowledge-save" data-index="${i}">生成学习成果草稿</button>`:' · 登录后可保存学习足迹并生成成果草稿'}</small></div>`).join('');
+      if(!loggedIn)return;
+      // 查阅即记学习足迹：只保存知识标题与来源，不保存原始提问（健康资料不入 NPC 记忆）
+      fetch(`${API_BASE}/api/town/learning-records`,{method:'POST',headers:{'Authorization':`Bearer ${session().token}`,'Content-Type':'application/json'},body:JSON.stringify({city_id:currentCityId,npc_name:npcName,knowledge_titles:items.map(i=>i.title),sources:items.map(i=>i.source||'未标注来源')})}).catch(()=>{});
+      box.querySelectorAll('.knowledge-save').forEach(btn=>{btn.onclick=async()=>{
+        const item=knowledgeResults[Number(btn.dataset.index)];
+        if(!item)return;
+        btn.disabled=true;btn.textContent='保存中…';
+        try{
+          const res=await fetch(`${API_BASE}/api/town/learning-records/knowledge-output-candidates`,{method:'POST',headers:{'Authorization':`Bearer ${session().token}`,'Content-Type':'application/json'},body:JSON.stringify({city_id:currentCityId,npc_name:npcName,title:`「${item.title}」学习小结`,output_text:`${item.title}\n${item.summary||''}\n来源：${item.source||'未标注来源'}\n学习场景：在南宁像素小镇与${npcName}交谈后检索到本知识卡，整理为个人学习成果草稿。`,knowledge_ids:[item.id]})});
+          if(!res.ok)throw new Error('candidate save '+res.status);
+          btn.textContent='已存为成果草稿，可在"我的小镇"查看';
+        }catch{btn.disabled=false;btn.textContent='保存失败，请重试';}
+      };});
+    }catch{box.innerHTML='<div class="knowledge-item"><small>检索失败，请稍后重试。</small></div>'}
   }
 
   async function sendNpcMessage(){
