@@ -55,7 +55,8 @@ export const enqueueBackgroundMusicGeneration = internalAction({
       return;
     }
     // TODO: MusicGen-Large on Replicate only allows 30 seconds. Use MusicGen-Small for longer?
-    await generateMusic('16-bit RPG adventure game with wholesome vibe', 30);
+    // 曲风要求中式古风（评审反馈"音乐应该更中式"）：古筝+竹笛、五声音阶、药圃庭院氛围
+    await generateMusic('traditional Chinese instrumental: gentle guzheng and bamboo flute, pentatonic melody, peaceful herbal garden morning ambience, calm and warm', 30);
   },
 });
 
