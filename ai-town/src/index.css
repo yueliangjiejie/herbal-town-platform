@@ -520,6 +520,31 @@ body {
 .town-progress-summary span, .town-progress-summary small { display: block; color: rgba(247, 241, 221, .68); font-family: system-ui, sans-serif; font-size: 11px; }
 .town-progress-summary strong { display: block; color: #f4c86c; font-size: 32px; line-height: 1.1; }
 .town-atlas-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(320px, .8fr); gap: 16px; }
+
+/* 一季四个学习单元进度条 */
+.town-units { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.town-unit { padding: 10px 12px; background: rgba(16, 27, 29, .68); border-left: 3px solid rgba(233, 185, 111, .45); }
+.town-unit strong { display: block; color: #fff4cf; font-size: 14px; letter-spacing: .06em; }
+.town-unit small { display: block; margin-top: 2px; color: rgba(247, 241, 221, .66); font-size: 11px; }
+.town-unit.is-complete { border-left-color: #7fd6a4; background: rgba(23, 58, 43, .72); }
+.town-unit.is-complete small { color: #a7e7c3; }
+@media (max-width: 720px) { .town-units { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* 单元学习纪念卡（长按/截图保存） */
+.town-memorial { margin-top: 16px; }
+.town-memorial-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 8px; }
+.town-memorial-card {
+  padding: 18px 16px;
+  text-align: center;
+  color: #3c2a12;
+  background: linear-gradient(160deg, #f7ecd2, #eddfb8);
+  border: 2px solid #b98a3e;
+  box-shadow: 4px 4px 0 rgba(70, 31, 41, .45);
+}
+.town-memorial-kicker { display: block; color: #8a5a1e; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; }
+.town-memorial-card strong { display: block; margin: 6px 0; color: #5a3a10; font-family: 'Noto Serif SC', serif; font-size: 26px; letter-spacing: .12em; }
+.town-memorial-card p { margin: 4px 0; font-size: 13px; line-height: 1.6; }
+.town-memorial-card small { display: block; margin-top: 6px; color: rgba(90, 58, 16, .72); font-size: 10px; line-height: 1.6; }
 .town-map { position: relative; min-height: 410px; overflow: hidden; background: radial-gradient(circle at 50% 38%, rgba(189, 151, 95, .3), transparent 34%), linear-gradient(145deg, #6b795b, #314e4a 48%, #263b45); border: 8px solid rgba(20, 28, 30, .72); box-shadow: inset 0 0 0 2px rgba(242, 205, 120, .28); }
 .town-map::before { position: absolute; inset: 13% 22%; content: ''; border: 1px solid rgba(239, 205, 126, .22); border-radius: 48% 52% 45% 55%; transform: rotate(-7deg); }
 .town-map-grid { position: absolute; inset: 0; opacity: .18; background-image: linear-gradient(rgba(255,255,255,.2) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.2) 1px, transparent 1px); background-size: 32px 32px; }

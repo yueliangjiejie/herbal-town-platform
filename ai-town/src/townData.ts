@@ -84,6 +84,14 @@ export const TOWN_TASKS: TownTask[] = [
   { id: 'compatibility-basics', sceneId: 'herb-market', kind: 'safety', title: '认识一条配伍规则', description: '阅读风险来源，并知道何时需要人工复核。', target: 1, points: 15, season: '四时' },
 ];
 
+// 一季四个连续主题单元（与后端 town.py UNITS 保持一致，见 docs/学习体系规划.md）。
+export const TOWN_UNITS: Array<{ id: string; title: string; description: string; taskIds: string[] }> = [
+  { id: 'unit-herbs', title: '认百草', description: '从药材来源、性味到炮制核对，建立“先学来源，再谈应用”的习惯。', taskIds: ['herb-observation', 'herb-source'] },
+  { id: 'unit-seasons', title: '识节气', description: '把节气变成可观察的餐桌记录，学会阅读药膳步骤与安全提示。', taskIds: ['solar-term-card', 'recipe-reading', 'food-memory-share'] },
+  { id: 'unit-safety', title: '辨配伍', description: '认识配伍警示与医馆安全边界，知道何时必须交给专业复核。', taskIds: ['compatibility-basics', 'clinic-safety-tour'] },
+  { id: 'unit-classics', title: '读经方', description: '用“原文—注家—医案”三栏阅读经典，并给学习笔记标注来源。', taskIds: ['classic-reading', 'source-check'] },
+];
+
 export const MAP_CONNECTIONS: Array<[string, string]> = [
   ['classic-school', 'herb-garden'],
   ['classic-school', 'food-kitchen'],

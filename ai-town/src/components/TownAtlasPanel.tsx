@@ -6,39 +6,33 @@ import {
   TOWN_NPCS,
   TOWN_SCENES,
   TOWN_TASKS,
+  TOWN_UNITS,
   TownTask,
 } from '../townData.ts';
 
 type ProgressItem = TownTask & { progress: number; completed: boolean; completed_at?: string | null };
-type ProgressState = { solar_term: string; completed_count: number; total_count: number; percent: number; points: number; items: ProgressItem[] };
+type UnitProgress = { id: string; title: string; description: string; taskIds: string[]; completed_count: number; total_count: number; completed: boolean };
+type ProgressState = { solar_term: string; completed_count: number; total_count: number; percent: number; points: number; units?: UnitProgress[]; items: ProgressItem[] };
 
 const API_BASE = (import.meta.env.VITE_TCM_API_URL as string | undefined) ?? 'http://127.0.0.1:8000/api';
 const STORAGE_KEY = 'herbal-town-learning-progress-v1';
 
-// 2026 年二十四节气（UTC+8 近似日期），用于显示真实"当前节气"
-const SOLAR_TERMS_2026: Array<{ date: string; name: string }> = [
-  { date: '2026-01-05', name: '小寒' }, { date: '2026-01-20', name: '大寒' },
-  { date: '2026-02-04', name: '立春' }, { date: '2026-02-18', name: '雨水' },
-  { date: '2026-03-05', name: '惊蛰' }, { date: '2026-03-20', name: '春分' },
-  { date: '2026-04-04', name: '清明' }, { date: '2026-04-20', name: '谷雨' },
-  { date: '2026-05-05', name: '立夏' }, { date: '2026-05-21', name: '小满' },
-  { date: '2026-06-05', name: '芒种' }, { date: '2026-06-21', name: '夏至' },
-  { date: '2026-07-07', name: '小暑' }, { date: '2026-07-22', name: '大暑' },
-  { date: '2026-08-07', name: '立秋' }, { date: '2026-08-23', name: '处暑' },
-  { date: '2026-09-07', name: '白露' }, { date: '2026-09-23', name: '秋分' },
-  { date: '2026-10-08', name: '寒露' }, { date: '2026-10-23', name: '霜降' },
-  { date: '2026-11-07', name: '立冬' }, { date: '2026-11-22', name: '小雪' },
-  { date: '2026-12-07', name: '大雪' }, { date: '2026-12-22', name: '冬至' },
-];
+// 节气以后端为唯一权威（/town/public/solar-term，多年份数据文件），前端不再维护本地对照表。
+function localUnitProgress(items: ProgressItem[]): UnitProgress[] {
+  const doneById = new Map(items.map((item) => [item.id, item.completed]));
+  return TOWN_UNITS.map((unit) => {
+    const doneCount = unit.taskIds.filter((taskId) => doneById.get(taskId)).length;
+    return { id: unit.id, title: unit.title, description: unit.description, taskIds: unit.taskIds, completed_count: doneCount, total_count: unit.taskIds.length, completed: doneCount === unit.taskIds.length };
+  });
+}
 
-function currentSolarTerm(): string {
-  const now = new Date();
-  let current = SOLAR_TERMS_2026[0].name;
-  for (const term of SOLAR_TERMS_2026) {
-    if (now >= new Date(term.date)) current = term.name;
-    else break;
+function displayName(): string {
+  try {
+    const user = JSON.parse(localStorage.getItem('user') ?? 'null') as { real_name?: string } | null;
+    return user?.real_name?.trim() || '小镇学员';
+  } catch {
+    return '小镇学员';
   }
-  return current;
 }
 
 const demoProgress = (): ProgressState => {
@@ -46,7 +40,7 @@ const demoProgress = (): ProgressState => {
   const values = saved ? (JSON.parse(saved) as Record<string, number>) : {};
   const items = TOWN_TASKS.map((task) => ({ ...task, progress: Math.min(values[task.id] ?? 0, task.target), completed: (values[task.id] ?? 0) >= task.target }));
   const completed = items.filter((item) => item.completed).length;
-  return { solar_term: currentSolarTerm(), completed_count: completed, total_count: items.length, percent: Math.round((completed / items.length) * 100), points: items.filter((item) => item.completed).reduce((total, item) => total + item.points, 0), items };
+  return { solar_term: '', completed_count: completed, total_count: items.length, percent: Math.round((completed / items.length) * 100), points: items.filter((item) => item.completed).reduce((total, item) => total + item.points, 0), units: localUnitProgress(items), items };
 };
 
 async function apiData<T>(path: string, init?: RequestInit): Promise<T> {
@@ -60,6 +54,7 @@ async function apiData<T>(path: string, init?: RequestInit): Promise<T> {
 export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (sceneId: string) => void }) {
   const [activeSceneId, setActiveSceneId] = useState('herb-garden');
   const [progress, setProgress] = useState<ProgressState>(() => demoProgress());
+  const [solarTerm, setSolarTerm] = useState('');
   const [notice, setNotice] = useState('地图知识来自已审核卡片；个人健康资料不会进入 NPC 记忆。');
   const [busyTask, setBusyTask] = useState<string>();
 
@@ -70,6 +65,20 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
     return APPROVED_KNOWLEDGE.filter((card) => cardIds.has(card.id));
   }, [activeScene.id]);
   const sceneTasks = progress.items.filter((task) => task.sceneId === activeScene.id);
+  const units = progress.units ?? [];
+  const completedUnits = units.filter((unit) => unit.completed);
+  const solarTermLabel = solarTerm || progress.solar_term || '四时轮转';
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${API_BASE}/town/public/solar-term`)
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`solar term ${response.status}`))))
+      .then((payload: { data?: { solar_term?: string } }) => {
+        if (!cancelled && payload.data?.solar_term) setSolarTerm(payload.data.solar_term);
+      })
+      .catch(() => { /* 节气接口不可用时回退到进度数据或占位文案 */ });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     const refresh = () => {
@@ -125,11 +134,21 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
           <p>{notice}</p>
         </div>
         <div className="town-progress-summary" title="当前学习进度">
-          <span>{progress.solar_term}</span>
+          <span>{solarTermLabel}</span>
           <strong>{progress.percent}%</strong>
           <small>{progress.completed_count}/{progress.total_count} 任务 · {progress.points} 学习点</small>
         </div>
       </div>
+      {units.length > 0 && (
+        <div className="town-units" role="list" aria-label="一季四个学习单元进度">
+          {units.map((unit) => (
+            <div key={unit.id} role="listitem" className={`town-unit ${unit.completed ? 'is-complete' : ''}`} title={unit.description}>
+              <strong>{unit.title}</strong>
+              <small>{unit.completed ? '已完成 ✓' : `${unit.completed_count}/${unit.total_count}`}</small>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="town-atlas-grid">
         <div className="town-map" role="navigation" aria-label="小镇地标导航">
           <div className="town-map-grid" />
@@ -162,6 +181,21 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
           <div className="town-rail-section"><span className="town-section-label">今日任务</span>{sceneTasks.map((task) => <button key={task.id} className={`town-task ${task.completed ? 'is-complete' : ''}`} onClick={() => { void completeTask(task.id); }} disabled={task.completed || busyTask === task.id}><span className="town-task-check">{task.completed ? '✓' : '○'}</span><span><strong>{task.title}</strong><small>{task.description}</small></span><em>+{task.points}</em></button>)}</div>
         </aside>
       </div>
+      {completedUnits.length > 0 && (
+        <div className="town-memorial" aria-label="单元学习纪念卡">
+          <span className="town-section-label">单元纪念卡 · 已完成 {completedUnits.length}/{units.length} 单元 · 长按或截图保存</span>
+          <div className="town-memorial-row">
+            {completedUnits.map((unit) => (
+              <div key={unit.id} className="town-memorial-card" role="img" aria-label={`${unit.title}单元纪念卡`}>
+                <span className="town-memorial-kicker">HERBAL TOWN · 学习纪念</span>
+                <strong>{unit.title}</strong>
+                <p>{displayName()} 完成本单元 {unit.total_count} 项研习任务</p>
+                <small>{solarTermLabel} · {new Date().toLocaleDateString('zh-CN')} · 文化学习记录，不构成诊断、处方或个体化用药建议</small>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
