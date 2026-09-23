@@ -308,6 +308,15 @@ TASKS = [
     {"id": "compatibility-basics", "scene_id": "herb-market", "kind": "safety", "title": "认识一条配伍规则", "description": "阅读风险来源，并知道何时需要人工复核。", "target": 1, "points": 15, "season": "四时"},
 ]
 
+# 一季四个连续主题单元（见 docs/学习体系规划.md）：把单次打卡任务组织成
+# "认百草 → 识节气 → 辨配伍 → 读经方"的递进学习路径，回应"体系价值"的评审质疑。
+UNITS = [
+    {"id": "unit-herbs", "title": "认百草", "description": "从药材来源、性味到炮制核对，建立“先学来源，再谈应用”的习惯。", "task_ids": ["herb-observation", "herb-source"]},
+    {"id": "unit-seasons", "title": "识节气", "description": "把节气变成可观察的餐桌记录，学会阅读药膳步骤与安全提示。", "task_ids": ["solar-term-card", "recipe-reading", "food-memory-share"]},
+    {"id": "unit-safety", "title": "辨配伍", "description": "认识配伍警示与医馆安全边界，知道何时必须交给专业复核。", "task_ids": ["compatibility-basics", "clinic-safety-tour"]},
+    {"id": "unit-classics", "title": "读经方", "description": "用“原文—注家—医案”三栏阅读经典，并给学习笔记标注来源。", "task_ids": ["classic-reading", "source-check"]},
+]
+
 GUANGXI_FOCUS_CITIES = [
     {"city_id": "nanning", "hometown": "南宁市", "province": "广西壮族自治区", "style": "water-town", "focus": "首府药膳与大健康内容枢纽", "status": "资料待运营补齐"},
     {"city_id": "fangchenggang", "hometown": "防城港市", "province": "广西壮族自治区", "style": "mountain", "focus": "沿海食材、边关与民族药膳", "status": "资料待运营补齐"},
@@ -315,14 +324,23 @@ GUANGXI_FOCUS_CITIES = [
     {"city_id": "yulin", "hometown": "玉林市", "province": "广西壮族自治区", "style": "plain", "focus": "中药材流通与药食同源产业", "status": "资料待运营补齐"},
 ]
 
-SOLAR_TERMS_DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "solar_terms_2026.json"
+SOLAR_TERMS_DATA_PATH = Path(__file__).resolve().parents[1] / "data" / "solar_terms.json"
+LEGACY_SOLAR_TERMS_2026_PATH = Path(__file__).resolve().parents[1] / "data" / "solar_terms_2026.json"
 SOLAR_TERMS_FALLBACK = [(1, 5, "小寒"), (1, 20, "大寒"), (2, 4, "立春"), (2, 19, "雨水"), (3, 5, "惊蛰"), (3, 20, "春分"), (4, 4, "清明"), (4, 20, "谷雨"), (5, 5, "立夏"), (5, 21, "小满"), (6, 5, "芒种"), (6, 21, "夏至"), (7, 7, "小暑"), (7, 23, "大暑"), (8, 7, "立秋"), (8, 23, "处暑"), (9, 7, "白露"), (9, 23, "秋分"), (10, 8, "寒露"), (10, 23, "霜降"), (11, 7, "立冬"), (11, 22, "小雪"), (12, 7, "大雪"), (12, 22, "冬至")]
 
 
 def _load_solar_terms(year: int) -> list[tuple[int, int, str]]:
+    try:
+        payload = json.loads(SOLAR_TERMS_DATA_PATH.read_text(encoding="utf-8"))
+        year_entry = payload["years"].get(str(year))
+        if year_entry:
+            return [(item["month"], item["day"], item["name"]) for item in year_entry["terms"]]
+    except (OSError, KeyError, TypeError, ValueError):
+        pass
     if year == 2026:
+        # 兼容旧版单年份文件（2026 香港天文台对照数据保留作锚点）
         try:
-            payload = json.loads(SOLAR_TERMS_DATA_PATH.read_text(encoding="utf-8"))
+            payload = json.loads(LEGACY_SOLAR_TERMS_2026_PATH.read_text(encoding="utf-8"))
             return [(item["month"], item["day"], item["name"]) for item in payload["terms"]]
         except (OSError, KeyError, TypeError, ValueError):
             pass
@@ -371,7 +389,20 @@ def _progress_payload(db: Session, user: User):
             points += task["points"]
         items.append({**task, "progress": value, "completed": done, "completed_at": row.completed_at.isoformat() if row and row.completed_at else None})
     total = len(TASKS)
-    return {"solar_term": _solar_term(), "completed_count": completed, "total_count": total, "percent": round(completed / total * 100) if total else 0, "points": points, "items": items}
+    done_by_task = {item["id"]: item["completed"] for item in items}
+    units = []
+    for unit in UNITS:
+        done_count = sum(1 for task_id in unit["task_ids"] if done_by_task.get(task_id))
+        units.append({
+            "id": unit["id"],
+            "title": unit["title"],
+            "description": unit["description"],
+            "task_ids": unit["task_ids"],
+            "completed_count": done_count,
+            "total_count": len(unit["task_ids"]),
+            "completed": done_count == len(unit["task_ids"]),
+        })
+    return {"solar_term": _solar_term(), "completed_count": completed, "total_count": total, "percent": round(completed / total * 100) if total else 0, "points": points, "units": units, "items": items}
 
 
 @router.get("/map")
@@ -572,7 +603,7 @@ def delete_admin_model_credential(
 
 @router.get("/tasks")
 def tasks(user: User = Depends(get_current_user)):
-    return ok({"solar_term": _solar_term(), "items": TASKS})
+    return ok({"solar_term": _solar_term(), "units": UNITS, "items": TASKS})
 
 
 @router.get("/city-presets")
@@ -636,6 +667,13 @@ def public_tcm_cards():
     """英文 TCM 科普卡的匿名只读出口；为 APPROVED_KNOWLEDGE 已审核卡的文化科普改编（base_id 指回原卡）。"""
     cards = [{key: card[key] for key in ("id", "base_id", "type", "title", "summary", "sections", "source", "scopes") if key in card} for card in TCM_CARDS_EN]
     return ok({"cards": cards, "notice": "English TCM study cards adapt approved knowledge cards for cultural learning only; not medical advice, diagnosis, or prescription."})
+
+
+@router.get("/public/solar-term")
+def public_solar_term():
+    """当前节气（UTC+8）的匿名只读出口，供小镇首页游客展示与单元纪念卡使用。"""
+    now = datetime.now(ZoneInfo("Asia/Shanghai"))
+    return ok({"solar_term": _solar_term(now), "date": now.date().isoformat(), "timezone": "Asia/Shanghai"})
 
 
 @router.get("/city-assets/{city_id}")
