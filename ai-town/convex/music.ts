@@ -37,7 +37,8 @@ export const getBackgroundMusic = query({
     }
     const url = await ctx.storage.getUrl(music.storageId);
     if (!url) {
-      throw new Error(`Invalid storage ID: ${music.storageId}`);
+      // 存储对象已失效：返回 null 让前端静默回退到本地曲目，不让查询抛错
+      return null;
     }
     return url;
   },
