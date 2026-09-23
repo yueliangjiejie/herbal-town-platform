@@ -369,6 +369,25 @@ def test_town_map_tasks_progress_and_one_time_clinic_ticket():
     assert consumed.json()["data"]["health_data_shared"] is False
     assert client.post("/api/town/clinic-entry/consume", json={"ticket": ticket}).status_code == 410
 
+def test_town_unit_progress_and_public_solar_term():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    tasks = client.get("/api/town/tasks", headers=headers).json()["data"]
+    assert [unit["title"] for unit in tasks["units"]] == ["认百草", "识节气", "辨配伍", "读经方"]
+    for item in tasks["items"]:
+        assert client.post(f"/api/town/tasks/{item['id']}/progress", json={"progress": 0}, headers=headers).status_code == 200
+    for task_id in ("herb-observation", "herb-source"):
+        assert client.post(f"/api/town/tasks/{task_id}/progress", json={"progress": 1}, headers=headers).status_code == 200
+    payload = client.get("/api/town/progress", headers=headers).json()["data"]
+    herbs = next(unit for unit in payload["units"] if unit["id"] == "unit-herbs")
+    assert herbs["completed"] is True
+    assert herbs["completed_count"] == herbs["total_count"] == 2
+    assert all(unit["completed"] is False for unit in payload["units"] if unit["id"] != "unit-herbs")
+    solar = client.get("/api/town/public/solar-term")
+    assert solar.status_code == 200
+    solar_data = solar.json()["data"]
+    assert solar_data["solar_term"]
+    assert solar_data["timezone"] == "Asia/Shanghai"
+
 def test_mini_program_town_handoff_reuses_user_identity_without_health_data():
     headers = {"Authorization": f"Bearer {token('user')}"}
     entry = client.post("/api/town/town-entry", headers=headers)
