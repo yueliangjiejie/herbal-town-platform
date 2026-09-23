@@ -1,0 +1,14 @@
+{
+  "catalog_id": "seasonal-food-24-terms-2026",
+  "schema_version": "1.0",
+  "notice": "节气食养卡人工签核记录。同一张卡必须同时收到一条 doctor 角色的 approve 和一条 operator 或 admin 角色的 approve，编译脚本才会把该卡写入运行时（对应 AGENTS.md 中食养边界须老中医复核、事实由运营或管理员核对的要求）。驳回请写 decision=reject 与理由，被驳回的卡回到草稿修改后重新提交。",
+  "decisions": [],
+  "decision_format": {
+    "card_id": "seasonal-qiufen",
+    "decision": "approve | reject",
+    "role": "doctor | operator | admin",
+    "reviewed_by": "签核人姓名",
+    "reviewed_at": "YYYY-MM-DD",
+    "comment": "审核意见（驳回时必填）"
+  }
+}

@@ -343,3 +343,10 @@
 - value: 无新资料；15 个候选哈希不变且原始 PDF/正式登记缺失，暂不结构化；既有 README/实现代码/空卡无新知识主张，不结构化。新增 1 条生产待审成果仅有状态审计价值，不结构化。
 - lint: 17 JSON 可解析；最终 34 Markdown 无断链、8 主题无孤儿；63 passed / 81 warnings（11.32s）；git diff --check 通过。生产候选 9 条均 status=1，测试 10、e2e 0；未读取候选正文。食药卡和人工决定均 0。
 - next: 运营/隐私审核人处理 9 条候选；知识运营补快照、版本和派生登记；专业审核人复核食药条目与三城文案；管理员/版权/后端负责人处理公开门禁、默认批准与水印资产。未修改生产代码/生产数据库、原始信源或 manifest，未同步、发布、push 或 PR。
+
+## [2026-09-24] compile | 二十四节气当令食养卡草稿 | src-solar-terms-2026
+- changed: seasonal-food-24-terms-2026 / v1（24 张卡：23 张 pending_review + 立秋由已审核卡 seasonal-autumn 覆盖标记 superseded）；新增编译产物 data/seasonal_food_cards.json（初始 0 卡，awaiting_human_review）。
+- evidence: C；当令食材与家常做法为传统食俗项目整理，未逐条外部文献核证，需运营事实核对 + 老中医食养边界复核后方可公开。
+- review: pending_review；签核入口 knowledge/catalog/seasonal_food_review_decisions.json（同一卡需 doctor 与 operator/admin 双 approve），门禁由 scripts/compile_seasonal_food_cards.py 强制并有测试覆盖（tests/test_seasonal_food.py 6 项）。
+- conflicts: none；立秋既有已审核卡 seasonal-autumn 继续生效，新卡标 superseded 不参与编译。
+- next: 运营与老中医逐卡签核（重点关注各卡 review_focus：苦杏仁毒性、附子不入菜、蚕豆病、扁豆熟制等）；签核后重跑编译脚本并重启 herbal-town-api，当令卡即出现在 /api/town/public/solar-term 与研习地图。
