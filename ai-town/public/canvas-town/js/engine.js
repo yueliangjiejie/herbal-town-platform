@@ -672,6 +672,22 @@
       const res=await fetch(`${API_BASE}/api/town/learning-records`,{headers:{'Authorization':`Bearer ${s.token}`}}),data=await res.json(),items=data.data?.items||[];
       box.innerHTML=items.length?items.map(item=>`<div class="learning-record"><b>${esc(item.npc_name)}</b> · ${esc(item.knowledge_titles.join('、'))}<br><small>${esc(item.created_at.replace('T',' ').slice(0,16))}</small></div>`).join(''):'还没有 NPC 学习记录。与人物交谈并检索到知识卡后，会自动记在这里。';
     }catch{box.textContent='学习记录暂时无法加载，请检查服务后重试。'}
+    // 学习成果（草稿→审核）：只展示服务端已核验的成果与状态链，不在前端保存任何个人健康资料
+    const outputs=$('#outputCandidates');
+    if(!s.token)outputs.textContent='登录后可查看学习成果与审核状态。';
+    else try{
+      outputs.textContent='正在加载学习成果…';
+      const ores=await fetch(`${API_BASE}/api/town/learning-records/knowledge-output-candidates`,{headers:{'Authorization':`Bearer ${s.token}`}}),odata=await ores.json(),oitems=odata.data?.items||[];
+      outputs.innerHTML=oitems.length?oitems.map(item=>`<div class="learning-record"><b>${esc(item.title)}</b> · ${esc(item.status_label||'草稿')}<br>${esc((item.source_titles||[]).join('、')||'未标注来源')}<br><small>${esc(item.created_at.replace('T',' ').slice(0,16))} · 成果草稿仅自己可见，审核通过后才进入知识库</small>${item.status===0?`<br><button class="candidate-submit" data-id="${item.id}">提交运营审核</button>`:''}</div>`).join(''):'还没有学习成果草稿。成果会由学习整理流程先生成草稿并附知识来源，审核通过后才进入知识库。';
+      outputs.querySelectorAll('.candidate-submit').forEach(btn=>{btn.onclick=async()=>{
+        btn.disabled=true;btn.textContent='提交中…';
+        try{
+          const res=await fetch(`${API_BASE}/api/town/learning-records/knowledge-output-candidates/${btn.dataset.id}/submit`,{method:'POST',headers:{'Authorization':`Bearer ${s.token}`}});
+          if(!res.ok)throw new Error('submit '+res.status);
+          btn.textContent='已提交运营审核';
+        }catch{btn.disabled=false;btn.textContent='提交失败，请重试';}
+      };});
+    }catch{outputs.textContent='学习成果暂时无法加载，请稍后重试。'}
     $('#profilePanel').classList.add('open');
   }
 
