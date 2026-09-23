@@ -12,6 +12,7 @@ import {
 
 type ProgressItem = TownTask & { progress: number; completed: boolean; completed_at?: string | null };
 type UnitProgress = { id: string; title: string; description: string; taskIds: string[]; completed_count: number; total_count: number; completed: boolean };
+type SeasonalCard = { title: string; summary: string; foods: string[]; dish_name: string | null; safety_notice: string; page_url: string };
 type ProgressState = { solar_term: string; completed_count: number; total_count: number; percent: number; points: number; units?: UnitProgress[]; items: ProgressItem[] };
 
 const API_BASE = (import.meta.env.VITE_TCM_API_URL as string | undefined) ?? 'http://127.0.0.1:8000/api';
@@ -89,6 +90,8 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
   const [activeSceneId, setActiveSceneId] = useState('herb-garden');
   const [progress, setProgress] = useState<ProgressState>(() => demoProgress());
   const [solarTerm, setSolarTerm] = useState('');
+  const [seasonalCard, setSeasonalCard] = useState<SeasonalCard | null>(null);
+  const [seasonalNotice, setSeasonalNotice] = useState('');
   const [notice, setNotice] = useState('地图知识来自已审核卡片；个人健康资料不会进入 NPC 记忆。');
   const [busyTask, setBusyTask] = useState<string>();
 
@@ -107,8 +110,12 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
     let cancelled = false;
     fetch(`${API_BASE}/town/public/solar-term`)
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`solar term ${response.status}`))))
-      .then((payload: { data?: { solar_term?: string } }) => {
-        if (!cancelled && payload.data?.solar_term) setSolarTerm(payload.data.solar_term);
+      .then((payload: { data?: { solar_term?: string; seasonal_card?: SeasonalCard | null; seasonal_notice?: string } }) => {
+        if (cancelled) return;
+        if (payload.data?.solar_term) setSolarTerm(payload.data.solar_term);
+        // 只展示后端判定为已审核的当令卡；无卡时展示可解释降级文案
+        if (payload.data?.seasonal_card) setSeasonalCard(payload.data.seasonal_card);
+        else if (payload.data?.seasonal_notice) setSeasonalNotice(payload.data.seasonal_notice);
       })
       .catch(() => { /* 节气接口不可用时回退到进度数据或占位文案 */ });
     return () => { cancelled = true; };
@@ -196,6 +203,17 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
           ))}
         </div>
       )}
+      {seasonalCard && (
+        <a className="town-seasonal-food" href={seasonalCard.page_url} aria-label={`阅读当前节气食养卡：${seasonalCard.title}`}>
+          <span className="town-kicker">{solarTermLabel} · 当令推荐（已审核）</span>
+          <strong>{seasonalCard.title}</strong>
+          <p>{seasonalCard.summary}</p>
+          {seasonalCard.foods.length > 0 && <small>当令食材：{seasonalCard.foods.join('、')}</small>}
+          {seasonalCard.dish_name && <small>家常做法：{seasonalCard.dish_name}</small>}
+          <small className="town-seasonal-safety">{seasonalCard.safety_notice}</small>
+        </a>
+      )}
+      {!seasonalCard && seasonalNotice && <p className="town-seasonal-pending">{seasonalNotice}</p>}
       <div className="town-atlas-grid">
         <div className="town-map" role="navigation" aria-label="小镇地标导航">
           <div className="town-map-grid" />
