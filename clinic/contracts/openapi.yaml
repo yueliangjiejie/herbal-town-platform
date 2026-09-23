@@ -572,6 +572,11 @@ paths:
     get:
       operationId: listPublicTcmCards
       responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/public/solar-term:
+    get:
+      operationId: getPublicTownSolarTerm
+      description: 当前节气（UTC+8）匿名只读出口，供小镇首页游客展示与单元纪念卡使用
+      responses: {'200': {$ref: '#/components/responses/Success'}}
   /api/mcp:
     post:
       operationId: mcpStreamableHttp
