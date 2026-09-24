@@ -32,3 +32,7 @@ miniprogram/project.private.config.json
 # Dev environment runtime
 .dev-pids/
 .dev-logs/
+
+# ZCode 工具状态与临时文件
+.zcode/
+ai-town/vite.config.ts.timestamp-*.mjs
