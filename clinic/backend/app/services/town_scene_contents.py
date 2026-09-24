@@ -53,7 +53,10 @@ def seed_town_scene_contents(db: Session) -> None:
             summary=summary, dish_title=dish_title, ingredients_json=json.dumps(ingredients, ensure_ascii=False),
             preparation=preparation, source=source,
             safety_notice="文化学习与饮食记录，不构成医疗建议；过敏、孕期、儿童及慢病饮食请咨询专业人员。",
-            art=art, clinic_entry=1 if clinic_entry else 0, status=2,
+            art=art, clinic_entry=1 if clinic_entry else 0,
+            # 种子内容一律 pending_review（status=1）：公开接口只返回 status=2，
+            # 种子必须经运营/医师 review 接口批准后才公开，不得绕过审核默认发布。
+            status=1,
         ))
 
 

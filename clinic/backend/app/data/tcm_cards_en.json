@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "notice": "English TCM study cards adapt approved knowledge cards for cultural learning only; not medical advice, diagnosis, or prescription.",
+  "notice": "English TCM study cards adapt approved knowledge cards for cultural learning only; not medical advice, diagnosis, or prescription. GATED: 本数据文件当前处于 pending_review（见 knowledge/manifests/sources.json），后端公开接口与静态页生成器仅在 status=approved 时读取 cards；人工审核通过后由运营将本字段改为 approved 并重启服务/重新构建。",
   "cards": [
     {
       "id": "gui-zhi-cinnamon-twig",
@@ -23,7 +23,10 @@
         }
       ],
       "source": "English adaptation of approved card “桂枝：来源与性味学习卡” · v1",
-      "scopes": ["herb", "classic"]
+      "scopes": [
+        "herb",
+        "classic"
+      ]
     },
     {
       "id": "ginger-processing-craft",
@@ -46,7 +49,10 @@
         }
       ],
       "source": "English adaptation of approved card “生姜炮制与储存要点” · v1",
-      "scopes": ["processing", "source"]
+      "scopes": [
+        "processing",
+        "source"
+      ]
     },
     {
       "id": "autumn-seasonal-eating",
@@ -69,7 +75,11 @@
         }
       ],
       "source": "English adaptation of approved card “立秋节气食养观察” · v1",
-      "scopes": ["seasonal-food", "ingredient", "allergy-warning"]
+      "scopes": [
+        "seasonal-food",
+        "ingredient",
+        "allergy-warning"
+      ]
     },
     {
       "id": "eighteen-incompatibilities",
@@ -92,7 +102,10 @@
         }
       ],
       "source": "English adaptation of approved card “十八反：风险规则导览” · v1",
-      "scopes": ["compatibility", "review-status"]
+      "scopes": [
+        "compatibility",
+        "review-status"
+      ]
     },
     {
       "id": "reading-classic-formulas",
@@ -115,7 +128,14 @@
         }
       ],
       "source": "English adaptation of approved card “经方条文阅读方法” · v1",
-      "scopes": ["classic", "clause", "case"]
+      "scopes": [
+        "classic",
+        "clause",
+        "case"
+      ]
     }
-  ]
+  ],
+  "source_id": "src-tcm-cards-en-v1",
+  "status": "pending_review",
+  "public_scope": "internal_audit_only"
 }

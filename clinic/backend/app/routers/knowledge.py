@@ -43,7 +43,15 @@ def update(item_id: int, body: KnowledgeCreate, db: Session = Depends(get_db), u
 
 @router.delete("/{item_id}")
 def delete(item_id: int, db: Session = Depends(get_db), user: User = Depends(require_roles("operator", "admin"))):
+    """下架知识：状态置为 3（已归档），保留行、版本与审计链，不物理删除。
+
+    AGENTS.md 要求旧版本进入 archived、不物理删除；公开检索与 NPC 受控
+    检索均只取 status==2，归档行自动从所有公开出口消失。
+    """
     item = db.get(KnowledgeItem, item_id)
     if not item: raise HTTPException(404, "知识不存在")
-    db.delete(item); db.commit(); return ok({"id": item_id})
+    item.version += 1
+    item.status = 3  # 3=已归档：不公开、不进 NPC 上下文，但保留完整记录可追溯
+    db.commit()
+    return ok({"id": item_id, "status": 3, "archived": True}, msg="知识已归档下架（保留版本记录），未物理删除")
 

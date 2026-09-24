@@ -8,7 +8,8 @@ os.environ["DATABASE_URL"] = "sqlite:///./test_nihaisha.db"
 from fastapi.testclient import TestClient
 from app.main import app
 from app.core.database import SessionLocal
-from app.models import TownEntryTicket, TownEntryTicketEvent, TownModelCredential, TownModelCredentialAudit
+from app.models import KnowledgeItem, TownEntryTicket, TownEntryTicketEvent, TownModelCredential, TownModelCredentialAudit, TownSceneContent
+from sqlalchemy import select
 from app.services.model_credentials import ModelCredentialError, decrypt_api_key, test_connection as verify_model_connection
 from app.services.city_assets import load_city_asset_files
 
@@ -654,12 +655,24 @@ def test_seasonal_challenge_intent_is_authenticated_and_idempotent():
     assert any(item["contact"] == "13800138000" for item in contacts.json()["data"]["items"])
 
 def test_town_scene_contents_are_database_backed_and_public():
-    response = client.get("/api/town/content/nanning")
-    assert response.status_code == 200
-    data = response.json()["data"]
-    assert data["total"] == 14
-    assert all(item["dish_title"] and item["source"] and item["safety_notice"] for item in data["items"])
-    assert any(item["clinic_entry"] for item in data["items"])
+    # 先把存量行统一归位为待审（模拟 20260924 迁移：未经审核人批准的行不得公开）
+    with SessionLocal() as db:
+        for row in db.scalars(select(TownSceneContent)).all():
+            row.status = 1
+        db.commit()
+    unreviewed = client.get("/api/town/content/nanning")
+    assert unreviewed.status_code == 200
+    assert unreviewed.json()["data"]["total"] == 0
+    # 审核"广西民族博物馆·壮乡食养馆"后恰好公开这一张
+    admin_headers = {"Authorization": f"Bearer {token('admin')}"}
+    reviewed = client.post("/api/town/content/nanning/jyiguan/0/review", json={"decision": "approve"}, headers=admin_headers)
+    assert reviewed.status_code == 200
+    data = client.get("/api/town/content/nanning").json()["data"]
+    assert data["total"] == 1
+    item = data["items"][0]
+    assert item["status"] == 2
+    assert item["dish_title"] and item["source"] and item["safety_notice"]
+    assert item["clinic_entry"] is True
 
 def test_town_scene_content_update_requires_operator():
     body = {
@@ -678,6 +691,41 @@ def test_town_scene_content_update_requires_operator():
     reviewed = client.post("/api/town/content/nanning/shuyuan/0/review", json={"decision": "approve"}, headers=admin_headers)
     assert reviewed.status_code == 200
     assert reviewed.json()["data"]["status"] == 2
+
+def test_npc_chat_risk_precheck_blocks_medical_queries_before_model():
+    """纯游戏模式可以闲聊，但急症/孕产/剂量等诉求必须在进入模型前被拦截分流。"""
+    response = client.post("/api/town/npc-chat", json={"npc_id": "seasonal-dietitian", "message": "孕妇能吃当归吗", "history": []})
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert data["degraded"] is True
+    assert data["reason"] == "risk_precheck"
+    assert data["model_generated"] is False
+    assert data["risk"]["redirect"] == "clinic"
+    assert data["sources"] == []
+    # 闲聊消息通过预检，进入既有模型/降级链路（reason 不再是 risk_precheck）
+    casual = client.post("/api/town/npc-chat", json={"npc_id": "seasonal-dietitian", "message": "你好呀", "history": []})
+    assert casual.status_code == 200
+    assert casual.json()["data"]["reason"] != "risk_precheck"
+
+def test_knowledge_delete_archives_instead_of_physical_delete():
+    """删除接口必须归档留痕，不允许物理删除（AGENTS.md 版本纪律）。
+
+    使用测试自建的条目做归档对象，避免污染共享测试库中图谱等测试依赖的数据。
+    """
+    headers = {"Authorization": f"Bearer {token('operator')}"}
+    created = client.post("/api/knowledge", headers=headers, json={
+        "item_type": "herb", "title": "归档测试用知识条目", "summary": "仅用于验证删除接口归档行为。",
+        "content": "归档测试内容：不用于任何公开或 NPC 上下文。", "source": "测试",
+    })
+    assert created.status_code == 200, created.text
+    item_id = created.json()["data"]["id"]
+    response = client.delete(f"/api/knowledge/{item_id}", headers=headers)
+    assert response.status_code == 200
+    assert response.json()["data"]["archived"] is True
+    with SessionLocal() as db:
+        row = db.get(KnowledgeItem, item_id)
+        assert row is not None
+        assert row.status == 3
 
 def test_complete_is_idempotent():
     headers = {"Authorization": f"Bearer {token('user')}"}

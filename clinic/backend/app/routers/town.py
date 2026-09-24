@@ -282,8 +282,11 @@ TCM_CARDS_EN_PATH = Path(__file__).resolve().parents[1] / "data" / "tcm_cards_en
 
 
 def _load_tcm_cards_en() -> list[dict]:
+    """英文卡公开门禁：数据文件 status != approved（对齐 manifest 的 pending_review）一律不输出。"""
     try:
         payload = json.loads(TCM_CARDS_EN_PATH.read_text(encoding="utf-8"))
+        if payload.get("status") != "approved":
+            return []
         return payload["cards"]
     except (OSError, KeyError, TypeError, ValueError):
         return []
@@ -497,8 +500,21 @@ def knowledge_context_post(body: TownKnowledgeContextRequest, db: Session = Depe
 
 @router.post("/npc-chat")
 def npc_chat(body: TownNpcChatRequest, db: Session = Depends(get_db)):
-    """两种小镇共用的 NPC 角色对话：神仙角色自由演绎的纯游戏模式。"""
+    """两种小镇共用的 NPC 角色对话：神仙角色自由演绎的纯游戏模式。
+
+    纯游戏模式虽不做受控知识检索（见 8b4fffe 转向决策），风险预检不可豁免：
+    急症、孕产、儿童、过敏、剂量等诉求在进入模型前直接安全降级并分流医馆。
+    """
     message = body.message.strip()
+    risk = precheck_risk(message)
+    if risk["has_risk"]:
+        return ok({
+            "reply": risk["message"],
+            "sources": [], "knowledge_titles": [], "model_generated": False,
+            "degraded": True, "risk": {"type": risk["risk_type"], "redirect": risk["redirect"]},
+            "reason": "risk_precheck",
+            "safety": "越界医疗问题被安全引导至医馆分流，未进入模型生成。",
+        })
     # 去重：部分调用方会把刚入库的当前消息同时计入 history，导致模型看到重复提问
     trimmed_history = list(body.history)
     if trimmed_history and trimmed_history[-1].text.strip() == message:
@@ -679,7 +695,9 @@ def public_knowledge_cards():
 
 @router.get("/public/tcm-cards")
 def public_tcm_cards():
-    """英文 TCM 科普卡的匿名只读出口；为 APPROVED_KNOWLEDGE 已审核卡的文化科普改编（base_id 指回原卡）。"""
+    """英文 TCM 科普卡的匿名只读出口；仅当数据源 status=approved（人工审核通过）时返回。"""
+    if not TCM_CARDS_EN:
+        return ok({"cards": [], "notice": "英文知识卡（src-tcm-cards-en-v1）尚在内部审核中，审核通过前不对外发布。"})
     cards = [{key: card[key] for key in ("id", "base_id", "type", "title", "summary", "sections", "source", "scopes") if key in card} for card in TCM_CARDS_EN]
     return ok({"cards": cards, "notice": "English TCM study cards adapt approved knowledge cards for cultural learning only; not medical advice, diagnosis, or prescription."})
 
