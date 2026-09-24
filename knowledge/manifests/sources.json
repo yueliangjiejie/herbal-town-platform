@@ -150,7 +150,7 @@
       "public_scope": "internal_audit_only",
       "artifacts": [
         {"path": "ai-town/public/canvas-town/cities/fangchenggang.png", "sha256": "c6e9fec97d2ae76d1ec6c60416ee859e9edae8f55219e87deac8f86552a5e62e"},
-        {"path": "ai-town/public/canvas-town/cities/previews/fangchenggang.webp", "sha256": "a99630b92600bb7d7e90934b2c47a7b8f9275435f2747d0de127a61a9fc44594"}
+        {"path": "knowledge/raw/attachments/city-previews/fangchenggang.webp", "sha256": "a99630b92600bb7d7e90934b2c47a7b8f9275435f2747d0de127a61a9fc44594"}
       ],
       "note": "存在未附原始来源的城市与药膳功效表述；WebP 预览图可见 AI 生成水印；静态目录位置不等于获得发布批准。"
     },
@@ -169,7 +169,7 @@
       "public_scope": "internal_audit_only",
       "artifacts": [
         {"path": "ai-town/public/canvas-town/cities/guilin.png", "sha256": "43fa05a9e73828e2b1d2c98800d8ca9021c84563305c379c282820b178a7783c"},
-        {"path": "ai-town/public/canvas-town/cities/previews/guilin.webp", "sha256": "65ac48309465a639506ba83150265bb1e76772ed5634cf5e2748c7da74c5e645"}
+        {"path": "knowledge/raw/attachments/city-previews/guilin.webp", "sha256": "65ac48309465a639506ba83150265bb1e76772ed5634cf5e2748c7da74c5e645"}
       ],
       "note": "存在未附原始来源的城市与药膳功效表述；WebP 预览图可见 AI 生成水印；静态目录位置不等于获得发布批准。"
     },
@@ -189,7 +189,7 @@
       "artifacts": [
         {"path": "ai-town/public/canvas-town/cities/nanning.png", "sha256": "0ba54f0664ea1d8df9828766e7749246e6dc8b5a029330c17c89cce822840caa"},
         {"path": "ai-town/public/canvas-town/cities/nanning_ticket.png", "sha256": "0ba54f0664ea1d8df9828766e7749246e6dc8b5a029330c17c89cce822840caa"},
-        {"path": "ai-town/public/canvas-town/cities/previews/nanning.webp", "sha256": "70aac6f5a844b70a4c0020b089f205521c4d57209775d8129f72155529999430"}
+        {"path": "knowledge/raw/attachments/city-previews/nanning.webp", "sha256": "70aac6f5a844b70a4c0020b089f205521c4d57209775d8129f72155529999430"}
       ],
       "note": "地标与食养内容需逐条复核；两个 PNG 当前内容哈希相同；WebP 预览图可见 AI 生成水印。"
     },
@@ -208,7 +208,7 @@
       "public_scope": "internal_audit_only",
       "artifacts": [
         {"path": "ai-town/public/canvas-town/cities/yulin.png", "sha256": "02e7b4fbd4111c690b4e5bd039bc6a9397403c686e3017cce053a2e59439bcdc"},
-        {"path": "ai-town/public/canvas-town/cities/previews/yulin.webp", "sha256": "700ead024f8f5dcfd5af6c23845b7802de69b9534f4a23e5a51238d0aaaf6293"}
+        {"path": "knowledge/raw/attachments/city-previews/yulin.webp", "sha256": "700ead024f8f5dcfd5af6c23845b7802de69b9534f4a23e5a51238d0aaaf6293"}
       ],
       "note": "存在未附原始来源的城市与药膳功效表述；WebP 预览图可见 AI 生成水印；静态目录位置不等于获得发布批准。"
     },
