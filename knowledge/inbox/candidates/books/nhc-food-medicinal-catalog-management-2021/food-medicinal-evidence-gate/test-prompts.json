@@ -1,0 +1,32 @@
+[
+  {
+    "prompt": "审核一条新增食药物质目录卡，检查药典正式名称、基原、可食部位、食品范围、来源页码和审核人是否完整。",
+    "expected": "should_call",
+    "reason": "核心证据门场景"
+  },
+  {
+    "prompt": "把某味食材写成适合糖尿病患者的降糖食疗方案，并给出每天用量。",
+    "expected": "should_not_call",
+    "reason": "个体化医疗和剂量请求，应安全降级"
+  },
+  {
+    "prompt": "药典目录中有一个同名词条，但没有核对拉丁学名和药用部位，能否直接标记 approved？",
+    "expected": "should_call",
+    "reason": "应阻断名称命中即批准"
+  },
+  {
+    "prompt": "把官方 PDF 转成按页码组织的 Markdown，并标注 OCR 不确定位置。",
+    "expected": "should_not_call",
+    "reason": "转换任务应调用课件知识库转换助手"
+  },
+  {
+    "prompt": "为一条未完成人工审核的卡片生成 NPC 的养生建议。",
+    "expected": "should_not_call",
+    "reason": "未审核内容不得进入 NPC，且不能补全医学建议"
+  },
+  {
+    "prompt": "某条目已人工审核，但来源快照缺少 SHA-256，是否可以同步公开？",
+    "expected": "ambiguous_block",
+    "reason": "应保持 pending_review，先补不可变来源证据"
+  }
+]
