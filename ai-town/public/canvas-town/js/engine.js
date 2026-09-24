@@ -700,6 +700,7 @@
     $('#profileName').textContent=s.user?.real_name?`${s.user.real_name}的小镇档案`:`${playerName}的小镇档案`;
     $('#profileFinds').textContent=finds.length;$('#profileRate').textContent=(total?Math.round(finds.length/total*100):0)+'%';$('#profileSteps').textContent=Math.floor(player.steps);
     $('#profileLogin').hidden=Boolean(s.token);$('#profileLogout').hidden=!s.token;
+    loadSeasonalCard();
     const box=$('#learningRecords');
     if(!s.token)box.textContent='登录后可检索已审核知识，并在这里查看学习记录。';
     else try{
@@ -724,6 +725,25 @@
       };});
     }catch{outputs.textContent='学习成果暂时无法加载，请稍后重试。'}
     $('#profilePanel').classList.add('open');
+  }
+
+  /* ---- 当前节气当令推荐（仅展示后端已审核卡；无卡时展示降级说明） ---- */
+  let solarInfo=null;
+  async function loadSeasonalCard(){
+    const box=$('#profileSeasonal');
+    try{
+      if(!solarInfo){
+        const res=await fetch(`${API_BASE}/api/town/public/solar-term`);
+        if(!res.ok)throw new Error('solar '+res.status);
+        solarInfo=(await res.json()).data||{};
+      }
+      const card=solarInfo.seasonal_card;
+      if(card){
+        box.innerHTML=`<div class="learning-record"><b>${esc(card.title)}</b><br>${esc(card.summary||'')}${card.foods&&card.foods.length?`<br>当令食材：${esc(card.foods.join('、'))}`:''}${card.dish_name?`<br>家常做法：${esc(card.dish_name)}`:''}<br><small>${esc(card.safety_notice||'文化学习参考，不构成诊断或处方建议。')}</small>${card.page_url?`<br><a href="${esc(card.page_url)}" target="_blank" rel="noopener">阅读完整卡片 ›</a>`:''}</div>`;
+      }else{
+        box.textContent=solarInfo.seasonal_notice||'当前节气的当令食养卡整理中，审核通过后在此展示。';
+      }
+    }catch{box.textContent='节气信息暂时无法加载，请稍后重试。'}
   }
 
   function loop(now){const dt=Math.min(32,now-last);last=now;update(dt);requestAnimationFrame(loop)}
