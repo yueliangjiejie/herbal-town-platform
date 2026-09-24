@@ -1,5 +1,17 @@
 # 知识库迭代日志
 
+## [2026-09-23] memo | Jev 四层架构模式与快判断层应用备忘 | jev-architecture-memo
+
+- changed: 无内容变更；登记外部工程实践文章《一万字 Jev 工程实践长文》（mp.weixin.qq.com/s/D1La4jMoVZ5Ip_RrVY1kPw）的架构模式与本项目的两条应用备忘，连同 Jev/Laya 同题实测数据一并归档
+- evidence: C；文章四层 Agent 架构（慢思考/快判断/确定性/兜底）与本小镇现行分层一致（GLM 慢思考、规则确定性分流、医馆人工兜底，快判断层暂缺）；同题 20 题中文实测：GLM 5.3 Flash 95%、TokenDance bocha-jev-v1 (Jev) 65%、Laya multilingual 45%
+- review: 现阶段不接入快判断层——文章选型标准为"每天几十万次高频调用、输出空间固定、错误可兜底"，本小镇当前量级（每小时几十次）未触发；错误方向分析显示 Jev 审核错误全部为保守方向（过判送审，无漏放），安全导向可接受
+- conflicts: none
+- memo-1 上下文剪枝: 将来 NPC 长期记忆系统（memory.ts）扩容时，历史清理采用 fast-jev-compaction 模式——拆为 keepCall/keepResult 两道窄判断，输出"原样保留/只留调用/整体删除"三态；约束：用户文本与助手文本不改写
+- memo-2 量级触发器: 医馆问诊或内容审核量达到"每小时几百次"级别、GLM 成本或延迟可感时，重新评估引入快判断层（Jev/Laya 微调后复测，验证脚本留存 /tmp/jev-validate.py 与 /tmp/laya-validate.py，含 20 个中文场景用例）
+- unstructured: 文章正文与两份验证脚本不作为知识证据入库；脚本随 /tmp 生命周期，必要时可由本条目中的用例描述重建
+- next: 两条备忘的触发条件出现时，按对应模式实施并重新登记
+- verification: Jev 实测经 TokenDance 网关 typesafe 协议（bocha-jev-v1，22ms 推理、已校准）；Laya 实测本地 mmBERT 权重（170 张量校验通过）；两套用例与评分口径完全一致
+
 ## [2026-09-22] decision | 小镇 NPC 对话转向纯游戏模式 | game-mode-pivot
 
 - changed: 网页与实时小镇的 NPC 对话解除知识审核耦合——删除证据门禁、医疗关键词分流与审核话术；六位 NPC 改为中国神仙人设（本草仙翁李时珍、炉鼎仙匠、四时仙厨、聚仙楼掌柜、济世医仙、巡山灵官），自由演绎游戏对话
