@@ -46,7 +46,20 @@ healgardens.com, www.healgardens.com {
         }
       }
       @townCanvasAssets path /canvas-town/*
-      header @townCanvasAssets Cache-Control "public, max-age=86400"
+      handle @townCanvasAssets {
+        # canvas-town 静态文件缺失必须 404，不得回退到小镇 SPA 文档：
+        # 已下线的素材（如待审城市预览图）不能以 200+HTML 的形式继续被访问。
+        @missingCanvasTownFile not file
+        handle @missingCanvasTownFile {
+          header Cache-Control "no-store"
+          respond 404
+        }
+        header Cache-Control "public, max-age=86400"
+        try_files {path} {path}/index.html
+        file_server {
+          precompressed br gzip
+        }
+      }
       @townStaticSeoPages path /city/* /knowledge/* /sitemap.xml
       header @townStaticSeoPages Cache-Control "public, max-age=3600"
       @townDynamicPages not path /assets/* /canvas-town/* /city/* /knowledge/* /sitemap.xml
