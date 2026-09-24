@@ -81,10 +81,15 @@ const demoProgress = (): ProgressState => {
 async function apiData<T>(path: string, init?: RequestInit): Promise<T> {
   const token = localStorage.getItem('token');
   const response = await fetch(`${API_BASE}${path}`, { ...init, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(init?.headers ?? {}) } });
-  if (!response.ok) throw new Error(`town api ${response.status}`);
+  if (!response.ok) {
+    throw Object.assign(new Error(`town api ${response.status}`), { status: response.status });
+  }
   const payload = (await response.json()) as { data: T };
   return payload.data;
 }
+
+// 进度同步状态：cloud=云端为准；guest=游客（本机）；expired=登录过期（已清理本地凭证）；error=同步失败
+type SyncState = 'cloud' | 'guest' | 'expired' | 'error';
 
 export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (sceneId: string) => void }) {
   const [activeSceneId, setActiveSceneId] = useState('herb-garden');
@@ -92,7 +97,8 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
   const [solarTerm, setSolarTerm] = useState('');
   const [seasonalCard, setSeasonalCard] = useState<SeasonalCard | null>(null);
   const [seasonalNotice, setSeasonalNotice] = useState('');
-  const [notice, setNotice] = useState('地图知识来自已审核卡片；个人健康资料不会进入 NPC 记忆。');
+  const [syncState, setSyncState] = useState<SyncState>(() => (localStorage.getItem('token') ? 'error' : 'guest'));
+  const [notice, setNotice] = useState('游客模式：学习进度保存在本机浏览器，登录后可同步云端并保留学习足迹；个人健康资料不会进入 NPC 记忆。');
   const [busyTask, setBusyTask] = useState<string>();
 
   const activeScene = TOWN_SCENES.find((scene) => scene.id === activeSceneId) ?? TOWN_SCENES[0];
@@ -124,15 +130,42 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
   useEffect(() => {
     const refresh = () => {
       if (!localStorage.getItem('token')) {
+        setSyncState('guest');
         setProgress(demoProgress());
+        setNotice('游客模式：学习进度保存在本机浏览器，登录后可同步云端并保留学习足迹。');
         return;
       }
-      apiData<ProgressState>('/town/progress').then(setProgress).catch(() => setNotice('学习进度暂未同步，已保留本机进度。'));
+      apiData<ProgressState>('/town/progress')
+        .then((data) => {
+          setSyncState('cloud');
+          setProgress(data);
+        })
+        .catch((error: unknown) => {
+          const status = (error as { status?: number })?.status;
+          if (status === 401) {
+            // 登录过期：清理本地凭证并切回游客态，绝不把过期会话下的本机数据冒充云端进度
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            setSyncState('expired');
+            setProgress(demoProgress());
+            setNotice('登录已过期，已切换为游客模式；重新登录后可继续同步云端进度。');
+          } else {
+            // 同步失败：展示本机数据但暂停打卡落盘，避免本机缓存与云端进度继续分叉
+            setSyncState('error');
+            setNotice('学习进度暂未同步，打卡已暂停；请检查网络后重试，登录状态下不会误记到本机。');
+          }
+        });
     };
     refresh();
     window.addEventListener('town-progress-updated', refresh);
     return () => window.removeEventListener('town-progress-updated', refresh);
   }, []);
+
+  function resetLocalProgress() {
+    localStorage.removeItem(STORAGE_KEY);
+    setProgress(demoProgress());
+    setNotice('本机进度已重置归零；登录后打卡会直接同步云端。');
+  }
 
   function selectScene(sceneId: string) {
     setActiveSceneId(sceneId);
@@ -160,20 +193,31 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
     setBusyTask(taskId);
     try {
       if (localStorage.getItem('token')) {
-        setProgress(await apiData<ProgressState>(`/town/tasks/${taskId}/progress`, { method: 'POST', body: JSON.stringify({ progress: task.target }) }));
+        const data = await apiData<ProgressState>(`/town/tasks/${taskId}/progress`, { method: 'POST', body: JSON.stringify({ progress: task.target }) });
+        setProgress(data);
+        setSyncState('cloud');
+        setNotice(`已完成「${task.title}」，学习记录只用于进度统计，不构成诊断结论。`);
       } else {
         const values = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, number>;
         values[taskId] = task.target;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
         setProgress(demoProgress());
+        setNotice(`已在本机完成「${task.title}」（游客模式仅记录在本机）；学习记录只用于进度统计，不构成诊断结论。`);
       }
-      setNotice(`已完成「${task.title}」，学习记录只用于进度统计，不构成诊断结论。`);
-    } catch {
-      const values = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, number>;
-      values[taskId] = task.target;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
-      setProgress(demoProgress());
-      setNotice(`已在本机完成「${task.title}」；登录状态恢复后再同步云端进度。`);
+    } catch (error) {
+      const status = (error as { status?: number })?.status;
+      if (status === 401) {
+        // 登录过期：清理凭证切回游客态，本次打卡不落盘
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        setSyncState('expired');
+        setProgress(demoProgress());
+        setNotice('登录已过期，本次打卡未记录；已切换为游客模式，重新登录后打卡会直接同步云端。');
+      } else {
+        // 关键修复：云端失败不再静默写本机，防止本机缓存与云端进度分叉污染
+        setSyncState('error');
+        setNotice(`云端同步失败，「${task.title}」本次未记录；请检查网络后重试。`);
+      }
     } finally {
       setBusyTask(undefined);
     }
@@ -190,7 +234,10 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
         <div className="town-progress-summary" title="当前学习进度">
           <span>{solarTermLabel}</span>
           <strong>{progress.percent}%</strong>
-          <small>{progress.completed_count}/{progress.total_count} 任务 · {progress.points} 学习点</small>
+          <small>{progress.completed_count}/{progress.total_count} 任务 · {progress.points} 学习点{syncState !== 'cloud' ? ' · 本机进度' : ' · 云端同步'}</small>
+          {syncState !== 'cloud' && localStorage.getItem(STORAGE_KEY) && (
+            <button type="button" className="town-progress-reset" onClick={resetLocalProgress}>重置本机进度</button>
+          )}
         </div>
       </div>
       {units.length > 0 && (
