@@ -24,10 +24,12 @@ export const PixiGame = (props: {
   width: number;
   height: number;
   setSelectedElement: SelectElement;
+  mapViewportRef: { current: Viewport | undefined };
 }) => {
   // PIXI setup.
   const pixiApp = useApp();
-  const viewportRef = useRef<Viewport | undefined>();
+  // 视口引用由 Game 层创建并传入，供地图角落的缩放按钮共用。
+  const viewportRef = props.mapViewportRef;
 
   const humanTokenIdentifier =
     useQuery(api.world.userStatus, {

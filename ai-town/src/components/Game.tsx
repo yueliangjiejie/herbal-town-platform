@@ -4,6 +4,7 @@ import PixiGame from './PixiGame.tsx';
 import { useElementSize } from 'usehooks-ts';
 import { Stage } from '@pixi/react';
 import { ConvexProvider, useConvex, useQuery } from 'convex/react';
+import type { Viewport } from 'pixi-viewport';
 import PlayerDetails from './PlayerDetails.tsx';
 import InteractButton from './buttons/InteractButton.tsx';
 import { api } from '../../convex/_generated/api';
@@ -39,8 +40,23 @@ export default function Game() {
   const [connectionTimedOut, setConnectionTimedOut] = useState(false);
 
   const scrollViewRef = useRef<HTMLDivElement>(null);
+  const mapViewportRef = useRef<Viewport | undefined>(undefined);
 
   const realtimeReady = !!worldId && !!engineId && !!game;
+
+  // 地图缩放控制：默认 contain 缩放已见全貌；＋/− 以当前比例乘系数，clampZoom 负责上下限。
+  const worldMap = game?.worldMap;
+  const fitScale =
+    worldMap && width > 0 && height > 0
+      ? Math.min(width / (worldMap.width * worldMap.tileDim), height / (worldMap.height * worldMap.tileDim)) || 1
+      : 1;
+  const zoomMap = (factor: number) => mapViewportRef.current?.zoom(factor);
+  const resetMapView = () => {
+    const viewport = mapViewportRef.current;
+    if (!viewport || !worldMap) return;
+    viewport.zoom(fitScale / (viewport.scale.x || 1));
+    viewport.moveCenter((worldMap.width * worldMap.tileDim) / 2, (worldMap.height * worldMap.tileDim) / 2);
+  };
 
   useEffect(() => {
     if (realtimeReady) {
@@ -77,7 +93,7 @@ export default function Game() {
         id="realtime-town"
         tabIndex={-1}
         aria-label="实时小镇地图"
-        className="mx-auto w-full max-w grid scroll-mt-6 grid-rows-[240px_1fr] lg:grid-rows-[1fr] lg:grid-cols-[1fr_auto] lg:grow max-w-[1400px] min-h-[480px] game-frame focus:outline-none focus:ring-4 focus:ring-amber-300/70"
+        className="mx-auto w-full grid scroll-mt-6 grid-rows-[240px_1fr] lg:grid-rows-[1fr] lg:grid-cols-[1fr_auto] h-[600px] lg:h-[640px] max-w-[1400px] game-frame focus:outline-none focus:ring-4 focus:ring-amber-300/70"
       >
         {/* Game area */}
         <div className="relative overflow-hidden bg-brown-900" ref={gameWrapperRef}>
@@ -87,6 +103,11 @@ export default function Game() {
               <span className="ml-2 font-normal text-white/80">拖动地图寻找，或从右侧居民列表选择
               </span>
             </div>
+          </div>
+          <div className="absolute right-3 top-3 z-10 flex gap-1">
+            <button type="button" aria-label="放大地图" title="放大地图" className="pointer-events-auto border border-amber-300/70 bg-emerald-950/90 px-3 py-1.5 text-base font-bold text-amber-100 shadow-lg hover:bg-emerald-800" onClick={() => zoomMap(1.25)}>＋</button>
+            <button type="button" aria-label="缩小地图" title="缩小地图" className="pointer-events-auto border border-amber-300/70 bg-emerald-950/90 px-3 py-1.5 text-base font-bold text-amber-100 shadow-lg hover:bg-emerald-800" onClick={() => zoomMap(0.8)}>－</button>
+            <button type="button" aria-label="查看地图全貌" title="查看地图全貌" className="pointer-events-auto border border-amber-300/70 bg-emerald-950/90 px-3 py-1.5 text-sm font-bold text-amber-100 shadow-lg hover:bg-emerald-800" onClick={resetMapView}>全貌</button>
           </div>
           <div className="absolute inset-0">
             <div className="container">
@@ -102,6 +123,7 @@ https://github.com/michalochman/react-pixi-fiber/issues/145#issuecomment-5315492
                     height={height}
                     historicalTime={historicalTime}
                     setSelectedElement={setSelectedElement}
+                    mapViewportRef={mapViewportRef}
                   />
                 </ConvexProvider>
               </Stage>
