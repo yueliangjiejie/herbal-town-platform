@@ -28,6 +28,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return payload.data as T;
 }
 
+const INTENT_DRAFT_KEY = 'seasonal-challenge-intent-draft';
+
 export default function SeasonalChallengePanel() {
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [consent, setConsent] = useState(false);
@@ -36,6 +38,14 @@ export default function SeasonalChallengePanel() {
   const [contact, setContact] = useState('');
 
   useEffect(() => {
+    // 登录跳转回来时恢复之前填写的意向草稿，避免用户重复输入
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(INTENT_DRAFT_KEY) ?? 'null') as { contact?: string; consent?: boolean } | null;
+      if (draft?.contact) setContact(draft.contact);
+      if (draft?.consent) setConsent(true);
+    } catch {
+      sessionStorage.removeItem(INTENT_DRAFT_KEY);
+    }
     const path = localStorage.getItem('token') ? '/town/seasonal-challenge/intent' : '/town/seasonal-challenge';
     request<Challenge>(path).then(setChallenge).catch((error) => {
       if (error instanceof ApiError && error.status === 401) {
@@ -58,6 +68,8 @@ export default function SeasonalChallengePanel() {
       return;
     }
     if (!localStorage.getItem('token')) {
+      // 未登录：先暂存草稿，登录回来自动回填
+      sessionStorage.setItem(INTENT_DRAFT_KEY, JSON.stringify({ contact: contact.trim(), consent: true }));
       window.location.href = `${CLINIC_BASE}/login?redirect=${encodeURIComponent('/town/')}&source=seasonal-challenge`;
       return;
     }
@@ -68,11 +80,13 @@ export default function SeasonalChallengePanel() {
         body: JSON.stringify({ challenge_id: 'autumn-2026', consent: true, contact: contact.trim() }),
       });
       setChallenge(data);
+      sessionStorage.removeItem(INTENT_DRAFT_KEY);
       setNotice('已登记。正式开放前，我们会通过你留下的手机号或邮箱邀请你确认。');
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) {
         localStorage.removeItem('token'); localStorage.removeItem('user');
-        setNotice('登录已过期，正在前往登录页。');
+        sessionStorage.setItem(INTENT_DRAFT_KEY, JSON.stringify({ contact: contact.trim(), consent: true }));
+        setNotice('登录已过期，正在前往登录页（已保留你填写的内容）。');
         window.setTimeout(() => { window.location.href = `${CLINIC_BASE}/login?redirect=${encodeURIComponent('/town/')}&source=seasonal-challenge`; }, 500);
         return;
       }
@@ -95,6 +109,7 @@ export default function SeasonalChallengePanel() {
         <small>{challenge?.notice ?? '意向测试：当前未开放支付，不会扣款、不创建订单。'}</small>
         {!challenge?.registered && <input type="text" value={contact} onChange={(event) => setContact(event.target.value)} placeholder="中国大陆手机号或邮箱" aria-label="通知联系方式" />}
         {!challenge?.registered && <label><input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />我理解当前不会扣款，并同意仅用此联系方式接收本挑战开放通知</label>}
+        <small className="seasonal-privacy">联系方式仅用于开放通知与意向统计，不作其他用途、不对外提供；通知发送完成后不再使用。如需撤回登记或删除联系方式，可通过页面底部 GitHub 仓库联系项目维护者处理。</small>
         <button type="button" disabled={busy || challenge?.registered} onClick={() => { void register(); }}>
           {challenge?.registered ? '已登记意向' : busy ? '登记中…' : localStorage.getItem('token') ? '登记付费意向' : '登录后登记'}
         </button>

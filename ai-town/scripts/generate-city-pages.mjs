@@ -264,10 +264,16 @@ async function loadKnowledge() {
   }
 }
 
-// 英文 TCM 科普卡：直读仓库内单一数据源 JSON（与后端共享），构建不依赖 API
+// 英文 TCM 科普卡：直读仓库内单一数据源 JSON（与后端共享），构建不依赖 API。
+// 门禁：数据文件 status != approved（如 pending_review）时一律不生成公开静态页，
+// 与 knowledge/manifests/sources.json 中 src-tcm-cards-en-v1 的审核状态对齐。
 async function loadTcmCards() {
   try {
     const payload = JSON.parse(await readFile(TCM_CARDS_JSON, 'utf8'));
+    if (payload?.status !== 'approved') {
+      console.warn(`[static-pages] TCM 卡数据源状态为 ${payload?.status ?? '未知'}（src-tcm-cards-en-v1 待审），跳过英文 TCM 页`);
+      return [];
+    }
     const cards = (payload?.cards ?? []).filter((card) => card?.id && card?.base_id && card?.title && card?.summary && Array.isArray(card.sections) && card.sections.length);
     return cards;
   } catch (error) {

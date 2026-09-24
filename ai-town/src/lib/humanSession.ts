@@ -12,25 +12,6 @@ export function characterFromTokenIdentifier(tokenIdentifier: string) {
   return `f${(hash % 8) + 1}`;
 }
 
-export function preferredNameFromClinicUser(raw: string | null) {
-  if (!raw) return undefined;
-  try {
-    const user = JSON.parse(raw) as Record<string, unknown>;
-    for (const key of ['real_name', 'display_name', 'username']) {
-      const candidate = user[key];
-      const value = typeof candidate === 'string' ? candidate.trim() : '';
-      if (value) return value.slice(0, 32);
-    }
-  } catch {
-    return undefined;
-  }
-  return undefined;
-}
-
-export function getPreferredHumanName() {
-  return preferredNameFromClinicUser(localStorage.getItem('user'));
-}
-
 export function getHumanSession(): HumanSession {
   const saved = localStorage.getItem(SESSION_KEY);
   if (saved) {
@@ -49,10 +30,12 @@ export function getHumanSession(): HumanSession {
     }
   }
 
+  // 隐私默认：实时小镇昵称默认匿名（游客XXXX），不自动带出医馆账号的 real_name。
+  // 这个名字对其他游客和 NPC 可见，用户可在进入弹窗中主动修改。
   const id = crypto.randomUUID();
   const session = {
     tokenIdentifier: `browser:${id}`,
-    name: getPreferredHumanName() ?? `游客${id.slice(0, 4).toUpperCase()}`,
+    name: `游客${id.slice(0, 4).toUpperCase()}`,
     character: characterFromTokenIdentifier(`browser:${id}`),
   };
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));

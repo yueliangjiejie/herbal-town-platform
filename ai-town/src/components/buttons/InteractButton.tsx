@@ -6,14 +6,13 @@ import { api } from '../../../convex/_generated/api';
 // import { SignInButton } from '@clerk/clerk-react';
 import { ConvexError } from 'convex/values';
 import { Id } from '../../../convex/_generated/dataModel';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { waitForInput } from '../../hooks/sendInput';
 import { useServerGame } from '../../hooks/serverGame';
 import { reloadConvexConnection, useConvexConnectionState } from '../../hooks/useConvexConnectionState';
 import {
   getHumanSession,
-  getPreferredHumanName,
   HumanSession,
   updateHumanSessionCharacter,
   updateHumanSessionName,
@@ -25,6 +24,7 @@ export default function InteractButton({ inline = false }: { inline?: boolean })
   const [nameDialogOpen, setNameDialogOpen] = useState(false);
   const [draftName, setDraftName] = useState('');
   const [draftCharacter, setDraftCharacter] = useState(session.character);
+  const nameDialogRef = useRef<HTMLFormElement>(null);
   // const { isAuthenticated } = useConvexAuth();
   const worldStatus = useQuery(api.world.defaultWorldStatus);
   const worldId = worldStatus?.worldId;
@@ -60,6 +60,39 @@ export default function InteractButton({ inline = false }: { inline?: boolean })
       setSession(updateHumanSessionCharacter(assignedCharacter));
     }
   }, [assignedCharacter, session.character]);
+
+  // 键盘可达性：Escape 关闭弹窗；Tab 在弹窗内循环（焦点陷阱），关闭后归还焦点
+  useEffect(() => {
+    if (!nameDialogOpen) return undefined;
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setNameDialogOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const dialog = nameDialogRef.current;
+      if (!dialog) return;
+      const focusables = Array.from(dialog.querySelectorAll<HTMLElement>('button, input, [href], select, textarea'))
+        .filter((element) => !element.hasAttribute('disabled'));
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      previouslyFocused?.focus?.();
+    };
+  }, [nameDialogOpen]);
 
   const convex = useConvex();
   const joinInput = useCallback(
@@ -119,7 +152,8 @@ export default function InteractButton({ inline = false }: { inline?: boolean })
   const joinOrLeaveGame = async () => {
     if (pending) return;
     if (!isPlaying) {
-      setDraftName(getPreferredHumanName() ?? session.name);
+      // 隐私默认：预填匿名游客昵称，不自动带出医馆账号实名；用户可自行修改
+      setDraftName(session.name);
       setDraftCharacter(session.character);
       setNameDialogOpen(true);
       return;
@@ -172,6 +206,7 @@ export default function InteractButton({ inline = false }: { inline?: boolean })
       {nameDialogOpen && createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4">
           <form
+            ref={nameDialogRef}
             className="w-full max-w-md border-4 border-brown-900 bg-amber-50 p-6 text-brown-900 shadow-[10px_10px_0_rgba(0,0,0,.45)]"
             role="dialog"
             aria-modal="true"
