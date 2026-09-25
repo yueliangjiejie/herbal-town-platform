@@ -18,7 +18,7 @@ const RealtimeTown = lazy(() => import('./components/Game.tsx'));
 const CityCustomizationPanel = lazy(() => import('./components/CityCustomizationPanel.tsx'));
 const FoodMemoryPanel = lazy(() => import('./components/FoodMemoryPanel.tsx'));
 
-function RealtimeTownStatus({ loading = false, onLoad }: { loading?: boolean; onLoad?: () => void }) {
+function RealtimeTownStatus({ loading = false }: { loading?: boolean }) {
   return (
     <section className="town-realtime-status" aria-live="polite" aria-label="实时小镇入口">
       <span className="town-kicker">REALTIME TOWN · 实时互动</span>
@@ -26,19 +26,16 @@ function RealtimeTownStatus({ loading = false, onLoad }: { loading?: boolean; on
       <p>{loading
         ? '正在载入实时地图和 NPC 互动模块…'
         : '在线区域：与本草小镇中的 NPC 实时交流。首次载入需要数 MB 地图资源，建议 Wi-Fi 环境。'}</p>
-      {!loading && onLoad && <button type="button" onClick={onLoad}>载入实时小镇</button>}
     </section>
   );
 }
 
-function DeferredRealtimeTown() {
-  const [activated, setActivated] = useState(false);
-
+function DeferredRealtimeTown({ activated }: { activated: boolean }) {
   return (
-    <div id="realtime-town-shell">
+    <div id="realtime-town-shell" className="scroll-mt-6">
       {activated
         ? <Suspense fallback={<RealtimeTownStatus loading />}><RealtimeTown /></Suspense>
-        : <RealtimeTownStatus onLoad={() => setActivated(true)} />}
+        : null}
     </div>
   );
 }
@@ -62,9 +59,20 @@ function DeferredPanel({ kicker, title, description, children }: { kicker: strin
 
 export default function Home() {
   const [helpModalOpen, setHelpModalOpen] = useState(false);
+  const [realtimeActivated, setRealtimeActivated] = useState(false);
   const env = import.meta.env as unknown as Record<string, string | undefined>;
   const clinicBaseUrl = (env.VITE_CLINIC_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
   const canvasTownUrl = `${import.meta.env.BASE_URL}canvas-town/`;
+
+  function openRealtimeTown() {
+    setRealtimeActivated(true);
+    window.requestAnimationFrame(() => {
+      document.getElementById('realtime-town-shell')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
+  }
 
   async function handleClinicEntry(sceneId: string) {
     const token = localStorage.getItem('token');
@@ -99,7 +107,7 @@ export default function Home() {
           </div>
           <p>这里是百草、节气、药膳与经方知识的互动学习入口。游客可以浏览公开内容；登录经方医馆账号后可保留学习进度和 NPC 知识检索记录。</p>
           <h2 className="mt-6 text-2xl font-bold text-amber-200">一、从哪里开始</h2>
-          <p className="mt-2">总览页提供五处学习地标、家乡像素名片和家乡药膳记录。点击顶部“进入像素小镇漫游”，可以进入南宁像素地图，操控人物探索采集点；地图下方的“实时小镇”则是在线区域，可与 NPC 实时交流。</p>
+          <p className="mt-2">总览页提供五处学习地标、家乡像素名片和家乡药膳记录。顶部并列提供两种玩法：“像素小镇漫游”进入南宁像素地图采集知识卡；“实时小镇”进入在线区域与 NPC 交流。</p>
           <h2 className="mt-6 text-2xl font-bold text-amber-200">二、漫游与采集</h2>
           <ul className="mt-2 list-disc space-y-2 pl-6">
             <li>电脑使用 WASD、方向键或点击地面移动；手机使用方向按钮。</li>
@@ -140,18 +148,25 @@ export default function Home() {
             <br className="block sm:hidden" /> and the conversation!
           </Unauthenticated> */}
             </div>
-            <a href={canvasTownUrl} className="town-hero-cta">
-              <span>进入像素小镇漫游</span>
-              <small>单机探索 · 南宁像素地图，操控小人采药材、集知识卡</small>
-              <b aria-hidden="true">→</b>
-            </a>
+            <div className="town-hero-entry-grid" aria-label="选择小镇玩法">
+              <a href={canvasTownUrl} className="town-hero-cta">
+                <span>进入像素小镇漫游</span>
+                <small>单机探索 · 操控小人采药材、集知识卡</small>
+                <b aria-hidden="true">→</b>
+              </a>
+              <button type="button" className="town-hero-cta town-hero-cta-realtime" onClick={openRealtimeTown}>
+                <span>进入实时小镇</span>
+                <small>在线互动 · 与 NPC 走近后面对面交流</small>
+                <b aria-hidden="true">↓</b>
+              </button>
+            </div>
           </div>
-          <p className="town-hero-hint">两种玩法：「像素小镇漫游」离线逛地图采集；「实时小镇」在线与 NPC 交流，入口在研习地图下方。</p>
+          <p className="town-hero-hint">两个入口已并列：像素漫游是单机采集玩法；实时小镇由 Convex 驱动，可与在线 NPC 交谈。</p>
         </header>
 
         <TownAtlasPanel onClinicEntry={(sceneId) => { void handleClinicEntry(sceneId); }} />
 
-        <DeferredRealtimeTown />
+        <DeferredRealtimeTown activated={realtimeActivated} />
 
         <SeasonalChallengePanel />
 

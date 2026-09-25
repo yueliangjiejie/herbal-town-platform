@@ -39,7 +39,6 @@ export default function Game() {
   const connectionState = useConvexConnectionState();
   const [connectionTimedOut, setConnectionTimedOut] = useState(false);
 
-  const scrollViewRef = useRef<HTMLDivElement>(null);
   const mapViewportRef = useRef<Viewport | undefined>(undefined);
 
   const realtimeReady = !!worldId && !!engineId && !!game;
@@ -93,10 +92,10 @@ export default function Game() {
         id="realtime-town"
         tabIndex={-1}
         aria-label="实时小镇地图"
-        className="mx-auto w-full grid scroll-mt-6 grid-rows-[240px_1fr] lg:grid-rows-[1fr] lg:grid-cols-[1fr_auto] h-[600px] lg:h-[640px] max-w-[1400px] game-frame focus:outline-none focus:ring-4 focus:ring-amber-300/70"
+        className="realtime-town-game game-frame focus:outline-none focus:ring-4 focus:ring-amber-300/70"
       >
         {/* Game area */}
-        <div className="relative overflow-hidden bg-brown-900" ref={gameWrapperRef}>
+        <div className="realtime-town-map" ref={gameWrapperRef}>
           <div className="absolute left-3 top-3 z-10 flex max-w-[calc(100%-24px)] flex-wrap items-start gap-2">
             <div className="pointer-events-none border border-amber-300/70 bg-emerald-950/90 px-3 py-2 text-sm font-bold text-amber-100 shadow-lg">
               实时小镇 · {game.world.agents.size} 位 NPC
@@ -131,17 +130,13 @@ https://github.com/michalochman/react-pixi-fiber/issues/145#issuecomment-5315492
           </div>
         </div>
         {/* Right column area */}
-        <div
-          className="flex flex-col overflow-y-auto shrink-0 px-4 py-6 sm:px-6 lg:w-96 xl:pr-6 border-t-8 sm:border-t-0 sm:border-l-8 border-brown-900  bg-brown-800 text-brown-100"
-          ref={scrollViewRef}
-        >
+        <div className="realtime-town-sidebar">
           <PlayerDetails
             worldId={worldId}
             engineId={engineId}
             game={game}
             playerId={selectedElement?.id}
             setSelectedElement={setSelectedElement}
-            scrollViewRef={scrollViewRef}
           />
         </div>
       </div>

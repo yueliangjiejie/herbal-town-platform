@@ -17,14 +17,12 @@ export default function PlayerDetails({
   game,
   playerId,
   setSelectedElement,
-  scrollViewRef,
 }: {
   worldId: Id<'worlds'>;
   engineId: Id<'engines'>;
   game: ServerGame;
   playerId?: GameId<'players'>;
   setSelectedElement: SelectElement;
-  scrollViewRef: React.RefObject<HTMLDivElement>;
 }) {
   const humanTokenIdentifier = useQuery(api.world.userStatus, {
     worldId,
@@ -59,7 +57,6 @@ export default function PlayerDetails({
   const acceptInvite = useSendInput(engineId, 'acceptInvite');
   const rejectInvite = useSendInput(engineId, 'rejectInvite');
   const leaveConversation = useSendInput(engineId, 'leaveConversation');
-  const moveTo = useSendInput(engineId, 'moveTo');
 
   if (!playerId) {
     return (
@@ -123,16 +120,6 @@ export default function PlayerDetails({
     console.log(`Starting conversation`);
     try {
       await toastOnError(startConversation({ playerId: humanPlayer.id, invitee: playerId }));
-      // 原版行为：发起后自己的角色自动走向对方，双方相向而行走到一起
-      const target = game.world.players.get(playerId);
-      if (target) {
-        await toastOnError(
-          moveTo({
-            playerId: humanPlayer.id,
-            destination: { x: target.position.x, y: target.position.y },
-          }),
-        );
-      }
     } catch {
       // The toast explains a concurrent invitation; keep the current conversation controls usable.
     }
@@ -175,7 +162,7 @@ export default function PlayerDetails({
 
   const pendingSuffix = (s: string) => '';
   return (
-    <>
+    <div className="realtime-player-details">
       <div className="flex gap-4">
         <div className="box w-3/4 sm:w-full mr-auto">
           <h2 className="bg-brown-700 p-2 font-display text-2xl sm:text-4xl tracking-wider shadow-solid text-center">
@@ -219,7 +206,7 @@ export default function PlayerDetails({
       {waitingForNearby && (
         <a className="mt-6 button text-white shadow-solid text-xl cursor-pointer pointer-events-auto opacity-50">
           <div className="h-full bg-clay-700 text-center">
-            <span>NPC 正在走近…</span>
+            <span>NPC 正在向你走来，靠近后自动开始交谈…</span>
           </div>
         </a>
       )}
@@ -280,7 +267,6 @@ export default function PlayerDetails({
           inConversationWithMe={inConversationWithMe ?? false}
           conversation={{ kind: 'active', doc: playerConversation }}
           humanPlayer={humanPlayer}
-          scrollViewRef={scrollViewRef}
         />
       )}
       {!playerConversation && previousConversation && (
@@ -294,7 +280,6 @@ export default function PlayerDetails({
             inConversationWithMe={false}
             conversation={{ kind: 'archived', doc: previousConversation }}
             humanPlayer={humanPlayer}
-            scrollViewRef={scrollViewRef}
           />
         </>
       )}
@@ -311,6 +296,6 @@ export default function PlayerDetails({
           </div>
         </a>
       )}
-    </>
+    </div>
   );
 }
