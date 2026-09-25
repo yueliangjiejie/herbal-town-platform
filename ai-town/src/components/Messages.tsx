@@ -5,7 +5,7 @@ import { api } from '../../convex/_generated/api';
 import { MessageInput } from './MessageInput';
 import type { Player } from '../../convex/aiTown/player';
 import type { Conversation } from '../../convex/aiTown/conversation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export function Messages({
   worldId,
@@ -13,7 +13,6 @@ export function Messages({
   conversation,
   inConversationWithMe,
   humanPlayer,
-  scrollViewRef,
 }: {
   worldId: Id<'worlds'>;
   engineId: Id<'engines'>;
@@ -22,7 +21,6 @@ export function Messages({
     | { kind: 'archived'; doc: Doc<'archivedConversations'> };
   inConversationWithMe: boolean;
   humanPlayer?: Player;
-  scrollViewRef: React.RefObject<HTMLDivElement>;
 }) {
   const humanPlayerId = humanPlayer?.id;
   const descriptions = useQuery(api.world.gameDescriptions, { worldId });
@@ -40,37 +38,9 @@ export function Messages({
     currentlyTyping &&
     descriptions?.playerDescriptions.find((p) => p.playerId === currentlyTyping?.playerId)?.name;
 
-  const scrollView = scrollViewRef.current;
-  const isScrolledToBottom = useRef(false);
-  useEffect(() => {
-    if (!scrollView) return undefined;
-
-    const onScroll = () => {
-      isScrolledToBottom.current = !!(
-        scrollView && scrollView.scrollHeight - scrollView.scrollTop - 50 <= scrollView.clientHeight
-      );
-    };
-    scrollView.addEventListener('scroll', onScroll);
-    return () => scrollView.removeEventListener('scroll', onScroll);
-  }, [scrollView]);
-  useEffect(() => {
-    if (isScrolledToBottom.current) {
-      scrollViewRef.current?.scrollTo({
-        top: scrollViewRef.current.scrollHeight,
-        behavior: 'smooth',
-      });
-    }
-  }, [messages, currentlyTyping]);
-
-  if (messages === undefined) {
-    return null;
-  }
-  if (messages.length === 0 && !inConversationWithMe) {
-    return null;
-  }
-  const messageNodes: { time: number; node: React.ReactNode }[] = messages.map((m) => {
+  const messageNodes = (messages ?? []).map((m) => {
     const node = (
-      <div key={`text-${m._id}`} className="leading-tight mb-6">
+      <article key={`text-${m._id}`} className="conversation-message">
         <div className="flex gap-4">
           <span className="uppercase flex-grow">{m.authorName}</span>
           <time dateTime={m._creationTime.toString()}>
@@ -80,63 +50,41 @@ export function Messages({
         <div className={clsx('bubble', m.author === humanPlayerId && 'bubble-mine')}>
           <p className="bg-white -mx-3 -my-1">{m.text}</p>
         </div>
-      </div>
+      </article>
     );
     return { node, time: m._creationTime };
   });
-  const lastMessageTs = messages.map((m) => m._creationTime).reduce((a, b) => Math.max(a, b), 0);
+  messageNodes.sort((a, b) => a.time - b.time);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const previousMessageCount = useRef(0);
 
-  const membershipNodes: typeof messageNodes = [];
-  if (conversation.kind === 'active') {
-    for (const [playerId, m] of conversation.doc.participants) {
-      const playerName = descriptions?.playerDescriptions.find((p) => p.playerId === playerId)
-        ?.name;
-      let started;
-      if (m.status.kind === 'participating') {
-        started = m.status.started;
-      }
-      if (started) {
-        membershipNodes.push({
-          node: (
-            <div key={`joined-${playerId}`} className="leading-tight mb-6">
-              <p className="text-brown-700 text-center">{playerName} 加入了交谈。</p>
-            </div>
-          ),
-          time: started,
-        });
-      }
+  useEffect(() => {
+    if (messageNodes.length > previousMessageCount.current) {
+      setActiveIndex(Math.max(0, messageNodes.length - 1));
+    } else {
+      setActiveIndex((current) => Math.min(current, Math.max(0, messageNodes.length - 1)));
     }
-  } else {
-    for (const playerId of conversation.doc.participants) {
-      const playerName = descriptions?.playerDescriptions.find((p) => p.playerId === playerId)
-        ?.name;
-      const started = conversation.doc.created;
-      membershipNodes.push({
-        node: (
-          <div key={`joined-${playerId}`} className="leading-tight mb-6">
-            <p className="text-brown-700 text-center">{playerName} 加入了交谈。</p>
-          </div>
-        ),
-        time: started,
-      });
-    }
-    membershipNodes.push({
-      node: (
-        <div key="conversation-ended" className="leading-tight mb-6">
-          <p className="text-brown-700 text-center">交谈已结束，需要时可以重新发起。</p>
-        </div>
-      ),
-      time: Math.max(lastMessageTs + 1, conversation.doc.ended),
-    });
-  }
-  const nodes = [...messageNodes, ...membershipNodes];
-  nodes.sort((a, b) => a.time - b.time);
+    previousMessageCount.current = messageNodes.length;
+  }, [messageNodes.length]);
+
+  if (messages === undefined) return null;
+  if (messages.length === 0 && !inConversationWithMe) return null;
+
+  const activeMessage = messageNodes[activeIndex]?.node;
   return (
-    <div className="chats text-base sm:text-sm">
-      <div className="bg-brown-200 text-black p-2">
-        {nodes.length > 0 && nodes.map((n) => n.node)}
+    <section className="conversation-carousel text-base sm:text-sm" aria-label="对话消息轮播">
+      <div className="conversation-carousel-toolbar">
+        <strong>{conversation.kind === 'active' ? '当前交谈' : '上次交谈'}</strong>
+        <span aria-live="polite">{messageNodes.length === 0 ? '尚无消息' : `${activeIndex + 1} / ${messageNodes.length}`}</span>
+        <div>
+          <button type="button" aria-label="查看上一条消息" disabled={activeIndex === 0} onClick={() => setActiveIndex((index) => Math.max(0, index - 1))}>‹</button>
+          <button type="button" aria-label="查看下一条消息" disabled={activeIndex >= messageNodes.length - 1} onClick={() => setActiveIndex((index) => Math.min(messageNodes.length - 1, index + 1))}>›</button>
+        </div>
+      </div>
+      <div className="conversation-carousel-slide bg-brown-200 text-black" aria-live="polite">
+        {activeMessage ?? <p className="conversation-empty">交谈已开始，可以发送第一条消息。</p>}
         {currentlyTyping && currentlyTyping.playerId !== humanPlayerId && (
-          <div key="typing" className="leading-tight mb-6">
+          <div key="typing" className="conversation-typing">
             <div className="flex gap-4">
               <span className="uppercase flex-grow">{currentlyTypingName}</span>
               <time dateTime={currentlyTyping.since.toString()}>
@@ -150,15 +98,17 @@ export function Messages({
             </div>
           </div>
         )}
-        {humanPlayer && inConversationWithMe && conversation.kind === 'active' && (
+      </div>
+      {humanPlayer && inConversationWithMe && conversation.kind === 'active' && (
+        <div className="conversation-composer">
           <MessageInput
             worldId={worldId}
             engineId={engineId}
             conversation={conversation.doc}
             humanPlayer={humanPlayer}
           />
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </section>
   );
 }

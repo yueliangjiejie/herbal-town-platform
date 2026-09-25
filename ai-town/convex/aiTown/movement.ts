@@ -42,7 +42,7 @@ export function movePlayer(
     (c) => c.participants.get(player.id)?.status.kind === 'participating',
   );
   if (inConversation && !allowInConversation) {
-    throw new Error(`Can't move when in a conversation. Leave the conversation first!`);
+    throw new Error('交谈中不能移动，请先结束当前交谈。');
   }
   player.pathfinding = {
     destination: destination,

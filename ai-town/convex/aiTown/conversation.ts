@@ -66,15 +66,6 @@ export class Conversation {
     // If the players are both in the "walkingOver" state and they're sufficiently close, transition both
     // of them to "participating" and stop their paths.
     if (member1.status.kind === 'walkingOver' && member2.status.kind === 'walkingOver') {
-      // Visitor chat is selected from the resident list: pathfinding must not gate the input box.
-      // Keep both map positions unchanged; autonomous NPC-to-NPC encounters still require proximity.
-      if (Boolean(player1.human) !== Boolean(player2.human)) {
-        stopPlayer(player1);
-        stopPlayer(player2);
-        member1.status = { kind: 'participating', started: now };
-        member2.status = { kind: 'participating', started: now };
-        return;
-      }
       if (playerDistance < CONVERSATION_DISTANCE) {
         console.log(`Starting conversation between ${player1.id} and ${player2.id}`);
 
@@ -158,20 +149,6 @@ export class Conversation {
         ],
       }),
     );
-    // 双方相向而行：创建对话时立即给非人类角色下发走向玩家的寻路指令，
-    // 恢复"NPC 走到跟前"的经典体验（仅靠 walkingOver 状态机的引擎驱动并不稳定）。
-    const walker = player.human ? invitee : player;
-    const target = player.human ? invitee : player;
-    if (!walker.human) {
-      try {
-        movePlayer(game, now, walker, {
-          x: Math.floor(target.position.x),
-          y: Math.floor(target.position.y),
-        });
-      } catch (e) {
-        console.log(`Walk-over route failed for ${walker.id}: ${e}`);
-      }
-    }
     return { conversationId };
   }
 
