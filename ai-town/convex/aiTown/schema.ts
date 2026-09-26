@@ -21,6 +21,7 @@ export const aiTownTables = {
     isDefault: v.boolean(),
     engineId: v.id('engines'),
     lastViewed: v.number(),
+    runtimeVersion: v.optional(v.number()),
     status: v.union(v.literal('running'), v.literal('stoppedByDeveloper'), v.literal('inactive')),
   })
     .index('worldId', ['worldId'])
