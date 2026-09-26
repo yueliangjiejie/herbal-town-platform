@@ -84,8 +84,7 @@ export default function Game() {
       <section className="town-realtime-status" aria-label="实时互动入口">
         <span className="town-kicker">REALTIME TOWN · 实时小镇</span>
         <h2>与小镇居民聊一聊</h2>
-        <p>先进入互动，再选择一位居民发起交谈。可以打个招呼，或聊聊你想了解的本草文化。</p>
-        <InteractButton inline />
+        <p>从右侧选择一位居民；进入互动后，就能在地图里走近并发起交谈。</p>
       </section>
       {SHOW_DEBUG_UI && <DebugTimeManager timeManager={timeManager} width={200} height={100} />}
       <div
@@ -138,6 +137,10 @@ https://github.com/michalochman/react-pixi-fiber/issues/145#issuecomment-5315492
             playerId={selectedElement?.id}
             setSelectedElement={setSelectedElement}
           />
+          <div className="realtime-town-actions" aria-label="实时互动操作">
+            <p>进入后点击地图移动，再从上方居民列表选择 NPC。</p>
+            <InteractButton inline />
+          </div>
         </div>
       </div>
     </>
