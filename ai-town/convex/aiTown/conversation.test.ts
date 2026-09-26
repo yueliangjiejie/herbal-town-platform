@@ -1,4 +1,4 @@
-import { Conversation } from './conversation';
+import { Conversation, conversationInputs } from './conversation';
 import { Player } from './player';
 import type { Game } from './game';
 
@@ -59,4 +59,29 @@ test('participants face each other after walking close enough to talk', () => {
   expect(players[0].facing.dy).toBe(0);
   expect(players[1].facing.dx).toBe(-1);
   expect(players[1].facing.dy).toBeCloseTo(0);
+});
+
+test('ending an already-finished conversation is idempotent and refreshes visitor activity', () => {
+  const visitor = new Player({
+    id: 'p:1',
+    human: 'browser:visitor',
+    position: { x: 0, y: 0 },
+    facing: { dx: 1, dy: 0 },
+    speed: 0,
+    lastInput: 0,
+  });
+  const game = {
+    world: {
+      players: new Map([[visitor.id, visitor]]),
+      conversations: new Map(),
+    },
+  } as unknown as Game;
+
+  expect(
+    conversationInputs.leaveConversation.handler(game, 5678, {
+      playerId: visitor.id,
+      conversationId: 'c:99',
+    }),
+  ).toBeNull();
+  expect(visitor.lastInput).toBe(5678);
 });

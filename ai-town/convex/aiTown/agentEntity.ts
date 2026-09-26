@@ -2,7 +2,7 @@ import { ObjectType, v } from 'convex/values';
 import { GameId, parseGameId, agentId, conversationId, playerId } from './ids';
 import { serializedPlayer } from './player';
 import type { Game } from './game';
-import { movePlayer } from './movement';
+import { movePlayer, nearestOpenNeighbor } from './movement';
 import {
   ACTION_TIMEOUT,
   AWKWARD_CONVERSATION_TIMEOUT,
@@ -137,23 +137,23 @@ export class Agent {
           return;
         }
 
-        // Keep moving towards the other player.
-        // If we're close enough to the player, just walk to them directly.
+        // Keep moving towards the other player. Near the visitor, target an open
+        // neighboring tile instead of the visitor's occupied tile so the NPC can
+        // reliably arrive face-to-face without pathfinding into a collision.
         if (!player.pathfinding) {
           let destination;
           if (playerDistance < MIDPOINT_THRESHOLD) {
-            destination = {
-              x: Math.floor(otherPlayer.position.x),
-              y: Math.floor(otherPlayer.position.y),
-            };
+            destination = nearestOpenNeighbor(game, now, player, otherPlayer);
           } else {
             destination = {
               x: Math.floor((player.position.x + otherPlayer.position.x) / 2),
               y: Math.floor((player.position.y + otherPlayer.position.y) / 2),
             };
           }
-          console.log(`Agent ${player.id} walking towards ${otherPlayer.id}...`, destination);
-          movePlayer(game, now, player, destination);
+          if (destination) {
+            console.log(`Agent ${player.id} walking towards ${otherPlayer.id}...`, destination);
+            movePlayer(game, now, player, destination);
+          }
         }
         return;
       }
