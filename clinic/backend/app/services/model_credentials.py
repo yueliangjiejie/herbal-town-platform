@@ -189,13 +189,17 @@ def _request_completion(provider: str, model: str, api_key: str, messages: list[
 
 
 def test_connection(provider: str, model: str, api_key: str, base_url: str | None = None) -> dict[str, Any]:
-    _, latency_ms = _request_completion(
+    arguments = (
         provider,
         model,
         api_key,
         [{"role": "user", "content": "仅回复：连接成功"}],
         8,
-        base_url,
+    )
+    _, latency_ms = (
+        _request_completion(*arguments, base_url)
+        if base_url
+        else _request_completion(*arguments)
     )
     return {"ok": True, "provider": provider, "model": model, "latency_ms": latency_ms}
 
@@ -312,8 +316,11 @@ def active_completion(db: Session, messages: list[dict[str, str]], max_tokens: i
     if not credential:
         raise ModelCredentialError("missing_key", "管理员尚未配置生产模型")
     api_key = decrypt_api_key(credential)
-    content, latency_ms = _request_completion(
-        credential.provider, credential.model, api_key, messages, max_tokens,
-        getattr(credential, "base_url", None),
+    arguments = (credential.provider, credential.model, api_key, messages, max_tokens)
+    base_url = getattr(credential, "base_url", None)
+    content, latency_ms = (
+        _request_completion(*arguments, base_url)
+        if base_url
+        else _request_completion(*arguments)
     )
     return content, {"provider": credential.provider, "model": credential.model, "latency_ms": latency_ms}
