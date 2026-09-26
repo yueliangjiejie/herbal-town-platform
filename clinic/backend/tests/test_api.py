@@ -316,7 +316,7 @@ def test_tencent_token_plan_uses_official_openai_compatible_endpoint(monkeypatch
     result = verify_model_connection("tencent-token-plan", "glm-5.3-flash", secret)
     assert result["ok"] is True
     assert captured["url"] == "https://api.lkeap.cloud.tencent.com/plan/v3/chat/completions"
-    assert captured["client"] == {"timeout": 20.0, "trust_env": False}
+    assert captured["client"] == {"timeout": 90.0, "trust_env": False}
     assert captured["request"]["headers"]["Authorization"] == f"Bearer {secret}"
     assert captured["request"]["json"]["model"] == "glm-5.3-flash"
 
