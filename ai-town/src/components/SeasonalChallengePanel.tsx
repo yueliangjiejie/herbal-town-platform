@@ -10,8 +10,8 @@ type Challenge = {
 };
 
 const env = import.meta.env as unknown as Record<string, string | undefined>;
-const API_BASE = (env.VITE_TCM_API_URL ?? 'http://127.0.0.1:8000/api').replace(/\/$/, '');
-const CLINIC_BASE = (env.VITE_CLINIC_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
+const API_BASE = (env.VITE_TCM_API_URL ?? '/api').replace(/\/$/, '');
+const CLINIC_BASE = (env.VITE_CLINIC_URL ?? '/clinic').replace(/\/$/, '');
 
 class ApiError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
@@ -24,7 +24,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers: { ...(init?.body ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
   });
   const payload = await response.json().catch(() => ({})) as { data?: T; msg?: string };
-  if (!response.ok) throw new ApiError(payload.msg ?? `请求失败（${response.status}）`, response.status);
+  if (!response.ok || !payload.data) {
+    throw new ApiError(payload.msg ?? `请求失败（${response.status}）`, response.status);
+  }
   return payload.data as T;
 }
 
@@ -50,11 +52,14 @@ export default function SeasonalChallengePanel() {
     request<Challenge>(path).then(setChallenge).catch((error) => {
       if (error instanceof ApiError && error.status === 401) {
         localStorage.removeItem('token'); localStorage.removeItem('user');
-        request<Challenge>('/town/seasonal-challenge').then(setChallenge).catch(() => setNotice('意向登记暂时不可用，请稍后再试。'));
+        request<Challenge>('/town/seasonal-challenge').then(setChallenge).catch(() => undefined);
         setNotice('登录已过期，请重新登录后登记。');
         return;
       }
-      setNotice('意向登记暂时不可用，请稍后再试。');
+      // 页面已有同版本的公开活动信息；读取失败不应把登记入口误报为不可用。
+      if (localStorage.getItem('token')) {
+        setNotice('暂时无法读取你的登记状态；仍可重新提交，系统会自动更新原记录。');
+      }
     });
   }, []);
 
