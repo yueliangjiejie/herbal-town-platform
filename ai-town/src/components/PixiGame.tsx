@@ -11,6 +11,7 @@ import { api } from '../../convex/_generated/api.js';
 import { useSendInput } from '../hooks/sendInput.ts';
 import { getHumanSession } from '../lib/humanSession.ts';
 import { toastOnError } from '../toasts.ts';
+import { toast } from 'react-toastify';
 import { DebugPath } from './DebugPath.tsx';
 import { PositionIndicator } from './PositionIndicator.tsx';
 import { SHOW_DEBUG_UI } from './Game.tsx';
@@ -36,15 +37,19 @@ export const PixiGame = (props: {
       worldId: props.worldId,
       tokenIdentifier: getHumanSession().tokenIdentifier,
     }) ?? null;
-  const humanPlayerId = [...props.game.world.players.values()].find(
+  const humanPlayer = [...props.game.world.players.values()].find(
     (p) => p.human === humanTokenIdentifier,
-  )?.id;
+  );
+  const humanPlayerId = humanPlayer?.id;
+  const humanConversation = humanPlayer
+    ? props.game.world.playerConversation(humanPlayer)
+    : undefined;
 
   const moveTo = useSendInput(props.engineId, 'moveTo');
 
   // Interaction for clicking on the world to navigate.
   const dragStart = useRef<{ screenX: number; screenY: number } | null>(null);
-  const onMapPointerDown = (e: any) => {
+  const onMapPointerDown = (e: PIXI.FederatedPointerEvent) => {
     // https://pixijs.download/dev/docs/PIXI.FederatedPointerEvent.html
     dragStart.current = { screenX: e.screenX, screenY: e.screenY };
   };
@@ -54,7 +59,7 @@ export const PixiGame = (props: {
     y: number;
     t: number;
   } | null>(null);
-  const onMapPointerUp = async (e: any) => {
+  const onMapPointerUp = async (e: PIXI.FederatedPointerEvent) => {
     if (dragStart.current) {
       const { screenX, screenY } = dragStart.current;
       dragStart.current = null;
@@ -66,6 +71,12 @@ export const PixiGame = (props: {
       }
     }
     if (!humanPlayerId) {
+      return;
+    }
+    if (humanConversation) {
+      toast.info('请先结束当前交谈，或使用对话中的场景引导。', {
+        toastId: 'conversation-move-lock',
+      });
       return;
     }
     const viewport = viewportRef.current;

@@ -6,9 +6,8 @@ import { inputHandler } from './inputHandler';
 
 import { TYPING_TIMEOUT, CONVERSATION_DISTANCE } from '../constants';
 import { distance, normalize, vector } from '../util/geometry';
-import { Point } from '../util/types';
 import type { Game } from './game';
-import { stopPlayer, blocked, movePlayer } from './movement';
+import { stopPlayer } from './movement';
 import { ConversationMembership, serializedConversationMembership } from './conversationMembership';
 import { parseMap, serializeMap } from '../util/object';
 
@@ -76,33 +75,6 @@ export class Conversation {
         member1.status = { kind: 'participating', started: now };
         member2.status = { kind: 'participating', started: now };
 
-        // Try to move the first player to grid point nearest the other player.
-        const neighbors = (p: Point) => [
-          { x: p.x + 1, y: p.y },
-          { x: p.x - 1, y: p.y },
-          { x: p.x, y: p.y + 1 },
-          { x: p.x, y: p.y - 1 },
-        ];
-        const floorPos1 = { x: Math.floor(player1.position.x), y: Math.floor(player1.position.y) };
-        const p1Candidates = neighbors(floorPos1).filter((p) => !blocked(game, now, p, player1.id));
-        p1Candidates.sort((a, b) => distance(a, player2.position) - distance(b, player2.position));
-        if (p1Candidates.length > 0) {
-          const p1Candidate = p1Candidates[0];
-
-          // Try to move the second player to the grid point nearest the first player's
-          // destination.
-          const p2Candidates = neighbors(p1Candidate).filter(
-            (p) => !blocked(game, now, p, player2.id),
-          );
-          p2Candidates.sort(
-            (a, b) => distance(a, player2.position) - distance(b, player2.position),
-          );
-          if (p2Candidates.length > 0) {
-            const p2Candidate = p2Candidates[0];
-            movePlayer(game, now, player1, p1Candidate, true);
-            movePlayer(game, now, player2, p2Candidate, true);
-          }
-        }
       }
     }
 
@@ -261,6 +233,7 @@ export const conversationInputs = {
       if (!player) {
         throw new Error(`Invalid player ID: ${playerId}`);
       }
+      player.lastInput = now;
       const inviteeId = parseGameId('players', args.invitee);
       const invitee = game.world.players.get(inviteeId);
       if (!invitee) {
@@ -306,10 +279,11 @@ export const conversationInputs = {
       if (!player) {
         throw new Error(`Invalid player ID: ${playerId}`);
       }
+      player.lastInput = now;
       const conversationId = parseGameId('conversations', args.conversationId);
       const conversation = game.world.conversations.get(conversationId);
       if (!conversation) {
-        throw new Error(`Invalid conversation ID: ${conversationId}`);
+        return null;
       }
       if (conversation.isTyping && conversation.isTyping.playerId !== playerId) {
         throw new Error(
@@ -329,10 +303,15 @@ export const conversationInputs = {
     },
     handler: (game: Game, now: number, args): null => {
       const playerId = parseGameId('players', args.playerId);
+      const player = game.world.players.get(playerId);
+      if (!player) {
+        return null;
+      }
+      player.lastInput = now;
       const conversationId = parseGameId('conversations', args.conversationId);
       const conversation = game.world.conversations.get(conversationId);
       if (!conversation) {
-        throw new Error(`Invalid conversation ID: ${conversationId}`);
+        return null;
       }
       if (conversation.isTyping && conversation.isTyping.playerId === playerId) {
         delete conversation.isTyping;
@@ -357,6 +336,7 @@ export const conversationInputs = {
       if (!player) {
         throw new Error(`Invalid player ID ${playerId}`);
       }
+      player.lastInput = now;
       const conversationId = parseGameId('conversations', args.conversationId);
       const conversation = game.world.conversations.get(conversationId);
       if (!conversation) {
@@ -380,6 +360,7 @@ export const conversationInputs = {
       if (!player) {
         throw new Error(`Invalid player ID ${playerId}`);
       }
+      player.lastInput = now;
       const conversationId = parseGameId('conversations', args.conversationId);
       const conversation = game.world.conversations.get(conversationId);
       if (!conversation) {
@@ -399,12 +380,16 @@ export const conversationInputs = {
       const playerId = parseGameId('players', args.playerId);
       const player = game.world.players.get(playerId);
       if (!player) {
-        throw new Error(`Invalid player ID ${playerId}`);
+        return null;
       }
+      player.lastInput = now;
       const conversationId = parseGameId('conversations', args.conversationId);
       const conversation = game.world.conversations.get(conversationId);
       if (!conversation) {
-        throw new Error(`Invalid conversation ID ${conversationId}`);
+        return null;
+      }
+      if (!conversation.participants.has(player.id)) {
+        return null;
       }
       conversation.leave(game, now, player);
       return null;

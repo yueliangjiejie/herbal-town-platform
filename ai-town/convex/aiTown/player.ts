@@ -303,6 +303,7 @@ export const playerInputs = {
       if (!player) {
         throw new Error(`Invalid player ID ${playerId}`);
       }
+      player.lastInput = now;
       if (args.destination) {
         movePlayer(game, now, player, args.destination);
       } else {

@@ -22,6 +22,26 @@ export function stopPlayer(player: Player) {
   player.speed = 0;
 }
 
+export function nearestOpenNeighbor(
+  game: Game,
+  now: number,
+  player: Player,
+  target: Player,
+) {
+  const targetPosition = {
+    x: Math.floor(target.position.x),
+    y: Math.floor(target.position.y),
+  };
+  return [
+    { x: targetPosition.x + 1, y: targetPosition.y },
+    { x: targetPosition.x - 1, y: targetPosition.y },
+    { x: targetPosition.x, y: targetPosition.y + 1 },
+    { x: targetPosition.x, y: targetPosition.y - 1 },
+  ]
+    .filter((position) => !blocked(game, now, position, player.id))
+    .sort((a, b) => distance(a, player.position) - distance(b, player.position))[0];
+}
+
 export function movePlayer(
   game: Game,
   now: number,

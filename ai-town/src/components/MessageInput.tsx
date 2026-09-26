@@ -88,7 +88,7 @@ export function MessageInput({
     }
   };
   return (
-    <div className="leading-tight mb-6">
+    <div className="conversation-input leading-tight">
       <div className="flex gap-4">
         <span className="uppercase flex-grow">{humanName}</span>
       </div>
@@ -100,10 +100,10 @@ export function MessageInput({
           onChange={(event) => setText(event.target.value)}
           disabled={sending}
           maxLength={500}
-          rows={3}
+          rows={2}
           aria-label="输入交谈内容"
           placeholder="输入想聊的内容…"
-          onKeyDown={(e) => onKeyDown(e)}
+          onKeyDown={(e) => void onKeyDown(e)}
         />
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">

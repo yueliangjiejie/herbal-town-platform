@@ -5,7 +5,8 @@ import { api } from '../../convex/_generated/api';
 import { MessageInput } from './MessageInput';
 import type { Player } from '../../convex/aiTown/player';
 import type { Conversation } from '../../convex/aiTown/conversation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { mentionedTownDestinations, TownDestination } from '../lib/townDestinations';
 
 export function Messages({
   worldId,
@@ -13,6 +14,7 @@ export function Messages({
   conversation,
   inConversationWithMe,
   humanPlayer,
+  onNavigate,
 }: {
   worldId: Id<'worlds'>;
   engineId: Id<'engines'>;
@@ -21,6 +23,7 @@ export function Messages({
     | { kind: 'archived'; doc: Doc<'archivedConversations'> };
   inConversationWithMe: boolean;
   humanPlayer?: Player;
+  onNavigate?: (destination: TownDestination) => Promise<void>;
 }) {
   const humanPlayerId = humanPlayer?.id;
   const descriptions = useQuery(api.world.gameDescriptions, { worldId });
@@ -55,34 +58,35 @@ export function Messages({
     return { node, time: m._creationTime };
   });
   messageNodes.sort((a, b) => a.time - b.time);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const previousMessageCount = useRef(0);
+  const feedRef = useRef<HTMLDivElement>(null);
+  const destinations = useMemo(
+    () => mentionedTownDestinations((messages ?? []).map((message) => message.text)),
+    [messages],
+  );
 
   useEffect(() => {
-    if (messageNodes.length > previousMessageCount.current) {
-      setActiveIndex(Math.max(0, messageNodes.length - 1));
-    } else {
-      setActiveIndex((current) => Math.min(current, Math.max(0, messageNodes.length - 1)));
-    }
-    previousMessageCount.current = messageNodes.length;
-  }, [messageNodes.length]);
+    const feed = feedRef.current;
+    if (!feed) return;
+    feed.scrollTo({ top: feed.scrollHeight, behavior: 'smooth' });
+  }, [messageNodes.length, currentlyTyping?.messageUuid]);
 
   if (messages === undefined) return null;
   if (messages.length === 0 && !inConversationWithMe) return null;
 
-  const activeMessage = messageNodes[activeIndex]?.node;
   return (
-    <section className="conversation-carousel text-base sm:text-sm" aria-label="对话消息轮播">
-      <div className="conversation-carousel-toolbar">
+    <section className="conversation-stream text-base sm:text-sm" aria-label="实时对话">
+      <div className="conversation-stream-toolbar">
         <strong>{conversation.kind === 'active' ? '当前交谈' : '上次交谈'}</strong>
-        <span aria-live="polite">{messageNodes.length === 0 ? '尚无消息' : `${activeIndex + 1} / ${messageNodes.length}`}</span>
-        <div>
-          <button type="button" aria-label="查看上一条消息" disabled={activeIndex === 0} onClick={() => setActiveIndex((index) => Math.max(0, index - 1))}>‹</button>
-          <button type="button" aria-label="查看下一条消息" disabled={activeIndex >= messageNodes.length - 1} onClick={() => setActiveIndex((index) => Math.min(messageNodes.length - 1, index + 1))}>›</button>
-        </div>
+        <span aria-live="polite">{messageNodes.length === 0 ? '尚无消息' : `${messageNodes.length} 条消息`}</span>
       </div>
-      <div className="conversation-carousel-slide bg-brown-200 text-black" aria-live="polite">
-        {activeMessage ?? <p className="conversation-empty">交谈已开始，可以发送第一条消息。</p>}
+      <div
+        ref={feedRef}
+        className="conversation-stream-log bg-brown-200 text-black"
+        role="log"
+        aria-live="polite"
+        aria-relevant="additions text"
+      >
+        {messageNodes.length ? messageNodes.map(({ node }) => node) : <p className="conversation-empty">交谈已开始，可以发送第一条消息。</p>}
         {currentlyTyping && currentlyTyping.playerId !== humanPlayerId && (
           <div key="typing" className="conversation-typing">
             <div className="flex gap-4">
@@ -96,6 +100,16 @@ export function Messages({
                 <i>正在输入…</i>
               </p>
             </div>
+          </div>
+        )}
+        {destinations.length > 0 && onNavigate && conversation.kind === 'active' && (
+          <div className="conversation-destinations" aria-label="对话提到的场景">
+            <span>对话提到了：</span>
+            {destinations.map((destination) => (
+              <button key={destination.id} type="button" onClick={() => void onNavigate(destination)}>
+                结束交谈并前往{destination.name}
+              </button>
+            ))}
           </div>
         )}
       </div>

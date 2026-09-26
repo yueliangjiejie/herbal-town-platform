@@ -10,6 +10,13 @@ import { getHumanSession } from '../lib/humanSession';
 import type { Player } from '../../convex/aiTown/player';
 import type { GameId } from '../../convex/aiTown/ids';
 import { ServerGame } from '../hooks/serverGame';
+import { toast } from 'react-toastify';
+import { TownDestination } from '../lib/townDestinations';
+import { useEffect, useRef, useState } from 'react';
+
+function readableError(error: unknown, fallback: string) {
+  return error instanceof Error ? error.message : fallback;
+}
 
 export default function PlayerDetails({
   worldId,
@@ -57,6 +64,15 @@ export default function PlayerDetails({
   const acceptInvite = useSendInput(engineId, 'acceptInvite');
   const rejectInvite = useSendInput(engineId, 'rejectInvite');
   const leaveConversation = useSendInput(engineId, 'leaveConversation');
+  const moveTo = useSendInput(engineId, 'moveTo');
+  const [endingConversation, setEndingConversation] = useState(false);
+  const [navigatingTo, setNavigatingTo] = useState<string>();
+  const detailsRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!humanConversation) return;
+    detailsRef.current?.parentElement?.scrollTo({ top: 0 });
+  }, [humanConversation?.id]);
 
   if (!playerId) {
     return (
@@ -147,22 +163,46 @@ export default function PlayerDetails({
     );
   };
   const onLeaveConversation = async () => {
-    if (!humanPlayer || !humanConversation) {
-      return;
-    }
-    await toastOnError(
-      leaveConversation({
+    if (!humanPlayer || !humanConversation || endingConversation) return;
+    setEndingConversation(true);
+    try {
+      await leaveConversation({
         playerId: humanPlayer.id,
         conversationId: humanConversation.id,
-      }),
-    );
+      });
+      setSelectedElement(undefined);
+    } catch (error: unknown) {
+      toast.error(readableError(error, '结束交谈失败，请重试'));
+    } finally {
+      setEndingConversation(false);
+    }
+  };
+  const onNavigate = async (destination: TownDestination) => {
+    if (!humanPlayer || !humanConversation || navigatingTo) return;
+    setNavigatingTo(destination.id);
+    try {
+      await leaveConversation({
+        playerId: humanPlayer.id,
+        conversationId: humanConversation.id,
+      });
+      await moveTo({ playerId: humanPlayer.id, destination: destination.position });
+      setSelectedElement(undefined);
+      toast.info(`正在前往${destination.name}`);
+    } catch (error: unknown) {
+      toast.error(readableError(error, `暂时无法前往${destination.name}`));
+    } finally {
+      setNavigatingTo(undefined);
+    }
   };
   // const pendingSuffix = (inputName: string) =>
   //   [...inflightInputs.values()].find((i) => i.name === inputName) ? ' opacity-50' : '';
 
-  const pendingSuffix = (s: string) => '';
+  const pendingSuffix = (_s: string) => '';
   return (
-    <div className="realtime-player-details">
+    <div
+      ref={detailsRef}
+      className={`realtime-player-details${inConversationWithMe ? ' is-conversation-active' : ''}`}
+    >
       <div className="flex gap-4">
         <div className="box w-3/4 sm:w-full mr-auto">
           <h2 className="bg-brown-700 p-2 font-display text-2xl sm:text-4xl tracking-wider shadow-solid text-center">
@@ -189,7 +229,7 @@ export default function PlayerDetails({
             'mt-6 button text-white shadow-solid text-xl cursor-pointer pointer-events-auto' +
             pendingSuffix('startConversation')
           }
-          onClick={onStartConversation}
+          onClick={() => void onStartConversation()}
         >
           <div className="h-full bg-clay-700 text-center">
             <span>发起交谈</span>
@@ -211,7 +251,7 @@ export default function PlayerDetails({
         </a>
       )}
       {(waitingForAccept || waitingForNearby) && (
-        <button type="button" className="mt-3 rounded border border-amber-300 px-3 py-2" onClick={onLeaveConversation}>
+        <button type="button" className="mt-3 rounded border border-amber-300 px-3 py-2" onClick={() => void onLeaveConversation()}>
           取消等待
         </button>
       )}
@@ -222,7 +262,7 @@ export default function PlayerDetails({
               'mt-6 button text-white shadow-solid text-xl cursor-pointer pointer-events-auto' +
               pendingSuffix('acceptInvite')
             }
-            onClick={onAcceptInvite}
+            onClick={() => void onAcceptInvite()}
           >
             <div className="h-full bg-clay-700 text-center">
               <span>接受</span>
@@ -233,7 +273,7 @@ export default function PlayerDetails({
               'mt-6 button text-white shadow-solid text-xl cursor-pointer pointer-events-auto' +
               pendingSuffix('rejectInvite')
             }
-            onClick={onRejectInvite}
+            onClick={() => void onRejectInvite()}
           >
             <div className="h-full bg-clay-700 text-center">
               <span>拒绝</span>
@@ -248,25 +288,26 @@ export default function PlayerDetails({
           </h2>
         </div>
       )}
-      <div className="desc my-6">
-        <p className="leading-tight -m-4 bg-brown-700 text-base sm:text-sm">
-          {!isMe && playerDescription?.description}
-          {isMe && <i>这是你的实时角色。</i>}
-          {!isMe && inConversationWithMe && (
-            <>
-              <br />
-              <br />(<i>正在与你交谈</i>)
-            </>
-          )}
+      {inConversationWithMe ? (
+        <p className="conversation-presence" role="status">
+          你们已经走到彼此面前，正在实时交谈。
         </p>
-      </div>
-      {!isMe && playerConversation && playerStatus?.kind === 'participating' && (
+      ) : (
+        <div className="desc my-6">
+          <p className="leading-tight -m-4 bg-brown-700 text-base sm:text-sm">
+            {!isMe && playerDescription?.description}
+            {isMe && <i>这是你的实时角色。</i>}
+          </p>
+        </div>
+      )}
+      {!isMe && inConversationWithMe && playerConversation && (
         <Messages
           worldId={worldId}
           engineId={engineId}
           inConversationWithMe={inConversationWithMe ?? false}
           conversation={{ kind: 'active', doc: playerConversation }}
           humanPlayer={humanPlayer}
+          onNavigate={onNavigate}
         />
       )}
       {!playerConversation && previousConversation && (
@@ -284,17 +325,16 @@ export default function PlayerDetails({
         </>
       )}
       {inConversationWithMe && (
-        <a
-          className={
-            'mt-6 button text-white shadow-solid text-xl cursor-pointer pointer-events-auto' +
-            pendingSuffix('leaveConversation')
-          }
-          onClick={onLeaveConversation}
+        <button
+          type="button"
+          className="conversation-end-button mt-4 button text-white shadow-solid text-xl cursor-pointer pointer-events-auto disabled:cursor-wait disabled:opacity-60"
+          onClick={() => void onLeaveConversation()}
+          disabled={endingConversation || !!navigatingTo}
         >
           <div className="h-full bg-clay-700 text-center">
-            <span>结束交谈</span>
+            <span>{endingConversation ? '正在结束…' : navigatingTo ? '正在前往场景…' : '结束交谈'}</span>
           </div>
-        </a>
+        </button>
       )}
     </div>
   );
