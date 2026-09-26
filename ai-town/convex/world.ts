@@ -2,14 +2,11 @@ import { ConvexError, v } from 'convex/values';
 import { internalMutation, mutation, query } from './_generated/server';
 import { characters } from '../data/characters';
 import { insertInput } from './aiTown/insertInput';
-import {
-  ENGINE_ACTION_DURATION,
-  IDLE_WORLD_TIMEOUT,
-  WORLD_HEARTBEAT_INTERVAL,
-} from './constants';
+import { IDLE_WORLD_TIMEOUT, WORLD_HEARTBEAT_INTERVAL } from './constants';
 import { playerId } from './aiTown/ids';
-import { kickEngine, startEngine, stopEngine } from './aiTown/main';
+import { stopEngine } from './aiTown/main';
 import { engineInsertInput } from './engine/abstractGame';
+import { ensureWorldEngineRunning } from './aiTown/engineLifecycle';
 
 export const defaultWorldStatus = query({
   handler: async (ctx) => {
@@ -46,12 +43,9 @@ export const heartbeatWorld = mutation({
     // Restart inactive worlds, but leave worlds explicitly stopped by the developer alone.
     if (worldStatus.status === 'stoppedByDeveloper') {
       console.debug(`World ${worldStatus._id} is stopped by developer, not restarting.`);
+      return;
     }
-    if (worldStatus.status === 'inactive') {
-      console.log(`Restarting inactive world ${worldStatus._id}...`);
-      await ctx.db.patch(worldStatus._id, { status: 'running' });
-      await startEngine(ctx, worldStatus.worldId);
-    }
+    await ensureWorldEngineRunning(ctx, worldStatus, now);
   },
 });
 
@@ -74,20 +68,13 @@ export const restartDeadWorlds = internalMutation({
   handler: async (ctx) => {
     const now = Date.now();
 
-    // Restart an engine if it hasn't run for 2x its action duration.
-    const engineTimeout = now - ENGINE_ACTION_DURATION * 2;
     const worlds = await ctx.db.query('worldStatus').collect();
     for (const worldStatus of worlds) {
       if (worldStatus.status !== 'running') {
         continue;
       }
-      const engine = await ctx.db.get(worldStatus.engineId);
-      if (!engine) {
-        throw new Error(`Invalid engine ID: ${worldStatus.engineId}`);
-      }
-      if (engine.currentTime && engine.currentTime < engineTimeout) {
-        console.warn(`Restarting dead engine ${engine._id}...`);
-        await kickEngine(ctx, worldStatus.worldId);
+      if (await ensureWorldEngineRunning(ctx, worldStatus, now)) {
+        console.warn(`Recovered stalled engine ${worldStatus.engineId}.`);
       }
     }
   },
@@ -178,6 +165,14 @@ export const sendWorldInput = mutation({
     // if (!identity) {
     //   throw new Error(`Not logged in`);
     // }
+    const worldStatus = await ctx.db
+      .query('worldStatus')
+      .withIndex('engineId', (q) => q.eq('engineId', args.engineId))
+      .unique();
+    if (!worldStatus) {
+      throw new ConvexError(`Invalid engine ID: ${args.engineId}`);
+    }
+    await ensureWorldEngineRunning(ctx, worldStatus);
     return await engineInsertInput(ctx, args.engineId, args.name as any, args.args);
   },
 });
