@@ -8,6 +8,7 @@ import { Id } from './_generated/dataModel';
 import { createEngine } from './aiTown/main';
 import { ENGINE_ACTION_DURATION } from './constants';
 import { detectMismatchedLLMProvider } from './util/llm';
+import { ensureWorldEngineRunning } from './aiTown/engineLifecycle';
 
 const init = mutation({
   args: {
@@ -16,12 +17,13 @@ const init = mutation({
   handler: async (ctx, args) => {
     detectMismatchedLLMProvider();
     const { worldStatus, engine } = await getOrCreateDefaultWorld(ctx);
-    if (worldStatus.status !== 'running') {
+    if (worldStatus.status === 'stoppedByDeveloper') {
       console.warn(
         `Engine ${engine._id} is not active! Run "npx convex run testing:resume" to restart it.`,
       );
       return;
     }
+    await ensureWorldEngineRunning(ctx, worldStatus);
     const shouldCreate = await shouldCreateAgents(
       ctx.db,
       worldStatus.worldId,
