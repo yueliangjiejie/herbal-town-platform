@@ -8,7 +8,11 @@ import { Id } from './_generated/dataModel';
 import { createEngine } from './aiTown/main';
 import { ENGINE_ACTION_DURATION } from './constants';
 import { detectMismatchedLLMProvider } from './util/llm';
-import { ensureWorldEngineRunning } from './aiTown/engineLifecycle';
+import {
+  CURRENT_WORLD_RUNTIME_VERSION,
+  ensureWorldEngineRunning,
+  worldNeedsRotation,
+} from './aiTown/engineLifecycle';
 
 const init = mutation({
   args: {
@@ -50,7 +54,20 @@ async function getOrCreateDefaultWorld(ctx: MutationCtx) {
     .unique();
   if (worldStatus) {
     const engine = (await ctx.db.get(worldStatus.engineId))!;
-    return { worldStatus, engine };
+    if (!worldNeedsRotation(worldStatus)) {
+      return { worldStatus, engine };
+    }
+    console.warn(
+      `Rotating default world ${worldStatus.worldId} from runtime version ${worldStatus.runtimeVersion ?? 0}.`,
+    );
+    await ctx.db.patch(worldStatus._id, {
+      isDefault: false,
+      status: 'stoppedByDeveloper',
+    });
+    await ctx.db.patch(engine._id, {
+      running: false,
+      generationNumber: engine.generationNumber + 1,
+    });
   }
 
   const engineId = await createEngine(ctx);
@@ -65,6 +82,7 @@ async function getOrCreateDefaultWorld(ctx: MutationCtx) {
     engineId: engineId,
     isDefault: true,
     lastViewed: now,
+    runtimeVersion: CURRENT_WORLD_RUNTIME_VERSION,
     status: 'running',
     worldId: worldId,
   });

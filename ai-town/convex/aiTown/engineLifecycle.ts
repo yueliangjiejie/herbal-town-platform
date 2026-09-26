@@ -4,6 +4,14 @@ import { Doc } from '../_generated/dataModel';
 import { MutationCtx } from '../_generated/server';
 import { ENGINE_ACTION_DURATION } from '../constants';
 
+export const CURRENT_WORLD_RUNTIME_VERSION = 1;
+
+export function worldNeedsRotation(
+  worldStatus: Pick<Doc<'worldStatus'>, 'runtimeVersion'>,
+) {
+  return (worldStatus.runtimeVersion ?? 0) < CURRENT_WORLD_RUNTIME_VERSION;
+}
+
 export function engineNeedsRecovery(
   engine: Pick<Doc<'engines'>, 'currentTime' | 'running'>,
   now: number,
