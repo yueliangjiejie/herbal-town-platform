@@ -260,6 +260,33 @@ body {
   .realtime-town-sidebar { padding: 14px; border-top: 8px solid #261f24; border-left: 0; }
   .conversation-stream { min-height: 0; }
   .conversation-stream-log { min-height: 0; max-height: none; }
+
+  .realtime-town-game:has(.is-conversation-active) {
+    grid-template-rows: 200px minmax(0, 1fr);
+    height: clamp(650px, calc(100svh - 84px), 760px);
+    border-width: 20px;
+  }
+  .realtime-town-sidebar:has(.is-conversation-active) { padding: 10px; }
+  .realtime-player-details.is-conversation-active > .flex { min-height: 44px; align-items: stretch; gap: 8px; }
+  .realtime-player-details.is-conversation-active > .flex .box { border-width: 8px; }
+  .realtime-player-details.is-conversation-active > .flex .box h2 { padding: 4px; font-size: 20px; line-height: 1.2; }
+  .realtime-player-details.is-conversation-active > .flex .button { width: 44px; height: 44px; border-width: 10px; }
+  .realtime-player-details.is-conversation-active .conversation-presence { margin-top: 4px; padding: 5px 7px; font-size: 11px; line-height: 1.35; }
+  .realtime-player-details.is-conversation-active .conversation-stream { margin-top: 6px; font-size: 14px; line-height: 1.45; }
+  .realtime-player-details.is-conversation-active .conversation-stream-toolbar { padding: 5px 8px; }
+  .realtime-player-details.is-conversation-active .conversation-stream-log {
+    padding: 8px;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+  .realtime-player-details.is-conversation-active .conversation-message + .conversation-message { margin-top: 8px; }
+  .realtime-player-details.is-conversation-active .conversation-composer { padding: 6px 8px 4px; }
+  .realtime-player-details.is-conversation-active .conversation-composer > div { margin-bottom: 0; }
+  .realtime-player-details.is-conversation-active .conversation-input > .flex:first-child { display: none; }
+  .realtime-player-details.is-conversation-active .conversation-input .bubble { margin-top: 0; border-width: 10px; }
+  .realtime-player-details.is-conversation-active .conversation-input textarea { height: 48px; min-height: 48px; padding: 5px 7px; font-size: 14px; line-height: 18px; }
+  .realtime-player-details.is-conversation-active .conversation-end-button { height: 44px; min-height: 44px; margin-top: 6px; font-size: 14px; }
 }
 
 .game-progress-bar {
