@@ -179,24 +179,32 @@ body {
 .town-realtime-status p { max-width: 620px; color: rgba(247, 241, 221, .76); font: 14px/1.7 system-ui, sans-serif; }
 
 .realtime-town-game {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  position: relative;
   width: 100%;
   max-width: 1400px;
   height: 640px;
   margin: 0 auto;
   scroll-margin-top: 24px;
 }
-.realtime-town-map { position: relative; min-width: 0; overflow: hidden; background: #261f24; }
+.realtime-town-map { position: relative; width: 100%; height: 100%; min-width: 0; overflow: hidden; background: #261f24; }
 .realtime-town-sidebar {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
+  width: clamp(320px, 31vw, 380px);
   min-width: 0;
   flex-direction: column;
   overflow-y: auto;
   padding: 24px 18px;
   color: #f1dfc0;
-  background: #684339;
-  border-left: 8px solid #261f24;
+  background: linear-gradient(180deg, rgba(82, 51, 47, .72), rgba(47, 34, 39, .64));
+  border-left: 1px solid rgba(244, 200, 108, .56);
+  box-shadow: -14px 0 32px rgba(20, 12, 16, .34);
+  -webkit-backdrop-filter: blur(14px) saturate(1.18);
+  backdrop-filter: blur(14px) saturate(1.18);
 }
 .realtime-player-details { display: flex; min-height: 0; flex: 1; flex-direction: column; }
 .realtime-player-details.is-conversation-active { height: 100%; overflow: hidden; }
@@ -254,15 +262,29 @@ body {
 .conversation-destinations button { padding: 8px 10px; color: #fff; background: #1d6c55; border: 1px solid #261f24; font-weight: 700; text-align: left; }
 .conversation-destinations button:hover, .conversation-destinations button:focus-visible { background: #238467; outline: 3px solid rgba(244, 200, 108, .7); outline-offset: 2px; }
 .conversation-end-button { width: 100%; min-height: 56px; flex: 0 0 auto; }
+.realtime-player-details.is-conversation-active > .flex { min-height: 52px; align-items: stretch; gap: 8px; }
+.realtime-player-details.is-conversation-active > .flex .box { border-width: 8px; }
+.realtime-player-details.is-conversation-active > .flex .box h2 { padding: 6px; font-size: 26px; line-height: 1.15; }
+.realtime-player-details.is-conversation-active > .flex .button { width: 52px; height: 52px; border-width: 10px; }
+.realtime-player-details.is-conversation-active .conversation-presence { margin-top: 5px; padding: 6px 8px; font-size: 11px; line-height: 1.35; }
+.realtime-player-details.is-conversation-active .conversation-stream { margin-top: 7px; font-size: 14px; line-height: 1.45; }
+.realtime-player-details.is-conversation-active .conversation-stream-toolbar { padding: 6px 8px; }
+.realtime-player-details.is-conversation-active .conversation-stream-log { padding: 9px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.realtime-player-details.is-conversation-active .conversation-message + .conversation-message { margin-top: 8px; }
+.realtime-player-details.is-conversation-active .conversation-composer { padding: 7px 9px 5px; }
+.realtime-player-details.is-conversation-active .conversation-composer > div { margin-bottom: 0; }
+.realtime-player-details.is-conversation-active .conversation-input > .flex:first-child { display: none; }
+.realtime-player-details.is-conversation-active .conversation-input .bubble { margin-top: 0; border-width: 10px; }
+.realtime-player-details.is-conversation-active .conversation-input textarea { height: 56px; min-height: 56px; padding: 6px 8px; font-size: 14px; line-height: 18px; }
+.realtime-player-details.is-conversation-active .conversation-end-button { height: 44px; min-height: 44px; margin-top: 6px; font-size: 14px; }
 
 @media (max-width: 760px) {
-  .realtime-town-game { grid-template-columns: 1fr; grid-template-rows: 300px 320px; height: 620px; }
-  .realtime-town-sidebar { padding: 14px; border-top: 8px solid #261f24; border-left: 0; }
+  .realtime-town-game { height: 620px; }
+  .realtime-town-sidebar { width: min(320px, 68%); padding: 14px; }
   .conversation-stream { min-height: 0; }
   .conversation-stream-log { min-height: 0; max-height: none; }
 
   .realtime-town-game:has(.is-conversation-active) {
-    grid-template-rows: 200px minmax(0, 1fr);
     height: clamp(650px, calc(100svh - 84px), 760px);
     border-width: 20px;
   }
@@ -287,6 +309,21 @@ body {
   .realtime-player-details.is-conversation-active .conversation-input .bubble { margin-top: 0; border-width: 10px; }
   .realtime-player-details.is-conversation-active .conversation-input textarea { height: 48px; min-height: 48px; padding: 5px 7px; font-size: 14px; line-height: 18px; }
   .realtime-player-details.is-conversation-active .conversation-end-button { height: 44px; min-height: 44px; margin-top: 6px; font-size: 14px; }
+}
+
+@media (max-width: 480px) {
+  .realtime-town-sidebar {
+    top: auto;
+    left: 0;
+    width: 100%;
+    height: min(320px, 64%);
+    border-top: 1px solid rgba(244, 200, 108, .56);
+    border-left: 0;
+    box-shadow: 0 -14px 32px rgba(20, 12, 16, .34);
+  }
+  .realtime-town-sidebar:has(.is-conversation-active) {
+    height: min(520px, calc(100% - 120px));
+  }
 }
 
 .game-progress-bar {
