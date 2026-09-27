@@ -161,7 +161,7 @@ export default function Home() {
               </button>
             </div>
           </div>
-          <p className="town-hero-hint">两个入口已并列：像素漫游是单机采集玩法；实时小镇由 Convex 驱动，可与在线 NPC 交谈。</p>
+          <p className="town-hero-hint">两个入口已并列：像素漫游是单机采集玩法；实时小镇可与在线 NPC 交谈。</p>
         </header>
 
         <TownAtlasPanel onClinicEntry={(sceneId) => { void handleClinicEntry(sceneId); }} />
