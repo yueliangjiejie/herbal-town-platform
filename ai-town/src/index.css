@@ -207,6 +207,7 @@ body {
   backdrop-filter: blur(14px) saturate(1.18);
 }
 .realtime-player-details { display: flex; min-height: 0; flex: 1; flex-direction: column; }
+.realtime-player-details:not(.is-conversation-active) { min-height: min-content; flex: 0 0 auto; }
 .realtime-player-details.is-conversation-active { height: 100%; overflow: hidden; }
 .realtime-town-sidebar:has(.is-conversation-active) { overflow: hidden; padding: 14px; }
 .realtime-town-sidebar:has(.is-conversation-active) .realtime-town-actions { display: none; }
@@ -261,22 +262,30 @@ body {
 .conversation-destinations span { color: #765548; font-size: 11px; }
 .conversation-destinations button { padding: 8px 10px; color: #fff; background: #1d6c55; border: 1px solid #261f24; font-weight: 700; text-align: left; }
 .conversation-destinations button:hover, .conversation-destinations button:focus-visible { background: #238467; outline: 3px solid rgba(244, 200, 108, .7); outline-offset: 2px; }
-.conversation-end-button { width: 100%; min-height: 56px; flex: 0 0 auto; }
-.realtime-player-details.is-conversation-active > .flex { min-height: 52px; align-items: stretch; gap: 8px; }
-.realtime-player-details.is-conversation-active > .flex .box { border-width: 8px; }
-.realtime-player-details.is-conversation-active > .flex .box h2 { padding: 6px; font-size: 26px; line-height: 1.15; }
-.realtime-player-details.is-conversation-active > .flex .button { width: 52px; height: 52px; border-width: 10px; }
-.realtime-player-details.is-conversation-active .conversation-presence { margin-top: 5px; padding: 6px 8px; font-size: 11px; line-height: 1.35; }
-.realtime-player-details.is-conversation-active .conversation-stream { margin-top: 7px; font-size: 14px; line-height: 1.45; }
-.realtime-player-details.is-conversation-active .conversation-stream-toolbar { padding: 6px 8px; }
-.realtime-player-details.is-conversation-active .conversation-stream-log { padding: 9px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.realtime-player-header { min-height: 44px; align-items: stretch; gap: 8px; }
+.realtime-player-header .box { width: auto; min-width: 0; flex: 1; margin: 0; border: 1px solid rgba(244, 200, 108, .55); border-image: none; box-shadow: none; }
+.realtime-player-header .box h2 { display: flex; height: 100%; min-height: 0; align-items: center; justify-content: center; overflow: hidden; padding: 5px 8px; background: rgba(101, 59, 53, .78); box-shadow: none; font-size: 20px; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+.realtime-player-header > .button { width: 44px; height: 44px; flex: 0 0 44px; padding: 0; border: 1px solid rgba(244, 200, 108, .55); border-image: none; box-shadow: none; }
+.realtime-player-header > .button h2 { display: grid; height: 100%; place-items: center; background: rgba(58, 68, 102, .9); }
+.realtime-player-header.is-active { min-height: 36px; gap: 6px; }
+.realtime-player-header.is-active .box h2 { padding: 3px 7px; font-size: 18px; }
+.conversation-end-button { min-width: 60px; height: 36px; flex: 0 0 auto; align-self: center; padding: 0 10px; color: #fff4cf; background: rgba(125, 54, 49, .9); border: 1px solid rgba(244, 200, 108, .65); font-size: 12px; font-weight: 700; line-height: 1; }
+.conversation-end-button:hover, .conversation-end-button:focus-visible { background: rgba(151, 66, 56, .96); outline: 2px solid rgba(244, 200, 108, .65); outline-offset: 1px; }
+.conversation-wait-status { min-height: 40px; margin-top: 8px; border-width: 6px; font-size: 14px; }
+.conversation-wait-status > div { display: flex; align-items: center; justify-content: center; padding: 4px 7px; line-height: 1.25; }
+.conversation-cancel-button { min-height: 34px; margin-top: 6px; padding: 5px 9px; font-size: 12px; }
+.realtime-player-details.is-conversation-active .conversation-presence { margin-top: 4px; padding: 4px 7px; font-size: 10px; line-height: 1.3; }
+.realtime-player-details.is-conversation-active .conversation-stream { margin-top: 5px; font-size: 14px; line-height: 1.45; }
+.realtime-player-details.is-conversation-active .conversation-stream-toolbar { padding: 5px 8px; }
+.realtime-player-details.is-conversation-active .conversation-stream-log { padding: 8px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
 .realtime-player-details.is-conversation-active .conversation-message + .conversation-message { margin-top: 8px; }
-.realtime-player-details.is-conversation-active .conversation-composer { padding: 7px 9px 5px; }
+.realtime-player-details.is-conversation-active .conversation-composer { padding: 5px 8px 4px; }
 .realtime-player-details.is-conversation-active .conversation-composer > div { margin-bottom: 0; }
 .realtime-player-details.is-conversation-active .conversation-input > .flex:first-child { display: none; }
-.realtime-player-details.is-conversation-active .conversation-input .bubble { margin-top: 0; border-width: 10px; }
-.realtime-player-details.is-conversation-active .conversation-input textarea { height: 56px; min-height: 56px; padding: 6px 8px; font-size: 14px; line-height: 18px; }
-.realtime-player-details.is-conversation-active .conversation-end-button { height: 44px; min-height: 44px; margin-top: 6px; font-size: 14px; }
+.realtime-player-details.is-conversation-active .conversation-input .bubble { margin-top: 0; border-width: 8px; }
+.realtime-player-details.is-conversation-active .conversation-input textarea { height: 48px; min-height: 48px; padding: 5px 7px; font-size: 14px; line-height: 18px; }
+.realtime-player-details.is-conversation-active .conversation-input > .flex:last-child { min-height: 28px; }
+.realtime-player-details.is-conversation-active .conversation-input > .flex:last-child button { padding: 5px 10px; font-size: 12px; }
 
 @media (max-width: 760px) {
   .realtime-town-game { height: 620px; }
@@ -289,10 +298,9 @@ body {
     border-width: 20px;
   }
   .realtime-town-sidebar:has(.is-conversation-active) { padding: 10px; }
-  .realtime-player-details.is-conversation-active > .flex { min-height: 44px; align-items: stretch; gap: 8px; }
-  .realtime-player-details.is-conversation-active > .flex .box { border-width: 8px; }
-  .realtime-player-details.is-conversation-active > .flex .box h2 { padding: 4px; font-size: 20px; line-height: 1.2; }
-  .realtime-player-details.is-conversation-active > .flex .button { width: 44px; height: 44px; border-width: 10px; }
+  .realtime-player-header.is-active { min-height: 34px; }
+  .realtime-player-header.is-active .box h2 { padding: 3px 6px; font-size: 16px; }
+  .realtime-player-header.is-active .conversation-end-button { min-width: 54px; height: 32px; padding: 0 8px; font-size: 11px; }
   .realtime-player-details.is-conversation-active .conversation-presence { margin-top: 4px; padding: 5px 7px; font-size: 11px; line-height: 1.35; }
   .realtime-player-details.is-conversation-active .conversation-stream { margin-top: 6px; font-size: 14px; line-height: 1.45; }
   .realtime-player-details.is-conversation-active .conversation-stream-toolbar { padding: 5px 8px; }
@@ -306,9 +314,8 @@ body {
   .realtime-player-details.is-conversation-active .conversation-composer { padding: 6px 8px 4px; }
   .realtime-player-details.is-conversation-active .conversation-composer > div { margin-bottom: 0; }
   .realtime-player-details.is-conversation-active .conversation-input > .flex:first-child { display: none; }
-  .realtime-player-details.is-conversation-active .conversation-input .bubble { margin-top: 0; border-width: 10px; }
-  .realtime-player-details.is-conversation-active .conversation-input textarea { height: 48px; min-height: 48px; padding: 5px 7px; font-size: 14px; line-height: 18px; }
-  .realtime-player-details.is-conversation-active .conversation-end-button { height: 44px; min-height: 44px; margin-top: 6px; font-size: 14px; }
+  .realtime-player-details.is-conversation-active .conversation-input .bubble { margin-top: 0; border-width: 7px; }
+  .realtime-player-details.is-conversation-active .conversation-input textarea { height: 42px; min-height: 42px; padding: 4px 6px; font-size: 13px; line-height: 17px; }
 }
 
 @media (max-width: 480px) {

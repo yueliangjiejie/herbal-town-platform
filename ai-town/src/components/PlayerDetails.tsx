@@ -203,22 +203,35 @@ export default function PlayerDetails({
       ref={detailsRef}
       className={`realtime-player-details${inConversationWithMe ? ' is-conversation-active' : ''}`}
     >
-      <div className="flex gap-4">
+      <div className={`realtime-player-header flex gap-4${inConversationWithMe ? ' is-active' : ''}`}>
         <div className="box w-3/4 sm:w-full mr-auto">
           <h2 className="bg-brown-700 p-2 font-display text-2xl sm:text-4xl tracking-wider shadow-solid text-center">
             {playerDescription?.name}
           </h2>
         </div>
-        <button
-          type="button"
-          aria-label="返回居民列表"
-          className="button text-white shadow-solid text-2xl cursor-pointer pointer-events-auto"
-          onClick={() => setSelectedElement(undefined)}
-        >
-          <h2 className="h-full bg-clay-700">
-            <img className="w-4 h-4 sm:w-5 sm:h-5" src={closeImg} />
-          </h2>
-        </button>
+        {inConversationWithMe ? (
+          <button
+            type="button"
+            aria-label="结束交谈"
+            title="结束当前交谈"
+            className="conversation-end-button text-white cursor-pointer pointer-events-auto disabled:cursor-wait disabled:opacity-60"
+            onClick={() => void onLeaveConversation()}
+            disabled={endingConversation || !!navigatingTo}
+          >
+            {endingConversation ? '结束中…' : navigatingTo ? '前往中…' : '结束'}
+          </button>
+        ) : (
+          <button
+            type="button"
+            aria-label="返回居民列表"
+            className="button text-white shadow-solid text-2xl cursor-pointer pointer-events-auto"
+            onClick={() => setSelectedElement(undefined)}
+          >
+            <h2 className="h-full bg-clay-700">
+              <img className="w-4 h-4 sm:w-5 sm:h-5" src={closeImg} />
+            </h2>
+          </button>
+        )}
       </div>
       {!isMe && !sameConversation && playerConversationHasHuman && (
         <p role="status" className="mt-4 text-amber-100">这位居民正在与其他游客交谈，请返回居民列表选择其他居民。</p>
@@ -237,21 +250,21 @@ export default function PlayerDetails({
         </a>
       )}
       {waitingForAccept && (
-        <a className="mt-6 button text-white shadow-solid text-xl cursor-pointer pointer-events-auto opacity-50">
+        <a className="conversation-wait-status mt-6 button text-white shadow-solid text-xl cursor-pointer pointer-events-auto opacity-50">
           <div className="h-full bg-clay-700 text-center">
             <span>等待对方接受…</span>
           </div>
         </a>
       )}
       {waitingForNearby && (
-        <a className="mt-6 button text-white shadow-solid text-xl cursor-pointer pointer-events-auto opacity-50">
+        <a className="conversation-wait-status mt-6 button text-white shadow-solid text-xl cursor-pointer pointer-events-auto opacity-50">
           <div className="h-full bg-clay-700 text-center">
             <span>NPC 正在向你走来，靠近后自动开始交谈…</span>
           </div>
         </a>
       )}
       {(waitingForAccept || waitingForNearby) && (
-        <button type="button" className="mt-3 rounded border border-amber-300 px-3 py-2" onClick={() => void onLeaveConversation()}>
+        <button type="button" className="conversation-cancel-button mt-3 rounded border border-amber-300 px-3 py-2" onClick={() => void onLeaveConversation()}>
           取消等待
         </button>
       )}
@@ -323,18 +336,6 @@ export default function PlayerDetails({
             humanPlayer={humanPlayer}
           />
         </>
-      )}
-      {inConversationWithMe && (
-        <button
-          type="button"
-          className="conversation-end-button mt-4 button text-white shadow-solid text-xl cursor-pointer pointer-events-auto disabled:cursor-wait disabled:opacity-60"
-          onClick={() => void onLeaveConversation()}
-          disabled={endingConversation || !!navigatingTo}
-        >
-          <div className="h-full bg-clay-700 text-center">
-            <span>{endingConversation ? '正在结束…' : navigatingTo ? '正在前往场景…' : '结束交谈'}</span>
-          </div>
-        </button>
       )}
     </div>
   );
