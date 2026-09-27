@@ -231,20 +231,21 @@ export const previousConversation = query({
     playerId,
   },
   handler: async (ctx, args) => {
-    // Walk the player's history in descending order, looking for a nonempty
-    // conversation.
-    const members = ctx.db
+    // Only inspect recent history. Long-lived visitors can accumulate enough
+    // rows for an unbounded iterator to exceed Convex's query operation limit.
+    const members = await ctx.db
       .query('participatedTogether')
       .withIndex('playerHistory', (q) => q.eq('worldId', args.worldId).eq('player1', args.playerId))
-      .order('desc');
+      .order('desc')
+      .take(24);
 
-    for await (const member of members) {
+    for (const member of members) {
       const conversation = await ctx.db
         .query('archivedConversations')
         .withIndex('worldId', (q) => q.eq('worldId', args.worldId).eq('id', member.conversationId))
         .unique();
       if (!conversation) {
-        throw new Error(`Invalid conversation ID: ${member.conversationId}`);
+        continue;
       }
       if (conversation.numMessages > 0) {
         return conversation;
