@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  APPROVED_KNOWLEDGE,
   MAP_CONNECTIONS,
   SCENE_KNOWLEDGE_IDS,
   TOWN_NPCS,
@@ -8,6 +7,7 @@ import {
   TOWN_TASKS,
   TOWN_UNITS,
   TownTask,
+  TownKnowledgeCard,
 } from '../townData.ts';
 
 type ProgressItem = TownTask & { progress: number; completed: boolean; completed_at?: string | null };
@@ -97,6 +97,7 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
   const [solarTerm, setSolarTerm] = useState('');
   const [seasonalCard, setSeasonalCard] = useState<SeasonalCard | null>(null);
   const [seasonalNotice, setSeasonalNotice] = useState('');
+  const [approvedKnowledge, setApprovedKnowledge] = useState<TownKnowledgeCard[]>([]);
   const [syncState, setSyncState] = useState<SyncState>(() => (localStorage.getItem('token') ? 'error' : 'guest'));
   const [notice, setNotice] = useState('游客模式：学习进度保存在本机浏览器，登录后可同步云端并保留学习足迹；个人健康资料不会进入 NPC 记忆。');
   const [busyTask, setBusyTask] = useState<string>();
@@ -105,12 +106,24 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
   const sceneNpcs = useMemo(() => TOWN_NPCS.filter((npc) => npc.sceneId === activeScene.id), [activeScene.id]);
   const sceneCards = useMemo(() => {
     const cardIds = new Set(SCENE_KNOWLEDGE_IDS[activeScene.id] ?? []);
-    return APPROVED_KNOWLEDGE.filter((card) => cardIds.has(card.id));
-  }, [activeScene.id]);
+    return approvedKnowledge.filter((card) => cardIds.has(card.id));
+  }, [activeScene.id, approvedKnowledge]);
   const sceneTasks = progress.items.filter((task) => task.sceneId === activeScene.id);
   const units = progress.units ?? [];
   const completedUnits = units.filter((unit) => unit.completed);
   const solarTermLabel = solarTerm || progress.solar_term || '四时轮转';
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${API_BASE}/town/public/knowledge-cards`)
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`knowledge cards ${response.status}`))))
+      .then((payload: { data?: { cards?: TownKnowledgeCard[] } }) => {
+        const cards = payload.data?.cards;
+        if (!cancelled) setApprovedKnowledge(Array.isArray(cards) ? cards : []);
+      })
+      .catch(() => { if (!cancelled) setApprovedKnowledge([]); });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -289,7 +302,7 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
           </div>
           <p className="town-scene-copy">{activeScene.description}</p>
           <div className="town-rail-section"><span className="town-section-label">本地 NPC</span><div className="town-npc-list">{sceneNpcs.map((npc) => <span key={npc.id} className="town-npc-chip"><b>{npc.name.slice(0, 1)}</b>{npc.name}<small>{npc.role}</small></span>)}</div></div>
-          <div className="town-rail-section"><span className="town-section-label">已审核知识</span>{sceneCards.length ? sceneCards.slice(0, 2).map((card) => <a className="town-knowledge-card" key={card.id} href={`/town/knowledge/${card.id}/`} aria-label={`阅读${card.title}`}><div><span>{card.type}</span><strong>{card.title}</strong></div><p>{card.summary}</p><small>来源：{card.source} · 点击阅读全文</small></a>) : <div className="town-empty-card">医馆入口只负责安全交接，健康资料不会注入 NPC。</div>}</div>
+          <div className="town-rail-section"><span className="town-section-label">已审核知识</span>{sceneCards.length ? sceneCards.slice(0, 2).map((card) => <a className="town-knowledge-card" key={card.id} href={`/town/knowledge/${card.id}/`} aria-label={`阅读${card.title}`}><div><span>{card.type}</span><strong>{card.title}</strong></div><p>{card.summary}</p><small>来源：{card.source} · 点击阅读全文</small></a>) : <div className="town-empty-card">暂无已签核知识卡；审核通过后将在此展示。</div>}</div>
           <div className="town-rail-section"><span className="town-section-label">今日任务</span>{sceneTasks.map((task) => <button key={task.id} className={`town-task ${task.completed ? 'is-complete' : ''}`} onClick={() => { void completeTask(task.id); }} disabled={task.completed || busyTask === task.id}><span className="town-task-check">{task.completed ? '✓' : '○'}</span><span><strong>{task.title}</strong><small>{task.description}</small></span><em>+{task.points}</em></button>)}</div>
         </aside>
       </div>
