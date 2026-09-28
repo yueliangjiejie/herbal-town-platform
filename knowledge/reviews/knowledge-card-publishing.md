@@ -10,12 +10,12 @@
 
 ## 五张内置候选卡
 
-1. 对照 `clinic/backend/app/data/town_builtin_knowledge_candidates.json` 中的每条主张，打开对应来源并补足具体页码/条目、准确链接、适用条件和限制。当前五张卡的 `evidence_complete` 都是 `false`，尤其桂枝、姜的药典词条尚缺具体条目证据；不能直接批准。
-2. 医师/管理员逐条编辑 `clinic/backend/app/data/town_builtin_knowledge_reviews.json` 的新版本记录。结论为 `approved` 时必须填写角色、姓名、时间、审核意见、当前候选内容 SHA-256，并逐项列全 `confirmed_claim_ids`；证据不足则维持 `in_review` 或记录 `rejected`。每次复审追加递增 `review_version`，不覆盖旧版本。
-3. 执行 `python3 knowledge/scripts/build_town_builtin_knowledge_cards.py`。构建器会重新计算候选哈希，拒绝过期签核、缺少来源/主张、无效链接或不完整审核记录。
+1. 医师/管理员登录经方医馆后台，打开“**小镇知识卡审核**”（`/clinic/town-knowledge-reviews`）。逐张阅读内容，打开来源，填写准确官方链接与页码/条目，并勾选逐条确认的主张。
+2. 页面显示的证据缺口未清空时不能批准。当前桂枝、生姜卡还缺药典具体条目位置；补齐前应保持待审或驳回。批准时服务端校验来源主机、链接、候选哈希、内容版本和全量主张确认，并用当前登录账号写入不可覆盖的版本记录。
+3. 签核成功后，批准卡立即进入小镇公开知识 API 与 NPC 检索；待审/驳回卡不进入运行时。审核台可导出完整版本化签核历史。点击审核台“签核后发布静态页”进入 GitHub Actions 的 `Deploy production`，选择 `Run workflow` 并以 `main` 分支运行。
 
 ## 构建与放行
 
-合并审核快照前，运行食药目录与内置卡编译器、相关 pytest 和 `cd ai-town && npm run test:knowledge-pages`。`deployment/build-production.sh` 会重新编译两份共享快照；生产静态页生成器还必须连通 `CITY_PAGES_API`，并至少找到一张字段完整的已签核卡。任一条件不满足时停止生产构建。开发构建可输出 0 张卡并说明原因。
+`Deploy production` 先构建审核台与网站产物，再检查公开知识 API、已签核卡和静态页面是否一一对应。首次发布没有合格卡时，工作流仍可部署审核台，并在 API 可达时只撤下旧的无签核静态知识页；不会切换小镇主站版本。API 不可达时保留现有页面并报告门禁原因。签核后由管理员再次手动运行工作流，只有 API 与静态页均包含完整签核信息且卡片集合一致时，才部署新的小镇静态页面。
 
 每批只纳入本批实际通过的卡，检查静态页数量、卡片 ID、来源、版本、审核人、审核时间和互链后再走正式部署。不得用生产 API 的旧响应覆盖仓库中的签核快照。

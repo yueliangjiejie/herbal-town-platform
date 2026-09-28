@@ -43,7 +43,7 @@ jobs:
         run: |
           test -n "$VITE_CONVEX_URL"
           test -n "$VITE_GOOGLE_CLIENT_ID"
-          ./deployment/build-production.sh
+          CITY_PAGES_REQUIRE_KNOWLEDGE=false ./deployment/build-production.sh
 
       - name: Validate deployment scripts
         run: |
@@ -52,6 +52,8 @@ jobs:
           bash -n deployment/deploy-convex.sh
           bash -n deployment/deploy-backend.sh
           bash -n deployment/verify-npc-readiness.sh
+          bash -n deployment/deploy-clinic-review-console.sh
+          bash -n deployment/withdraw-unapproved-knowledge-pages.sh
 
       - name: Upload release artifact
         uses: actions/upload-artifact@v4
@@ -63,6 +65,36 @@ jobs:
             clinic/frontend/dist
             deployment/Caddyfile.healgardens
             deployment/deploy-on-server.sh
+            deployment/deploy-clinic-review-console.sh
+            deployment/withdraw-unapproved-knowledge-pages.sh
+
+  knowledge-release-gate:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      eligible: ${{ steps.gate.outputs.eligible }}
+    env:
+      CITY_PAGES_SITE: ${{ vars.DEPLOY_PUBLIC_URL }}
+      CITY_PAGES_DIST: release/ai-town/dist
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Download built site artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: production-${{ github.sha }}
+          path: release
+
+      - name: Evaluate signed knowledge page release
+        id: gate
+        run: node deployment/check-knowledge-release.mjs
 
   backend:
     needs: build
@@ -115,9 +147,94 @@ jobs:
             -H 'Content-Type: application/json' \
             --data '{"scene_id":"classic-school","keyword":"生姜怎么储存"}' >/dev/null
 
-  convex:
+  review-console:
     needs: [build, backend]
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ vars.DEPLOY_PUBLIC_URL }}/clinic/town-knowledge-reviews
+    env:
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+      DEPLOY_ROOT: ${{ vars.DEPLOY_ROOT }}
+      DEPLOY_PUBLIC_URL: ${{ vars.DEPLOY_PUBLIC_URL }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      RELEASE_VERSION: ${{ github.sha }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Download clinic frontend artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: production-${{ github.sha }}
+          path: release
+
+      - name: Configure SSH trust
+        run: |
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_ROOT DEPLOY_PUBLIC_URL DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!name:-}" ]; then echo "Missing production environment value: $name" >&2; exit 1; fi
+          done
+          case "$DEPLOY_ROOT" in /*) ;; *) echo "DEPLOY_ROOT must be absolute" >&2; exit 1 ;; esac
+          umask 077
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
+
+      - name: Publish reviewer console without switching town pages
+        run: bash deployment/deploy-clinic-review-console.sh
+        env:
+          DEPLOY_SSH_TARGET: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
+          CLINIC_DIST: release/clinic/frontend/dist
+
+  withdraw-unapproved-pages:
+    needs: [build, backend, knowledge-release-gate]
+    if: github.ref == 'refs/heads/main' && needs.knowledge-release-gate.outputs.api_reachable == 'true' && needs.knowledge-release-gate.outputs.eligible != 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+      DEPLOY_ROOT: ${{ vars.DEPLOY_ROOT }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Download built artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: production-${{ github.sha }}
+          path: release
+
+      - name: Remove all card pages from the withdrawal artifact
+        run: node deployment/withdraw-unapproved-knowledge-pages.mjs release/ai-town/dist
+
+      - name: Withdraw only static knowledge pages
+        run: |
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_ROOT DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!name:-}" ]; then echo "Missing production environment value: $name" >&2; exit 1; fi
+          done
+          case "$DEPLOY_ROOT" in /*) ;; *) echo "DEPLOY_ROOT must be absolute" >&2; exit 1 ;; esac
+          umask 077
+          mkdir -p "$HOME/.ssh"
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
+          DEPLOY_SSH_TARGET="$DEPLOY_USER@$DEPLOY_HOST" DIST=release/ai-town/dist bash deployment/withdraw-unapproved-knowledge-pages.sh
+
+  convex:
+    needs: [build, knowledge-release-gate]
+    if: github.ref == 'refs/heads/main' && needs.knowledge-release-gate.outputs.eligible == 'true'
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -168,8 +285,8 @@ jobs:
         run: DEPLOY_SSH_TARGET="$DEPLOY_USER@$DEPLOY_HOST" ./deployment/deploy-convex.sh
 
   deploy:
-    needs: [build, backend, convex]
-    if: github.ref == 'refs/heads/main'
+    needs: [build, backend, knowledge-release-gate, convex]
+    if: github.ref == 'refs/heads/main' && needs.knowledge-release-gate.outputs.eligible == 'true' && needs.convex.result == 'success'
     runs-on: ubuntu-latest
     environment:
       name: production

@@ -38,6 +38,15 @@ class FoodMedicinalReviewUpdate(BaseModel):
     food_scope_confirmation: str = Field(default="", max_length=4000)
     review_comment: str = Field(default="", max_length=4000)
 
+class TownBuiltinKnowledgeReviewUpdate(BaseModel):
+    decision: Literal["in_review", "approved", "rejected"]
+    candidate_version: int = Field(ge=1)
+    candidate_sha256: str = Field(pattern="^[0-9a-f]{64}$")
+    evidence_refs: list[dict] = Field(min_length=1, max_length=20)
+    confirmed_claim_ids: list[str] = Field(default_factory=list, max_length=20)
+    review_comment: str = Field(min_length=2, max_length=4000)
+    expected_review_version: int = Field(ge=0)
+
 class ConsultationCreate(BaseModel):
     chief_complaint: str = Field(min_length=2, max_length=500)
 

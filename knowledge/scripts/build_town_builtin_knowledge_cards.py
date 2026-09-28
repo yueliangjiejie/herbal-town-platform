@@ -78,8 +78,9 @@ def compile_cards(candidates_payload: dict, reviews_payload: dict, sources_paylo
                 parsed = urlparse(reference_url)
                 if parsed.scheme != "https" or not parsed.hostname:
                     raise ValueError(f"主张证据链接无效：{card_id}/{claim_id}")
-                if source.get("source_url") and reference_url != source["source_url"]:
-                    raise ValueError(f"主张证据链接与来源清单不一致：{card_id}/{claim_id}")
+                source_url = source.get("source_url")
+                if source_url and parsed.hostname != urlparse(source_url).hostname:
+                    raise ValueError(f"主张证据链接域名与来源清单不一致：{card_id}/{claim_id}")
             claim_ids.add(claim_id)
         candidate_by_id[card_id] = card
 
