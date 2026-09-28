@@ -36,3 +36,6 @@ miniprogram/project.private.config.json
 # ZCode 工具状态与临时文件
 .zcode/
 ai-town/vite.config.ts.timestamp-*.mjs
+
+# Local model accounting (no prompts or credentials)
+clinic/backend/.runtime/

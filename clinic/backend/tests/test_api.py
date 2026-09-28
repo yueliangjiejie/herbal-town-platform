@@ -4,11 +4,12 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 import yaml
+import pytest
 os.environ["DATABASE_URL"] = "sqlite:///./test_nihaisha.db"
 from fastapi.testclient import TestClient
 from app.main import app
 from app.core.database import SessionLocal
-from app.models import KnowledgeItem, TownEntryTicket, TownEntryTicketEvent, TownModelCredential, TownModelCredentialAudit, TownSceneContent
+from app.models import ReviewTask, KnowledgeItem, TownEntryTicket, TownEntryTicketEvent, TownModelCredential, TownModelCredentialAudit, TownSceneContent
 from sqlalchemy import select
 from app.services.model_credentials import ModelCredentialError, decrypt_api_key, test_connection as verify_model_connection
 from app.services.city_assets import load_city_asset_files
@@ -73,15 +74,15 @@ def test_town_learning_records_are_user_scoped_and_do_not_store_question():
     assert any(row["id"] == item["id"] for row in records["items"])
     assert "question" not in item
 
-def test_npc_output_is_grounded_and_enters_reviewable_knowledge_loop():
+def test_npc_output_is_grounded_and_enters_reviewable_knowledge_loop(reviewed_classic_card):
     headers = {"Authorization": f"Bearer {token('user')}"}
-    context = client.get("/api/town/knowledge-context", params={"scene_id": "classic-school", "keyword": "桂枝"}, headers=headers)
+    context = client.get("/api/town/knowledge-context", params={"scene_id": "classic-school", "keyword": "原文—注家"}, headers=headers)
     assert context.status_code == 200
     grounded = context.json()["data"]["grounded_output"]
     assert grounded["generated"] is True
     assert grounded["knowledge_ids"]
     assert "不构成诊断" in grounded["safety_notice"]
-    public_context = client.get("/api/town/knowledge-context", params={"scene_id": "classic-school", "keyword": "桂枝有哪些已审核的学习内容？"})
+    public_context = client.get("/api/town/knowledge-context", params={"scene_id": "classic-school", "keyword": "原文—注家"})
     assert public_context.status_code == 200
     assert public_context.json()["data"]["grounded_output"]["knowledge_ids"]
     created = client.post("/api/town/learning-records/knowledge-output-candidates", json={
@@ -129,7 +130,24 @@ def test_npc_output_never_generates_without_approved_evidence():
     }, headers=headers)
     assert rejected.status_code == 422
 
-def test_canvas_npc_chat_uses_role_model_with_approved_evidence(monkeypatch):
+@pytest.fixture
+def reviewed_classic_card():
+    with SessionLocal() as db:
+        card = KnowledgeItem(item_type="classic", title="经方条文｜原文—注家—医案", summary="测试审核学习材料", content="{}", source="test-reviewed-classic", status=2, version=1)
+        db.add(card)
+        db.flush()
+        review = ReviewTask(resource_type="knowledge", resource_id=card.id, submitter_id=1, reviewer_id=1, status=1)
+        db.add(review)
+        db.commit()
+        card_id, review_id = card.id, review.id
+    yield
+    with SessionLocal() as db:
+        db.delete(db.get(ReviewTask, review_id))
+        db.delete(db.get(KnowledgeItem, card_id))
+        db.commit()
+
+
+def test_canvas_npc_chat_uses_role_model_with_approved_evidence(monkeypatch, reviewed_classic_card):
     captured = {}
     def fake_completion(_db, messages, max_tokens):
         captured.update({"messages": messages, "max_tokens": max_tokens})
@@ -138,31 +156,26 @@ def test_canvas_npc_chat_uses_role_model_with_approved_evidence(monkeypatch):
     response = client.post("/api/town/npc-chat", json={"npc_id": "li-shizhen", "message": "经方条文阅读方法", "history": []})
     assert response.status_code == 200
     assert response.json()["data"]["model_generated"] is True
-    assert response.json()["data"]["sources"] == ["经方学习导读 · 版本、原文与医案需逐条核对"]
+    assert response.json()["data"]["sources"] == ["test-reviewed-classic"]
     assert captured["max_tokens"] == 350
     assert "经方条文" in captured["messages"][0]["content"]
 
-def test_realtime_npc_autonomous_chat_uses_model_with_npc_framing(monkeypatch):
-    captured = {}
-    def fake_completion(_db, messages, max_tokens):
-        captured.update({"messages": messages, "max_tokens": max_tokens})
-        return "老药工，我们先核对一条来源，再去百草园看看。", {"provider": "test", "model": "test", "latency_ms": 1}
-    monkeypatch.setattr("app.routers.town.active_completion", fake_completion)
+def test_realtime_npc_autonomous_chat_uses_zero_cost_template(monkeypatch):
+    def forbidden(*a, **kw):
+        raise AssertionError("自主聊天不能消耗真人模型")
+    monkeypatch.setattr("app.routers.town.active_completion", forbidden)
     response = client.post("/api/town/npc-chat", json={
-        "npc_id": "li-shizhen",
-        "message": "请自然开启本轮对话。",
-        "history": [],
-        "conversation_kind": "npc",
-        "counterpart_name": "老药工",
-        "message_type": "start",
+        "npc_id": "li-shizhen", "message": "请自然开启本轮对话。", "history": [],
+        "conversation_kind": "npc", "counterpart_name": "老药工", "message_type": "start",
     })
     data = response.json()["data"]
     assert response.status_code == 200
-    assert data["model_generated"] is True
-    assert "另一位小镇居民“老药工”" in captured["messages"][0]["content"]
-    assert "不要把对方称为访客" in captured["messages"][0]["content"]
+    assert not data["model_generated"] and not data["degraded"]
+    assert data["reason"] == "autonomous_template"
+    assert data["usage"]["total_tokens"] == 0
 
-def test_canvas_npc_chat_degrades_to_grounded_output(monkeypatch):
+
+def test_canvas_npc_chat_degrades_to_grounded_output(monkeypatch, reviewed_classic_card):
     def unavailable(*_args, **_kwargs):
         raise ModelCredentialError("network", "无法连接模型服务")
     monkeypatch.setattr("app.routers.town.active_completion", unavailable)
@@ -171,7 +184,7 @@ def test_canvas_npc_chat_degrades_to_grounded_output(monkeypatch):
     assert response.json()["data"]["degraded"] is True
     assert "原文—注家—医案" in response.json()["data"]["reply"]
 
-def test_canvas_npc_chat_follow_up_reuses_previous_topic(monkeypatch):
+def test_canvas_npc_chat_follow_up_reuses_previous_topic(monkeypatch, reviewed_classic_card):
     captured = {}
     def fake_completion(_db, messages, max_tokens):
         captured.update({"messages": messages, "max_tokens": max_tokens})
@@ -188,26 +201,21 @@ def test_canvas_npc_chat_follow_up_reuses_previous_topic(monkeypatch):
     assert "经方条文" in captured["messages"][0]["content"]
     assert captured["messages"][1]["content"] == "经方条文阅读方法"
 
-def test_canvas_npc_chat_does_not_expand_index_only_evidence(monkeypatch):
-    monkeypatch.setattr("app.routers.town.active_completion", lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("无证据时不应调用模型")))
-    response = client.post("/api/town/npc-chat", json={
-        "npc_id": "li-shizhen", "message": "桂枝的来源是什么？", "history": [],
-    })
+@pytest.mark.parametrize("npc_id,message", [
+    ("li-shizhen", "桂枝的来源是什么？"), ("seasonal-dietitian", "夏天如何减肥？"),
+])
+def test_canvas_npc_chat_without_evidence_can_continue_without_facts(monkeypatch, npc_id, message):
+    def explain_gap(db, messages, max_tokens):
+        assert "不能编造事实" in messages[0]["content"]
+        assert messages[0]["content"].endswith("[]")
+        return "这个问题还缺少可核对的资料，你想先学如何核对来源吗？", {}
+    monkeypatch.setattr("app.routers.town.active_completion", explain_gap)
+    response = client.post("/api/town/npc-chat", json={"npc_id": npc_id, "message": message, "history": []})
     data = response.json()["data"]
     assert response.status_code == 200
-    assert data["model_generated"] is False
-    assert data["reason"] == "no_approved_evidence"
+    assert data["model_generated"] and not data["degraded"]
     assert data["sources"] == []
 
-def test_canvas_npc_chat_does_not_answer_knowledge_without_evidence(monkeypatch):
-    monkeypatch.setattr("app.routers.town.active_completion", lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("无证据时不应调用模型")))
-    response = client.post("/api/town/npc-chat", json={
-        "npc_id": "seasonal-dietitian", "message": "夏天如何减肥？", "history": [],
-    })
-    data = response.json()["data"]
-    assert response.status_code == 200
-    assert data["model_generated"] is False
-    assert data["reason"] == "no_approved_evidence"
 
 def test_canvas_npc_chat_allows_natural_greeting_and_role_fallback(monkeypatch):
     def unavailable(*_args, **_kwargs):
@@ -240,7 +248,7 @@ def test_model_settings_are_admin_only_and_never_return_secret_values(monkeypatc
     secret = "sk-" + "tp-TEST-ONLY-NOT-A-REAL-CREDENTIAL-1234"
     monkeypatch.setattr(
         "app.services.model_credentials._request_completion",
-        lambda provider, model, api_key, messages, max_tokens: ("连接成功", 12),
+        lambda provider, model, api_key, messages, max_tokens, base_url=None, **kwargs: ("连接成功", 12),
     )
     with SessionLocal() as db:
         db.query(TownModelCredentialAudit).delete()
@@ -316,7 +324,7 @@ def test_tencent_token_plan_uses_official_openai_compatible_endpoint(monkeypatch
     result = verify_model_connection("tencent-token-plan", "glm-5.3-flash", secret)
     assert result["ok"] is True
     assert captured["url"] == "https://api.lkeap.cloud.tencent.com/plan/v3/chat/completions"
-    assert captured["client"] == {"timeout": 20.0, "trust_env": False}
+    assert captured["client"] == {"timeout": 90.0, "trust_env": False}
     assert captured["request"]["headers"]["Authorization"] == f"Bearer {secret}"
     assert captured["request"]["json"]["model"] == "glm-5.3-flash"
 
@@ -356,7 +364,8 @@ def test_town_map_tasks_progress_and_one_time_clinic_ticket():
     assert len(town_map["scenes"]) == 5
     assert any(scene["map_position"]["x"] == 50 for scene in town_map["scenes"])
     npcs = client.get("/api/town/npcs", headers=headers).json()["data"]
-    assert any(npc["knowledge_cards"] for npc in npcs)
+    attached_cards = [card for npc in npcs for card in npc["knowledge_cards"]]
+    assert all(card.get("review_status") == "approved" and card.get("reviewed_by") and card.get("reviewed_at") for card in attached_cards)
     tasks = client.get("/api/town/tasks", headers=headers).json()["data"]
     assert tasks["items"]
     task_id = tasks["items"][0]["id"]
@@ -697,7 +706,7 @@ def test_npc_chat_risk_precheck_blocks_medical_queries_before_model():
     response = client.post("/api/town/npc-chat", json={"npc_id": "seasonal-dietitian", "message": "孕妇能吃当归吗", "history": []})
     assert response.status_code == 200
     data = response.json()["data"]
-    assert data["degraded"] is True
+    assert data["degraded"] is False  # 安全分流不是模型故障
     assert data["reason"] == "risk_precheck"
     assert data["model_generated"] is False
     assert data["risk"]["redirect"] == "clinic"

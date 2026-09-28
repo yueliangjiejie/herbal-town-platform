@@ -40,7 +40,7 @@ const routes = [
     { path: '/city-assets', component: CityAssets, meta: { roles: ['admin','doctor','operator'] } },
     { path: '/food-memories', component: FoodMemories, meta: { roles: ['admin','doctor','operator'] } },
     { path: '/food-medicinal-reviews', component: FoodMedicinalReviews, meta: { roles: ['admin','doctor','operator'] } },
-    { path: '/model-settings', component: ModelSettings, meta: { roles: ['admin','operator'] } },
+    { path: '/model-settings', component: ModelSettings, meta: { roles: ['admin'] } },
   ] },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]

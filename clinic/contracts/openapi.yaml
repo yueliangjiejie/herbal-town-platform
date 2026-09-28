@@ -411,6 +411,34 @@ paths:
           application/json:
             schema: {$ref: '#/components/schemas/TownNpcChatRequest'}
       responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/admin/model-usage:
+    get:
+      operationId: getNpcModelUsage
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {$ref: '#/components/responses/Success'}
+        '403': {description: 需要管理员角色}
+  /api/town/admin/npc-readiness:
+    post:
+      operationId: diagnoseNpcModel
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {$ref: '#/components/responses/Success'}
+        '403': {description: 需要管理员角色}
+  /api/town/npc-status:
+    get:
+      operationId: getNpcServiceStatus
+      description: 只读取最近服务状态，不触发模型调用。
+      responses:
+        '200': {$ref: '#/components/responses/Success'}
+  /api/town/npc-readiness:
+    post:
+      operationId: deploymentNpcReadiness
+      description: 仅接受有效期不超过五分钟且 purpose 为 npc-readiness 的部署签名凭证。
+      security: [{bearerAuth: []}]
+      responses:
+        '200': {$ref: '#/components/responses/Success'}
+        '403': {description: 部署诊断凭证缺失或无效}
   /api/town/admin/model-settings:
     get:
       operationId: getTownModelSettings
@@ -841,8 +869,9 @@ components:
         message_type: {type: string, enum: [start, continue, leave], default: continue}
     TownModelSwitchRequest:
       type: object
-      required: [provider, model]
+      required: [provider, model, reason]
       properties:
+        reason: {type: string, minLength: 1, maxLength: 80}
         provider: {$ref: '#/components/schemas/TownModelProvider'}
         model: {type: string, minLength: 1, maxLength: 128, pattern: '^[a-z0-9][a-z0-9./_-]*$'}
     TownModelCredentialInput:

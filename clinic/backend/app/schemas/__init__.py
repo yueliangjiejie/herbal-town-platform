@@ -126,6 +126,7 @@ class TownNpcChatRequest(BaseModel):
     message_type: Literal["start", "continue", "leave"] = "continue"
 
 class TownModelSwitchRequest(BaseModel):
+    reason: str = Field(min_length=1, max_length=80, pattern=r".*\S.*")
     provider: Literal["tencent-token-plan", "opencode-zen", "tokendance", "zhipu", "deepseek"]
     model: str = Field(min_length=1, max_length=128, pattern=r"^[a-z0-9][a-z0-9./_-]*$")
 

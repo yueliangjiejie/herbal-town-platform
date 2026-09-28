@@ -37,6 +37,22 @@ type ModelState = {
 };
 
 const state = ref<ModelState | null>(null);
+const usage = ref<{ day: string; timezone: string; scenarios: Record<string, { requests: number; templates: number; reported_tokens: number; unknown_usage_requests: number }> } | null>(null);
+const diagnosing = ref(false);
+const diagnosticStatus = ref("");
+const usageNames: Record<string, string> = { human_npc: "真人对话", npc_npc: "NPC 自主聊天", diagnostic: "探活诊断", knowledge_compile: "知识编译" };
+const usageRows = computed(() => Object.entries(usage.value?.scenarios || {}).map(([scenario, values]) => ({ scenario: usageNames[scenario] || scenario, ...values })));
+async function diagnose() {
+  diagnosing.value = true;
+  try {
+    const response: any = await request.post("/town/admin/npc-readiness", {}, { timeout: 195000 });
+    diagnosticStatus.value = response.data.model_generated && !response.data.degraded ? "NPC 模型探活通过" : "NPC 智能服务暂时降级";
+    await load();
+  } catch {
+    diagnosticStatus.value = "NPC 诊断失败，请检查服务状态";
+  } finally { diagnosing.value = false; }
+}
+
 const loading = ref(false);
 const dialogOpen = ref(false);
 const testing = ref(false);
@@ -69,7 +85,8 @@ const actionLabel: Record<string, string> = {
   create: "新增",
   replace: "替换",
   test: "测试",
-  switch: "切换",
+  switch: "切换到",
+  switch_from: "切换前",
   delete: "删除",
 };
 const errorText = (error: any, fallback: string) =>
@@ -89,6 +106,8 @@ async function load() {
   try {
     const response: any = await request.get("/town/admin/model-settings");
     state.value = response.data;
+    const usageResponse: any = await request.get("/town/admin/model-usage");
+    usage.value = usageResponse.data;
   } finally {
     loading.value = false;
   }
@@ -150,14 +169,15 @@ async function saveModel() {
 
 async function activate(credential: Credential) {
   try {
-    await ElMessageBox.confirm(
-      `确认将全站 NPC 切换为 ${credential.model}？`,
+    const { value: reason } = await ElMessageBox.prompt(
+      `将全站 NPC 切换为 ${credential.model}，请填写原因`,
       "切换生产模型",
-      { type: "warning" },
+      { inputValidator: (value: string) => Boolean(value?.trim()) && value.length <= 80 || "请输入 1 至 80 字的原因" },
     );
     await request.post("/town/admin/model-settings", {
       provider: credential.provider,
       model: credential.model,
+      reason,
     });
     ElMessage.success("全站 NPC 模型已切换");
     await load();
@@ -198,6 +218,20 @@ onMounted(load);
       </div>
       <el-button :loading="loading" @click="load">刷新状态</el-button>
     </div>
+
+    <el-card class="settings-card">
+      <template #header><b>调用统计 · {{ usage?.day }} {{ usage?.timezone }}</b></template>
+      <p>只记录调用元数据。未返回用量的请求单列，不能当作零消耗；统计从本版本启用时开始。自主聊天暂用本地剧情模板，付费预算为 0。</p>
+      <el-table :data="usageRows">
+        <el-table-column prop="scenario" label="场景" />
+        <el-table-column prop="requests" label="供应商请求数（含重试）" />
+        <el-table-column prop="templates" label="本地模板次数" />
+        <el-table-column prop="reported_tokens" label="已报告 Token" />
+        <el-table-column prop="unknown_usage_requests" label="用量未知请求" />
+      </el-table>
+      <el-button :loading="diagnosing" @click="diagnose">主动诊断 NPC</el-button>
+      <span role="status">{{ diagnosticStatus }}</span>
+    </el-card>
 
     <section class="custom-model-panel">
       <div>

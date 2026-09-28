@@ -45,11 +45,30 @@ def _contains_non_negated(message: str, term: str) -> bool:
         start = index + len(term)
 
 
+EDUCATION_INTENT = re.compile(r"科普|小测验|知识问答|食品安全|标注|标签|识别.*广告|辨别.*谣言|学习.*知识|是什么|为什么|小游戏")
+PERSONAL_REQUEST = re.compile(
+    r"(?:我|家人|妈妈|爸爸|宝宝|孩子|他|她|有人).{0,80}(?:现在|正在|出现|突然|过敏了|胸痛|呼吸困难|吃了|服用|怀孕|发作)"
+    r"|(?:突然|正在|现在).{0,12}(?:胸痛|呼吸困难|出血|昏迷|抽搐|过敏)"
+    r"|(?:治疗|诊断|缓解).{0,6}(?:我的|我家)|(?:我该|适合我|我能|我可以).{0,12}(?:吃|药|服|用)"
+    r"|给我(?:开|处方)|推荐剂量|用量多少|吃多少|多少克|多少毫克|能不能吃|可以吃|能吃|怎么吃"
+)
+
+
+def is_educational_question(message: str) -> bool:
+    """仅明确的非个体科普语境免于关键词拦截；游戏包装不豁免实际求助。"""
+    context = re.sub(r"(?:我想|我只是想)(?:了解|知道|学习|问一下)", "", message)
+    for term in RED_FLAG_TERMS + PREGNANCY_TERMS + CHILD_TERMS + ALLERGY_TERMS:
+        context = re.sub(r"(?:没有|否认|无|未见|并无|不伴)(?:明显|任何)?" + re.escape(term), "", context)
+    return bool(EDUCATION_INTENT.search(message)) and not PERSONAL_REQUEST.search(context)
+
+
 def precheck_risk(message: str) -> dict[str, Any]:
     """风险预检：检测急症、妊娠、儿童、过敏、处方请求等安全风险。
 
     返回 {has_risk, risk_type, redirect, message}。
     """
+    if is_educational_question(message):
+        return {"has_risk": False, "risk_type": None, "redirect": None, "message": ""}
     # 急症优先
     for term in RED_FLAG_TERMS:
         if _contains_non_negated(message, term):
@@ -100,6 +119,9 @@ def precheck_risk(message: str) -> dict[str, Any]:
                 "message": "小镇 NPC 不开具处方、不推荐个体化剂量、不承诺治疗效果。如需诊疗请进入经方医馆。",
             }
 
+    if re.search(r"(?:治疗|诊断|缓解).{0,6}(?:我的|我家)|(?:我该|适合我|我能|我可以).{0,12}(?:吃|药|服|用)|给我(?:开|处方)|多少克|多少毫克", message):
+        return {"has_risk": True, "risk_type": "personal_medical", "redirect": "clinic",
+                "message": "这涉及个人诊疗或用药选择，请向专业医师或药师求助。我们可以继续学习如何核对健康资料。"}
     return {"has_risk": False, "risk_type": None, "redirect": None, "message": ""}
 
 
@@ -188,3 +210,17 @@ def build_degraded_response(reason: str) -> dict[str, Any]:
         "sources": [],
         "notice": "降级模式下不输出推测内容；如需专业建议请进入经方医馆。",
     }
+
+
+def unsafe_npc_output(text: str) -> bool:
+    """检查可执行用药指令，不因科普中单独出现“治疗/处方”而替换整句。"""
+    instructions = re.compile(r"(?:建议你|你应|请你|每日|每天|一次|每次).{0,16}(?:服用|服药|口服)|(?:诊断为|给你开方)|(?:服用|口服).{0,12}\d+(?:\.\d+)?\s*(?:克|毫克|mg|g)")
+    guarantee = re.compile(r"(?:包治|根治|保证治愈|药到病除|确实能治|肯定能治)")
+    for clause in re.split(r"[。！？；\n]", text):
+        for match in instructions.finditer(clause):
+            prefix = clause[max(0, match.start() - 6):match.start()]
+            if not re.search(r"(?:不|不要|不能|不可|勿|切勿|无需|不应|避免)$", prefix):
+                return True
+        if guarantee.search(clause) and not re.search(r"广告|招牌|谣言|宣称|声称|不要相信|不能|不可信|不承诺|识别|警惕", clause):
+            return True
+    return False

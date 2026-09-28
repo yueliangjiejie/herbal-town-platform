@@ -49,6 +49,8 @@ def seasonal_card_for_term(term: str) -> dict | None:
                 "source": card.get("source", ""),
                 "version": card.get("version", 1),
                 "review_status": "approved",
+                "reviewed_by": card.get("reviewed_by"),
+                "reviewed_at": card.get("reviewed_at"),
                 "page_url": f"/town/knowledge/{card['id']}/",
             }
     return None

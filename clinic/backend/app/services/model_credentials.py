@@ -8,6 +8,7 @@ import hashlib
 import os
 import re
 import time
+import uuid
 from typing import Any
 
 import httpx
@@ -16,6 +17,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.services import model_usage
 from app.models import TownModelCredential, TownModelCredentialAudit
 
 
@@ -139,7 +141,7 @@ def validate_selection(provider: str, model: str, api_key: str | None = None) ->
     return config
 
 
-def _request_completion(provider: str, model: str, api_key: str, messages: list[dict[str, str]], max_tokens: int, base_url: str | None = None) -> tuple[str, int]:
+def _request_completion(provider: str, model: str, api_key: str, messages: list[dict[str, str]], max_tokens: int, base_url: str | None = None, *, scenario: str = "diagnostic") -> tuple[str, int]:
     config = validate_selection(provider, model, api_key)
     endpoint = (base_url or "").strip() or config["url"]
     # glm-5.3 系列为常思考模型：思考本身消耗 token 预算，上限过小会导致正文为空
@@ -155,18 +157,36 @@ def _request_completion(provider: str, model: str, api_key: str, messages: list[
     response = None
     for attempt in range(2):
         try:
+            call_id = model_usage.reserve(scenario, provider, model,
+                max_tokens + sum(len(item.get("content", "").encode("utf-8")) + 32 for item in messages) + 1000)
+        except model_usage.UsageLimitError as exc:
+            raise ModelCredentialError(str(exc), "模型调用已达当前限额，请稍后重试") from exc
+        attempt_started = time.monotonic()
+        try:
             with httpx.Client(timeout=timeout_seconds, trust_env=False) as client:
                 response = client.post(
                     endpoint,
                     headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
                     json=payload,
                 )
+            try:
+                usage = response.json().get("usage", {})
+                tokens = usage.get("total_tokens")
+            except (ValueError, TypeError, AttributeError):
+                tokens = None
+            model_usage.finish(call_id, f"http_{response.status_code}", tokens,
+                               round((time.monotonic() - attempt_started) * 1000))
+            if response.status_code == 429 and attempt == 0:
+                time.sleep(2)
+                continue
             break
         except httpx.TimeoutException as exc:
+            model_usage.finish(call_id, "timeout", None, round((time.monotonic() - attempt_started) * 1000))
             if attempt == 1:
                 raise ModelCredentialError("timeout", "模型服务响应超时") from exc
             time.sleep(2)
         except httpx.HTTPError as exc:
+            model_usage.finish(call_id, "network", None, round((time.monotonic() - attempt_started) * 1000))
             raise ModelCredentialError("network", "无法连接模型服务") from exc
     latency_ms = round((time.monotonic() - started) * 1000)
     if response.status_code == 401:
@@ -174,7 +194,7 @@ def _request_completion(provider: str, model: str, api_key: str, messages: list[
     if response.status_code in {402, 403}:
         raise ModelCredentialError("account", "模型账户不可用或无权调用该模型")
     if response.status_code == 429:
-        raise ModelCredentialError("quota", "模型额度不足或当前请求受限")
+        raise ModelCredentialError("rate_limit", "模型请求受限，请稍后重试")
     if response.status_code >= 500:
         raise ModelCredentialError("provider", "模型服务暂时不可用")
     if not response.is_success:
@@ -212,6 +232,10 @@ def save_credential(db: Session, provider: str, model: str, api_key: str, actor_
     ciphertext, nonce = encrypt_api_key(provider, api_key)
     now = datetime.utcnow()
     existing = db.scalar(select(TownModelCredential).where(TownModelCredential.provider == provider))
+    previous = db.scalar(select(TownModelCredential).where(TownModelCredential.is_active == 1))
+    switch_id = uuid.uuid4().hex[:12]
+    audit(db, "switch_from", previous.provider if previous else "none", previous.model if previous else "",
+          actor_id, "success", f"switch:{switch_id}")
     db.execute(update(TownModelCredential).values(is_active=0))
     if existing:
         existing.model = model
@@ -234,21 +258,26 @@ def save_credential(db: Session, provider: str, model: str, api_key: str, actor_
         db.add(credential)
         action = "create"
     audit(db, action, provider, model, actor_id, "success")
+    audit(db, "switch", provider, model, actor_id, "success", f"switch:{switch_id};reason:保存并应用模型配置")
     db.commit()
     db.refresh(credential)
     return credential
 
 
-def activate_credential(db: Session, provider: str, model: str, actor_id: int) -> TownModelCredential:
+def activate_credential(db: Session, provider: str, model: str, actor_id: int, reason: str) -> TownModelCredential:
     validate_selection(provider, model)
     credential = db.scalar(select(TownModelCredential).where(TownModelCredential.provider == provider))
     if not credential:
         raise ModelCredentialError("missing_key", "该供应商尚未配置 API Key")
+    previous = db.scalar(select(TownModelCredential).where(TownModelCredential.is_active == 1))
+    switch_id = uuid.uuid4().hex[:12]
+    audit(db, "switch_from", previous.provider if previous else "none", previous.model if previous else "",
+          actor_id, "success", f"switch:{switch_id}")
     db.execute(update(TownModelCredential).values(is_active=0))
     credential.model = model
     credential.is_active = 1
     credential.updated_by = actor_id
-    audit(db, "switch", provider, model, actor_id, "success")
+    audit(db, "switch", provider, model, actor_id, "success", f"switch:{switch_id};reason:{reason.strip()}")
     db.commit()
     db.refresh(credential)
     return credential
@@ -307,13 +336,13 @@ def model_settings_state(db: Session) -> dict[str, Any]:
     }
 
 
-def active_completion(db: Session, messages: list[dict[str, str]], max_tokens: int = 350) -> tuple[str, dict[str, Any]]:
+def active_completion(db: Session, messages: list[dict[str, str]], max_tokens: int = 350, *, scenario: str = "human_npc") -> tuple[str, dict[str, Any]]:
     credential = db.scalar(select(TownModelCredential).where(TownModelCredential.is_active == 1))
     if not credential:
         raise ModelCredentialError("missing_key", "管理员尚未配置生产模型")
     api_key = decrypt_api_key(credential)
     content, latency_ms = _request_completion(
         credential.provider, credential.model, api_key, messages, max_tokens,
-        getattr(credential, "base_url", None),
+        getattr(credential, "base_url", None), scenario=scenario,
     )
     return content, {"provider": credential.provider, "model": credential.model, "latency_ms": latency_ms}

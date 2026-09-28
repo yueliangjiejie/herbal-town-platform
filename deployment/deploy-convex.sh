@@ -113,9 +113,4 @@ else
   echo "⚠️ 未配置 JWT_SECRET，线上换模型按钮将无法通过管理员校验" >&2
 fi
 
-echo "→ 生产 LLM 链路自检"
-if npx convex run agent/diagnostics:llmPing '{}'; then
-  echo "LLM ping 完成（ok=false 时请查看上方 error 字段：多为密钥缺失/失效/欠费）"
-else
-  echo "⚠️ LLM 自检调用失败，NPC 对话将退化为降级话术，请优先排查模型配置" >&2
-fi
+# 模型能力仅由部署后的 npc-readiness 验收，网站部署不调用 llmPing。
