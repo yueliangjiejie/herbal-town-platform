@@ -33,7 +33,7 @@ export const getBackgroundMusic = query({
       .order('desc')
       .first();
     if (!music) {
-      return '/town/assets/background.mp3';
+      return '/town/assets/background-new.mp3';
     }
     const url = await ctx.storage.getUrl(music.storageId);
     if (!url) {
