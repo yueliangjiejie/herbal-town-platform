@@ -32,9 +32,9 @@ test('accepts a valid admin token signed with the shared secret', async () => {
   await expect(verifyAdminToken(token)).resolves.toEqual({ role: 'admin', sub: '1' });
 });
 
-test('accepts the operator role', async () => {
+test('rejects the operator role', async () => {
   const token = signToken({ sub: '7', role: 'operator', exp: Math.floor(Date.now() / 1000) + 600 });
-  await expect(verifyAdminToken(token)).resolves.toMatchObject({ role: 'operator' });
+  await expect(verifyAdminToken(token)).rejects.toThrow('管理员角色');
 });
 
 test('rejects an expired token', async () => {
@@ -54,7 +54,7 @@ test('rejects a token without a subject', async () => {
 
 test('rejects a regular user role', async () => {
   const token = signToken({ sub: '2', role: 'user', exp: Math.floor(Date.now() / 1000) + 600 });
-  await expect(verifyAdminToken(token)).rejects.toThrow('管理员或运营角色');
+  await expect(verifyAdminToken(token)).rejects.toThrow('管理员角色');
 });
 
 test('rejects a tampered payload', async () => {

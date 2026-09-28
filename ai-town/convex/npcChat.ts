@@ -1,27 +1,15 @@
 import { v } from 'convex/values';
 import { action } from './_generated/server';
-import { enforceNpcSafety } from './agent/safety';
 import {
   buildGroundedEvidence,
-  noEvidenceReply,
   type GroundedEvidence,
 } from './agent/groundedKnowledge';
-import { npcKnowledgePolicy, requiresApprovedEvidence } from './agent/npcPolicy';
+import { npcKnowledgePolicy } from './agent/npcPolicy';
 import { npcAgentPrompts } from './npcAgents.generated';
-import { LLMMessage, chatCompletion } from './util/llm';
-import { loadLLMOverride } from './llmSettings';
+import { LLMMessage } from './util/llm';
 
 type Evidence = GroundedEvidence;
 type HistoryItem = { role: 'user' | 'assistant'; text: string };
-
-const NPC_NAMES: Record<keyof typeof npcAgentPrompts, string> = {
-  'li-shizhen': '李时珍',
-  'old-herbalist': '老药工',
-  'seasonal-dietitian': '节气食养师',
-  'diet-kitchenkeeper': '药膳掌柜',
-  'clinic-guide': '经方医馆先生',
-  'safety-inspector': '安全巡检官',
-};
 
 export function buildNpcMessages(agentId: keyof typeof npcAgentPrompts, message: string, evidence: Evidence[], history: HistoryItem[]): LLMMessage[] {
   const evidenceText = buildGroundedEvidence(evidence);
@@ -51,22 +39,14 @@ export const reply = action({
     })),
   },
   handler: async (ctx, args) => {
-    await loadLLMOverride(ctx);
-    const message = args.message.trim();
-    if (!message || message.length > 500) throw new Error('问题需为 1至500 个字符');
-    const agentId = args.agentId as keyof typeof npcAgentPrompts;
-    const evidence = args.evidence.filter((item) => item.evidence_complete !== false).slice(0, 8);
-    if (!evidence.length && requiresApprovedEvidence(message)) {
-      return {
-        reply: noEvidenceReply(NPC_NAMES[agentId]),
-        model_generated: false,
-        reason: 'no_approved_evidence',
-      };
-    }
-    const { content } = await chatCompletion({
-      messages: buildNpcMessages(agentId, message, evidence, args.history.slice(-6)),
-      max_tokens: 350,
+    // Compatibility endpoint: never trust browser-supplied evidence or maintain a second policy.
+    const response = await fetch(process.env.TOWN_NPC_CHAT_URL ?? 'https://healgardens.com/api/town/npc-chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ npc_id: args.agentId, message: args.message, history: args.history.slice(-6) }),
+      signal: AbortSignal.timeout(90_000),
     });
-    return { reply: enforceNpcSafety(content.trim()), model_generated: true, reason: 'model' };
+    if (!response.ok) throw new Error('统一 NPC 服务暂时不可用');
+    return (await response.json()).data;
   },
 });

@@ -38,5 +38,5 @@ export function degradedHumanNpcReply(
 ): string {
   if (type === 'start') return `${listener}，你好，我是${speaker}。欢迎来小镇，你想聊些什么？`;
   if (type === 'leave') return `${listener}，下次想聊时，再来找我就好。`;
-  return '这次智能回复没有成功，请稍后重新发送，或先浏览已审核知识卡。';
+  return 'NPC 智能服务暂时降级，请稍后重新发送，或先浏览已审核知识卡。';
 }

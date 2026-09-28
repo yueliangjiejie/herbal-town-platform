@@ -1,14 +1,12 @@
 import { v } from 'convex/values';
 import { internalAction } from '../_generated/server';
 import { WorldMap, serializedWorldMap } from './worldMap';
-import { rememberConversation } from '../agent/memory';
 import { GameId, agentId, conversationId, playerId } from './ids';
 import {
   continueConversationMessage,
   leaveConversationMessage,
   startConversationMessage,
 } from '../agent/conversation';
-import { enforceNpcSafety } from '../agent/safety';
 import { assertNever } from '../util/assertNever';
 import { serializedAgent } from './agent';
 import { ACTIVITIES, ACTIVITY_COOLDOWN, CONVERSATION_COOLDOWN } from '../constants';
@@ -26,13 +24,8 @@ export const agentRememberConversation = internalAction({
     operationId: v.string(),
   },
   handler: async (ctx, args) => {
-    await rememberConversation(
-      ctx,
-      args.worldId,
-      args.agentId as GameId<'agents'>,
-      args.playerId as GameId<'players'>,
-      args.conversationId as GameId<'conversations'>,
-    );
+    // Do not summarize raw visitor conversations into persistent NPC memory.
+    // The active conversation already supplies the bounded recent history.
     await sleep(Math.random() * 1000);
     await ctx.runMutation(api.aiTown.main.sendInput, {
       worldId: args.worldId,
@@ -114,7 +107,7 @@ export const agentGenerateMessage = internalAction({
       conversationId: args.conversationId,
       agentId: args.agentId,
       playerId: args.playerId,
-      text: enforceNpcSafety(text),
+      text,
       messageUuid: args.messageUuid,
       leaveConversation: args.type === 'leave',
       operationId: args.operationId,

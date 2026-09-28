@@ -61,8 +61,9 @@ async function fetchPlatformNpcReply(
         signal: AbortSignal.timeout(90_000),
       });
       if (!response.ok) throw new Error('统一 NPC 服务暂时不可用');
-      const payload = (await response.json()) as { data?: { reply?: string } };
+      const payload = (await response.json()) as { data?: { reply?: string; degraded?: boolean } };
       reply = payload.data?.reply?.trim() ?? '';
+      if (payload.data?.degraded && !reply.includes('NPC 智能服务暂时降级')) reply = `NPC 智能服务暂时降级。${reply}`;
       break;
     } catch (error) {
       if (attempt === 1) throw error;

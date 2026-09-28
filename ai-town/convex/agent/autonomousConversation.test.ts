@@ -3,7 +3,7 @@ import { autonomousNpcMessage, degradedHumanNpcReply } from './autonomousConvers
 describe('conversation fallbacks', () => {
   test('human fallback is explicit and does not pretend to answer the question', () => {
     const reply = degradedHumanNpcReply('李时珍', '游客小月', 'continue', 'seed-1');
-    expect(reply).toContain('智能回复没有成功');
+    expect(reply).toContain('NPC 智能服务暂时降级');
     expect(reply).not.toContain('网络繁忙，简答');
     expect(reply).not.toContain('这倒提醒了我');
   });

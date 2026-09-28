@@ -1,3 +1,4 @@
+import NpcServiceStatus from './NpcServiceStatus';
 import { useEffect, useRef, useState } from 'react';
 import PixiGame from './PixiGame.tsx';
 
@@ -82,6 +83,7 @@ export default function Game() {
   }
   return (
     <>
+      <NpcServiceStatus />
       <section className="town-realtime-status" aria-label="实时互动入口">
         <span className="town-kicker">REALTIME TOWN · 实时小镇</span>
         <h2>与小镇居民聊一聊</h2>

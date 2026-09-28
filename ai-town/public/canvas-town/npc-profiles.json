@@ -1,0 +1,26 @@
+{
+  "li-shizhen": {
+    "name": "李时珍",
+    "role": "本草故事与辨识任务"
+  },
+  "old-herbalist": {
+    "name": "老药工",
+    "role": "百草观察与溯源任务"
+  },
+  "seasonal-dietitian": {
+    "name": "节气食养师",
+    "role": "节气观察与餐桌小测验"
+  },
+  "diet-kitchenkeeper": {
+    "name": "药膳掌柜",
+    "role": "菜单找错与食材溯源"
+  },
+  "clinic-guide": {
+    "name": "经方医馆先生",
+    "role": "医馆求助导航与情景问答"
+  },
+  "safety-inspector": {
+    "name": "安全巡检官",
+    "role": "巡街辨谣与标签小测验"
+  }
+}

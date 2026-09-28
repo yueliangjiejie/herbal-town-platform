@@ -12,7 +12,9 @@ import type * as agent_autonomousConversation from "../agent/autonomousConversat
 import type * as agent_conversation from "../agent/conversation.js";
 import type * as agent_diagnostics from "../agent/diagnostics.js";
 import type * as agent_embeddingsCache from "../agent/embeddingsCache.js";
+import type * as agent_groundedKnowledge from "../agent/groundedKnowledge.js";
 import type * as agent_memory from "../agent/memory.js";
+import type * as agent_npcPolicy from "../agent/npcPolicy.js";
 import type * as agent_safety from "../agent/safety.js";
 import type * as aiTown_agent from "../aiTown/agent.js";
 import type * as aiTown_agentDescription from "../aiTown/agentDescription.js";
@@ -42,6 +44,7 @@ import type * as init from "../init.js";
 import type * as llmSettings from "../llmSettings.js";
 import type * as messages from "../messages.js";
 import type * as migrations from "../migrations.js";
+import type * as modelPresets from "../modelPresets.js";
 import type * as music from "../music.js";
 import type * as npcChat from "../npcChat.js";
 import type * as testing from "../testing.js";
@@ -70,7 +73,9 @@ declare const fullApi: ApiFromModules<{
   "agent/conversation": typeof agent_conversation;
   "agent/diagnostics": typeof agent_diagnostics;
   "agent/embeddingsCache": typeof agent_embeddingsCache;
+  "agent/groundedKnowledge": typeof agent_groundedKnowledge;
   "agent/memory": typeof agent_memory;
+  "agent/npcPolicy": typeof agent_npcPolicy;
   "agent/safety": typeof agent_safety;
   "aiTown/agent": typeof aiTown_agent;
   "aiTown/agentDescription": typeof aiTown_agentDescription;
@@ -100,6 +105,7 @@ declare const fullApi: ApiFromModules<{
   llmSettings: typeof llmSettings;
   messages: typeof messages;
   migrations: typeof migrations;
+  modelPresets: typeof modelPresets;
   music: typeof music;
   npcChat: typeof npcChat;
   testing: typeof testing;

@@ -29,6 +29,10 @@
   const API_BASE = servedUnderTown ? '' : isLocalDev
     ? (window.TOWN_API_BASE || 'http://127.0.0.1:8000')  // 开发环境指向 FastAPI
     : '';  // 生产环境同源 /api
+  fetch(`${API_BASE}/api/town/npc-status`,{cache:'no-store'})
+    .then(res=>res.ok?res.json():null)
+    .then(body=>{const banner=document.getElementById('npcServiceStatus');if(banner)banner.hidden=body?.data?.status!=='degraded'})
+    .catch(()=>{});
   // 医馆入口：只使用一次性票据跳转，不保留嵌入页通道
   const CLINIC_ENTRY_URL = servedUnderTown ? '/clinic/' : isLocalDev
     ? (window.CLINIC_FRONTEND_URL || 'http://127.0.0.1:3000')
@@ -45,8 +49,22 @@
     'jyiguan':'经方先生',
   };
   const NPC_ICONS={'李时珍':'📜','老药工':'🌿','食养师':'🍲','经方先生':'🏥','药膳掌柜':'🍳','安全巡检官':'⚠️'};
-  const NPC_ROLES={'李时珍':'本草书院主人','老药工':'中药房掌柜','食养师':'药膳美食顾问','经方先生':'经方辨证专家','药膳掌柜':'药膳馆掌柜','安全巡检官':'配伍安全巡检'};
+  const NPC_ROLES={'李时珍':'本草故事与辨识任务','老药工':'百草观察与溯源任务','食养师':'节气食养师 · 餐桌小测验','经方先生':'经方医馆先生 · 求助导航','药膳掌柜':'菜单找错与食材溯源','安全巡检官':'巡街辨谣与标签小测验'};
   const NPC_AGENT_IDS={'李时珍':'li-shizhen','老药工':'old-herbalist','食养师':'seasonal-dietitian','经方先生':'clinic-guide','药膳掌柜':'diet-kitchenkeeper','安全巡检官':'safety-inspector'};
+  let npcProfiles={};
+  const NPC_ALIASES={'食养师':'节气食养师','经方先生':'经方医馆先生'};
+  const canonicalNpcName=name=>NPC_ALIASES[name]||name;
+  async function loadNpcProfiles(){
+    const response=await fetch('./npc-profiles.json');
+    if(!response.ok)throw new Error('角色资料加载失败');
+    npcProfiles=await response.json();
+    Object.entries(NPC_AGENT_IDS).forEach(([alias,id])=>{
+      const profile=npcProfiles[id];
+      NPC_AGENT_IDS[profile.name]=id;
+      NPC_ROLES[alias]=NPC_ROLES[profile.name]=profile.role;
+      NPC_ICONS[profile.name]=NPC_ICONS[alias];
+    });
+  }
   let npcChatHistory=[];
 
   function session(){try{return {token:localStorage.getItem('token')||'',user:JSON.parse(localStorage.getItem('user')||'null')}}catch{return {token:'',user:null}}}
@@ -70,12 +88,12 @@
     try{const current=humanSession();localStorage.setItem('herbal-town-human-session',JSON.stringify({...current,name}))}catch{}
   }
   function npcHistoryKey(npcName){return `herbal-town:npc-history:${humanSession().tokenIdentifier}:${NPC_AGENT_IDS[npcName]||'li-shizhen'}`}
+  const sessionNpcHistories = new Map();
   function loadNpcHistory(npcName){
-    try{const saved=JSON.parse(localStorage.getItem(npcHistoryKey(npcName))||'[]');return Array.isArray(saved)?saved.slice(-6):[]}catch{return []}
+    try{localStorage.removeItem(npcHistoryKey(npcName))}catch{}
+    return sessionNpcHistories.get(npcName)||[];
   }
-  function saveNpcHistory(npcName){
-    try{localStorage.setItem(npcHistoryKey(npcName),JSON.stringify(npcChatHistory.slice(-6)))}catch{}
-  }
+  function saveNpcHistory(npcName){sessionNpcHistories.set(npcName,npcChatHistory.slice(-6))}
   function clinicAuthUrl(page='login'){
     const base=servedUnderTown?'/clinic':CLINIC_ENTRY_URL.replace(/\/$/,'');
     return `${base}/${page}?redirect=${encodeURIComponent('/town/canvas-town/')}&source=herbal-town`;
@@ -86,13 +104,23 @@
   async function loadCity(path){
     const res=await fetch(path);
     if(!res.ok)throw new Error('city.json '+res.status);
-    return res.json();
+    const data=await res.json();
+    if(data.npc){
+      const profile=npcProfiles[NPC_AGENT_IDS[data.npc.name]];
+      if(profile){
+        data.npc.name=profile.name;data.npc.role=profile.role;
+        data.npc.welcome.title=`你好，我是${profile.name}。\n先告诉我你叫什么？`;
+        data.npc.welcome.text=`我在小镇负责${profile.role}。我们可以边逛边找线索，一起核对学到的资料。`;
+        if(data.npc.guide?.[0])data.npc.guide[0].text=`我是${profile.name}，负责${profile.role}。先选一处小镇场景，再开始今天的小任务。`;
+      }
+    }
+    return data;
   }
 
   async function loadNpcSpawns(){
     const res=await fetch('./npc-spawns.json');
     if(!res.ok)throw new Error('npc-spawns.json '+res.status);
-    npcSpawns=await res.json();
+    npcSpawns=(await res.json()).map(npc=>({...npc,name:canonicalNpcName(npc.name)}));
   }
 
   async function loadSceneContents(cityId){
@@ -596,6 +624,7 @@
 
   /* ---- NPC chat ---- */
   function openNpcChat(npcName='李时珍'){
+    npcName=canonicalNpcName(npcName);
     npcChatHistory=loadNpcHistory(npcName);
     $('#npcChatIcon').textContent=NPC_ICONS[npcName]||'📜';
     $('#npcChatName').textContent=npcName;
@@ -663,13 +692,17 @@
       if(!res.ok)throw new Error('NPC chat API error: '+res.status);
       const data=(await res.json()).data||{};
       reply=data.reply||'暂时没有可展示的回答。';
+      const statusBanner=document.getElementById('npcServiceStatus');
+      if(statusBanner&&!data.risk)statusBanner.hidden=!data.degraded;
+      $('#npcChatSources').textContent=data.degraded?'NPC 智能服务暂时降级':'';
       refs=data.sources||[];
       if(token&&data.knowledge_titles?.length){
         await fetch(`${API_BASE}/api/town/learning-records`,{method:'POST',headers:{'Authorization':`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({city_id:currentCityId,npc_name:npcName,knowledge_titles:data.knowledge_titles,sources:refs})});
       }
       npcChatHistory.push({role:'user',text:msg},{role:'assistant',text:reply});
       npcChatHistory=npcChatHistory.slice(-6);
-      saveNpcHistory(npcName);
+      if(data.risk){npcChatHistory=[];sessionNpcHistories.delete(npcName);try{localStorage.removeItem(npcHistoryKey(npcName))}catch{}}
+      else saveNpcHistory(npcName);
 
       const loading=document.getElementById(loadingId);
       if(loading)loading.remove();
@@ -679,13 +712,13 @@
         const refHtml=refs.filter(r=>r&&r.trim()).map(r=>esc(r)).join('<br>');
         $('#npcChatSources').innerHTML=`<b>来源参考:</b><br>${refHtml}`;
       }else{
-        $('#npcChatSources').innerHTML='';
+        $('#npcChatSources').textContent=data.degraded?'NPC 智能服务暂时降级':'';
       }
     }catch(err){
       console.warn('NPC 已审核知识查询失败',err);
       const loading=document.getElementById(loadingId);
       if(loading)loading.remove();
-      messages.insertAdjacentHTML('beforeend',`<div class="npc-msg npc-bot">暂时无法查阅已审核知识，请稍后重试。</div>`);
+      messages.insertAdjacentHTML('beforeend',`<div class="npc-msg npc-bot">NPC 智能服务暂时降级，请稍后重新发送，或先浏览知识卡。</div>`);
     }
     messages.scrollTop=messages.scrollHeight;
   }
@@ -847,6 +880,7 @@
       toast('所选城市尚未通过发布审核，已为你打开南宁');
     }
     try{
+      await loadNpcProfiles();
       const c=await loadCity(`./cities/${currentCityId}.json`);
       applyCity(c);
       await Promise.all([loadNpcSpawns(),loadSceneContents(currentCityId)]);

@@ -34,6 +34,9 @@ export default defineSchema({
   }).index('key', ['key']),
 
   llmSettingAudits: defineTable({
+    previousProvider: v.optional(v.string()),
+    previousModel: v.optional(v.string()),
+    reason: v.optional(v.string()),
     presetId: v.string(),
     provider: v.string(),
     chatModel: v.string(),

@@ -2,7 +2,7 @@ import { buildNpcMessages } from './npcChat';
 
 test('builds a role-specific grounded prompt without inventing evidence', () => {
   const messages = buildNpcMessages('diet-kitchenkeeper', '绿豆怎么吃？', [], []);
-  expect(messages[0].content).toContain('药膳馆掌柜');
+  expect(messages[0].content).toContain('你是药膳掌柜');
   expect(messages[0].content).toContain('未检索到已审核证据');
   expect(messages.at(-1)).toEqual({ role: 'user', content: '绿豆怎么吃？' });
 });

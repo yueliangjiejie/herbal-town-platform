@@ -76,7 +76,7 @@ export const adminState = internalQuery({
 // 这里用同一 jwt_secret（Convex 环境变量 JWT_SECRET，经 GitHub secret 同步）本地验签，
 // 无需 Convex 容器回连 FastAPI（宿主机 127.0.0.1:8000 对容器不可达）。
 
-const ALLOWED_SWITCH_ROLES = ['admin', 'operator'];
+const ALLOWED_SWITCH_ROLES = ['admin'];
 const BASE64URL_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
 function isBase64Url(input: string): boolean {
@@ -157,7 +157,7 @@ export async function verifyAdminToken(token: string): Promise<{ role: string; s
     throw new Error('登录凭证缺少用户身份，请重新登录');
   }
   if (!payload.role || !ALLOWED_SWITCH_ROLES.includes(payload.role)) {
-    throw new Error('切换模型需要管理员或运营角色');
+    throw new Error('切换模型需要管理员角色');
   }
   return { role: payload.role, sub: payload.sub };
 }
@@ -207,9 +207,9 @@ export const adminCurrent = action({
   },
 });
 
-/** 管理员切换模型：验签经方医馆 JWT（admin/operator），通过后写入激活预设。 */
+/** 管理员切换模型：验签经方医馆 JWT（admin），通过后写入激活预设。 */
 export const requestSwitch = action({
-  args: { presetId: v.string(), token: v.string() },
+  args: { presetId: v.string(), token: v.string(), reason: v.string() },
   // 显式返回类型：断开 "requestSwitch → internal.llmSettings → typeof llmSettings → requestSwitch"
   // 的循环类型推断（不标注会让整个 api/internal 类型表退化为 any）。
   handler: async (
@@ -223,17 +223,19 @@ export const requestSwitch = action({
     switchedByRole: string;
   }> => {
     const identity = await verifyAdminToken(args.token);
+    if (!args.reason.trim() || args.reason.length > 80) throw new Error('请填写 1 至 80 字的切换原因');
     const result = await ctx.runMutation(internal.llmSettings.setActiveInternal, {
       presetId: args.presetId,
       actorRole: identity.role,
       actorSub: identity.sub,
+      reason: args.reason.trim(),
     });
     return { ...result, switchedByRole: identity.role };
   },
 });
 
 export const setActiveInternal = internalMutation({
-  args: { presetId: v.string(), actorRole: v.string(), actorSub: v.string() },
+  args: { presetId: v.string(), actorRole: v.string(), actorSub: v.string(), reason: v.string() },
   handler: async (ctx, args) => {
     const preset = findModelPreset(args.presetId);
     if (!preset) {
@@ -264,6 +266,9 @@ export const setActiveInternal = internalMutation({
       actorRole: args.actorRole,
       actorSub: args.actorSub,
       createdAt: fields.updatedAt,
+      previousProvider: existing?.provider ?? getLLMConfig().provider,
+      previousModel: existing?.chatModel ?? getLLMConfig().chatModel,
+      reason: args.reason,
     });
     return { ok: true, provider: preset.provider, chatModel: preset.model, label: preset.label };
   },
