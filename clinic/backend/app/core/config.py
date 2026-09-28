@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     town_ticket_ttl_seconds: int = 300
     convex_url: str = "http://127.0.0.1:3210"
     google_oauth_client_id: str = ""
+    google_admin_email: str = ""
     model_secret_master_key: str = ""
     model_config = SettingsConfigDict(env_file=BASE_DIR / ".env", extra="ignore")
 

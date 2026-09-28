@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import Landing from '../views/Landing.vue'
 import Login from '../views/Login.vue'
 import Register from '../views/Register.vue'
@@ -53,7 +54,10 @@ router.beforeEach(to => {
   if (!token) return { path: '/login', query: { redirect: to.fullPath } }
   const user = JSON.parse(localStorage.getItem('user') || 'null')
   const roles = to.meta.roles as string[] | undefined
-  if (roles && !roles.includes(user?.role)) return '/home'
+  if (roles && !roles.includes(user?.role)) {
+    ElMessage.error('当前账号没有审核权限，请使用管理员账号登录')
+    return '/home'
+  }
   return true
 })
 export default router

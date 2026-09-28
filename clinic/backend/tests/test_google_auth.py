@@ -36,6 +36,34 @@ def test_google_login_creates_and_reuses_local_session(monkeypatch):
     assert first.json()["data"]["token"]
 
 
+def test_verified_configured_google_account_becomes_admin(monkeypatch):
+    subject = "google-admin-" + uuid.uuid4().hex
+    email = "owner@example.com"
+    monkeypatch.setattr(settings, "google_oauth_client_id", "test-client.apps.googleusercontent.com")
+    monkeypatch.setattr(settings, "google_admin_email", "")
+    monkeypatch.setattr(auth, "verify_google_id_token", lambda credential, client_id: {
+        "sub": subject,
+        "email": email,
+        "email_verified": True,
+    })
+
+    first = client.post("/api/auth/google", json={"credential": "x" * 100})
+    assert first.json()["data"]["user"]["role"] == "user"
+
+    monkeypatch.setattr(settings, "google_admin_email", email.upper())
+    promoted = client.post("/api/auth/google", json={"credential": "x" * 100})
+    assert promoted.json()["data"]["user"]["id"] == first.json()["data"]["user"]["id"]
+    assert promoted.json()["data"]["user"]["role"] == "admin"
+
+    monkeypatch.setattr(auth, "verify_google_id_token", lambda credential, client_id: {
+        "sub": "different-" + subject,
+        "email": "visitor@example.com",
+        "email_verified": True,
+    })
+    other = client.post("/api/auth/google", json={"credential": "x" * 100})
+    assert other.json()["data"]["user"]["role"] == "user"
+
+
 def test_google_login_rejects_invalid_credential(monkeypatch):
     monkeypatch.setattr(settings, "google_oauth_client_id", "test-client.apps.googleusercontent.com")
     monkeypatch.setattr(auth, "verify_google_id_token", lambda credential, client_id: (_ for _ in ()).throw(ValueError("invalid")))

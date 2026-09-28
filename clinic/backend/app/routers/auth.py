@@ -46,6 +46,7 @@ def google_login(body: GoogleLoginRequest, db: Session = Depends(get_db)):
     subject = str(identity["sub"])
     username = "google_" + hashlib.sha256(subject.encode("utf-8")).hexdigest()[:32]
     user = db.scalar(select(User).where(User.username == username))
+    is_configured_admin = bool(settings.google_admin_email) and identity["email"].casefold() == settings.google_admin_email.casefold()
     if not user:
         display_name = str(identity.get("name") or identity["email"].split("@", 1)[0])[:64]
         avatar = str(identity.get("picture") or "")[:255]
@@ -53,10 +54,14 @@ def google_login(body: GoogleLoginRequest, db: Session = Depends(get_db)):
             username=username,
             real_name=display_name,
             avatar=avatar,
-            role="user",
+            role="admin" if is_configured_admin else "user",
             password_hash=hash_password(secrets.token_urlsafe(32)),
         )
         db.add(user)
+        db.commit()
+        db.refresh(user)
+    elif is_configured_admin and user.role != "admin":
+        user.role = "admin"
         db.commit()
         db.refresh(user)
     return ok({"token": create_token(user.id, user.role), "user": user_data(user)})
