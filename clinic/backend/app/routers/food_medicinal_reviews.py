@@ -31,7 +31,7 @@ def _records() -> list[dict]:
     return [record for record in verification.get("records", []) if record.get("catalog_item_id")]
 
 
-def _is_publishable_review(row: FoodMedicinalReview) -> bool:
+def _is_publishable_review(row: FoodMedicinalReview, reviewer: User | None = None) -> bool:
     required = (
         row.official_title,
         row.official_url,
@@ -47,7 +47,7 @@ def _is_publishable_review(row: FoodMedicinalReview) -> bool:
     fields_complete = all(value.strip() if isinstance(value, str) else value for value in required)
     parsed_url = urlparse(row.official_url.strip())
     official_url = parsed_url.scheme == "https" and parsed_url.hostname == "ydz.chp.org.cn"
-    return row.decision == "approved" and fields_complete and official_url
+    return row.decision == "approved" and fields_complete and official_url and reviewer is not None and reviewer.role in {"admin", "doctor"}
 
 
 def _review_payload(row: FoodMedicinalReview | None) -> dict:
@@ -96,7 +96,7 @@ def _record_payload(record: dict, review: FoodMedicinalReview | None) -> dict:
 @router.get("")
 def list_food_medicinal_reviews(
     keyword: str = "",
-    review_status: str = Query("", pattern="^(|approved|pending_review)$"),
+    review_status: str = Query("", pattern="^(|approved|pending_review|in_review|rejected)$"),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=106),
     db: Session = Depends(get_db),
@@ -111,8 +111,10 @@ def list_food_medicinal_reviews(
         records = [record for record in records if keyword.lower() in record.get("name", "").lower() or keyword.lower() in " ".join(record.get("query_names", [])).lower()]
     if review_status == "approved":
         records = [record for record in records if saved.get(record["catalog_item_id"]) and saved[record["catalog_item_id"]].decision == "approved"]
-    elif review_status == "pending_review":
-        records = [record for record in records if not saved.get(record["catalog_item_id"]) or saved[record["catalog_item_id"]].decision != "approved"]
+    elif review_status in {"pending_review", "in_review"}:
+        records = [record for record in records if not saved.get(record["catalog_item_id"]) or saved[record["catalog_item_id"]].decision == "in_review"]
+    elif review_status == "rejected":
+        records = [record for record in records if saved.get(record["catalog_item_id"]) and saved[record["catalog_item_id"]].decision == "rejected"]
     records.sort(key=lambda record: (record.get("automated_match_status") == "exact_match", record.get("name", "")))
     total = len(records)
     start = (page - 1) * page_size
@@ -120,17 +122,41 @@ def list_food_medicinal_reviews(
     return ok({"total": total, "items": items, "page": page, "page_size": page_size})
 
 
+@router.get("/export/snapshot")
+def export_food_medicinal_review_snapshot(
+    db: Session = Depends(get_db),
+    user: User = Depends(require_roles("admin", "doctor")),
+):
+    """导出 106 条当前审核状态；导出本身不发布任何内容。"""
+    return ok(_food_medicinal_review_snapshot(db, include_all=True))
+
+
 @router.get("/export/approved")
 def export_approved_food_medicinal_reviews(
     db: Session = Depends(get_db),
     user: User = Depends(require_roles("admin", "doctor")),
 ):
-    """导出可纳入 Git 的人工批准快照；导出本身不发布任何内容。"""
+    """兼容旧调用方：只导出字段完整且由医师/管理员批准的子集。"""
+    return ok(_food_medicinal_review_snapshot(db, include_all=False))
+
+
+def _food_medicinal_review_snapshot(db: Session, include_all: bool) -> dict:
     verification = _load_json(VERIFICATION_PATH, {})
-    rows = [row for row in db.scalars(select(FoodMedicinalReview)).all() if _is_publishable_review(row)]
+    saved = {row.catalog_item_id: row for row in db.scalars(select(FoodMedicinalReview)).all()}
     reviews = []
-    for row in rows:
-        reviewer = db.get(User, row.reviewer_id)
+    for record in _records():
+        row = saved.get(record["catalog_item_id"])
+        if row is None:
+            if include_all:
+                reviews.append({"catalog_item_id": record["catalog_item_id"], "decision": "in_review"})
+            continue
+        if row.decision not in {"approved", "rejected", "in_review"}:
+            raise HTTPException(500, f"存在无效审核状态：{row.catalog_item_id}")
+        reviewer = db.get(User, row.reviewer_id) if row.reviewer_id else None
+        if row.decision == "approved" and not _is_publishable_review(row, reviewer):
+            raise HTTPException(409, f"已批准记录字段不完整或来源无效：{row.catalog_item_id}")
+        if not include_all and row.decision != "approved":
+            continue
         reviews.append({
             "catalog_item_id": row.catalog_item_id,
             "decision": row.decision,
@@ -144,17 +170,20 @@ def export_approved_food_medicinal_reviews(
             "food_scope_confirmation": row.food_scope_confirmation,
             "review_comment": row.review_comment,
             "reviewed_by": reviewer.username if reviewer else f"user:{row.reviewer_id}",
+            "reviewer_role": reviewer.role if reviewer else None,
             "reviewed_at": row.reviewed_at.isoformat(),
         })
     reviews.sort(key=lambda item: item["catalog_item_id"])
-    return ok({
+    decision_counts = {decision: sum(item["decision"] == decision for item in reviews) for decision in ("approved", "in_review", "rejected")}
+    return {
         "schema_version": "1.0",
         "catalog_id": verification.get("catalog_id", "food-medicinal-materials-106"),
         "catalog_version": verification.get("catalog_version", ""),
         "exported_at": datetime.utcnow().isoformat(),
-        "approved_count": len(reviews),
+        "approved_count": decision_counts["approved"],
+        "decision_counts": decision_counts,
         "reviews": reviews,
-    })
+    }
 
 
 @router.get("/{catalog_item_id}")

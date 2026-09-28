@@ -104,9 +104,30 @@ def test_admin_can_approve_and_export_a_complete_human_review():
     payload = complete_review_payload()
     saved = client.put(f"/api/food-medicinal-reviews/{item_id}", json=payload, headers=headers("admin"))
     assert saved.status_code == 200
-    exported = client.get("/api/food-medicinal-reviews/export/approved", headers=headers("admin"))
+    exported = client.get("/api/food-medicinal-reviews/export/snapshot", headers=headers("admin"))
     assert exported.status_code == 200
     snapshot = exported.json()["data"]
     review = next(item for item in snapshot["reviews"] if item["catalog_item_id"] == item_id)
     assert review["reviewed_by"] == "admin"
+    assert review["reviewer_role"] == "admin"
     assert review["reviewed_at"]
+    assert len(snapshot["reviews"]) == 106
+    assert snapshot["decision_counts"] == {"approved": 1, "in_review": 105, "rejected": 0}
+    legacy = client.get("/api/food-medicinal-reviews/export/approved", headers=headers("admin"))
+    assert legacy.status_code == 200
+    assert len(legacy.json()["data"]["reviews"]) == 1
+
+
+def test_rejected_food_medicinal_decisions_are_preserved_in_snapshot():
+    item_id = "food-medicinal-materials-106:2002:04"
+    rejected = client.put(
+        f"/api/food-medicinal-reviews/{item_id}",
+        json={"decision": "rejected", "review_comment": "待补官方来源"},
+        headers=headers("operator"),
+    )
+    assert rejected.status_code == 200
+    exported = client.get("/api/food-medicinal-reviews/export/snapshot", headers=headers("admin"))
+    snapshot = exported.json()["data"]
+    item = next(row for row in snapshot["reviews"] if row["catalog_item_id"] == item_id)
+    assert item["decision"] == "rejected"
+    assert snapshot["decision_counts"] == {"approved": 0, "in_review": 105, "rejected": 1}

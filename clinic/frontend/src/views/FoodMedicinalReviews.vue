@@ -8,7 +8,7 @@ const store = useUserStore()
 const rows = ref<any[]>([])
 const selected = ref<any>(null)
 const keyword = ref('')
-const status = ref<'all' | 'pending' | 'approved'>('pending')
+const status = ref<'all' | 'pending' | 'approved' | 'rejected'>('pending')
 const loading = ref(false)
 const saving = ref(false)
 const form = ref({
@@ -27,14 +27,16 @@ const filteredRows = computed(() => {
   const q = keyword.value.trim().toLowerCase()
   return rows.value.filter(row => {
     if (status.value === 'approved' && row.human_review?.decision !== 'approved') return false
-    if (status.value === 'pending' && row.human_review?.decision === 'approved') return false
+    if (status.value === 'pending' && row.human_review?.decision !== 'in_review') return false
+    if (status.value === 'rejected' && row.human_review?.decision !== 'rejected') return false
     if (!q) return true
     return `${row.name} ${(row.query_names || []).join(' ')}`.toLowerCase().includes(q)
   })
 })
 
-const pendingCount = computed(() => rows.value.filter(row => row.human_review?.decision !== 'approved').length)
+const pendingCount = computed(() => rows.value.filter(row => !row.human_review?.decision || row.human_review?.decision === 'in_review').length)
 const approvedCount = computed(() => rows.value.filter(row => row.human_review?.decision === 'approved').length)
+const rejectedCount = computed(() => rows.value.filter(row => row.human_review?.decision === 'rejected').length)
 const canApprove = computed(() => ['admin', 'doctor'].includes(store.user?.role || ''))
 
 async function load() {
@@ -82,7 +84,7 @@ async function save(decision: 'in_review' | 'approved' | 'rejected') {
 }
 
 async function exportApproved() {
-  const response: any = await request.get('/food-medicinal-reviews/export/approved')
+  const response: any = await request.get('/food-medicinal-reviews/export/snapshot')
   const payload = JSON.stringify(response.data, null, 2)
   const url = URL.createObjectURL(new Blob([`${payload}\n`], { type: 'application/json' }))
   const link = document.createElement('a')
@@ -90,7 +92,7 @@ async function exportApproved() {
   link.download = 'food_medicinal_review_decisions.json'
   link.click()
   URL.revokeObjectURL(url)
-  ElMessage.success(`已导出 ${response.data.approved_count} 条人工批准记录；尚未发布`)
+  ElMessage.success(`已导出完整审核快照：批准 ${response.data.decision_counts.approved}，待审 ${response.data.decision_counts.in_review}，驳回 ${response.data.decision_counts.rejected}；尚未发布`)
 }
 
 onMounted(load)
@@ -102,10 +104,10 @@ onMounted(load)
       <div>
         <span class="eyebrow">证据审核工作台</span>
         <h1>106 条食药物质</h1>
-        <p>逐条确认药典身份、基原、部位、形态和食品目录范围；审核记录不会自动发布。</p>
+        <p>逐条确认药典身份、基原、部位、形态和食品目录范围；待审、批准、驳回状态都会保留，审核记录不会自动发布。</p>
       </div>
       <div>
-        <el-button v-if="canApprove" @click="exportApproved">导出已批准快照</el-button>
+        <el-button v-if="canApprove" @click="exportApproved">导出完整审核快照</el-button>
         <el-button :loading="loading" @click="load">刷新</el-button>
       </div>
     </div>
@@ -123,6 +125,7 @@ onMounted(load)
       <el-radio-group v-model="status">
         <el-radio-button value="pending">待人工确认 {{ pendingCount }}</el-radio-button>
         <el-radio-button value="approved">已批准 {{ approvedCount }}</el-radio-button>
+        <el-radio-button value="rejected">已驳回 {{ rejectedCount }}</el-radio-button>
         <el-radio-button value="all">全部 {{ rows.length }}</el-radio-button>
       </el-radio-group>
     </div>
@@ -145,8 +148,8 @@ onMounted(load)
             <strong>{{ row.name }}</strong>
             <small>{{ row.query_names?.length ? `别名：${row.query_names.join('、')}` : '未找到直接药典候选' }}</small>
           </span>
-          <el-tag :type="row.human_review?.decision === 'approved' ? 'success' : 'warning'" size="small">
-            {{ row.human_review?.decision === 'approved' ? '已批准' : '待确认' }}
+          <el-tag :type="row.human_review?.decision === 'approved' ? 'success' : row.human_review?.decision === 'rejected' ? 'danger' : 'warning'" size="small">
+            {{ row.human_review?.decision === 'approved' ? '已批准' : row.human_review?.decision === 'rejected' ? '已驳回' : '待确认' }}
           </el-tag>
         </button>
         <el-empty v-if="!filteredRows.length" description="没有匹配的目录条目" />
@@ -159,8 +162,8 @@ onMounted(load)
             <h2>{{ selected.name }}</h2>
             <p>{{ selected.review_reason }}</p>
           </div>
-          <el-tag :type="selected.human_review?.decision === 'approved' ? 'success' : 'warning'">
-            {{ selected.human_review?.decision === 'approved' ? '人工已批准' : '等待人工确认' }}
+          <el-tag :type="selected.human_review?.decision === 'approved' ? 'success' : selected.human_review?.decision === 'rejected' ? 'danger' : 'warning'">
+            {{ selected.human_review?.decision === 'approved' ? '人工已批准' : selected.human_review?.decision === 'rejected' ? '已驳回 / 待补证' : '等待人工确认' }}
           </el-tag>
         </div>
 
