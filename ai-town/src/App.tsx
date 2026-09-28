@@ -102,7 +102,7 @@ export default function Home() {
       >
         <div className="font-system text-base leading-7">
           <div className="sticky -top-6 z-10 mb-5 flex items-center justify-between border-b border-amber-300/40 bg-[#23263a] py-3">
-            <div><p className="text-xs tracking-[0.25em] text-amber-300">HERBAL TOWN GUIDE</p><h1 className="text-3xl font-black text-amber-200">本草药膳小镇使用帮助</h1></div>
+            <div><p className="text-xs tracking-[0.25em] text-amber-300">HERBAL TOWN GUIDE</p><h1 className="text-3xl font-black text-amber-200">本草纲目数智中医 · 药膳小镇使用帮助</h1></div>
             <button className="border border-amber-300 px-3 py-2 text-sm text-amber-200 hover:bg-amber-300 hover:text-slate-900" onClick={() => setHelpModalOpen(false)}>关闭帮助</button>
           </div>
           <p>这里是百草、节气、药膳与经方知识的互动学习入口。游客可以浏览公开内容；登录经方医馆账号后可保留学习进度和 NPC 知识检索记录。</p>
@@ -135,13 +135,13 @@ export default function Home() {
 
       <div className="w-full min-h-screen relative isolate overflow-x-hidden p-4 pb-28 pt-8 sm:p-6 sm:pb-28 sm:pt-10 lg:p-8 lg:pb-28 lg:pt-10 shadow-2xl flex flex-col justify-start">
         <header className="town-hero">
-          <p className="town-hero-kicker">HERBAL GARDENS · 本草研习地图</p>
+          <p className="town-hero-kicker">本草纲目数智中医 · HEALGARDENS</p>
           <h1 className="game-title font-system">
-            本草药膳小镇
+            本草纲目数智中医
           </h1>
           <div className="town-hero-actions">
             <div className="town-hero-summary shadow-solid">
-              百草、节气、药膳与经方学习的互动小镇。
+              「药膳小镇」——百草、节气、药膳与经方学习的互动小镇。
           {/* <Unauthenticated>
             <div className="my-1.5 sm:my-0" />
             Log in to join the town
@@ -198,6 +198,13 @@ export default function Home() {
               <span className="town-footer-label">帮助</span>
             </Button>
           </div>
+          <a
+            href={`${import.meta.env.BASE_URL}entity/`}
+            className="px-3 text-sm tracking-wide text-amber-200/85 hover:text-amber-100 pointer-events-auto"
+            title="品牌与实体说明｜本草纲目数智中医（HealGardens）"
+          >
+            品牌说明
+          </a>
           <span className="town-footer-brand px-3 text-xl font-bold tracking-wider text-white font-display">
             药膳小镇
           </span>

@@ -1,4 +1,4 @@
-/* 本草药膳小镇 — Canvas 2D 渲染引擎
+/* 药膳小镇 — Canvas 2D 渲染引擎
    基于 pixel-city-walk 架构，适配 AI 生成城市地图 + TCM 主题
    支持 4 城切换：南宁、防城港、桂林、玉林 */
 (function(){

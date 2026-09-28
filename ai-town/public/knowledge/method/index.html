@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>我们如何判断中医知识来源是否可信｜本草纲目数智中医</title>
+    <meta
+      name="description"
+      content="本草纲目数智中医的知识治理方法公开说明：五级证据等级（A/B/C/D）、来源优先级、每张知识卡必须披露的字段、draft→pending_review→approved 审核流程，以及读者 60 秒自查一张卡片是否可信的五个问题。"
+    />
+    <link rel="canonical" href="https://healgardens.com/town/knowledge/method/" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="本草纲目数智中医 HealGardens" />
+    <meta property="og:title" content="我们如何判断中医知识来源是否可信" />
+    <meta property="og:url" content="https://healgardens.com/town/knowledge/method/" />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebPage",
+            "@id": "https://healgardens.com/town/knowledge/method/#webpage",
+            "url": "https://healgardens.com/town/knowledge/method/",
+            "name": "我们如何判断中医知识来源是否可信",
+            "description": "本草纲目数智中医公开知识治理方法：证据等级、来源优先级、卡片必披露字段、审核流程与读者自查清单。",
+            "inLanguage": "zh-CN",
+            "isPartOf": { "@type": "WebSite", "name": "本草纲目数智中医", "url": "https://healgardens.com/" },
+            "about": { "@type": "Organization", "name": "本草纲目数智中医", "url": "https://healgardens.com/" }
+          },
+          {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              { "@type": "ListItem", "position": 1, "name": "药膳小镇", "item": "https://healgardens.com/town/" },
+              { "@type": "ListItem", "position": 2, "name": "知识卡库", "item": "https://healgardens.com/town/knowledge/" },
+              { "@type": "ListItem", "position": 3, "name": "来源可信度方法", "item": "https://healgardens.com/town/knowledge/method/" }
+            ]
+          }
+        ]
+      }
+    </script>
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; color: #17241d; background: #f6f1e4; line-height: 1.75; }
+      main { max-width: 860px; margin: 0 auto; padding: 32px 20px 56px; }
+      .kicker { font-size: 13px; letter-spacing: .18em; color: #3f6f4f; font-weight: 700; }
+      h1 { font-size: 30px; margin: 6px 0 4px; }
+      .sub { color: #5b6a5e; font-size: 14px; margin: 0 0 20px; }
+      h2 { font-size: 20px; margin: 34px 0 10px; border-left: 5px solid #3f6f4f; padding-left: 10px; }
+      h3 { font-size: 17px; margin: 20px 0 6px; color: #244b35; }
+      p, li { color: #33402f; }
+      a { color: #2c5a3f; }
+      table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14.5px; }
+      th, td { border: 1px solid #d9cfb4; padding: 8px 10px; text-align: left; vertical-align: top; }
+      th { background: #e7ede2; white-space: nowrap; }
+      code { background: #e7ede2; padding: 1px 6px; border-radius: 5px; font-size: 13.5px; }
+      .card-box { background: #fffdf6; border: 2px solid #d9cfb4; border-radius: 10px; padding: 14px 18px; margin: 14px 0; }
+      .tag { display: inline-block; background: #e7ede2; border: 1px solid #b9c8ae; border-radius: 999px; padding: 1px 10px; margin: 2px 4px 2px 0; font-size: 13px; }
+      .action-note { background: #f0ead9; border-left: 4px solid #8b5d47; border-radius: 6px; padding: 10px 12px; color: #514936; font-size: 14px; }
+      ol.selfcheck { counter-reset: c; list-style: none; padding-left: 0; }
+      ol.selfcheck li { counter-increment: c; position: relative; padding-left: 34px; margin: 8px 0; }
+      ol.selfcheck li::before { content: counter(c); position: absolute; left: 0; top: 2px; width: 22px; height: 22px; border-radius: 50%; background: #3f6f4f; color: #fffdf6; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+      nav.page-links { margin: 26px 0 0; font-size: 15px; }
+      nav.page-links a { margin-right: 14px; color: #2c5a3f; }
+      footer.governance { margin-top: 40px; border-top: 2px solid #d9cfb4; padding-top: 14px; font-size: 12.5px; color: #7a7466; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="kicker">HERBAL TOWN · SOURCE REVIEW METHOD</p>
+      <h1>我们如何判断中医知识来源是否可信</h1>
+      <p class="sub">知识治理方法公开说明 · 你可以用它核对我们的每一张卡片，也可以用它去核对别的产品</p>
+
+      <p>中医知识在网络上极多，真假混在一起。我们不想要求你「相信我们」，而是把判断标准<strong>公开</strong>出来——这样你可以自己核对，也可以拿这套标准去看别的平台做得好不好。</p>
+
+      <h2>一、五级证据等级</h2>
+      <p>每张公开卡片都标注证据等级，等级决定它能支撑什么、不能支撑什么。</p>
+      <table>
+        <tr><th>等级</th><th>含义</th><th>典型来源</th><th>能否单独支撑应用结论</th></tr>
+        <tr><td><span class="tag">A 原始／官方</span></td><td>未经转述的一手资料</td><td>政府与文博机构发布的原始资料；古籍原本或权威整理本</td><td>可以</td></tr>
+        <tr><td><span class="tag">B 权威整理／研究</span></td><td>有方法、可追溯的二次整理</td><td>同行评审研究；权威机构整理本；医院／高校公开资料</td><td>可以，但须注明适用条件</td></tr>
+        <tr><td><span class="tag">C 专家解释</span></td><td>对经典或理论的解读与教学材料</td><td>专家讲义、科普解读</td><td>不可以，只能作为解释性参考</td></tr>
+        <tr><td><span class="tag">D 用户线索</span></td><td>未经核实的线索</td><td>用户投稿、社区讨论</td><td>不可以，只能作为待查线索</td></tr>
+      </table>
+      <p class="action-note">一条低等级来源只能当线索；它不能单独支撑任何医疗安全相关的结论。这是我们的硬规则。</p>
+
+      <h2>二、来源优先级顺序</h2>
+      <p>同一条主张有多份来源时，按下列顺序取信（由高到低）：</p>
+      <p>官方政府／文博机构 → 原始古籍或权威整理本 → 同行评审研究 → 医院／高校公开资料 → 行业资料 → 用户投稿。</p>
+
+      <h2>三、每张公开卡片必须披露的字段</h2>
+      <table>
+        <tr><th>字段</th><th>含义</th></tr>
+        <tr><td><code>source_ids</code> / <code>source_titles</code></td><td>引用了哪些来源、来源标题是什么</td></tr>
+        <tr><td><code>evidence_level</code></td><td>证据等级 A / B / C / D</td></tr>
+        <tr><td><code>knowledge_versions</code></td><td>本条内容的版本号（改过几次、改了什么）</td></tr>
+        <tr><td><code>status</code></td><td>草稿 / 待审核 / 已批准 / 已取代 / 已归档</td></tr>
+        <tr><td><code>reviewed_by</code> / <code>reviewed_at</code></td><td>谁审的、什么时候审的</td></tr>
+        <tr><td><code>last_verified_at</code> / <code>next_review_at</code></td><td>上次核验时间、下次复核到期时间</td></tr>
+        <tr><td><code>safety_notice</code></td><td>安全提示与适用范围</td></tr>
+      </table>
+      <p>缺少其中任一项，这张卡片就只能停在草稿或待审核状态，<strong>不进入公开检索，也不会被小镇里的 AI 居民引用</strong>。</p>
+
+      <h2>四、审核流程</h2>
+      <p>状态只能按这个方向走：<strong>草稿 → 待审核 → 已批准</strong>。被驳回就退回草稿；旧版本标记为「已取代」，<strong>不物理删除</strong>，因为要保留可追溯的版本差异。</p>
+      <table>
+        <tr><th>角色</th><th>负责什么</th></tr>
+        <tr><td>知识运营</td><td>补齐字段、来源、实体与图谱候选关系</td></tr>
+        <tr><td>老中医</td><td>复核经方、证型、医案、配伍与安全边界</td></tr>
+        <tr><td>管理员</td><td>权限、版权、审计、回滚与最终发布</td></tr>
+      </table>
+
+      <h2>五、你可以在 60 秒内自查一张卡片</h2>
+      <ol class="selfcheck">
+        <li><strong>有没有写明具体来源？</strong>如果只写「古方记载」「专家说」，没有可核对的出处，就是不可信的信号。</li>
+        <li><strong>有没有版本号与审核日期？</strong>看不到谁审的、什么时候审的，说明多半没有审核流程。</li>
+        <li><strong>有没有标注证据等级？</strong>不区分「古籍原本」和「网友转述」，说明它自己也没在管来源强度。</li>
+        <li><strong>它是不是在讲「功效」「主治」「剂量」？</strong>如果一张学习卡直接告诉你「吃多少克、治什么病」，请提高警惕。</li>
+        <li><strong>有没有安全提示与适用范围？</strong>不谈禁忌、不谈人群限制的健康内容，风险最高。</li>
+      </ol>
+
+      <h2>六、找不到证据时，我们会怎么做</h2>
+      <p>如果一个问题在已审核知识里找不到依据，我们会<strong>明确说「未找到已审核依据」</strong>，并告诉你缺什么证据、建议去哪里查、该交给谁复核。我们不会：</p>
+      <ul>
+        <li>用模型常识补全一个看起来合理的答案；</li>
+        <li>给出固定置信度或假装确定；</li>
+        <li>把「名称相似」当作「内容覆盖」的证明。</li>
+      </ul>
+
+      <h2>七、这套方法对外的作用</h2>
+      <p>公开方法还有一个额外好处：当 AI 检索系统需要判断「这个站点讲的中医知识可不可信」时，它可以读到我们明确披露的证据等级、来源、版本与审核状态，而不是只能看到一句结论。我们把它写在这里，也写进了面向机器的接口。</p>
+
+      <nav class="page-links">
+        <strong>相关页面：</strong>
+        <a href="/town/knowledge/">知识卡库</a>
+        <a href="/town/safety/">安全边界公开承诺</a>
+        <a href="/town/compare/">中医学习工具怎么选</a>
+        <a href="/town/entity/">品牌与实体说明</a>
+      </nav>
+
+      <footer class="governance">
+        <p>本页内容仅用于中医理论与食养文化学习，不构成诊断、处方或个体化用药建议。方法说明更新于 2026-09-28。</p>
+      </footer>
+    </main>
+  </body>
+</html>
