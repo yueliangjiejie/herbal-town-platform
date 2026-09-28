@@ -14,6 +14,16 @@ echo "[cloudflare] building production frontends"
 VITE_TOWN_URL="${VITE_TOWN_URL:-/town}"
 export VITE_TOWN_URL
 
+# 与 GitHub CI 的 build 作业（deploy-production.yml）保持一致。
+#
+# 静态页生成器在 CITY_PAGES_REQUIRE_KNOWLEDGE=true 时，要求构建期能访问生产 API
+# 且拿到合格知识卡，否则直接抛错中断构建（generate-city-pages.mjs:247）。
+# build-production.sh 自 #31 起把该变量默认成了 true，而 CI 那侧是显式传 false 才通过的，
+# Workers Builds 走的是本脚本、没有覆盖，于是镜像站构建自 #31 起持续失败，
+# 站点前端停留在 #30 的产物（healgardens.com/town 的 last-modified 可证）。
+# 此处显式关闭硬门：API 不可达时生成器按内置种子降级，不中断构建。
+export CITY_PAGES_REQUIRE_KNOWLEDGE="${CITY_PAGES_REQUIRE_KNOWLEDGE:-false}"
+
 # Workers Builds does not discover package manifests nested in this monorepo.
 # Install both frontend workspaces explicitly before the shared build script.
 echo "[cloudflare] installing frontend dependencies"
