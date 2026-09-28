@@ -93,7 +93,9 @@ def test_town_learning_records_are_user_scoped_and_do_not_store_question():
     assert "question" not in item
 
 def test_npc_output_is_grounded_and_enters_reviewable_knowledge_loop(monkeypatch):
-    monkeypatch.setattr("app.routers.town._approved_knowledge", lambda _db: [signed_test_knowledge_card()])
+    card = signed_test_knowledge_card()
+    monkeypatch.setattr("app.routers.town._approved_knowledge", lambda _db: [card])
+    monkeypatch.setattr("app.routers.town_learning.APPROVED_KNOWLEDGE", [card])
     headers = {"Authorization": f"Bearer {token('user')}"}
     context = client.get("/api/town/knowledge-context", params={"scene_id": "classic-school", "keyword": "桂枝"}, headers=headers)
     assert context.status_code == 200
