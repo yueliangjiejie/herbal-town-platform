@@ -17,6 +17,7 @@
 //   PLAUSIBLE_DOMAIN       可选；设置后注入自托管 Plausible 统计脚本（须与 Plausible 实例中登记的站点名一致）
 //   PLAUSIBLE_SRC          可选；Plausible 脚本地址，默认 https://plausible.shipsolo.io/js/script.js
 
+import { existsSync } from 'node:fs';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
@@ -39,7 +40,7 @@ const CF_BEACON_TOKEN = process.env.CF_WEB_ANALYTICS_TOKEN ?? '';
 const PLAUSIBLE_DOMAIN = process.env.PLAUSIBLE_DOMAIN ?? '';
 const PLAUSIBLE_SRC = (process.env.PLAUSIBLE_SRC ?? 'https://plausible.shipsolo.io/js/script.js').replace(/\/$/, '');
 const DIST = path.resolve(process.cwd(), 'dist');
-const DEFAULT_OG_IMAGE = '/favicon.ico';
+const DEFAULT_OG_IMAGE = '/town/assets/og/og-a-hero.jpg';
 
 const CARD_TYPE_LABELS = {
   herb: '药材',
@@ -85,6 +86,14 @@ function analyticsSnippet() {
 
 function ogImageTags(imageUrl, alt) {
   const absolute = imageUrl.startsWith('http') ? imageUrl : `${SITE}${imageUrl}`;
+  // 站内 og:image 必须能在构建产物里找到。站点部署在 /town/ 前缀下（dist/ ⇄ /town/），
+  // 漏掉前缀会静默产出 404 的分享图：社交平台只显示空白缩略图，构建却不报错。
+  if (!imageUrl.startsWith('http')) {
+    const distPath = path.join(DIST, imageUrl.replace(/^\/town\//, '/').replace(/^\//, ''));
+    if (!existsSync(distPath)) {
+      console.warn(`[static-pages] ⚠️ og:image 在构建产物中不存在：${imageUrl} → ${distPath}`);
+    }
+  }
   return `  <meta property="og:image" content="${escapeHtml(absolute)}" />\n  <meta property="og:image:alt" content="${escapeHtml(alt)}" />\n  <meta name="twitter:card" content="summary_large_image" />\n`;
 }
 
