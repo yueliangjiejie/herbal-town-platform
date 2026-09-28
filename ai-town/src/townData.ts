@@ -1,3 +1,4 @@
+import { npcProfiles } from '../convex/npcAgents.generated';
 export type TownScene = {
   id: string;
   name: string;
@@ -17,6 +18,9 @@ export type TownKnowledgeCard = {
   summary: string;
   source: string;
   scopes: string[];
+  review_status: 'approved';
+  reviewed_by: string;
+  reviewed_at: string;
 };
 
 export type TownNpc = {
@@ -46,13 +50,7 @@ export const TOWN_SCENES: TownScene[] = [
   { id: 'herb-market', name: '药材集市', subtitle: '配伍 · 禁忌 · 运营', description: '查看溯源、配伍规则与运营审核状态，风险内容只做提示不替代复核。', landmark: '药材牌楼', season: '逢集日', accent: 'gold', mapPosition: { x: 25, y: 72 }, taskIds: ['compatibility-basics'] },
 ];
 
-export const APPROVED_KNOWLEDGE: TownKnowledgeCard[] = [
-  { id: 'herb-gui-zhi', type: 'herb', title: '桂枝：来源与性味学习卡', summary: '用于认识药材来源、性味与传统归经字段，不提供个人用量建议。', source: '审核本草卡片 · v1', scopes: ['herb', 'classic'] },
-  { id: 'herb-ginger-processing', type: 'processing', title: '生姜炮制与储存要点', summary: '围绕鉴别、储存、炮制差异建立学习提示，遇到来源不明应停止使用。', source: '审核药材运营条目 · v1', scopes: ['processing', 'source'] },
-  { id: 'seasonal-autumn', type: 'seasonal-food', title: '立秋节气食养观察', summary: '记录当季食材与饮食习惯，过敏、孕期、儿童及慢病情况请先咨询专业人员。', source: '审核节气食养卡片 · v1', scopes: ['seasonal-food', 'ingredient', 'allergy-warning'] },
-  { id: 'compatibility-eighteen', type: 'compatibility', title: '十八反：风险规则导览', summary: '展示规则来源和复核入口，不自动判断处方，也不替代医师审核。', source: '配伍安全规则库 · 已审核', scopes: ['compatibility', 'review-status'] },
-  { id: 'classic-safety', type: 'classic', title: '经方条文阅读方法', summary: '先区分原文、注家与后世医案，再记录证据、反证与未覆盖维度。', source: '经方学习导读 · 已审核', scopes: ['classic', 'clause', 'case'] },
-];
+// 知识卡只从后端公开接口读取，避免前端副本绕过审核状态。
 
 // 场景与已审核知识卡显式绑定，避免仅依赖标签推断导致某些地标没有内容。
 export const SCENE_KNOWLEDGE_IDS: Record<string, string[]> = {
@@ -63,25 +61,53 @@ export const SCENE_KNOWLEDGE_IDS: Record<string, string[]> = {
   'herb-market': ['compatibility-eighteen', 'herb-ginger-processing'],
 };
 
+export const TOWN_LANDMARK_GUIDES: Record<string, { title: string; steps: string[]; notice: string }> = {
+  'herb-garden': {
+    title: '药材资料核对练习',
+    steps: ['记录资料中的名称、来源机构、版本和页码或链接。', '把原文、整理者解释和个人观察分开记录。', '找不到出处时标记“待核实”，不要补写功效或用法。'],
+    notice: '桂枝、生姜等专题卡完成审核前，不作为小镇的已审核知识提供。',
+  },
+  'food-kitchen': {
+    title: '节气与餐桌观察',
+    steps: ['查阅有出处的节气日期，并写下观察日期和地点。', '记录当地市场食材、家庭做法和地域叫法。', '把文化记录与营养、疗效或个人食用建议分开。'],
+    notice: '节气食养卡与药膳步骤需完成运营和专业审核后再展示。',
+  },
+  'classic-school': {
+    title: '经典资料阅读方法',
+    steps: ['记录书名、版本、篇名及条文或页码。', '分别标注原文、注家解释和医案记录。', '写明文本未覆盖的问题；不要把个案改写成通用结论。'],
+    notice: '当前没有具备完整版本与页码来源的经方专题卡。',
+  },
+  clinic: {
+    title: '医馆安全导览',
+    steps: ['小镇 NPC 用于文化学习和知识导航。', '不要在 NPC 对话中提交个人健康资料。', '个人诊疗问题应通过医馆的正式服务流程交由专业人员处理。'],
+    notice: '医馆不提供小镇知识检索；进入医馆后按页面说明处理个人资料。',
+  },
+  'herb-market': {
+    title: '配伍规则来源核对',
+    steps: ['核对规则原文、书名版本和页码。', '分别记录注家解释、适用范围与争议。', '缺少原文或审核记录时标为“待核实”，不据此判断真实处方。'],
+    notice: '配伍规则卡完成文献与专业复核前，不作为已审核规则提供。',
+  },
+};
+
 export const TOWN_NPCS: TownNpc[] = [
-  { id: 'li-shizhen', name: '李时珍', role: '本草整理者', sceneId: 'classic-school', knowledgeIds: ['herb-gui-zhi', 'classic-safety'] },
-  { id: 'old-herbalist', name: '老药工', role: '炮制与鉴别者', sceneId: 'herb-garden', knowledgeIds: ['herb-gui-zhi', 'herb-ginger-processing'] },
-  { id: 'seasonal-dietitian', name: '节气食养师', role: '食养教育者', sceneId: 'food-kitchen', knowledgeIds: ['seasonal-autumn'] },
-  { id: 'diet-kitchenkeeper', name: '药膳掌柜', role: '药膳与任务引导者', sceneId: 'food-kitchen', knowledgeIds: ['seasonal-autumn'] },
-  { id: 'clinic-guide', name: '经方医馆先生', role: '医馆入口引导者', sceneId: 'clinic', knowledgeIds: [] },
-  { id: 'safety-inspector', name: '安全巡检官', role: '配伍风险提示者', sceneId: 'herb-market', knowledgeIds: ['compatibility-eighteen'] },
+  { id: 'li-shizhen', ...npcProfiles['li-shizhen'], sceneId: 'classic-school', knowledgeIds: ['herb-gui-zhi', 'classic-safety'] },
+  { id: 'old-herbalist', ...npcProfiles['old-herbalist'], sceneId: 'herb-garden', knowledgeIds: ['herb-gui-zhi', 'herb-ginger-processing'] },
+  { id: 'seasonal-dietitian', ...npcProfiles['seasonal-dietitian'], sceneId: 'food-kitchen', knowledgeIds: ['seasonal-autumn'] },
+  { id: 'diet-kitchenkeeper', ...npcProfiles['diet-kitchenkeeper'], sceneId: 'food-kitchen', knowledgeIds: ['seasonal-autumn'] },
+  { id: 'clinic-guide', ...npcProfiles['clinic-guide'], sceneId: 'clinic', knowledgeIds: [] },
+  { id: 'safety-inspector', ...npcProfiles['safety-inspector'], sceneId: 'herb-market', knowledgeIds: ['compatibility-eighteen'] },
 ];
 
 export const TOWN_TASKS: TownTask[] = [
-  { id: 'herb-observation', sceneId: 'herb-garden', kind: 'herb', title: '观察一味药材', description: '阅读药材来源与性味学习卡。', target: 1, points: 10, season: '四时' },
-  { id: 'herb-source', sceneId: 'herb-garden', kind: 'source', title: '核对药材来源', description: '完成一次产地、炮制或储存字段核对。', target: 1, points: 15, season: '四时' },
-  { id: 'solar-term-card', sceneId: 'food-kitchen', kind: 'solar-term', title: '完成节气签', description: '记录当下节气与一项饮食观察。', target: 1, points: 10, season: '当前节气' },
-  { id: 'recipe-reading', sceneId: 'food-kitchen', kind: 'recipe', title: '阅读药膳步骤', description: '完成一道药膳的食材与安全提示阅读。', target: 1, points: 15, season: '四时' },
-  { id: 'food-memory-share', sceneId: 'food-kitchen', kind: 'memory', title: '记录一道家乡药膳', description: '填写家乡故事与做法，提交后等待运营审核。', target: 1, points: 20, season: '四时' },
-  { id: 'classic-reading', sceneId: 'classic-school', kind: 'classic', title: '阅读一条经方资料', description: '区分原文、注家与医案来源。', target: 1, points: 15, season: '四时' },
-  { id: 'source-check', sceneId: 'classic-school', kind: 'source', title: '完成来源标注', description: '为学习笔记补充出处与审核状态。', target: 1, points: 10, season: '四时' },
-  { id: 'clinic-safety-tour', sceneId: 'clinic', kind: 'clinic', title: '完成医馆安全导览', description: '了解一次性票据与健康资料隔离规则。', target: 1, points: 20, season: '全年' },
-  { id: 'compatibility-basics', sceneId: 'herb-market', kind: 'safety', title: '认识一条配伍规则', description: '阅读风险来源，并知道何时需要人工复核。', target: 1, points: 15, season: '四时' },
+  { id: 'herb-observation', sceneId: 'herb-garden', kind: 'herb', title: '观察一味药材', description: '记录名称和资料出处；没有可核对来源时标记待核实。', target: 1, points: 10, season: '四时' },
+  { id: 'herb-source', sceneId: 'herb-garden', kind: 'source', title: '核对药材来源', description: '记录来源机构、版本和页码或链接，不从分类字段推断个人用法。', target: 1, points: 15, season: '四时' },
+  { id: 'solar-term-card', sceneId: 'food-kitchen', kind: 'solar-term', title: '完成节气签', description: '记录节气日期、地点和一项当地餐桌观察，不写疗效结论。', target: 1, points: 10, season: '当前节气' },
+  { id: 'recipe-reading', sceneId: 'food-kitchen', kind: 'recipe', title: '阅读药膳步骤', description: '核对食材来源、做法出处和安全提示；仅记录文化信息。', target: 1, points: 15, season: '四时' },
+  { id: 'food-memory-share', sceneId: 'food-kitchen', kind: 'memory', title: '记录一道家乡药膳', description: '提交家乡饮食文化记录可记投稿自评点，不代表内容审核通过。', target: 1, points: 20, season: '四时' },
+  { id: 'classic-reading', sceneId: 'classic-school', kind: 'classic', title: '阅读一条经方资料', description: '记录书名、版本、篇名或页码，并区分原文、注家与医案。', target: 1, points: 15, season: '四时' },
+  { id: 'source-check', sceneId: 'classic-school', kind: 'source', title: '完成来源标注', description: '标注出处和审核状态；无法核对的内容明确写为待核实。', target: 1, points: 10, season: '四时' },
+  { id: 'clinic-safety-tour', sceneId: 'clinic', kind: 'clinic', title: '完成医馆安全导览', description: '了解 NPC 学习边界、个人资料隔离和医馆专业服务入口。', target: 1, points: 20, season: '全年' },
+  { id: 'compatibility-basics', sceneId: 'herb-market', kind: 'safety', title: '认识一条配伍规则', description: '记录原文、版本和适用范围；资料不全时标记待核实。', target: 1, points: 15, season: '四时' },
 ];
 
 // 一季四个连续主题单元（与后端 town.py UNITS 保持一致，见 docs/学习体系规划.md）。

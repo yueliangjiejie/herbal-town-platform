@@ -102,7 +102,7 @@ export default function SeasonalChallengePanel() {
         <span className="town-kicker">SEASONAL CHALLENGE · 意向测试</span>
         <h2>{challenge?.title ?? '2026 秋季本草药膳漫游挑战'}</h2>
         <p>首发面向中国大陆中文用户。用一季时间完成城市漫游、节气学习与个人记录。</p>
-        <ul>{(challenge?.benefits ?? ['季节主题城市漫游任务（研习地图打卡）', '已审核节气与药膳学习卡', '个人挑战记录与 NPC 学习足迹', '单元学习纪念卡（规划中，上线后开放）']).map((item) => <li key={item}>{item}</li>)}</ul>
+        <ul>{(challenge?.benefits ?? ['季节主题城市漫游任务（研习地图自评打卡）', '节气与药膳学习卡（完成专业审核后开放）', '个人挑战记录与 NPC 学习足迹', '单元学习纪念卡（支持保存为图片）']).map((item) => <li key={item}>{item}</li>)}</ul>
       </div>
       <div className="seasonal-challenge-cta">
         <strong>{challenge?.price_label ?? '¥39/季'}</strong>

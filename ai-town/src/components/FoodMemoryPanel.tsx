@@ -124,7 +124,7 @@ export default function FoodMemoryPanel() {
       try {
         await readEnvelope(`/town/tasks/food-memory-share/progress`, { method: 'POST', body: JSON.stringify({ progress: 1 }) });
         window.dispatchEvent(new CustomEvent('town-progress-updated'));
-        setFormNotice('已提交运营审核，并记入“家乡药膳”学习任务。');
+        setFormNotice('已提交运营审核，并记入“家乡药膳”投稿自评任务；这不代表内容已审核通过。');
       } catch {
         setFormNotice('已提交运营审核；学习积分暂未同步，不影响本次提交。');
       }

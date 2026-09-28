@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  APPROVED_KNOWLEDGE,
   MAP_CONNECTIONS,
   SCENE_KNOWLEDGE_IDS,
+  TOWN_LANDMARK_GUIDES,
   TOWN_NPCS,
   TOWN_SCENES,
   TOWN_TASKS,
   TOWN_UNITS,
+  TownKnowledgeCard,
   TownTask,
 } from '../townData.ts';
 
 type ProgressItem = TownTask & { progress: number; completed: boolean; completed_at?: string | null };
 type UnitProgress = { id: string; title: string; description: string; taskIds: string[]; completed_count: number; total_count: number; completed: boolean };
-type SeasonalCard = { title: string; summary: string; foods: string[]; dish_name: string | null; safety_notice: string; page_url: string };
+type SeasonalCard = { title: string; summary: string; foods: string[]; dish_name: string | null; safety_notice: string; page_url: string; review_status: 'approved'; reviewed_by: string; reviewed_at: string };
 type ProgressState = { solar_term: string; completed_count: number; total_count: number; percent: number; points: number; units?: UnitProgress[]; items: ProgressItem[] };
 
 const API_BASE = (import.meta.env.VITE_TCM_API_URL as string | undefined) ?? 'http://127.0.0.1:8000/api';
@@ -89,24 +90,29 @@ async function apiData<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 // 进度同步状态：cloud=云端为准；guest=游客（本机）；expired=登录过期（已清理本地凭证）；error=同步失败
-type SyncState = 'cloud' | 'guest' | 'expired' | 'error';
+type SyncState = 'loading' | 'cloud' | 'guest' | 'expired' | 'error';
 
 export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (sceneId: string) => void }) {
   const [activeSceneId, setActiveSceneId] = useState('herb-garden');
   const [progress, setProgress] = useState<ProgressState>(() => demoProgress());
+  const [knowledgeCards, setKnowledgeCards] = useState<TownKnowledgeCard[]>([]);
   const [solarTerm, setSolarTerm] = useState('');
   const [seasonalCard, setSeasonalCard] = useState<SeasonalCard | null>(null);
   const [seasonalNotice, setSeasonalNotice] = useState('');
-  const [syncState, setSyncState] = useState<SyncState>(() => (localStorage.getItem('token') ? 'error' : 'guest'));
-  const [notice, setNotice] = useState('游客模式：学习进度保存在本机浏览器，登录后可同步云端并保留学习足迹；个人健康资料不会进入 NPC 记忆。');
+  const [syncState, setSyncState] = useState<SyncState>(() => (localStorage.getItem('token') ? 'loading' : 'guest'));
+  const [notice, setNotice] = useState(() => {
+    if (localStorage.getItem('token')) return '正在读取此账号保存的进度。';
+    return localStorage.getItem(STORAGE_KEY) ? '已读取此浏览器上次保存的自评记录。' : '此浏览器还没有本机自评记录。';
+  });
   const [busyTask, setBusyTask] = useState<string>();
 
   const activeScene = TOWN_SCENES.find((scene) => scene.id === activeSceneId) ?? TOWN_SCENES[0];
+  const activeGuide = TOWN_LANDMARK_GUIDES[activeScene.id];
   const sceneNpcs = useMemo(() => TOWN_NPCS.filter((npc) => npc.sceneId === activeScene.id), [activeScene.id]);
   const sceneCards = useMemo(() => {
     const cardIds = new Set(SCENE_KNOWLEDGE_IDS[activeScene.id] ?? []);
-    return APPROVED_KNOWLEDGE.filter((card) => cardIds.has(card.id));
-  }, [activeScene.id]);
+    return knowledgeCards.filter((card) => card.review_status === 'approved' && card.reviewed_by && card.reviewed_at && cardIds.has(card.id));
+  }, [activeScene.id, knowledgeCards]);
   const sceneTasks = progress.items.filter((task) => task.sceneId === activeScene.id);
   const units = progress.units ?? [];
   const completedUnits = units.filter((unit) => unit.completed);
@@ -120,7 +126,7 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
         if (cancelled) return;
         if (payload.data?.solar_term) setSolarTerm(payload.data.solar_term);
         // 只展示后端判定为已审核的当令卡；无卡时展示可解释降级文案
-        if (payload.data?.seasonal_card) setSeasonalCard(payload.data.seasonal_card);
+        if (payload.data?.seasonal_card?.review_status === 'approved' && payload.data.seasonal_card.reviewed_by && payload.data.seasonal_card.reviewed_at) setSeasonalCard(payload.data.seasonal_card);
         else if (payload.data?.seasonal_notice) setSeasonalNotice(payload.data.seasonal_notice);
       })
       .catch(() => { /* 节气接口不可用时回退到进度数据或占位文案 */ });
@@ -128,17 +134,27 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
   }, []);
 
   useEffect(() => {
+    fetch(`${API_BASE}/town/public/knowledge-cards`)
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`knowledge cards ${response.status}`))))
+      .then((payload: { data?: { cards?: TownKnowledgeCard[] } }) => {
+        setKnowledgeCards((payload.data?.cards ?? []).filter((card) => card.review_status === 'approved' && card.reviewed_by && card.reviewed_at));
+      })
+      .catch(() => setKnowledgeCards([]));
+  }, []);
+
+  useEffect(() => {
     const refresh = () => {
       if (!localStorage.getItem('token')) {
         setSyncState('guest');
         setProgress(demoProgress());
-        setNotice('游客模式：学习进度保存在本机浏览器，登录后可同步云端并保留学习足迹。');
+        setNotice(localStorage.getItem(STORAGE_KEY) ? '已读取此浏览器上次保存的自评记录。' : '此浏览器还没有本机自评记录。');
         return;
       }
       apiData<ProgressState>('/town/progress')
         .then((data) => {
           setSyncState('cloud');
           setProgress(data);
+          setNotice('已读取此账号的云端自评进度；打开网页不会自动完成任务。');
         })
         .catch((error: unknown) => {
           const status = (error as { status?: number })?.status;
@@ -196,13 +212,13 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
         const data = await apiData<ProgressState>(`/town/tasks/${taskId}/progress`, { method: 'POST', body: JSON.stringify({ progress: task.target }) });
         setProgress(data);
         setSyncState('cloud');
-        setNotice(`已完成「${task.title}」，学习记录只用于进度统计，不构成诊断结论。`);
+        setNotice(`已记录「${task.title}」自评打卡；这不代表知识掌握或内容审核通过。`);
       } else {
         const values = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Record<string, number>;
         values[taskId] = task.target;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
         setProgress(demoProgress());
-        setNotice(`已在本机完成「${task.title}」（游客模式仅记录在本机）；学习记录只用于进度统计，不构成诊断结论。`);
+        setNotice(`已在本机记录「${task.title}」自评打卡；这不代表知识掌握或内容审核通过。`);
       }
     } catch (error) {
       const status = (error as { status?: number })?.status;
@@ -230,12 +246,13 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
           <span className="town-kicker">HERBAL ATLAS · 研习地图</span>
           <h2>本草小镇 · 五处学习地标</h2>
           <p>{notice}</p>
+          <small className="town-progress-explainer">{syncState === 'loading' ? '正在读取账号云端进度。' : `${syncState === 'cloud' ? '显示此账号云端' : '本机记录保存在此浏览器'}自评进度；打开网页不会自动完成任务，自评点不代表知识掌握或内容审核通过。`}</small>
         </div>
         <div className="town-progress-summary" title="当前学习进度">
           <span>{solarTermLabel}</span>
           <strong>{progress.percent}%</strong>
-          <small>{progress.completed_count}/{progress.total_count} 任务 · {progress.points} 学习点{syncState !== 'cloud' ? ' · 本机进度' : ' · 云端同步'}</small>
-          {syncState !== 'cloud' && localStorage.getItem(STORAGE_KEY) && (
+          <small>{progress.completed_count}/{progress.total_count} 任务 · {progress.points} 自评点 · {syncState === 'cloud' ? '云端记录' : syncState === 'loading' ? '正在同步' : '本机记录'}</small>
+          {syncState !== 'cloud' && syncState !== 'loading' && localStorage.getItem(STORAGE_KEY) && (
             <button type="button" className="town-progress-reset" onClick={resetLocalProgress}>重置本机进度</button>
           )}
         </div>
@@ -279,7 +296,7 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
               <small>{scene.landmark}</small>
             </button>
           ))}
-          <div className="town-map-note">点击地标查看 NPC、审核知识卡与任务</div>
+          <div className="town-map-note">点地标查看学习指南、审核卡与任务</div>
         </div>
         <aside className="town-knowledge-rail">
           <div className="town-scene-heading">
@@ -289,8 +306,12 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
           </div>
           <p className="town-scene-copy">{activeScene.description}</p>
           <div className="town-rail-section"><span className="town-section-label">本地 NPC</span><div className="town-npc-list">{sceneNpcs.map((npc) => <span key={npc.id} className="town-npc-chip"><b>{npc.name.slice(0, 1)}</b>{npc.name}<small>{npc.role}</small></span>)}</div></div>
-          <div className="town-rail-section"><span className="town-section-label">已审核知识</span>{sceneCards.length ? sceneCards.slice(0, 2).map((card) => <a className="town-knowledge-card" key={card.id} href={`/town/knowledge/${card.id}/`} aria-label={`阅读${card.title}`}><div><span>{card.type}</span><strong>{card.title}</strong></div><p>{card.summary}</p><small>来源：{card.source} · 点击阅读全文</small></a>) : <div className="town-empty-card">医馆入口只负责安全交接，健康资料不会注入 NPC。</div>}</div>
-          <div className="town-rail-section"><span className="town-section-label">今日任务</span>{sceneTasks.map((task) => <button key={task.id} className={`town-task ${task.completed ? 'is-complete' : ''}`} onClick={() => { void completeTask(task.id); }} disabled={task.completed || busyTask === task.id}><span className="town-task-check">{task.completed ? '✓' : '○'}</span><span><strong>{task.title}</strong><small>{task.description}</small></span><em>+{task.points}</em></button>)}</div>
+          <div className="town-rail-section">
+            <span className="town-section-label">审核通过的知识卡</span>
+            {sceneCards.length ? sceneCards.slice(0, 2).map((card) => <a className="town-knowledge-card" key={card.id} href={`/town/knowledge/${card.id}/`} aria-label={`阅读${card.title}`}><div><span>{card.type}</span><strong>{card.title}</strong></div><p>{card.summary}</p><small>来源：{card.source} · 点击阅读全文</small></a>) : <div className="town-empty-card"><p>当前没有可展示的审核通过知识卡。</p></div>}
+            {activeGuide && <div className="town-empty-card town-learning-guide"><strong>{activeGuide.title}</strong><ol>{activeGuide.steps.map((step) => <li key={step}>{step}</li>)}</ol><p>{activeGuide.notice}</p></div>}
+          </div>
+          <div className="town-rail-section"><span className="town-section-label">今日自评任务</span>{sceneTasks.map((task) => <button key={task.id} className={`town-task ${task.completed ? 'is-complete' : ''}`} onClick={() => { void completeTask(task.id); }} disabled={task.completed || busyTask === task.id}><span className="town-task-check">{task.completed ? '✓' : '○'}</span><span><strong>{task.title}</strong><small>{task.description}</small></span><em>+{task.points} 自评点</em></button>)}</div>
         </aside>
       </div>
       {completedUnits.length > 0 && (
