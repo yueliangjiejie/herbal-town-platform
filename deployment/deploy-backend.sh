@@ -38,7 +38,11 @@ fi
 echo "== publish knowledge runtime assets =="
 # 逐条同步清单中的知识库文件。app/ 只 rsync 一次（--delete），
 # 这里额外下沉的是「部署根下、app/ 之外」的运行期依赖（如 sources.json）。
+runtime_assets=()
 while IFS= read -r runtime_asset || [[ -n "$runtime_asset" ]]; do
+  runtime_assets+=("$runtime_asset")
+done < "$RUNTIME_ASSETS"
+for runtime_asset in "${runtime_assets[@]}"; do
   runtime_asset="${runtime_asset%%$'\r'}"
   [[ -z "$runtime_asset" || "$runtime_asset" == \#* ]] && continue
   asset_source="$REPO_ROOT/$runtime_asset"
@@ -47,12 +51,14 @@ while IFS= read -r runtime_asset || [[ -n "$runtime_asset" ]]; do
     exit 1
   fi
   asset_dir="$DEPLOY_ROOT/$(dirname "$runtime_asset")"
-  ssh "$TARGET" "sudo -n install -d -o herbal-town -g herbal-town '$asset_dir'"
+  # -n prevents ssh from consuming the remaining manifest lines on stdin.
+  ssh -n "$TARGET" "sudo -n install -d -o herbal-town -g herbal-town '$asset_dir'"
   rsync -az \
     --rsync-path="sudo -n rsync" \
     --chown=herbal-town:herbal-town \
     "$asset_source" "$TARGET:$DEPLOY_ROOT/$runtime_asset"
-done < "$RUNTIME_ASSETS"
+  ssh -n "$TARGET" "sudo -n test -s '$DEPLOY_ROOT/$runtime_asset'"
+done
 
 ssh "$TARGET" "sudo -n chown -R herbal-town:herbal-town '$DEPLOY_ROOT/clinic/backend/app'"
 
