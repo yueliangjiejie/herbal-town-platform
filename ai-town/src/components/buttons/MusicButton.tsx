@@ -13,7 +13,7 @@ export default function MusicButton() {
   const [degraded, setDegraded] = useState(false);
   const wantPlayRef = useRef(false);
   const notifiedRef = useRef(false);
-  const fallbackMusicUrl = `${import.meta.env.BASE_URL}assets/background-new.mp3`;
+  const fallbackMusicUrl = `${import.meta.env.BASE_URL}assets/background-new.mp3?v=20260928-4404dfa`;
 
   useEffect(() => {
     const chosenUrl = !musicUrl || degraded ? fallbackMusicUrl : musicUrl;
