@@ -74,6 +74,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       eligible: ${{ steps.gate.outputs.eligible }}
+      api_reachable: ${{ steps.gate.outputs.api_reachable }}
     env:
       CITY_PAGES_SITE: ${{ vars.DEPLOY_PUBLIC_URL || 'https://healgardens.com' }}
       CITY_PAGES_DIST: release/ai-town/dist
