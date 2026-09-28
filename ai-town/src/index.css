@@ -47,13 +47,29 @@ body {
 }
 
 .game-background {
+  position: relative;
+  isolation: isolate;
   background: linear-gradient(rgba(41, 41, 41, 0.8), rgba(41, 41, 41, 0.8)),
-    url(../assets/background.webp);
+    url(../assets/town-background-chinese-cartoon-v2.webp);
   background-blend-mode: hard-light;
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
   background-attachment: fixed;
+}
+
+/* 正文热区柔化：只压住顶部中央的标题与摘要，保留画面原有的明快插画感。
+   isolation + 负 z-index 让本层夹在背景图与内容之间，pointer-events:none 不影响交互。 */
+.game-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(105vw 430px at 50% 0,
+    rgba(6, 15, 16, 0.50) 0%,
+    rgba(6, 15, 16, 0.26) 46%,
+    rgba(6, 15, 16, 0) 78%);
 }
 
 .game-title {
@@ -516,6 +532,7 @@ body {
 .town-kicker, .town-section-label { color: #e9b96f; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
 .town-atlas h2 { margin: 6px 0; font-family: 'Upheaval Pro', 'sans-serif'; font-size: clamp(24px, 4vw, 42px); font-weight: 400; letter-spacing: .04em; }
 .town-atlas-head p { max-width: 760px; margin: 0; color: rgba(247, 241, 221, .72); font-family: system-ui, sans-serif; font-size: 13px; line-height: 1.6; }
+.town-progress-explainer { display: block; max-width: 760px; margin-top: 5px; color: rgba(247, 241, 221, .72); font-family: system-ui, sans-serif; font-size: 12px; line-height: 1.55; }
 .town-progress-summary { min-width: 180px; padding: 12px 16px; text-align: right; background: rgba(16, 27, 29, .68); border-left: 3px solid #e9b96f; }
 .town-progress-summary span, .town-progress-summary small { display: block; color: rgba(247, 241, 221, .68); font-family: system-ui, sans-serif; font-size: 11px; }
 .town-progress-summary strong { display: block; color: #f4c86c; font-size: 32px; line-height: 1.1; }
@@ -628,7 +645,11 @@ body {
 .town-knowledge-card strong { color: #fff4cf; font-family: system-ui, sans-serif; font-size: 13px; }
 .town-knowledge-card p { margin: 7px 0; color: rgba(247, 241, 221, .72); font-family: system-ui, sans-serif; font-size: 11px; line-height: 1.55; }
 .town-knowledge-card small { color: rgba(247, 241, 221, .48); font-family: system-ui, sans-serif; font-size: 10px; }
-.town-empty-card { color: rgba(247, 241, 221, .64); font-family: system-ui, sans-serif; font-size: 12px; line-height: 1.6; }
+.town-empty-card { color: rgba(247, 241, 221, .82); font-family: system-ui, sans-serif; font-size: 12px; line-height: 1.6; }
+.town-empty-card > strong { display: block; margin-bottom: 7px; color: #fff4cf; font-size: 13px; }
+.town-empty-card ol { margin: 0; padding-left: 18px; }
+.town-empty-card li { margin: 4px 0; }
+.town-empty-card p { margin: 8px 0 0; color: rgba(247, 241, 221, .68); font-size: 11px; }
 .town-task { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 8px; width: 100%; margin-top: 7px; padding: 9px; color: #f7f1dd; text-align: left; background: rgba(250, 244, 223, .07); border: 1px solid rgba(250, 244, 223, .12); cursor: pointer; }
 .town-task:hover:not(:disabled) { background: rgba(226, 189, 84, .15); border-color: rgba(226, 189, 84, .42); }
 .town-task:disabled { cursor: default; opacity: .68; }
