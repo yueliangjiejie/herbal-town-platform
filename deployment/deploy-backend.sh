@@ -6,8 +6,10 @@ set -euo pipefail
 
 TARGET="${DEPLOY_SSH_TARGET:?missing DEPLOY_SSH_TARGET (user@host)}"
 DEPLOY_ROOT="${DEPLOY_ROOT:?missing DEPLOY_ROOT (absolute path on server)}"
-BACKEND_SRC="$(cd "$(dirname "$0")/.." && pwd)/clinic/backend/app"
-SOURCE_MANIFEST="$(cd "$(dirname "$0")/.." && pwd)/knowledge/manifests/sources.json"
+REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+BACKEND_SRC="$REPO_ROOT/clinic/backend/app"
+# 运行期读知识库的依赖清单：部署脚本按它逐条下沉，测试按它校验完整性。
+RUNTIME_ASSETS="$REPO_ROOT/deployment/knowledge-runtime-assets.txt"
 
 case "$DEPLOY_ROOT" in
   /*) ;;
@@ -24,16 +26,28 @@ rsync -az --delete \
   --exclude '*.pyc' \
   "$BACKEND_SRC/" "$TARGET:$DEPLOY_ROOT/clinic/backend/app/"
 
-if [[ ! -f "$SOURCE_MANIFEST" ]]; then
-  echo "missing source manifest: $SOURCE_MANIFEST" >&2
+if [[ ! -f "$RUNTIME_ASSETS" ]]; then
+  echo "missing runtime asset manifest: $RUNTIME_ASSETS" >&2
   exit 1
 fi
-echo "== publish knowledge source manifest =="
-ssh "$TARGET" "sudo -n install -d -o herbal-town -g herbal-town '$DEPLOY_ROOT/knowledge/manifests'"
-rsync -az \
-  --rsync-path="sudo -n rsync" \
-  --chown=herbal-town:herbal-town \
-  "$SOURCE_MANIFEST" "$TARGET:$DEPLOY_ROOT/knowledge/manifests/sources.json"
+echo "== publish knowledge runtime assets =="
+# 逐条同步清单中的知识库文件。app/ 只 rsync 一次（--delete），
+# 这里额外下沉的是「部署根下、app/ 之外」的运行期依赖（如 sources.json）。
+while IFS= read -r runtime_asset || [[ -n "$runtime_asset" ]]; do
+  runtime_asset="${runtime_asset%%$'\r'}"
+  [[ -z "$runtime_asset" || "$runtime_asset" == \#* ]] && continue
+  asset_source="$REPO_ROOT/$runtime_asset"
+  if [[ ! -f "$asset_source" ]]; then
+    echo "missing runtime asset: $runtime_asset" >&2
+    exit 1
+  fi
+  asset_dir="$DEPLOY_ROOT/$(dirname "$runtime_asset")"
+  ssh "$TARGET" "sudo -n install -d -o herbal-town -g herbal-town '$asset_dir'"
+  rsync -az \
+    --rsync-path="sudo -n rsync" \
+    --chown=herbal-town:herbal-town \
+    "$asset_source" "$TARGET:$DEPLOY_ROOT/$runtime_asset"
+done < "$RUNTIME_ASSETS"
 
 ssh "$TARGET" "sudo -n chown -R herbal-town:herbal-town '$DEPLOY_ROOT/clinic/backend/app'"
 
