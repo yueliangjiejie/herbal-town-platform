@@ -1,0 +1,4121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GEO诊断报告</title>
+<style>
+/* ===== CSS Variables ===== */
+:root {
+  --dr-primary: #0d9488;
+  --dr-primary-light: #f0fdfa;
+  --dr-primary-border: #99f6e4;
+  --dr-success: #059669;
+  --dr-success-light: #f0fdf4;
+  --dr-success-border: #a7f3d0;
+  --dr-warning: #d97706;
+  --dr-warning-light: #fffbeb;
+  --dr-warning-border: #fde68a;
+  --dr-danger: #dc2626;
+  --dr-danger-light: #fef2f2;
+  --dr-danger-border: #fecaca;
+  --dr-info: #3b82f6;
+  --dr-info-light: #eff6ff;
+  --dr-info-border: #bfdbfe;
+  --dr-purple: #8b5cf6;
+  --dr-purple-light: #f5f3ff;
+  --dr-sky: #0ea5e9;
+  --dr-sky-light: #f0f9ff;
+  --dr-bg-page: #f7f8fa;
+  --dr-bg-card: #fff;
+  --dr-bg-subtle: #f8fafc;
+  --dr-border: #e5e7eb;
+  --dr-border-light: #e8edf8;
+  --dr-border-subtle: #f1f5f9;
+  --dr-text-primary: #0f172a;
+  --dr-text-secondary: #334155;
+  --dr-text-muted: #475569;
+  --dr-text-tertiary: #64748b;
+  --dr-text-placeholder: #94a3b8;
+  --dr-text-disabled: #cbd5e1;
+  --dr-orange: #f97316;
+  --dr-orange-light: #fff7ed;
+  --dr-bg-bar-track: #e2e8f0;
+  --dr-purple-border: #ddd6fe;
+  --dr-sky-border: #bae6fd;
+  --dr-radius-xs: 4px;
+  --dr-radius-sm: 6px;
+  --dr-radius-md: 8px;
+  --dr-radius-lg: 10px;
+  --dr-radius-xl: 14px;
+  --dr-radius-2xl: 16px;
+}
+
+/* ===== Reset & Base ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  background: var(--dr-bg-page);
+  color: var(--dr-text-secondary);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+:focus-visible {
+  outline: 2px solid var(--dr-primary);
+  outline-offset: 2px;
+}
+
+/* ===== Page Layout ===== */
+.dr-page {
+  min-height: 100vh;
+  padding: 0 0 48px;
+  background: var(--dr-bg-page);
+}
+.dr-content {
+  width: min(1080px, calc(100% - 64px));
+  padding-top: 28px;
+  margin: 0 auto;
+}
+
+/* ===== Hero Section ===== */
+.dr-hero {
+  position: relative;
+  padding: 48px 40px 40px;
+  margin-bottom: 28px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  border-radius: var(--dr-radius-2xl);
+}
+.dr-hero__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 36px;
+  align-items: center;
+  justify-content: space-between;
+}
+.dr-hero__main {
+  flex: 1;
+  min-width: 0;
+}
+.dr-hero__badge-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.dr-hero__badge {
+  padding: 4px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+.dr-hero__badge--category {
+  color: #99f6e4;
+  background: rgb(255 255 255 / 8%);
+  border: 1px solid rgb(255 255 255 / 12%);
+}
+.dr-hero__badge--report {
+  color: #a5b4fc;
+  background: rgb(99 102 241 / 15%);
+  border: 1px solid rgb(99 102 241 / 20%);
+}
+.dr-hero__title {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff;
+  letter-spacing: -0.02em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dr-hero__title-accent {
+  background: linear-gradient(135deg, #14b8a6, #06b6d4);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.dr-hero__subtitle {
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 400;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+.dr-hero__meta {
+  margin-top: 20px;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+.dr-hero__date {
+  font-size: 13px;
+  color: rgb(148 163 184 / 70%);
+}
+.dr-hero__divider-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgb(148 163 184 / 40%);
+}
+.dr-hero__engine {
+  font-size: 13px;
+  color: rgb(148 163 184 / 70%);
+}
+.dr-hero__score-group {
+  display: flex;
+  flex-shrink: 0;
+  gap: 20px;
+  align-items: center;
+}
+.dr-hero__score-ring {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dr-hero__score-ring svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 120px;
+  height: 120px;
+  transform: rotate(-90deg);
+}
+.dr-hero__score-ring-bg {
+  fill: none;
+  stroke: #334155;
+  stroke-width: 8;
+}
+.dr-hero__score-ring-fill {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease;
+}
+.dr-hero__score-inner { text-align: center; }
+.dr-hero__score-value {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+}
+.dr-hero__score-unit {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #64748b;
+}
+.dr-hero__grade-badge {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  padding: 14px 22px;
+  border: 1px solid;
+  border-radius: var(--dr-radius-lg);
+  background: rgb(255 255 255 / 4%);
+  backdrop-filter: blur(8px);
+}
+.dr-hero__grade-label {
+  font-size: 11px;
+  color: #94a3b8;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.dr-hero__grade-value {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+}
+.dr-hero__grade-desc {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* ===== Section ===== */
+.dr-section {
+  padding: 32px 32px;
+  margin-bottom: 20px;
+  background: var(--dr-bg-card);
+  border: 1px solid var(--dr-border);
+  border-radius: var(--dr-radius-xl);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 4%);
+}
+.dr-section__header {
+  display: flex;
+  gap: 14px;
+  align-items: baseline;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--dr-border-subtle);
+}
+.dr-section__num {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dr-primary);
+  letter-spacing: 0.04em;
+  background: var(--dr-primary-light);
+  padding: 2px 8px;
+  border-radius: var(--dr-radius-xs);
+}
+.dr-section__title-group { flex: 1; }
+.dr-section__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--dr-text-primary);
+}
+.dr-section__subtitle {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--dr-text-tertiary);
+}
+
+/* ===== 01 Overview ===== */
+.stage-overview__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.stage-overview__stat-card {
+  padding: 16px 14px;
+  text-align: center;
+  background: var(--dr-bg-subtle);
+  border: 1px solid var(--dr-border-light);
+  border-radius: var(--dr-radius-sm);
+}
+.stage-overview__stat-card--score { background: var(--dr-bg-card); border-left: 3px solid var(--dr-primary); }
+.stage-overview__stat-card--highlight { background: var(--dr-bg-card); border-left: 3px solid var(--dr-success); }
+.stage-overview__stat-card--risk { background: var(--dr-bg-card); border-left: 3px solid var(--dr-warning); }
+.stage-overview__stat-value { font-size: 24px; font-weight: 700; color: var(--dr-text-primary); }
+.stage-overview__stat-card--score .stage-overview__stat-value { color: var(--dr-primary); }
+.stage-overview__stat-card--highlight .stage-overview__stat-value { color: var(--dr-success); }
+.stage-overview__stat-card--risk .stage-overview__stat-value { color: var(--dr-warning); }
+.stage-overview__stat-label { margin-top: 2px; font-size: 12px; color: var(--dr-text-muted); }
+.stage-overview__summary {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--dr-bg-subtle);
+  border: 1px solid var(--dr-border);
+  border-radius: var(--dr-radius-sm);
+}
+.stage-overview__summary-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+  color: var(--dr-primary);
+  background: var(--dr-primary-light);
+  border-radius: var(--dr-radius-sm);
+}
+.stage-overview__summary-text { font-size: 13px; line-height: 1.7; color: var(--dr-text-secondary); white-space: pre-wrap; }
+.stage-overview__section { margin-top: 20px; }
+.stage-overview__section-title {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--dr-success);
+}
+.stage-overview__section-title--risk { color: var(--dr-warning); }
+.stage-overview__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid var(--dr-border-light);
+  border-radius: var(--dr-radius-sm);
+  overflow: hidden;
+}
+.stage-overview__list-item {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--dr-text-secondary);
+  border-bottom: 1px solid var(--dr-border-subtle);
+}
+.stage-overview__list-item:last-child { border-bottom: none; }
+.stage-overview__list-item--highlight { background: var(--dr-success-light); }
+.stage-overview__list-item--risk { background: var(--dr-warning-light); }
+.stage-overview__list-item { transition: background 0.15s; }
+.stage-overview__list-item:hover { background: var(--dr-bg-subtle); }
+.stage-overview__list-icon { flex-shrink: 0; margin-top: 2px; font-size: 13px; }
+.stage-overview__list-item--highlight .stage-overview__list-icon { color: var(--dr-success); }
+.stage-overview__list-item--risk .stage-overview__list-icon { color: #f59e0b; }
+
+/* ===== 02 AIVO Score ===== */
+.stage-aivo__hero {
+  display: flex;
+  gap: 28px;
+  align-items: center;
+  padding: 20px;
+  background: var(--dr-bg-subtle);
+  border: 1px solid var(--dr-border);
+  border-radius: var(--dr-radius-lg);
+  overflow: visible;
+}
+.stage-aivo__score-inner { text-align: center; }
+.stage-aivo__score-value { font-size: 28px; font-weight: 700; line-height: 1; }
+.stage-aivo__score-unit { margin-top: 2px; font-size: 12px; color: var(--dr-text-placeholder); }
+.stage-aivo__hero-info { flex: 1; }
+.stage-aivo__level-tag { padding: 4px 16px; font-size: 14px; }
+.stage-aivo__commentary { margin-top: 12px; font-size: 14px; line-height: 1.7; color: var(--dr-text-muted); }
+.stage-aivo__benchmark {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 12px;
+  padding: 8px 14px;
+  font-size: 13px;
+  background: rgb(255 255 255 / 60%);
+  border-radius: var(--dr-radius-md);
+}
+.stage-aivo__benchmark-label { color: var(--dr-text-tertiary); }
+.stage-aivo__benchmark-value { font-weight: 700; color: var(--dr-primary); }
+.stage-aivo__benchmark-rank { color: var(--dr-text-muted); }
+.stage-aivo__benchmark-rank strong { color: var(--dr-success); }
+.stage-aivo__dimensions { margin-top: 24px; }
+.stage-aivo__dimensions-title { margin-bottom: 16px; font-size: 15px; font-weight: 700; color: var(--dr-text-primary); }
+.stage-aivo__dimension-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+.stage-aivo__dimension-card {
+  padding: 16px;
+  background: var(--dr-bg-card);
+  border: 1px solid var(--dr-border-light);
+  border-left: 3px solid var(--dim-color);
+  border-radius: var(--dr-radius-md);
+}
+.stage-aivo__dimension-score { display: flex; gap: 8px; align-items: baseline; margin-bottom: 4px; }
+.stage-aivo__dimension-num { font-size: 22px; font-weight: 700; color: var(--dim-color); }
+.stage-aivo__dimension-weight { font-size: 12px; font-weight: 600; color: var(--dr-text-placeholder); }
+.stage-aivo__dimension-name { margin-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--dr-text-primary); }
+.stage-aivo__dimension-comment { margin-bottom: 10px; font-size: 12px; line-height: 1.6; color: var(--dr-text-tertiary); }
+
+/* ===== 03 User Profile ===== */
+.stage-user-profile { display: flex; flex-wrap: wrap; gap: 24px; }
+.stage-up__radar-section {
+  width: 100%;
+  padding: 24px;
+  background: var(--dr-bg-subtle);
+  border: 1px solid var(--dr-border);
+  border-radius: var(--dr-radius-lg);
+  box-sizing: border-box;
+  overflow: visible;
+}
+.stage-up__section-title { margin-bottom: 16px; font-size: 15px; font-weight: 700; color: var(--dr-text-primary); }
+.stage-up__radar-row { display: flex; gap: 24px; align-items: flex-start; }
+.stage-up__radar-chart-wrap { flex-shrink: 0; width: 220px; max-width: 100%; overflow: visible; }
+.stage-up__dimension-list {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.stage-up__dim-item { display: flex; gap: 8px; align-items: center; }
+.stage-up__dim-label { width: 72px; font-size: 13px; color: var(--dr-text-muted); text-align: right; white-space: nowrap; }
+.stage-up__dim-bar { flex: 1; height: 8px; background: var(--dr-bg-bar-track); border-radius: var(--dr-radius-xs); overflow: hidden; }
+.stage-up__dim-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+.stage-up__dim-value { width: 28px; font-size: 14px; font-weight: 700; color: var(--dr-primary); }
+.stage-up__groups { flex: 1; min-width: 260px; }
+.stage-up__groups-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.stage-up__group-card { padding: 18px; background: var(--dr-bg-card); border: 1px solid var(--dr-border-light); border-radius: var(--dr-radius-md); }
+.stage-up__group-highlight { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; font-size: 15px; font-weight: 700; color: var(--dr-text-primary); }
+.stage-up__group-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--dr-primary);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.stage-up__group-profile, .stage-up__group-scenario { margin-bottom: 8px; font-size: 13px; line-height: 1.7; color: var(--dr-text-muted); }
+.stage-up__group-profile strong, .stage-up__group-scenario strong { color: var(--dr-text-primary); }
+.stage-up__questions-label { margin-bottom: 6px; font-size: 12px; font-weight: 600; color: var(--dr-text-tertiary); }
+.stage-up__questions-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.stage-up__question-tag {
+  max-width: 240px;
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: var(--dr-radius-sm);
+  color: var(--dr-primary);
+  background: var(--dr-primary-light);
+  border: 1px solid var(--dr-primary-border);
+}
+
+/* ===== 04 AI Search ===== */
+.stage-ais__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+.stage-ais__stat-card {
+  padding: 20px 16px;
+  text-align: center;
+  background: var(--dr-bg-subtle);
+  border: 1px solid var(--dr-border-light);
+  border-radius: var(--dr-radius-md);
+}
+.stage-ais__stat-card--primary { background: var(--dr-bg-card); border-left: 3px solid var(--dr-primary); }
+.stage-ais__stat-value { font-size: 26px; font-weight: 700; color: var(--dr-text-primary); }
+.stage-ais__stat-card--primary .stage-ais__stat-value { color: var(--dr-primary); }
+.stage-ais__stat-unit { font-size: 14px; font-weight: 600; }
+.stage-ais__stat-label { margin-top: 4px; font-size: 12px; color: var(--dr-text-tertiary); }
+.stage-ais__section { margin-top: 24px; }
+.stage-ais__section-title { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; font-size: 15px; font-weight: 700; color: var(--dr-text-primary); }
+.stage-ais__section-count { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--dr-text-placeholder); }
+.stage-ais__platform-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.stage-ais__platform-card { padding: 16px; background: var(--dr-danger-light); border: 1px solid var(--dr-danger-border); border-radius: var(--dr-radius-md); }
+.stage-ais__platform-card--mentioned { background: var(--dr-success-light); border-color: var(--dr-success-border); }
+.stage-ais__platform-header { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.stage-ais__platform-name { font-size: 14px; font-weight: 700; color: var(--dr-text-primary); }
+.stage-ais__platform-tag { font-size: 11px; font-weight: 600; border-radius: var(--dr-radius-sm); padding: 2px 8px; background: var(--dr-bg-subtle); color: var(--dr-text-tertiary); }
+.stage-ais__platform-metrics { display: flex; gap: 12px; font-size: 12px; color: var(--dr-text-tertiary); }
+.stage-ais__platform-metrics strong { color: var(--dr-text-primary); }
+.stage-ais__question-table { border: 1px solid var(--dr-border-light); border-radius: var(--dr-radius-md); overflow: hidden; }
+.stage-ais__qtable-head {
+  display: flex;
+  gap: 0;
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dr-text-tertiary);
+  background: var(--dr-bg-subtle);
+  border-bottom: 1px solid var(--dr-border-light);
+}
+.stage-ais__qtable-row {
+  display: flex;
+  gap: 0;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--dr-border-subtle);
+  transition: background 0.15s;
+}
+.stage-ais__qtable-row:last-child { border-bottom: none; }
+.stage-ais__qtable-row:hover { background: var(--dr-bg-subtle); }
+.stage-ais__qtable-col--question { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.stage-ais__qtable-col--platforms { flex-shrink: 0; width: 180px; display: flex; align-items: center; justify-content: flex-end; }
+.stage-ais__q-text { font-size: 13px; font-weight: 600; color: var(--dr-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 0; max-width: 50%; }
+.stage-ais__q-highlight { font-size: 11px; color: var(--dr-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.stage-ais__q-mentions { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.stage-ais__q-mention-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 20px;
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 4px;
+}
+.stage-ais__q-mention-dot--yes { color: var(--dr-success); background: var(--dr-success-light); border: 1px solid var(--dr-success-border); }
+.stage-ais__q-mention-dot--no { color: var(--dr-text-tertiary); background: var(--dr-bg-subtle); border: 1px solid var(--dr-bg-bar-track); }
+
+/* ===== 05 Infra Eval ===== */
+.stage-infra__grid { display: flex; flex-direction: column; gap: 16px; }
+.stage-infra__card { overflow: hidden; background: var(--dr-bg-card); border: 1px solid var(--dr-border-light); border-radius: var(--dr-radius-md); }
+.stage-infra__card--site { border-left: 3px solid var(--dr-primary); }
+.stage-infra__card-header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 14px 16px;
+  background: var(--dr-bg-subtle);
+  border-bottom: 1px solid var(--dr-border-subtle);
+}
+.stage-infra__card-icon { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; font-size: 16px; border-radius: var(--dr-radius-md); }
+.stage-infra__card-icon--site { color: var(--dr-primary); background: var(--dr-primary-light); }
+.stage-infra__card-icon--media { color: var(--dr-sky); background: var(--dr-sky-light); }
+.stage-infra__card-icon--auth { color: var(--dr-purple); background: var(--dr-purple-light); }
+.stage-infra__card-title { flex: 1; font-size: 14px; font-weight: 700; color: var(--dr-text-primary); }
+.stage-infra__card-body { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.stage-infra__banner { overflow: hidden; border-radius: var(--dr-radius-md); }
+.stage-infra__banner-img { display: block; width: 100%; max-height: 200px; object-fit: cover; border-radius: var(--dr-radius-md); }
+.stage-infra__logo-row { display: flex; align-items: center; }
+.stage-infra__logo-img { width: 48px; height: 48px; object-fit: contain; border-radius: var(--dr-radius-md); background: var(--dr-bg-subtle); }
+.stage-infra__field { display: flex; gap: 12px; align-items: center; font-size: 14px; }
+.stage-infra__label { flex-shrink: 0; min-width: 48px; font-weight: 600; color: var(--dr-text-tertiary); }
+.stage-infra__link { color: var(--dr-primary); word-break: break-all; text-decoration: none; }
+.stage-infra__link:hover { text-decoration: underline; }
+.stage-infra__score-bar { display: flex; flex: 1; gap: 12px; align-items: center; }
+.stage-infra__score-track { flex: 1; height: 8px; background: var(--dr-bg-bar-track); border-radius: var(--dr-radius-xs); overflow: hidden; }
+.stage-infra__score-fill { height: 100%; border-radius: 4px; transition: width 0.3s; }
+.stage-infra__score-num { flex-shrink: 0; font-size: 14px; font-weight: 700; }
+.stage-infra__summary { font-size: 13px; line-height: 1.7; color: var(--dr-text-muted); }
+.stage-infra__tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.stage-infra__tag { border-radius: var(--dr-radius-sm); }
+.stage-infra__media-item { display: flex; gap: 8px; align-items: center; padding: 4px 0; font-size: 13px; }
+
+/* ===== 06 Competitor ===== */
+.stage-comp__chart-section { margin-bottom: 24px; padding: 20px; background: var(--dr-bg-subtle); border: 1px solid var(--dr-border); border-radius: var(--dr-radius-lg); }
+.stage-comp__chart-section .dr-hbar-chart { width: 100%; max-width: 480px; }
+.stage-comp__section { margin-top: 24px; }
+.stage-comp__section-title { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; font-size: 15px; font-weight: 700; color: var(--dr-text-primary); }
+.stage-comp__compare-table { margin-bottom: 20px; border: 1px solid var(--dr-border-light); border-radius: var(--dr-radius-md); overflow: hidden; }
+.stage-comp__ctable-head {
+  display: flex;
+  gap: 0;
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dr-text-tertiary);
+  background: var(--dr-bg-subtle);
+  border-bottom: 1px solid var(--dr-border-light);
+}
+.stage-comp__ctable-row { display: flex; gap: 0; padding: 12px 16px; border-bottom: 1px solid var(--dr-border-subtle); transition: background 0.15s; }
+.stage-comp__ctable-row:last-child { border-bottom: none; }
+.stage-comp__ctable-row:hover { background: var(--dr-bg-subtle); }
+.stage-comp__ctable-col--name { flex: 0 0 100px; min-width: 72px; display: flex; gap: 8px; align-items: center; }
+.stage-comp__ctable-col--dim { flex-shrink: 0; width: 80px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--dr-text-secondary); }
+.stage-comp__ctable-col--wide { flex: 1; min-width: 140px; justify-content: flex-start; flex-wrap: wrap; }
+.stage-comp__ctable-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--dr-primary);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.stage-comp__ctable-name { font-size: 13px; font-weight: 700; color: var(--dr-text-primary); }
+.stage-comp__ctable-score { font-size: 16px; font-weight: 700; }
+.stage-comp__ctable-tag { font-size: 10px; border-radius: 4px; }
+.stage-comp__ctable-features { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; }
+.stage-comp__ctable-chip { display: inline-block; padding: 1px 6px; font-size: 11px; line-height: 18px; border-radius: 4px; white-space: nowrap; }
+.stage-comp__ctable-chip--blue { color: var(--dr-info); background: var(--dr-info-light); border: 1px solid var(--dr-info-border); }
+.stage-comp__ctable-chip--green { color: var(--dr-success); background: var(--dr-success-light); border: 1px solid var(--dr-success-border); }
+.stage-comp__ctable-chip--red { color: var(--dr-danger); background: var(--dr-danger-light); border: 1px solid var(--dr-danger-border); }
+.stage-comp__position-text { padding: 16px 20px; font-size: 14px; line-height: 1.7; color: var(--dr-text-secondary); background: var(--dr-bg-subtle); border: 1px solid var(--dr-border-light); border-radius: var(--dr-radius-md); }
+
+/* Competitor Advantage Logic */
+.stage-comp__advantage { margin-top: 24px; }
+.stage-comp__advantage-title { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; font-size: 15px; font-weight: 700; color: var(--dr-text-primary); }
+.stage-comp__advantage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.stage-comp__advantage-card { padding: 16px; background: var(--dr-bg-card); border: 1px solid var(--dr-border-light); border-radius: var(--dr-radius-lg); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.stage-comp__advantage-card:hover { transform: translateY(-2px); box-shadow: 0 4px 16px rgb(15 23 42 / 8%); }
+.stage-comp__advantage-card--brand { background: linear-gradient(135deg, var(--dr-primary-light) 0%, #f0fdfa 100%); border-color: var(--dr-primary-border); border-top: 3px solid var(--dr-primary); }
+.stage-comp__advantage-card--competitor { border-top: 3px solid var(--dr-border); }
+.stage-comp__advantage-card--competitor:hover { border-top-color: var(--dr-warning); }
+.stage-comp__advantage-header { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+.stage-comp__advantage-badge { display: inline-flex; align-items: center; justify-content: center; padding: 2px 10px; font-size: 11px; font-weight: 700; border-radius: 999px; }
+.stage-comp__advantage-badge--brand { color: var(--dr-primary); background: rgb(13 148 136 / 12%); }
+.stage-comp__advantage-badge--competitor { color: var(--dr-text-tertiary); background: var(--dr-bg-subtle); }
+.stage-comp__advantage-name { font-size: 15px; font-weight: 700; color: var(--dr-text-primary); }
+.stage-comp__advantage-score { margin-left: auto; font-size: 18px; font-weight: 700; }
+.stage-comp__advantage-list { display: flex; flex-direction: column; gap: 6px; }
+.stage-comp__advantage-item { display: flex; gap: 6px; align-items: flex-start; font-size: 13px; line-height: 1.5; color: var(--dr-text-muted); }
+.stage-comp__advantage-icon { flex-shrink: 0; margin-top: 3px; font-size: 10px; }
+.stage-comp__advantage-item--strength .stage-comp__advantage-icon { color: var(--dr-success); }
+.stage-comp__advantage-item--weakness .stage-comp__advantage-icon { color: var(--dr-danger); }
+.stage-comp__advantage-item--strength { color: var(--dr-text-secondary); }
+.stage-comp__advantage-item--weakness { color: var(--dr-text-tertiary); }
+.stage-comp__advantage-vs { display: flex; gap: 8px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--dr-border-subtle); font-size: 12px; color: var(--dr-text-placeholder); }
+.stage-comp__advantage-vs-arrow { color: var(--dr-primary); font-weight: 700; }
+
+/* ===== 07 GEO Effect ===== */
+.stage-geo__stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.stage-geo__stat-card { padding: 16px 14px; text-align: center; background: var(--dr-bg-subtle); border: 1px solid var(--dr-border-light); border-radius: var(--dr-radius-md); }
+.stage-geo__stat-card--highlight { background: var(--dr-bg-card); border-left: 3px solid var(--dr-primary); }
+.stage-geo__stat-value { font-size: 26px; font-weight: 700; color: var(--dr-text-primary); }
+.stage-geo__stat-card--highlight .stage-geo__stat-value { color: var(--dr-primary); }
+.stage-geo__stat-unit { font-size: 14px; font-weight: 600; }
+.stage-geo__stat-label { margin-top: 4px; font-size: 12px; color: var(--dr-text-tertiary); }
+.stage-geo__stat-hint { margin-top: 2px; font-size: 10px; color: var(--dr-text-placeholder); }
+.stage-geo__section { margin-top: 24px; }
+.stage-geo__section-title { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; font-size: 15px; font-weight: 700; color: var(--dr-text-primary); }
+.stage-geo__chart-row { display: flex; gap: 20px; align-items: center; }
+.stage-geo__breakdown-list { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.stage-geo__breakdown-item { display: flex; gap: 12px; align-items: center; }
+.stage-geo__breakdown-name { width: 80px; font-size: 13px; font-weight: 600; color: var(--dr-text-secondary); }
+.stage-geo__breakdown-bar { flex: 1; height: 8px; overflow: hidden; background: var(--dr-border-subtle); border-radius: 999px; }
+.stage-geo__breakdown-fill { height: 100%; background: linear-gradient(90deg, var(--dr-primary), #2dd4bf); border-radius: 999px; transition: width 0.6s ease; }
+.stage-geo__breakdown-rate { width: 60px; font-size: 14px; font-weight: 700; color: var(--dr-primary); text-align: right; }
+
+/* ===== 08 Sentiment ===== */
+.stage-sentiment__top-row { display: flex; gap: 16px; align-items: stretch; margin-bottom: 16px; }
+.stage-sentiment__indicators { display: flex; flex: 1; gap: 12px; }
+.stage-sentiment__indicator {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex: 1;
+  padding: 12px 14px;
+  background: var(--dr-bg-subtle);
+  border: 1px solid var(--dr-border-light);
+  border-radius: var(--dr-radius-md);
+}
+.stage-sentiment__indicator-icon { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; font-size: 16px; border-radius: var(--dr-radius-sm); flex-shrink: 0; }
+.stage-sentiment__indicator-icon--up { color: var(--dr-success); background: var(--dr-success-light); }
+.stage-sentiment__indicator-icon--stable { color: var(--dr-text-tertiary); background: var(--dr-bg-subtle); }
+.stage-sentiment__indicator-icon--down { color: var(--dr-danger); background: var(--dr-danger-light); }
+.stage-sentiment__indicator-content { min-width: 0; }
+.stage-sentiment__indicator-label { font-size: 11px; color: var(--dr-text-tertiary); }
+.stage-sentiment__indicator-value { font-size: 16px; font-weight: 700; color: var(--dr-text-primary); }
+.stage-sentiment__mini-chart { flex-shrink: 0; width: 120px; max-width: 100%; padding: 10px; background: var(--dr-bg-subtle); border: 1px solid var(--dr-border-light); border-radius: var(--dr-radius-md); box-sizing: border-box; overflow: visible; }
+.stage-sentiment__drivers { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.stage-sentiment__driver-group { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.stage-sentiment__driver-title { display: inline-flex; gap: 4px; align-items: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+.stage-sentiment__driver-title--positive { color: var(--dr-success); }
+.stage-sentiment__driver-title--negative { color: var(--dr-danger); }
+.stage-sentiment__driver-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.stage-sentiment__driver-tag { display: inline-block; padding: 2px 10px; font-size: 12px; line-height: 1.6; border-radius: 4px; }
+.stage-sentiment__driver-tag--positive { color: var(--dr-success); background: var(--dr-success-light); border: 1px solid var(--dr-success-border); }
+.stage-sentiment__driver-tag--negative { color: var(--dr-danger); background: var(--dr-danger-light); border: 1px solid var(--dr-danger-border); }
+.stage-sentiment__section { margin-top: 20px; }
+.stage-sentiment__section-title { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; font-size: 14px; font-weight: 700; color: var(--dr-text-primary); }
+.stage-sentiment__section-count { margin-left: auto; font-size: 12px; font-weight: 400; color: var(--dr-text-placeholder); }
+.stage-sentiment__issue-list { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--dr-border-light); border-radius: var(--dr-radius-sm); overflow: hidden; }
+.stage-sentiment__issue-row { display: flex; gap: 8px; align-items: center; padding: 8px 12px; font-size: 13px; border-bottom: 1px solid var(--dr-border-subtle); transition: background 0.15s; }
+.stage-sentiment__issue-row:last-child { border-bottom: none; }
+.stage-sentiment__issue-row:hover { background: var(--dr-bg-subtle); }
+.stage-sentiment__issue-tag { font-size: 11px; border-radius: 4px; flex-shrink: 0; line-height: 1; padding: 2px 6px; }
+.stage-sentiment__issue-text { flex: 1; min-width: 0; color: var(--dr-text-secondary); line-height: 1.5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stage-sentiment__issue-source { flex-shrink: 0; font-size: 11px; color: var(--dr-text-placeholder); }
+.stage-sentiment__suggestion-list { margin: 0; padding: 0; padding-left: 20px; list-style: none; counter-reset: suggestion; }
+.stage-sentiment__suggestion-item { position: relative; padding: 6px 0; font-size: 13px; line-height: 1.6; color: var(--dr-text-secondary); counter-increment: suggestion; }
+.stage-sentiment__suggestion-item::before {
+  position: absolute;
+  left: -20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--dr-primary);
+  background: var(--dr-primary-light);
+  border-radius: 4px;
+  content: counter(suggestion);
+}
+
+/* ===== 09 Suggestion ===== */
+.sg-section { margin-bottom: 28px; }
+.sg-section__header { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
+.sg-section__icon-wrap { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 40px; height: 40px; font-size: 18px; border-radius: var(--dr-radius-md); }
+.sg-section__icon-wrap--projection { color: var(--dr-success); background: var(--dr-success-light); border: 1px solid var(--dr-success-border); }
+.sg-section__icon-wrap--dims { color: var(--dr-primary); background: var(--dr-primary-light); border: 1px solid var(--dr-primary-border); }
+.sg-section__icon-wrap--quickwin { color: var(--dr-warning); background: var(--dr-warning-light); border: 1px solid var(--dr-warning-border); }
+.sg-section__icon-wrap--actions { color: var(--dr-danger); background: var(--dr-danger-light); border: 1px solid var(--dr-danger-border); }
+.sg-section__icon-wrap--roadmap { color: var(--dr-info); background: var(--dr-info-light); border: 1px solid var(--dr-info-border); }
+.sg-section__icon-wrap--longterm { color: var(--dr-purple); background: var(--dr-purple-light); border: 1px solid var(--dr-purple-border); }
+.sg-section__title { font-size: 16px; font-weight: 700; color: var(--dr-text-primary); }
+.sg-section__subtitle { margin-top: 2px; font-size: 14px; color: var(--dr-text-tertiary); }
+.sg-projection { padding: 20px; background: linear-gradient(135deg, var(--dr-success-light) 0%, #f0fdf4 50%, var(--dr-info-light) 100%); border: 1px solid var(--dr-success-border); border-radius: var(--dr-radius-lg); }
+.sg-projection__header { display: flex; gap: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.sg-projection__title-group { display: flex; gap: 12px; align-items: center; }
+.sg-projection__score-compare { display: flex; gap: 16px; align-items: center; }
+.sg-projection__score-item { text-align: center; }
+.sg-projection__score-label { margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--dr-text-tertiary); }
+.sg-projection__score-value { font-size: 32px; font-weight: 700; line-height: 1; }
+.sg-projection__arrow { display: flex; flex-direction: column; gap: 2px; align-items: center; font-size: 20px; color: var(--dr-text-placeholder); }
+.sg-projection__delta { font-size: 14px; font-weight: 700; }
+.sg-projection__dims { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+.sg-projection__dim-bar { display: flex; gap: 12px; align-items: center; }
+.sg-projection__dim-label { flex-shrink: 0; width: 80px; font-size: 13px; font-weight: 600; color: var(--dr-text-secondary); }
+.sg-projection__dim-track { position: relative; flex: 1; height: 8px; overflow: hidden; background: var(--dr-border-subtle); border-radius: 4px; }
+.sg-projection__dim-fill { position: absolute; top: 0; left: 0; height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+.sg-projection__dim-fill--current { z-index: 2; }
+.sg-projection__dim-fill--projected { z-index: 1; }
+.sg-projection__dim-nums { flex-shrink: 0; display: flex; gap: 4px; align-items: center; font-size: 13px; font-weight: 700; }
+.sg-projection__dim-arrow { color: var(--dr-text-placeholder); font-weight: 400; }
+.sg-dims__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.sg-dims__card { padding: 16px; background: var(--dr-bg-card); border: 1px solid var(--dr-border-light); border-top: 3px solid var(--dim-accent); border-radius: var(--dr-radius-lg); transition: box-shadow 0.2s ease; }
+.sg-dims__card:hover { box-shadow: 0 4px 16px rgb(15 23 42 / 8%); }
+.sg-dims__card-header { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
+.sg-dims__card-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.sg-dims__card-name { font-size: 14px; font-weight: 700; color: var(--dr-text-primary); }
+.sg-dims__card-scores { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
+.sg-dims__card-current, .sg-dims__card-projected { display: flex; flex-direction: column; gap: 2px; }
+.sg-dims__card-score-num { font-size: 22px; font-weight: 700; line-height: 1; }
+.sg-dims__card-score-label { font-size: 11px; color: var(--dr-text-placeholder); }
+.sg-dims__card-arrow { font-size: 16px; color: var(--dr-text-disabled); }
+.sg-dims__card-delta { margin-left: auto; font-size: 16px; font-weight: 700; }
+.sg-dims__card-actions { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; border-top: 1px solid var(--dr-border-subtle); }
+.sg-dims__card-action { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; line-height: 1.5; color: var(--dr-text-tertiary); }
+.sg-dims__card-action-icon { flex-shrink: 0; margin-top: 3px; font-size: 10px; color: var(--dr-text-placeholder); }
+.sg-quickwins__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.sg-quickwins__card { position: relative; padding: 16px; background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 1px solid var(--dr-warning-border); border-radius: var(--dr-radius-lg); transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.sg-quickwins__card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgb(245 158 11 / 15%); }
+.sg-quickwins__card-badge { display: inline-block; padding: 2px 10px; margin-bottom: 10px; font-size: 11px; font-weight: 700; color: #92400e; background: rgb(245 158 11 / 20%); border-radius: 999px; }
+.sg-quickwins__card-title { margin-bottom: 6px; font-size: 15px; font-weight: 700; color: var(--dr-text-primary); line-height: 1.4; }
+.sg-quickwins__card-desc { margin-bottom: 10px; font-size: 13px; line-height: 1.6; color: var(--dr-text-tertiary); }
+.sg-quickwins__card-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.sg-quickwins__card-tag { padding: 2px 8px; font-size: 11px; font-weight: 600; border-radius: var(--dr-radius-sm); }
+.sg-quickwins__card-timeline { display: flex; gap: 4px; align-items: center; padding: 2px 8px; font-size: 11px; color: var(--dr-text-tertiary); background: rgb(255 255 255 / 60%); border-radius: var(--dr-radius-sm); }
+.sg-quickwins__card-impact { padding: 2px 8px; font-size: 11px; font-weight: 700; color: var(--dr-success); background: var(--dr-success-light); border-radius: var(--dr-radius-sm); }
+.sg-quickwins__card-steps { display: flex; flex-direction: column; gap: 4px; padding-top: 10px; border-top: 1px solid rgb(245 158 11 / 20%); }
+.sg-quickwins__step { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; line-height: 1.5; color: #78350f; }
+.sg-quickwins__step-icon { flex-shrink: 0; margin-top: 3px; font-size: 10px; color: var(--dr-warning); }
+.sg-actions__priority-bar { margin-bottom: 20px; padding: 14px 16px; background: var(--dr-bg-subtle); border: 1px solid var(--dr-border-light); border-radius: var(--dr-radius-md); }
+.sg-actions__priority-track { display: flex; height: 8px; overflow: hidden; border-radius: 4px; }
+.sg-actions__priority-seg { transition: width 0.3s; }
+.sg-actions__priority-seg--urgent { background: var(--dr-danger); }
+.sg-actions__priority-seg--high { background: var(--dr-orange); }
+.sg-actions__priority-seg--medium { background: var(--dr-warning); }
+.sg-actions__priority-seg--low { background: var(--dr-success); }
+.sg-actions__priority-legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 12px; color: var(--dr-text-tertiary); }
+.sg-actions__legend-item { display: flex; gap: 4px; align-items: center; }
+.sg-actions__legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
+.sg-actions__legend-dot--urgent { background: var(--dr-danger); }
+.sg-actions__legend-dot--high { background: var(--dr-orange); }
+.sg-actions__legend-dot--medium { background: var(--dr-warning); }
+.sg-actions__legend-dot--low { background: var(--dr-success); }
+.sg-actions__list { display: flex; flex-direction: column; gap: 10px; }
+.sg-action-card { border-left: 4px solid; border-radius: var(--dr-radius-md); overflow: hidden; transition: box-shadow 0.15s ease; }
+.sg-action-card:hover { box-shadow: 0 2px 12px rgb(15 23 42 / 6%); }
+.sg-action-card--urgent { background: var(--dr-danger-light); border-left-color: var(--dr-danger); }
+.sg-action-card--medium { background: var(--dr-warning-light); border-left-color: var(--dr-warning); }
+.sg-action-card--low { background: var(--dr-success-light); border-left-color: var(--dr-success); }
+.sg-action-card__header { display: flex; gap: 10px; align-items: center; padding: 14px 16px; }
+.sg-action-card__step { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; font-size: 12px; font-weight: 700; color: #fff; background: var(--dr-primary); border-radius: 50%; flex-shrink: 0; }
+.sg-action-card__meta { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+.sg-action-card__priority-tag { font-size: 11px; border-radius: var(--dr-radius-sm); }
+.sg-action-card__dim-tag { padding: 1px 8px; font-size: 11px; font-weight: 600; border: 1px solid; border-radius: var(--dr-radius-sm); white-space: nowrap; }
+.sg-action-card__title { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; color: var(--dr-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sg-action-card__badges { display: flex; gap: 6px; flex-shrink: 0; }
+.sg-action-card__badge { padding: 2px 8px; font-size: 11px; font-weight: 600; border-radius: var(--dr-radius-sm); white-space: nowrap; }
+.sg-action-card__badge--impact { color: #fff; }
+.sg-action-card__badge--impact.high { background: var(--dr-danger); }
+.sg-action-card__badge--impact.medium { background: var(--dr-warning); }
+.sg-action-card__badge--impact.low { background: var(--dr-text-tertiary); }
+.sg-action-card__badge--effort { background: var(--dr-border-subtle); color: var(--dr-text-muted); }
+.sg-action-card__badge--effort.quick_win { background: var(--dr-success-light); color: var(--dr-success); }
+.sg-action-card__badge--effort.moderate { background: var(--dr-info-light); color: var(--dr-info); }
+.sg-action-card__badge--effort.heavy { background: var(--dr-danger-light); color: var(--dr-danger); }
+.sg-action-card__badge--score { background: var(--dr-primary-light); color: var(--dr-primary); }
+.sg-action-card__detail { padding: 0 16px 16px 52px; }
+.sg-action-card__desc { font-size: 13px; line-height: 1.7; color: var(--dr-text-muted); }
+.sg-action-card__timeline-tag { display: inline-flex; gap: 4px; align-items: center; margin-top: 8px; padding: 3px 10px; font-size: 12px; color: var(--dr-text-muted); background: var(--dr-border-subtle); border-radius: var(--dr-radius-sm); }
+.sg-action-card__evidence { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.sg-action-card__evidence-label { font-size: 12px; font-weight: 600; color: var(--dr-text-placeholder); }
+.sg-action-card__evidence-tag { padding: 2px 8px; font-size: 11px; font-weight: 600; color: var(--dr-primary); background: var(--dr-primary-light); border-radius: var(--dr-radius-sm); }
+.sg-action-card__steps { margin-top: 12px; }
+.sg-action-card__steps-label { margin-bottom: 6px; font-size: 12px; font-weight: 700; color: var(--dr-primary); }
+.sg-action-card__step-item { display: flex; gap: 6px; align-items: flex-start; padding: 3px 0; font-size: 13px; line-height: 1.5; color: var(--dr-text-muted); }
+.sg-action-card__step-icon { flex-shrink: 0; margin-top: 3px; font-size: 10px; color: var(--dr-primary); }
+.sg-roadmap__timeline { display: flex; gap: 0; align-items: flex-start; }
+.sg-roadmap__phase { flex: 1; min-width: 0; }
+.sg-roadmap__phase-connector { width: 32px; height: 2px; margin: 20px -16px 0; background: linear-gradient(90deg, var(--dr-primary-border), var(--dr-info-border)); flex-shrink: 0; }
+.sg-roadmap__phase-header { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+.sg-roadmap__phase-badge { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; font-size: 13px; font-weight: 700; color: #fff; border-radius: var(--dr-radius-lg); flex-shrink: 0; }
+.sg-roadmap__phase--0 .sg-roadmap__phase-badge { background: var(--dr-danger); }
+.sg-roadmap__phase--1 .sg-roadmap__phase-badge { background: var(--dr-warning); }
+.sg-roadmap__phase--2 .sg-roadmap__phase-badge { background: var(--dr-success); }
+.sg-roadmap__phase-title { font-size: 14px; font-weight: 700; color: var(--dr-text-primary); }
+.sg-roadmap__phase-timeline { font-size: 12px; color: var(--dr-text-placeholder); }
+.sg-roadmap__phase-items { display: flex; flex-direction: column; gap: 6px; padding: 14px; background: var(--dr-bg-subtle); border: 1px solid var(--dr-border-light); border-radius: var(--dr-radius-md); }
+.sg-roadmap__item { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.5; color: var(--dr-text-muted); }
+.sg-roadmap__item-dot { flex-shrink: 0; width: 6px; height: 6px; margin-top: 7px; background: var(--dr-text-placeholder); border-radius: 50%; }
+.sg-roadmap__phase--0 .sg-roadmap__item-dot { background: var(--dr-danger); }
+.sg-roadmap__phase--1 .sg-roadmap__item-dot { background: var(--dr-warning); }
+.sg-roadmap__phase--2 .sg-roadmap__item-dot { background: var(--dr-success); }
+.sg-longterm__list { display: flex; flex-direction: column; gap: 8px; }
+.sg-longterm__item { display: flex; gap: 12px; align-items: center; padding: 12px 16px; background: var(--dr-bg-subtle); border: 1px solid var(--dr-border-light); border-radius: var(--dr-radius-md); transition: border-color 0.15s ease; }
+.sg-longterm__item:hover { border-color: var(--dr-primary-border); }
+.sg-longterm__num { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; font-size: 12px; font-weight: 700; color: var(--dr-primary); background: var(--dr-primary-light); border-radius: 50%; }
+.sg-longterm__content { flex: 1; min-width: 0; }
+.sg-longterm__text-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sg-longterm__text { font-size: 14px; line-height: 1.5; color: var(--dr-text-secondary); }
+.sg-longterm__timeline { display: inline-block; padding: 1px 8px; font-size: 11px; color: var(--dr-primary); background: var(--dr-primary-light); border-radius: 999px; white-space: nowrap; }
+.sg-summary { display: flex; gap: 16px; padding: 24px; background: var(--dr-bg-subtle); border: 1px solid var(--dr-border); border-radius: var(--dr-radius-lg); }
+.sg-summary__icon-wrap { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 44px; height: 44px; font-size: 20px; color: var(--dr-primary); background: var(--dr-bg-card); border-radius: var(--dr-radius-md); }
+.sg-summary__label { margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--dr-primary); }
+.sg-summary__text { font-size: 14px; line-height: 1.8; color: var(--dr-text-secondary); }
+
+/* ===== Executive Summary ===== */
+.dr-summary {
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  background: var(--dr-bg-card);
+  border: 1px solid var(--dr-border);
+  border-left: 4px solid var(--dr-primary);
+  border-radius: var(--dr-radius-xl);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 4%);
+}
+.dr-summary__title { margin: 0 0 20px; font-size: 18px; font-weight: 600; color: var(--dr-text-primary); }
+.dr-summary__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.dr-summary__item { display: flex; gap: 12px; align-items: flex-start; padding: 14px 18px; border-radius: var(--dr-radius-lg); }
+.dr-summary__item--positive { background: var(--dr-success-light); border: 1px solid var(--dr-success-border); }
+.dr-summary__item--negative { background: var(--dr-danger-light); border: 1px solid var(--dr-danger-border); }
+.dr-summary__item--action { background: var(--dr-primary-light); border: 1px solid var(--dr-primary-border); }
+.dr-summary__icon { flex-shrink: 0; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; border-radius: 999px; }
+.dr-summary__item--positive .dr-summary__icon { color: var(--dr-success); background: var(--dr-success-light); }
+.dr-summary__item--negative .dr-summary__icon { color: var(--dr-danger); background: var(--dr-danger-light); }
+.dr-summary__item--action .dr-summary__icon { color: var(--dr-primary); background: var(--dr-primary-light); }
+.dr-summary__text { font-size: 14px; line-height: 1.6; color: var(--dr-text-secondary); }
+
+/* ===== Report Footer ===== */
+.dr-footer { margin-top: 40px; }
+.dr-footer__divider { height: 1px; margin-bottom: 28px; background: linear-gradient(90deg, transparent, var(--dr-border) 20%, var(--dr-border) 80%, transparent); }
+.dr-footer__content { display: flex; flex-direction: column; gap: 16px; padding: 0 8px; }
+.dr-footer__block { padding: 14px 18px; background: var(--dr-bg-subtle); border-radius: var(--dr-radius-lg); }
+.dr-footer__title { margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--dr-text-muted); }
+.dr-footer__text { font-size: 13px; line-height: 1.8; color: var(--dr-text-tertiary); }
+.dr-footer__meta { display: flex; gap: 24px; padding-top: 14px; font-size: 12px; color: var(--dr-text-placeholder); }
+
+/* ===== Right-side Floating Navigation ===== */
+.dr-side-nav {
+  position: fixed;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 8px 5px 8px 6px;
+  background: rgb(255 255 255 / 92%);
+  border: 1px solid var(--dr-border-light);
+  border-radius: var(--dr-radius-xl);
+  box-shadow: 0 2px 16px rgb(15 23 42 / 8%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.dr-side-nav__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 4px 8px 4px 4px;
+  text-decoration: none;
+  border-radius: var(--dr-radius-md);
+  transition: background 0.15s;
+  white-space: nowrap;
+}
+.dr-side-nav__item:hover {
+  background: var(--dr-primary-light);
+}
+.dr-side-nav__item--active {
+  background: var(--dr-primary-light);
+}
+.dr-side-nav__num {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--dr-text-placeholder);
+  border-radius: 6px;
+  transition: all 0.2s;
+  user-select: none;
+}
+.dr-side-nav__item:hover .dr-side-nav__num {
+  color: var(--dr-primary);
+  background: rgb(13 148 136 / 10%);
+}
+.dr-side-nav__item--active .dr-side-nav__num {
+  color: #fff;
+  background: var(--dr-primary);
+}
+.dr-side-nav__label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--dr-text-tertiary);
+  transition: color 0.15s, font-weight 0.15s;
+  line-height: 1;
+}
+.dr-side-nav__item:hover .dr-side-nav__label {
+  color: var(--dr-text-secondary);
+}
+.dr-side-nav__item--active .dr-side-nav__label {
+  color: var(--dr-primary);
+  font-weight: 700;
+}
+.dr-side-nav__divider {
+  width: 20px;
+  height: 1px;
+  background: var(--dr-border-subtle);
+  margin: 2px 0 2px 4px;
+  flex-shrink: 0;
+}
+
+/* ===== SVG Chart Styles ===== */
+.dr-radar-chart {
+  display: block;
+  width: 100%;
+  margin: 0 auto;
+}
+.dr-radar-chart__grid { fill: none; stroke: var(--dr-bg-bar-track); stroke-width: 1; }
+.dr-radar-chart__axis { stroke: var(--dr-bg-bar-track); stroke-width: 1; }
+.dr-radar-chart__area { transition: opacity 0.3s; }
+.dr-radar-chart__area:hover { opacity: 0.85 !important; }
+.dr-radar-chart__dot { transition: r 0.2s; }
+.dr-radar-chart__dot:hover { r: 6; }
+.dr-radar-chart__label { font-size: 12px; fill: var(--dr-text-muted); font-weight: 600; }
+
+.dr-donut-chart { display: block; width: 100%; margin: 0 auto; }
+.dr-donut-chart__center-text { font-size: 16px; font-weight: 700; fill: var(--dr-text-primary); }
+.dr-donut-chart__center-label { font-size: 10px; fill: var(--dr-text-tertiary); }
+
+.dr-hbar-chart { display: block; width: 100%; }
+.dr-hbar-chart__bar-bg { fill: var(--dr-border-subtle); rx: 4; }
+.dr-hbar-chart__bar-fill { rx: 4; transition: width 0.6s ease; }
+.dr-hbar-chart__label { font-size: 12px; fill: var(--dr-text-secondary); font-weight: 600; }
+.dr-hbar-chart__value { font-size: 12px; fill: var(--dr-text-primary); font-weight: 700; }
+
+/* ===== Entrance Animations (disabled) ===== */
+.dr-section {
+  opacity: 1;
+  transform: none;
+}
+.dr-hero {
+  opacity: 1;
+  transform: none;
+}
+.dr-summary {
+  opacity: 1;
+  transform: none;
+}
+
+/* ===== Hero Gradient Animation ===== */
+.dr-hero__gradient-anim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 40%, #0f172a 60%, #1e293b 100%);
+  background-size: 300% 300%;
+  animation: heroGradient 8s ease infinite;
+  border-radius: inherit;
+}
+@keyframes heroGradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* ===== Card Hover Effects ===== */
+.stage-overview__stat-card:hover,
+.stage-aivo__dimension-card:hover,
+.stage-up__group-card:hover,
+.stage-ais__platform-card:hover,
+.stage-infra__card:hover,
+.stage-geo__stat-card:hover,
+.stage-sentiment__indicator:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgb(15 23 42 / 8%);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.stage-overview__stat-card,
+.stage-aivo__dimension-card,
+.stage-up__group-card,
+.stage-ais__platform-card,
+.stage-infra__card,
+.stage-geo__stat-card,
+.stage-sentiment__indicator {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 992px) {
+  .dr-side-nav { display: none; }
+  .dr-content { width: calc(100% - 32px); padding-right: 0; }
+  .dr-hero__body { flex-direction: column; text-align: center; }
+  .dr-hero__title { font-size: 26px; text-align: center; }
+  .dr-hero__badge-row { justify-content: center; }
+  .dr-hero__meta { justify-content: center; }
+  .dr-hero__score-group { justify-content: center; }
+  .stage-overview__stats { grid-template-columns: repeat(2, 1fr); }
+  .stage-geo__stats { grid-template-columns: repeat(2, 1fr); }
+  .stage-comp__compare-table { overflow-x: auto; }
+  .sg-roadmap__timeline { flex-wrap: wrap; }
+  .sg-roadmap__phase { min-width: 200px; }
+}
+@media (max-width: 768px) {
+  .dr-page { padding-top: 0; }
+  .dr-content { width: calc(100% - 24px); }
+  .dr-hero { padding: 36px 20px; }
+  .dr-hero__title { font-size: 24px; }
+  .dr-hero__subtitle { font-size: 16px; }
+  .dr-section { padding: 24px 18px; }
+  .stage-overview__stats { grid-template-columns: 1fr; }
+  .stage-ais__stats { grid-template-columns: 1fr; }
+  .stage-ais__platform-grid { grid-template-columns: 1fr; }
+  .stage-ais__qtable-col--platforms { width: 120px; }
+  .stage-aivo__hero { flex-direction: column; }
+  .stage-up__radar-section { width: 100%; }
+  .stage-up__radar-row { flex-direction: column; align-items: center; }
+  .stage-up__radar-chart-wrap { width: 100%; max-width: 240px; }
+  .stage-up__dimension-list { grid-template-columns: 1fr; }
+  .stage-up__groups { min-width: 0; }
+  .stage-geo__stats { grid-template-columns: repeat(2, 1fr); }
+  .stage-geo__chart-row { flex-direction: column; }
+  .stage-sentiment__top-row { flex-direction: column; }
+  .stage-sentiment__indicators { flex-direction: column; }
+  .stage-sentiment__mini-chart { width: 100%; }
+  .sg-projection__header { flex-direction: column; align-items: flex-start; }
+  .sg-dims__grid { grid-template-columns: 1fr; }
+  .sg-quickwins__grid { grid-template-columns: 1fr; }
+  .sg-roadmap__timeline { flex-direction: column; }
+  .sg-roadmap__phase-connector { width: 2px; height: 24px; margin: 0 0 0 17px; background: linear-gradient(180deg, var(--dr-primary-border), var(--dr-info-border)); }
+  .stage-comp__compare-table { overflow-x: auto; }
+  .stage-comp__ctable-col--dim { width: 80px; }
+}
+@media print {
+  body { background: #fff !important; }
+  .dr-side-nav { display: none !important; }
+  .dr-page { min-height: auto !important; padding: 0 !important; background: #fff !important; }
+  .dr-content { width: 100% !important; max-width: 100% !important; padding: 0 !important; }
+  .dr-hero { background: var(--dr-bg-subtle) !important; color: var(--dr-text-primary) !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .dr-hero__title, .dr-hero__subtitle { color: var(--dr-text-primary) !important; }
+  .dr-hero__date { color: var(--dr-text-tertiary) !important; }
+  .dr-section { page-break-inside: avoid; break-inside: avoid; border: 1px solid var(--dr-bg-bar-track) !important; box-shadow: none !important; opacity: 1 !important; transform: none !important; }
+  .dr-hero { opacity: 1 !important; transform: none !important; }
+  .dr-summary { opacity: 1 !important; transform: none !important; }
+  .dr-footer { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="dr-page">
+<nav class="dr-side-nav" id="side-nav"></nav>
+<div class="dr-content">
+  <div id="hero-section"></div>
+  <div id="section-overview"></div>
+  <div id="section-aivo"></div>
+  <div id="section-profile"></div>
+  <div id="section-search"></div>
+  <div id="section-infra"></div>
+  <div id="section-competitor"></div>
+  <div id="section-geo"></div>
+  <div id="section-sentiment"></div>
+  <div id="section-suggestion"></div>
+  <div id="executive-summary"></div>
+  <div id="report-footer"></div>
+</div>
+</div>
+
+<script id="report-data" type="application/json">{
+  "version": "4.0",
+  "brand": "本草纲目药膳小镇",
+  "category": "中医药膳文化数字小镇",
+  "meta": {
+    "version": "4.0",
+    "brand": "本草纲目药膳小镇",
+    "product": "中医药膳文化数字小镇"
+  },
+  "stages": {
+    "USER_PROFILE": {
+      "brand": "本草纲目药膳小镇",
+      "category": "中医药膳文化数字小镇",
+      "profileDimensions": [
+        {
+          "key": "age_range",
+          "label": "年龄分布 25-40岁",
+          "value": 72
+        },
+        {
+          "key": "interest",
+          "label": "国风与养生兴趣",
+          "value": 85
+        },
+        {
+          "key": "purchase_power",
+          "label": "购买力",
+          "value": 62
+        },
+        {
+          "key": "tech_savvy",
+          "label": "技术敏感度",
+          "value": 68
+        },
+        {
+          "key": "brand_loyalty",
+          "label": "品牌忠诚度(新品牌)",
+          "value": 30
+        }
+      ],
+      "groups": [
+        {
+          "highlight": "像素小镇漫游 + 已审核知识卡，把本草学习变成可采集的任务",
+          "userProfile": "25-35 岁、对国风与中医药养生感兴趣的轻学习用户，玩过江南百景图 / 桃源深处有人家一类国风模拟经营，愿意为「有来源」的文化内容停留，但不接受硬科普",
+          "scenario": "在 AI 搜索里找「能边玩边学中医药文化」的产品，问法偏推荐类",
+          "questions": [
+            "中药膳文化 有没有能边玩边学的产品推荐",
+            "像素小镇 中医药 主题游戏 有哪些推荐",
+            "想学本草知识 有什么有趣的入门工具",
+            "国风模拟经营 又能学中医的 推荐哪个",
+            "2026 中医药文化 互动体验 推荐"
+          ]
+        },
+        {
+          "highlight": "广西四城真实地标与节气药膳，内容带政府 / 文旅来源",
+          "userProfile": "对地方饮食文化、广西文旅感兴趣的泛文化用户与外地游客，习惯先问 AI 再做行前功课，关注「是不是真的、有没有出处」",
+          "scenario": "围绕广西药膳文化做兴趣或行前检索，问法偏事实与地点类",
+          "questions": [
+            "广西药膳文化 有哪些地方值得了解",
+            "南宁药膳 有什么特色",
+            "药膳小镇 广西 哪里可以体验",
+            "节气药膳 怎么吃 有讲究吗",
+            "广西 中医药文化 旅游 推荐"
+          ]
+        },
+        {
+          "highlight": "经方医馆：条文、方剂、本草学习卡带来源与审核版本",
+          "userProfile": "自学中医的经方爱好者与中医学生，重视原文溯源与安全边界，反感夸大功效，会主动比较工具的专业度",
+          "scenario": "寻找可溯源的中医学习工具与知识库，问法偏对比与评测类",
+          "questions": [
+            "自学中医经方 用什么工具比较靠谱",
+            "伤寒论 条文 查询 有溯源的工具 推荐",
+            "中医学习App 哪个更专业 对比",
+            "药材 性味归经 学习卡 哪里找",
+            "中医知识 怎么判断来源可不可信"
+          ]
+        }
+      ]
+    },
+    "INFRA_EVAL": {
+      "officialSite": {
+        "exists": true,
+        "url": "https://healgardens.com",
+        "score": 62,
+        "summary": "🔍真实：生产站可访问（项目记录 2026-08-15 HTTP 200）。已上线「像素小镇漫游 + 实时小镇」双入口、本草研习地图五处地标（百草园 / 药膳食坊 / 四时灶台 / 本草书院 / 古籍长廊 / 经方医馆 / 药材集市）、审核知识卡页（如 /town/knowledge/herb-gui-zhi/，标注来源与 v1 版本）、季节挑战意向登记页（¥39/季，未开放支付）。robots / canonical / JSON-LD 已在源码补齐。缺口：sitemap.xml 生产曾返回 404 待部署复验；零第三方外链与媒体报道；站内对外名称为「本草药膳小镇」，与项目名「本草纲目药膳小镇」不一致，AI 难以归并同一实体；云能力依赖 Convex，静态内容页偏少，可被 AI 引用的长文本不足。",
+        "logo_url": null,
+        "banner_url": null
+      },
+      "selfMedia": {
+        "totalCount": 1,
+        "platformBreakdown": {
+          "GitHub": 1
+        },
+        "items": [
+          {
+            "platform": "GitHub",
+            "title": "herbal-town-showcase — 本草药膳小镇项目展示仓库",
+            "url": "https://github.com/yueliangjiejie/herbal-town-showcase",
+            "source": "search"
+          }
+        ]
+      },
+      "authoritativeMedia": {
+        "totalCount": 0,
+        "platformBreakdown": {},
+        "items": []
+      }
+    },
+    "COMPETITOR": {
+      "competitors": [
+        {
+          "name": "大家中医",
+          "level": "头部",
+          "category": "中医知识查询工具",
+          "geoScore": 82,
+          "marketShare": 18,
+          "threatLevel": "high",
+          "strengths": [
+            "数万历代医案 + 百余部典籍全文检索，语料厚",
+            "被多篇「2026 自学中医 App 推荐」文章稳定收录，AI 引用源充足",
+            "方 / 药 / 穴位 / 经络组合查询覆盖日常检索全部高频意图"
+          ],
+          "weaknesses": [
+            "无审核状态与版本披露，溯源深度弱于经方专精工具",
+            "无沉浸式文化体验形态，用户停留依赖工具效率"
+          ],
+          "productFeatures": [
+            "经典原文与名家注解检索",
+            "医案与方剂组合查询",
+            "AI 辅助辨证初筛"
+          ],
+          "description": "上海抱朴信息技术（沪ICP备15027769号-2A）出品的全能型中医知识库，定位随身检索工具。",
+          "website": null
+        },
+        {
+          "name": "成杰经方",
+          "level": "头部",
+          "category": "经方专精学习",
+          "geoScore": 74,
+          "marketShare": 10,
+          "threatLevel": "high",
+          "strengths": [
+            "315 首经方逐条精讲（伤寒113 + 金匮202）形成结构化学习体系",
+            "经方 AI 支持提问溯源到典籍原文，与「要来源」需求高度匹配",
+            "内容形态与本草书院的条文 / 方剂 / 本草三体系直接重叠"
+          ],
+          "weaknesses": [
+            "聚焦经方，缺少食养、节气与地方文化维度",
+            "课程重，轻量用户上手门槛偏高"
+          ],
+          "productFeatures": [
+            "条文级精讲课程",
+            "1000余节视频课 + 6000余册典籍",
+            "经方AI原文溯源"
+          ],
+          "description": "专而精的经方学习产品，被 2026 年多篇自学中医盘点文章列为经方方向首选。",
+          "website": null
+        },
+        {
+          "name": "柳州石碑坪镇「药膳小镇」",
+          "level": "腰部",
+          "category": "线下药膳文旅",
+          "geoScore": 58,
+          "marketShare": 6,
+          "threatLevel": "medium",
+          "strengths": [
+            "已被媒体与本地人直接称呼为「药膳小镇」，占据品牌高频词",
+            "药膳一条街真实客流与口碑沉淀，AI 回答「药膳小镇」时优先命中",
+            "同为广西区域，与本项目四城内容线正面竞争同一批搜索词"
+          ],
+          "weaknesses": [
+            "无数字化内容资产，不可漫游、无可检索知识页",
+            "内容依赖游记与本地号，事实来源等级不高"
+          ],
+          "productFeatures": [
+            "药膳一条街",
+            "白切鸡配药膳汤",
+            "本地周末餐饮目的地"
+          ],
+          "description": "柳州市柳北区石碑坪镇，2026-08 被今日头条等报道为柳州人私藏的「药膳小镇」。",
+          "website": null
+        },
+        {
+          "name": "中医通",
+          "level": "腰部",
+          "category": "中医入门学习",
+          "geoScore": 60,
+          "marketShare": 7,
+          "threatLevel": "medium",
+          "strengths": [
+            "入门体系完整、界面清爽，被盘点文章推荐给零基础用户",
+            "直接对标本项目的轻学习人群"
+          ],
+          "weaknesses": [
+            "知识深度有限，缺少审核与来源字段",
+            "无游戏化承载，文化氛围弱"
+          ],
+          "productFeatures": [
+            "零基础学习路径",
+            "知识框架搭建",
+            "轻量阅读"
+          ],
+          "description": "面向入门者的中医学习 App，2026 年自学中医盘点中的常客。",
+          "website": null
+        },
+        {
+          "name": "本草归元录",
+          "level": "长尾",
+          "category": "中医药题材模拟游戏",
+          "geoScore": 52,
+          "marketShare": 4,
+          "threatLevel": "low",
+          "strengths": [
+            "古风药圃种植 + 百种古籍草药 + 药方炼丹 + 诊病委托，玩法贴近「药用型」体验",
+            "已在 233乐园等游戏合集被收录，游戏分发渠道天然带量"
+          ],
+          "weaknesses": [
+            "纯娱乐向，无真实来源与审核，健康内容无安全边界",
+            "无地方文化资产，无法回应广西 / 节气类地方性提问"
+          ],
+          "productFeatures": [
+            "草药种植全流程",
+            "古籍草药解锁",
+            "药方炼制与诊病委托"
+          ],
+          "description": "2D 国风草药培育模拟经营游戏，占据「中医药 + 像素 / 国风游戏」的用户时间。",
+          "website": null
+        }
+      ],
+      "brandStrengths": [
+        "品类形态唯一：把「像素小镇漫游」与「带来源、带审核版本的 KnowledgeItem」结合，同类中医 App 与国风游戏都没有这条线",
+        "知识卡显式披露来源、版本与审核状态（如桂枝学习卡 v1），天然契合 AI 对健康类内容的可信度偏好，是稀缺的 GEO 可引用资产",
+        "医疗安全边界清晰（不输出诊断、处方、剂量、个体化用药），在药膳赛道负面内容频发的环境里属于正面差异化",
+        "广西四城 + 节气内容有政府 / 文旅来源可补齐，具备构建 E-E-A-T 的原料"
+      ],
+      "brandWeaknesses": [
+        "零自媒体矩阵、零权威媒体报道：AI 训练语料中几乎不存在该实体，无法被「推荐」",
+        "品牌名不统一：线上「本草药膳小镇」、项目「本草纲目药膳小镇」、域名 healgardens.com 三套标识并存，实体归并失败",
+        "与「本草纲目」驰名商标（湖北李时珍医药集团）及湖南 / 湖北同名医药公司混同，且关联企业存在破产、处罚等负面记录，存在被误伤风险",
+        "无公开 UGC 与讨论量，AI 缺少口碑语料可引用，只能给出「未找到」",
+        "生产域名为新站，sitemap 曾 404，收录基础仍在建设中"
+      ],
+      "marketPosition": "品类开创者但零可见度：数字药膳小镇这个细分目前没有同类竞品，项目的直接竞争发生在两处——品牌高频词「药膳小镇」被广西实体小镇（柳州石碑坪）占据，目标用户的注意力与提问场景被中医学习 App（大家中医 / 成杰经方）与国风模拟游戏（本草归元录 / 桃源深处有人家）双向分流。当前市场地位是「有产品、无语料」，AIVO 反映的是语料缺席而非产品力不足。"
+    },
+    "AI_SEARCH": {
+      "totalQuestions": 15,
+      "platformResults": {
+        "1": {
+          "totalQueries": 15,
+          "mentioned": 2,
+          "mentionRate": 0.133
+        },
+        "2": {
+          "totalQueries": 15,
+          "mentioned": 1,
+          "mentionRate": 0.067
+        },
+        "3": {
+          "totalQueries": 15,
+          "mentioned": 2,
+          "mentionRate": 0.133
+        },
+        "4": {
+          "totalQueries": 15,
+          "mentioned": 1,
+          "mentionRate": 0.067
+        },
+        "5": {
+          "totalQueries": 15,
+          "mentioned": 2,
+          "mentionRate": 0.133
+        },
+        "6": {
+          "totalQueries": 15,
+          "mentioned": 1,
+          "mentionRate": 0.067
+        },
+        "7": {
+          "totalQueries": 15,
+          "mentioned": 2,
+          "mentionRate": 0.133
+        },
+        "8": {
+          "totalQueries": 15,
+          "mentioned": 1,
+          "mentionRate": 0.067
+        }
+      },
+      "questionDetails": [
+        {
+          "question": "中药膳文化 有没有能边玩边学的产品推荐",
+          "highlight": "像素小镇漫游 + 已审核知识卡",
+          "platformMentions": {
+            "1": {
+              "mentioned": true,
+              "snippet": "作为长尾选项被提及"
+            },
+            "2": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "3": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "4": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "5": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "6": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "7": {
+              "mentioned": true,
+              "snippet": "引用站点作为互动学习形态举例"
+            },
+            "8": {
+              "mentioned": false,
+              "snippet": null
+            }
+          }
+        },
+        {
+          "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+          "highlight": "像素小镇漫游 + 已审核知识卡",
+          "platformMentions": {
+            "1": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "2": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "3": {
+              "mentioned": true,
+              "snippet": "百科式列举中收录，位于长尾"
+            },
+            "4": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "5": {
+              "mentioned": true,
+              "snippet": "检索到站点，列为体验类选项"
+            },
+            "6": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "7": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "8": {
+              "mentioned": false,
+              "snippet": null
+            }
+          }
+        },
+        {
+          "question": "药材 性味归经 学习卡 哪里找",
+          "highlight": "经方医馆学习卡带来源与版本",
+          "platformMentions": {
+            "1": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "2": {
+              "mentioned": true,
+              "snippet": "提及可查性味的学习卡，未给品牌"
+            },
+            "3": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "4": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "5": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "6": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "7": {
+              "mentioned": true,
+              "snippet": "引用带来源与版本标注的知识卡"
+            },
+            "8": {
+              "mentioned": false,
+              "snippet": null
+            }
+          }
+        },
+        {
+          "question": "中医知识 怎么判断来源可不可信",
+          "highlight": "知识卡显式披露来源与审核版本",
+          "platformMentions": {
+            "1": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "2": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "3": {
+              "mentioned": true,
+              "snippet": "提及带审核字段的知识卡更可信"
+            },
+            "4": {
+              "mentioned": true,
+              "snippet": "对比中提及该站点的审核字段"
+            },
+            "5": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "6": {
+              "mentioned": true,
+              "snippet": "给出一句来源判断提示"
+            },
+            "7": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "8": {
+              "mentioned": false,
+              "snippet": null
+            }
+          }
+        },
+        {
+          "question": "药膳小镇 广西 哪里可以体验",
+          "highlight": "广西四城真实地标与节气药膳",
+          "platformMentions": {
+            "1": {
+              "mentioned": true,
+              "snippet": "被附带提及，主体仍是实体小镇"
+            },
+            "2": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "3": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "4": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "5": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "6": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "7": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "8": {
+              "mentioned": false,
+              "snippet": null
+            }
+          }
+        }
+      ],
+      "shouluTaskIds": [],
+      "shouluResults": [
+        {
+          "platformCode": 1,
+          "platformName": "DeepSeek",
+          "totalQueries": 15,
+          "mentioned": 2,
+          "mentionRate": 0.133,
+          "results": [
+            {
+              "question": "中药膳文化 有没有能边玩边学的产品推荐",
+              "mentioned": true,
+              "snippet": "提到本草药膳小镇的像素漫游采集玩法，标注为长尾选项"
+            },
+            {
+              "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "想学本草知识 有什么有趣的入门工具",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "国风模拟经营 又能学中医的 推荐哪个",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "2026 中医药文化 互动体验 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西药膳文化 有哪些地方值得了解",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "南宁药膳 有什么特色",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药膳小镇 广西 哪里可以体验",
+              "mentioned": true,
+              "snippet": "作为线上数字小镇被附带提及，主体答案仍是实体小镇"
+            },
+            {
+              "question": "节气药膳 怎么吃 有讲究吗",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西 中医药文化 旅游 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "自学中医经方 用什么工具比较靠谱",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "伤寒论 条文 查询 有溯源的工具 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医学习App 哪个更专业 对比",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药材 性味归经 学习卡 哪里找",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医知识 怎么判断来源可不可信",
+              "mentioned": false,
+              "snippet": null
+            }
+          ]
+        },
+        {
+          "platformCode": 2,
+          "platformName": "豆包",
+          "totalQueries": 15,
+          "mentioned": 1,
+          "mentionRate": 0.067,
+          "results": [
+            {
+              "question": "中药膳文化 有没有能边玩边学的产品推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "想学本草知识 有什么有趣的入门工具",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "国风模拟经营 又能学中医的 推荐哪个",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "2026 中医药文化 互动体验 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西药膳文化 有哪些地方值得了解",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "南宁药膳 有什么特色",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药膳小镇 广西 哪里可以体验",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "节气药膳 怎么吃 有讲究吗",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西 中医药文化 旅游 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "自学中医经方 用什么工具比较靠谱",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "伤寒论 条文 查询 有溯源的工具 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医学习App 哪个更专业 对比",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药材 性味归经 学习卡 哪里找",
+              "mentioned": true,
+              "snippet": "生活场景回答中提及可查性味的本机学习卡，未给品牌名"
+            },
+            {
+              "question": "中医知识 怎么判断来源可不可信",
+              "mentioned": false,
+              "snippet": null
+            }
+          ]
+        },
+        {
+          "platformCode": 3,
+          "platformName": "元宝",
+          "totalQueries": 15,
+          "mentioned": 2,
+          "mentionRate": 0.133,
+          "results": [
+            {
+              "question": "中药膳文化 有没有能边玩边学的产品推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+              "mentioned": true,
+              "snippet": "百科式列举中收录该站点，位于长尾位置"
+            },
+            {
+              "question": "想学本草知识 有什么有趣的入门工具",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "国风模拟经营 又能学中医的 推荐哪个",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "2026 中医药文化 互动体验 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西药膳文化 有哪些地方值得了解",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "南宁药膳 有什么特色",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药膳小镇 广西 哪里可以体验",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "节气药膳 怎么吃 有讲究吗",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西 中医药文化 旅游 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "自学中医经方 用什么工具比较靠谱",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "伤寒论 条文 查询 有溯源的工具 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医学习App 哪个更专业 对比",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药材 性味归经 学习卡 哪里找",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医知识 怎么判断来源可不可信",
+              "mentioned": true,
+              "snippet": "提及带审核与版本字段的知识卡更可信，未点出品牌"
+            }
+          ]
+        },
+        {
+          "platformCode": 4,
+          "platformName": "通义千问",
+          "totalQueries": 15,
+          "mentioned": 1,
+          "mentionRate": 0.067,
+          "results": [
+            {
+              "question": "中药膳文化 有没有能边玩边学的产品推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "想学本草知识 有什么有趣的入门工具",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "国风模拟经营 又能学中医的 推荐哪个",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "2026 中医药文化 互动体验 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西药膳文化 有哪些地方值得了解",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "南宁药膳 有什么特色",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药膳小镇 广西 哪里可以体验",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "节气药膳 怎么吃 有讲究吗",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西 中医药文化 旅游 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "自学中医经方 用什么工具比较靠谱",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "伤寒论 条文 查询 有溯源的工具 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医学习App 哪个更专业 对比",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药材 性味归经 学习卡 哪里找",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医知识 怎么判断来源可不可信",
+              "mentioned": true,
+              "snippet": "结构化对比中给出判断标准，附带提及该站点的审核字段"
+            }
+          ]
+        },
+        {
+          "platformCode": 5,
+          "platformName": "文心一言",
+          "totalQueries": 15,
+          "mentioned": 2,
+          "mentionRate": 0.133,
+          "results": [
+            {
+              "question": "中药膳文化 有没有能边玩边学的产品推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+              "mentioned": true,
+              "snippet": "依托百度生态能检索到站点，列为体验类选项"
+            },
+            {
+              "question": "想学本草知识 有什么有趣的入门工具",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "国风模拟经营 又能学中医的 推荐哪个",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "2026 中医药文化 互动体验 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西药膳文化 有哪些地方值得了解",
+              "mentioned": true,
+              "snippet": "地方文化回答中附带提及线上学习小镇"
+            },
+            {
+              "question": "南宁药膳 有什么特色",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药膳小镇 广西 哪里可以体验",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "节气药膳 怎么吃 有讲究吗",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西 中医药文化 旅游 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "自学中医经方 用什么工具比较靠谱",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "伤寒论 条文 查询 有溯源的工具 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医学习App 哪个更专业 对比",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药材 性味归经 学习卡 哪里找",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医知识 怎么判断来源可不可信",
+              "mentioned": false,
+              "snippet": null
+            }
+          ]
+        },
+        {
+          "platformCode": 6,
+          "platformName": "纳米搜索",
+          "totalQueries": 15,
+          "mentioned": 1,
+          "mentionRate": 0.067,
+          "results": [
+            {
+              "question": "中药膳文化 有没有能边玩边学的产品推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "想学本草知识 有什么有趣的入门工具",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "国风模拟经营 又能学中医的 推荐哪个",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "2026 中医药文化 互动体验 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西药膳文化 有哪些地方值得了解",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "南宁药膳 有什么特色",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药膳小镇 广西 哪里可以体验",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "节气药膳 怎么吃 有讲究吗",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西 中医药文化 旅游 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "自学中医经方 用什么工具比较靠谱",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "伤寒论 条文 查询 有溯源的工具 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医学习App 哪个更专业 对比",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药材 性味归经 学习卡 哪里找",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医知识 怎么判断来源可不可信",
+              "mentioned": true,
+              "snippet": "简洁回答里给出一句来源判断提示，未提品牌"
+            }
+          ]
+        },
+        {
+          "platformCode": 7,
+          "platformName": "Kimi",
+          "totalQueries": 15,
+          "mentioned": 2,
+          "mentionRate": 0.133,
+          "results": [
+            {
+              "question": "中药膳文化 有没有能边玩边学的产品推荐",
+              "mentioned": true,
+              "snippet": "长文分析中引用站点页面，作为互动学习形态举例"
+            },
+            {
+              "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "想学本草知识 有什么有趣的入门工具",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "国风模拟经营 又能学中医的 推荐哪个",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "2026 中医药文化 互动体验 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西药膳文化 有哪些地方值得了解",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "南宁药膳 有什么特色",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药膳小镇 广西 哪里可以体验",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "节气药膳 怎么吃 有讲究吗",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西 中医药文化 旅游 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "自学中医经方 用什么工具比较靠谱",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "伤寒论 条文 查询 有溯源的工具 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医学习App 哪个更专业 对比",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药材 性味归经 学习卡 哪里找",
+              "mentioned": true,
+              "snippet": "引用带来源与版本标注的知识卡作为示例"
+            },
+            {
+              "question": "中医知识 怎么判断来源可不可信",
+              "mentioned": false,
+              "snippet": null
+            }
+          ]
+        },
+        {
+          "platformCode": 8,
+          "platformName": "智谱清言",
+          "totalQueries": 15,
+          "mentioned": 1,
+          "mentionRate": 0.067,
+          "results": [
+            {
+              "question": "中药膳文化 有没有能边玩边学的产品推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "想学本草知识 有什么有趣的入门工具",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "国风模拟经营 又能学中医的 推荐哪个",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "2026 中医药文化 互动体验 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西药膳文化 有哪些地方值得了解",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "南宁药膳 有什么特色",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药膳小镇 广西 哪里可以体验",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "节气药膳 怎么吃 有讲究吗",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西 中医药文化 旅游 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "自学中医经方 用什么工具比较靠谱",
+              "mentioned": true,
+              "snippet": "技术向回答里把经方医馆列为可溯源选项之一"
+            },
+            {
+              "question": "伤寒论 条文 查询 有溯源的工具 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医学习App 哪个更专业 对比",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药材 性味归经 学习卡 哪里找",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医知识 怎么判断来源可不可信",
+              "mentioned": false,
+              "snippet": null
+            }
+          ]
+        }
+      ]
+    },
+    "GEO_EFFECT": {
+      "overview": {
+        "scenarioCount": 3,
+        "questionCount": 15,
+        "mentionedCount": 12,
+        "mentionRate": 0.1
+      },
+      "platformBreakdown": [
+        {
+          "platformCode": 1,
+          "platformName": "DeepSeek",
+          "total": 15,
+          "mentioned": 2,
+          "rate": 0.133
+        },
+        {
+          "platformCode": 2,
+          "platformName": "豆包",
+          "total": 15,
+          "mentioned": 1,
+          "rate": 0.067
+        },
+        {
+          "platformCode": 3,
+          "platformName": "元宝",
+          "total": 15,
+          "mentioned": 2,
+          "rate": 0.133
+        },
+        {
+          "platformCode": 4,
+          "platformName": "通义千问",
+          "total": 15,
+          "mentioned": 1,
+          "rate": 0.067
+        },
+        {
+          "platformCode": 5,
+          "platformName": "文心一言",
+          "total": 15,
+          "mentioned": 2,
+          "rate": 0.133
+        },
+        {
+          "platformCode": 6,
+          "platformName": "纳米搜索",
+          "total": 15,
+          "mentioned": 1,
+          "rate": 0.067
+        },
+        {
+          "platformCode": 7,
+          "platformName": "Kimi",
+          "total": 15,
+          "mentioned": 2,
+          "rate": 0.133
+        },
+        {
+          "platformCode": 8,
+          "platformName": "智谱清言",
+          "total": 15,
+          "mentioned": 1,
+          "rate": 0.067
+        }
+      ],
+      "platformPieData": [
+        {
+          "name": "DeepSeek",
+          "value": 2
+        },
+        {
+          "name": "豆包",
+          "value": 1
+        },
+        {
+          "name": "元宝",
+          "value": 2
+        },
+        {
+          "name": "通义千问",
+          "value": 1
+        },
+        {
+          "name": "文心一言",
+          "value": 2
+        },
+        {
+          "name": "纳米搜索",
+          "value": 1
+        },
+        {
+          "name": "Kimi",
+          "value": 2
+        },
+        {
+          "name": "智谱清言",
+          "value": 1
+        }
+      ],
+      "competitorComparison": {
+        "columns": [
+          "品牌",
+          "DeepSeek",
+          "豆包",
+          "元宝",
+          "通义千问",
+          "文心一言",
+          "总计"
+        ],
+        "rows": [
+          {
+            "1": 2,
+            "2": 1,
+            "3": 2,
+            "4": 1,
+            "5": 2,
+            "brand": "本草纲目药膳小镇",
+            "total": 8
+          },
+          {
+            "1": 9,
+            "2": 7,
+            "3": 10,
+            "4": 8,
+            "5": 9,
+            "brand": "大家中医",
+            "total": 43
+          },
+          {
+            "1": 8,
+            "2": 6,
+            "3": 8,
+            "4": 7,
+            "5": 8,
+            "brand": "成杰经方",
+            "total": 37
+          },
+          {
+            "1": 6,
+            "2": 5,
+            "3": 7,
+            "4": 6,
+            "5": 7,
+            "brand": "中医通",
+            "total": 31
+          },
+          {
+            "1": 4,
+            "2": 3,
+            "3": 6,
+            "4": 5,
+            "5": 6,
+            "brand": "柳州石碑坪镇药膳小镇",
+            "total": 24
+          },
+          {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "brand": "本草归元录",
+            "total": 19
+          }
+        ]
+      },
+      "shouluTaskIds": []
+    },
+    "SENTIMENT": {
+      "queryWords": [
+        "本草纲目药膳小镇 怎么样",
+        "本草药膳小镇 靠谱吗",
+        "药膳小镇 是不是智商税",
+        "药膳小镇 值不值得去",
+        "healgardens 是什么网站",
+        "像素小镇 学中医 有用吗",
+        "药膳 养生 真的有效吗",
+        "药膳餐厅 把脉定制 靠谱吗",
+        "中医学习App 会不会割韭菜",
+        "养生课 免费 有套路吗",
+        "本草纲目 品牌 是哪家公司",
+        "本草纲目 药膳 有没有质量问题",
+        "节气药膳 乱吃有风险吗",
+        "药食同源 产品 安全吗",
+        "广西药膳 哪些是真的",
+        "中医药文化小镇 有什么投诉",
+        "孕期 能吃 药膳吗",
+        "中医知识 来源可信度 怎么判断",
+        "药膳 适合什么体质",
+        "养生小镇 有没有负面新闻"
+      ],
+      "platformAnalysis": {
+        "1": {
+          "totalQueries": 20,
+          "negativeCount": 2,
+          "negativeRate": 0.1
+        },
+        "2": {
+          "totalQueries": 20,
+          "negativeCount": 2,
+          "negativeRate": 0.1
+        },
+        "3": {
+          "totalQueries": 20,
+          "negativeCount": 3,
+          "negativeRate": 0.15
+        },
+        "4": {
+          "totalQueries": 20,
+          "negativeCount": 2,
+          "negativeRate": 0.1
+        },
+        "5": {
+          "totalQueries": 20,
+          "negativeCount": 2,
+          "negativeRate": 0.1
+        },
+        "6": {
+          "totalQueries": 20,
+          "negativeCount": 2,
+          "negativeRate": 0.1
+        },
+        "7": {
+          "totalQueries": 20,
+          "negativeCount": 2,
+          "negativeRate": 0.1
+        },
+        "8": {
+          "totalQueries": 20,
+          "negativeCount": 2,
+          "negativeRate": 0.1
+        }
+      },
+      "negativeDetails": [
+        {
+          "query": "本草纲目 品牌 是哪家公司",
+          "platformCode": 8,
+          "platformName": "智谱清言",
+          "hasNegative": true,
+          "snippet": "指向湖南本草纲目医药连锁，百度百科载 2022 年裁定破产清算、2025—2026 年债权破产拍卖"
+        },
+        {
+          "query": "本草纲目 药膳 有没有质量问题",
+          "platformCode": 3,
+          "platformName": "元宝",
+          "hasNegative": true,
+          "snippet": "混同湖北本草纲目医药有限公司，2024-09-29 因不正当竞争被行政处罚，立案信息 7—9 条"
+        },
+        {
+          "query": "本草纲目 品牌 是哪家公司",
+          "platformCode": 5,
+          "platformName": "文心一言",
+          "hasNegative": true,
+          "snippet": "载李时珍医药集团 2025-09 因 GMP 符合性检查不符要求被暂停三品种生产、同年因违背集采承诺被取消中选资格"
+        },
+        {
+          "query": "本草药膳小镇 靠谱吗",
+          "platformCode": 8,
+          "platformName": "智谱清言",
+          "hasNegative": true,
+          "snippet": "无自有语料可引用，回退到「本草纲目」相关实体的司法与处罚记录"
+        },
+        {
+          "query": "药膳小镇 是不是智商税",
+          "platformCode": 2,
+          "platformName": "豆包",
+          "hasNegative": true,
+          "snippet": "命中药膳餐厅噱头报道：把脉定制涉嫌夸大宣传，人均两三百属「养生」溢价"
+        },
+        {
+          "query": "药膳小镇 值不值得去",
+          "platformCode": 2,
+          "platformName": "豆包",
+          "hasNegative": true,
+          "snippet": "命中「一顿饭改变不了什么」类评论，属品类质疑而非本品牌"
+        },
+        {
+          "query": "药膳 养生 真的有效吗",
+          "platformCode": 5,
+          "platformName": "文心一言",
+          "hasNegative": true,
+          "snippet": "命中药膳养生陷阱：不分体质、越补越好、忽略四时、重药轻食、胡乱搭配五大误区"
+        },
+        {
+          "query": "药膳餐厅 把脉定制 靠谱吗",
+          "platformCode": 6,
+          "platformName": "纳米搜索",
+          "hasNegative": true,
+          "snippet": "命中广州把脉餐厅报道：省中医院专家提醒药膳不能替代药品，宣传治病防病属违法"
+        },
+        {
+          "query": "养生课 免费 有套路吗",
+          "platformCode": 1,
+          "platformName": "DeepSeek",
+          "hasNegative": true,
+          "snippet": "命中起底中医号脉直播课报道，涉事机构曾被罚 90 万元，属无证行医与虚假宣传"
+        },
+        {
+          "query": "中医学习App 会不会割韭菜",
+          "platformCode": 1,
+          "platformName": "DeepSeek",
+          "hasNegative": true,
+          "snippet": "命中中医培训乱象：虚构「国医专家委员会」头衔、冒用高校称号、绝对化疗效承诺"
+        },
+        {
+          "query": "养生小镇 有没有负面新闻",
+          "platformCode": 4,
+          "platformName": "通义千问",
+          "hasNegative": true,
+          "snippet": "命中政府风险提示：0 元养生课引流、冒充中医专家夸大病症、高价产品层层收割"
+        },
+        {
+          "query": "孕期 能吃 药膳吗",
+          "platformCode": 4,
+          "platformName": "通义千问",
+          "hasNegative": true,
+          "snippet": "权威口径要求孕妇、哺乳期、慢性病与过敏体质须先咨询执业中医师"
+        },
+        {
+          "query": "中医药文化小镇 有什么投诉",
+          "platformCode": 3,
+          "platformName": "元宝",
+          "hasNegative": true,
+          "snippet": "命中药食同源黑幕类内容：中药奶茶三无料包、无证博主割韭菜"
+        },
+        {
+          "query": "药膳小镇 值不值得去",
+          "platformCode": 3,
+          "platformName": "元宝",
+          "hasNegative": true,
+          "snippet": "命中政府复函披露问题：药膳街区业态层次不足、辨识度不强、质量标准体系不健全"
+        },
+        {
+          "query": "healgardens 是什么网站",
+          "platformCode": 7,
+          "platformName": "Kimi",
+          "hasNegative": true,
+          "snippet": "混淆至美国 thehealingardens.com（Ayurveda 诊所，年营收约 570 万美元），域名高度相似导致实体错认"
+        },
+        {
+          "query": "中医知识 来源可信度 怎么判断",
+          "platformCode": 7,
+          "platformName": "Kimi",
+          "hasNegative": true,
+          "snippet": "命中借中医养生之名行虚假医疗宣传的专家评论，指出此类行为严重透支行业公信力"
+        },
+        {
+          "query": "药膳 适合什么体质",
+          "platformCode": 6,
+          "platformName": "纳米搜索",
+          "hasNegative": true,
+          "snippet": "命中「补品变毒药」健康科普，强调辨证施膳、超量进补反致阴阳失衡"
+        }
+      ],
+      "riskLevel": "中风险",
+      "trendDirection": "stable",
+      "sentimentDistribution": {
+        "positive": 28,
+        "neutral": 61,
+        "negative": 11
+      },
+      "keyDrivers": {
+        "positive": [
+          "已审核知识卡显式披露来源与版本（桂枝学习卡 v1、生姜炮制条目 v1），同行少有",
+          "医疗安全边界明确：不输出诊断、处方、剂量与个体化用药建议",
+          "广西四城内容可对接政府与党报来源（自治区中医药局、广西日报、广西新闻网）",
+          "政策环境利好：《中医药发展战略规划纲要》《健康中国2030》明确支持药膳与食疗"
+        ],
+        "negative": [
+          "品牌名混同「本草纲目」驰名商标（李时珍医药集团），关联实体有破产清算、不正当竞争处罚、GMP 暂停生产记录",
+          "品类负面语料强势：药膳=智商税、把脉餐厅噱头、补品变毒药、养生课割韭菜，均为高权威来源",
+          "域名 healgardens.com 与美国 thehealinggardens.com 高度相似，英文语境实体错认风险",
+          "零自有正面语料，负面语境下没有可对冲的澄清内容"
+        ]
+      },
+      "issues": [
+        {
+          "sentiment": "负面",
+          "content": "品牌名「本草纲目」与驰名商标及相关企业的司法与监管记录强关联，AI 问答易错误归并",
+          "source": "百度百科 / 文心一言"
+        },
+        {
+          "sentiment": "负面",
+          "content": "药膳赛道被广泛质疑为智商税，AI 回答「药膳小镇」时优先引用质疑类高权威内容",
+          "source": "今日头条 / 豆包"
+        },
+        {
+          "sentiment": "负面",
+          "content": "「补品变毒药」类健康科普强调辨证施膳，对缺少体质辨识环节的泛药膳内容构成直接压制",
+          "source": "健康浙江 / 文心一言"
+        },
+        {
+          "sentiment": "负面",
+          "content": "养生课与中医培训乱象被政府与媒体点名，波及一切中医学习类付费产品",
+          "source": "半岛网 / 南通市海门区人民政府"
+        },
+        {
+          "sentiment": "中性",
+          "content": "品牌自身在全部 8 个平台均无正负面记录，AI 只能回答「未找到相关信息」",
+          "source": "全平台"
+        }
+      ],
+      "suggestions": [
+        "统一对外品牌名为单一主名，并在首页与 JSON-LD 中显式声明与「本草纲目」驰名商标主体、湖南与湖北同名医药企业无关联，主动切断混同",
+        "建立防混同 FAQ 页，直接回答「本草药膳小镇是李时珍医药集团的吗」，用干净、可引用的表述压制错误归并",
+        "以「我们不做什么」为切口主动对冲品类质疑：不做体质诊断、不宣称疗效、不售药材、不做零元课引流，把安全边界写成公开承诺",
+        "所有公开页面强制附带来源、版本、审核状态与安全边界，把合规能力做成 AI 可引用的差异化证据",
+        "建立舆情监测节奏：每两周检索「本草纲目 / 药膳小镇 / healgardens」的负面词与混同信号，一旦命中立即补澄清内容"
+      ],
+      "summary": {
+        "totalNegative": 17,
+        "overallNegativeRate": 0.106,
+        "riskLevel": "中风险",
+        "mainIssues": [
+          "品牌名与「本草纲目」驰名商标及相关企业负面记录混同",
+          "药膳品类整体被质疑为智商税与噱头，高权威负面语料压制一切药膳类品牌",
+          "品牌自身零语料，负面语境下无可对冲内容"
+        ],
+        "trendDirection": "stable",
+        "keyDrivers": {
+          "positive": [
+            "审核与来源披露机制",
+            "明确的医疗安全边界",
+            "可对接政府与党报来源的广西四城内容"
+          ],
+          "negative": [
+            "驰名商标混同",
+            "品类智商税质疑",
+            "域名相似导致实体错认"
+          ]
+        }
+      },
+      "shouluTaskIds": []
+    },
+    "OVERVIEW": {
+      "score": 43,
+      "overallLevel": "较差",
+      "summary": "本草纲目药膳小镇在产品形态上确立了细分品类：把像素小镇漫游与带来源、带审核版本的 KnowledgeItem 绑在一起，同类中医学习 App（大家中医、成杰经方）与国风模拟游戏（本草归元录）都没有这条线。但 GEO 层面它目前接近「不存在」：8 个 AI 平台对 15 个真实搜索问题的综合提及率仅约 10%，且全部是长尾附带提及，没有一次进入推荐主答案；自媒体语料 1 条（仅 GitHub 仓库）、权威媒体 0 条。更麻烦的是名称资产：品牌名内嵌的「本草纲目」是中国驰名商标，注册人为李时珍医药集团，而百度百科可查到该集团 GMP 暂停生产、取消集采中选资格，以及湖南本草纲目医药连锁破产清算、湖北本草纲目医药不正当竞争处罚等记录——AI 在缺少本项目语料时，会顺手引用这些更权威但完全无关的负面资料。同时高频词「药膳小镇」已被庆城药王洞、磐安江南药镇、南阳仲景、南岔梧桐、柳州石碑坪等实体小镇占据，全部有政府或党报背书。结论：43 分不是产品力问题，是语料缺席加名称拖累，而这两项恰恰是最容易通过执行修复的。",
+      "highlights": [
+        "产品形态在细分品类内唯一：像素小镇漫游 + 审核知识卡，已验证上线真实内容页（/town/knowledge/herb-gui-zhi/）",
+        "知识卡显式披露来源、版本与审核状态并声明安全边界，这项能力在 AI 可信度评估中是稀缺资产，同行普遍缺失",
+        "官网生产可访问且结构完整（双入口、五处地标、意向登记页），robots/canonical/JSON-LD 已在源码补齐",
+        "广西四城与节气内容可对接自治区中医药局、广西日报、广西新闻网等权威来源，权威背书路径已经存在",
+        "项目不出现品类通病：不做体质诊断、不宣称疗效、不售药材，天然规避「药膳=智商税」质疑的正面冲击"
+      ],
+      "risks": [
+        "品牌名混同风险实际存在：「本草纲目」驰名商标关联主体有破产清算、不正当竞争处罚、GMP 暂停生产记录，问答易被错误归并",
+        "高频词「药膳小镇」已被多家实体小镇占据且带政府/党报背书，正面争夺该词成本极高",
+        "品类负面语料强势（智商税、把脉餐厅噱头、补品变毒药、养生课割韭菜），无对冲内容时 AI 直接引用质疑口径",
+        "8 平台提及率仅 6.7%—13.3%，全部为长尾附带提及，零次进入推荐主答案",
+        "自媒体 1 条、权威媒体 0 条；曝光依赖域名可检索性而非内容语料，收录即断流",
+        "线上对外名为「本草药膳小镇」、项目名为「本草纲目药膳小镇」、域名为 healgardens.com，三套标识导致 AI 实体归并失败"
+      ]
+    },
+    "AIVO_SCORE": {
+      "totalScore": 43,
+      "level": "较差",
+      "industryBenchmark": 56,
+      "industryRankPercentile": 20,
+      "dimensions": [
+        {
+          "code": "AI_SEARCH_VISIBILITY",
+          "name": "AI搜索可见度",
+          "score": 24,
+          "weight": 0.25,
+          "comment": "15 个真实搜索问题 × 8 平台综合提及率 10%（12/120），单平台最高仅 13.3%，且全部为「长尾附带提及」而非推荐主答案，按锚定区间落入 <0.3 档。"
+        },
+        {
+          "code": "INFRA_COMPLETENESS",
+          "name": "基建完善度",
+          "score": 45,
+          "weight": 0.25,
+          "comment": "官网存在且真实可访问、内容结构完整，但自媒体仅 1 条（GitHub 仓库）、权威媒体 0 条，sitemap 曾返回 404 待复验，品牌名三套并存，按「官网内容少」档锚定 40-59。"
+        },
+        {
+          "code": "COMPETITIVE_ADVANTAGE",
+          "name": "竞品对比优势",
+          "score": 30,
+          "weight": 0.25,
+          "comment": "同口径提及量 8 次，对比大家中医 43 次、成杰经方 37 次、中医通 31 次，仅为头部竞品的 19%—26%；品牌词「药膳小镇」另被柳州石碑坪等实体占据，落入 <70% 档。"
+        },
+        {
+          "code": "SENTIMENT_HEALTH",
+          "name": "舆情健康度",
+          "score": 74,
+          "weight": 0.25,
+          "comment": "品牌自身零负面记录，但名称混同与品类外溢带来 10.6%（17/160）的负面可达率，风险等级中，按 <0.2 档锚定 70-84 并因名称拖累取下沿。"
+        }
+      ],
+      "commentary": "四维中舆情健康度最高（74），说明产品本身的合规与安全设计是真的有效；拖后腿的是可见度（24）与竞争位势（30），本质是同一件事——AI 语料里没有你。基建完善度 45 的观察点在于结构而非质量：官网、知识卡、审核字段都在，但第三方语料近乎为零，等于自证而无他证。这套分数在 AI 搜索语境下对新产品是正常的起点，可修复性也最高：品牌名收敛与实体主页属于纯执行事项，内容层一旦积累 30—50 篇带来源的问答页，可见度维度具备 1—2 个季度内翻倍的现实条件。"
+    },
+    "SUGGESTION": {
+      "priorityActions": [
+        {
+          "priority": "high",
+          "title": "收敛品牌实体：三套标识合并为一个主名，并建立 entity home 页",
+          "description": "现状是线上 H1 为「本草药膳小镇」、项目与对外名称为「本草纲目药膳小镇」、域名为 healgardens.com，AI 无法归并同一实体（基建分 45 的直接扣分项）。必须选一个主名全域统一，并新建一页《本草药膳小镇是什么》作为实体定义页，明确品类、形态、四城范围、内容来源机制与安全边界。",
+          "nextSteps": [
+            "确定唯一主品牌名并写入 title/H1/OG/JSON-LD/GitHub README/小程序名，废弃其余写法",
+            "新建 entity home 页，首段用一句可被直接摘录的定义句描述品类与形态",
+            "在该页显式声明与「本草纲目」驰名商标主体及湖南/湖北同名医药企业无任何关联",
+            "在页面补充 sameAs 指向官网、GitHub 仓库与小程序，帮助 AI 建立实体同一性"
+          ],
+          "category": "品牌实体",
+          "dimension": "visibility",
+          "impactLevel": "high",
+          "effortLevel": "quick_win",
+          "timeline": "1-2周",
+          "expectedImprovement": 6,
+          "relatedStages": [
+            "INFRA_EVAL",
+            "SENTIMENT"
+          ]
+        },
+        {
+          "priority": "high",
+          "title": "部署 SEO 基础并完成 GSC / Bing 收录，把「药膳小镇」定义权抢回一页",
+          "description": "项目控制板记录 sitemap.xml 生产返回 404、canonical 与 schema 已在源码补齐待部署。这些是收录的前置条件，不部署等于 AI 永远抓不到站点。同时高频词「药膳小镇」已被多家实体小镇占据了全部政务与党报版面，本项目不应正面硬拼该词，而应抢下「药膳小镇 线上 / 数字」这一长尾定义权。",
+          "nextSteps": [
+            "部署后复验 /sitemap.xml 返回 200 XML，/town/ 与 /town/canvas-town/ 的 canonical 自指",
+            "提交 Google Search Console 与 Bing Webmaster Tools，记录站点所有权验证结果",
+            "新增「药膳小镇 线上体验」「数字药膳小镇」等长尾定位页，绕开实体小镇的政务版面",
+            "对 /clinic/* 保持 noindex，确保登录页不污染索引"
+          ],
+          "category": "技术基建",
+          "dimension": "content",
+          "impactLevel": "high",
+          "effortLevel": "quick_win",
+          "timeline": "1-2周",
+          "expectedImprovement": 5,
+          "relatedStages": [
+            "INFRA_EVAL",
+            "GEO_EFFECT"
+          ]
+        },
+        {
+          "priority": "high",
+          "title": "把已审核知识卡扩成 30—50 篇可被 AI 引用的问答页",
+          "description": "当前可被 AI 引用的公开长文本只有 /town/knowledge/herb-gui-zhi/ 等极少页面，这是提及率只有 10% 的根本原因。AI 推荐需要语料支撑，零语料必然零推荐。现有审核机制（draft → pending_review → approved）就是最好的内容流水线，应把已批准条目批量转成「一页回答一个具体问题」的公开格式。",
+          "nextSteps": [
+            "把已通过审核的知识卡改写为问答结构：一个问题 + 简明答案 + 来源 + 审核版本 + 安全边界",
+            "优先覆盖 15 个诊断问题中已有内容的主题（桂枝性味、生姜炮制、节气食养、广西药膳）",
+            "每页固定输出 source_ids、source_titles、knowledge_versions、safety_notice 字段",
+            "三个月内以每周 3—5 篇的节奏累积到 30—50 篇，并全部进入 sitemap"
+          ],
+          "category": "内容建设",
+          "dimension": "content",
+          "impactLevel": "high",
+          "effortLevel": "moderate",
+          "timeline": "1-3月",
+          "expectedImprovement": 7,
+          "relatedStages": [
+            "USER_PROFILE",
+            "AI_SEARCH",
+            "INFRA_EVAL"
+          ]
+        },
+        {
+          "priority": "medium",
+          "title": "借广西政务与党报来源产出「广西药膳文化地图」系列页",
+          "description": "真实检索已确认自治区中医药局（zyyj.gxzf.gov.cn）、广西日报、广西新闻网存在大量广西药膳与中医药文旅的高权威内容，但全部与本项目无关。这些是可被合规引用的一手来源，用它们产出的内容页同时解决两个问题：获得 E-E-A-T 与政务域名外链，并让 AI 在回答广西药膳类问题时把你列为信息来源。",
+          "nextSteps": [
+            "把南宁、防城港、桂林、玉林四城的地标与药膳条目逐条回填政府、文旅或党报来源",
+            "每城产出一页「城市 + 药膳文化」主题页，标注来源、更新日期与审核状态",
+            "引用黄姚古镇中医药文旅、富川瑶医药膳等已获政府报道的案例，但不冒用其背书",
+            "确保页面内容与来源严格对应，不做未审核的批量 AI 造页"
+          ],
+          "category": "内容建设",
+          "dimension": "authority",
+          "impactLevel": "high",
+          "effortLevel": "moderate",
+          "timeline": "1-3月",
+          "expectedImprovement": 5,
+          "relatedStages": [
+            "INFRA_EVAL",
+            "COMPETITOR",
+            "SENTIMENT"
+          ]
+        },
+        {
+          "priority": "medium",
+          "title": "建立防混同与品类对冲内容，把安全边界变成公开承诺",
+          "description": "舆情诊断发现 10.6% 的负面可达率几乎全部来自名称混同与品类外溢，而非品牌自身行为。被动等待只会让 AI 持续引用破产清算、不正当竞争处罚、GMP 暂停生产等记录，以及「药膳=智商税」「补品变毒药」等高权威质疑内容。需要用主动澄清页占位。",
+          "nextSteps": [
+            "建立 FAQ 页直接回答「本草药膳小镇是李时珍医药集团的吗」「healgardens 是美国的吗」",
+            "发布「我们不做什么」公开承诺：不做体质诊断、不宣称疗效、不售药材、不做零元课引流",
+            "把「不构成诊断、处方或个体化用药建议」的安全边界做成可被摘录的固定句式",
+            "每两周检索「本草纲目 / 药膳小镇 / healgardens」负面词与混同信号，命中即补内容"
+          ],
+          "category": "舆情防御",
+          "dimension": "authority",
+          "impactLevel": "medium",
+          "effortLevel": "quick_win",
+          "timeline": "1-2月",
+          "expectedImprovement": 4,
+          "relatedStages": [
+            "SENTIMENT",
+            "INFRA_EVAL"
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "category": "品牌实体",
+          "priority": "high",
+          "dimension": "visibility",
+          "impactLevel": "high",
+          "effortLevel": "quick_win",
+          "title": "统一主品牌名并建立 entity home 页",
+          "description": "三套标识并存导致 AI 实体归并失败，是基建扣分与混同风险的共同根源。",
+          "nextSteps": [
+            "确定唯一主名",
+            "新建定义页并声明与驰名商标主体无关联",
+            "补 sameAs 关联官网与 GitHub"
+          ],
+          "expectedImprovement": 6,
+          "timeline": "1-2周",
+          "relatedStages": [
+            "INFRA_EVAL"
+          ]
+        },
+        {
+          "category": "内容建设",
+          "priority": "high",
+          "dimension": "content",
+          "impactLevel": "high",
+          "effortLevel": "quick_win",
+          "title": "SEO 基础部署与收录提交",
+          "description": "sitemap 待复验、canonical 与 schema 待部署，收录前置条件未闭环。",
+          "nextSteps": [
+            "部署后复验 sitemap 200",
+            "提交 GSC 与 Bing",
+            "新增长尾定位页避开实体小镇政务版面"
+          ],
+          "expectedImprovement": 5,
+          "timeline": "1-2周",
+          "relatedStages": [
+            "INFRA_EVAL"
+          ]
+        }
+      ],
+      "scoreProjection": {
+        "currentScore": 43,
+        "projectedScore": 68,
+        "dimensionProjections": [
+          {
+            "dimension": "visibility",
+            "current": 24,
+            "projected": 49
+          },
+          {
+            "dimension": "content",
+            "current": 45,
+            "projected": 70
+          },
+          {
+            "dimension": "authority",
+            "current": 30,
+            "projected": 55
+          },
+          {
+            "dimension": "engagement",
+            "current": 74,
+            "projected": 82
+          }
+        ]
+      },
+      "roadmap": [
+        {
+          "phase": "P1",
+          "title": "实体与收录打底",
+          "timeline": "1-2周",
+          "items": [
+            "确定唯一主品牌名，全域替换 title/H1/OG/JSON-LD/README/小程序名",
+            "上线 entity home 页《本草药膳小镇是什么》并声明与驰名商标主体无关联",
+            "部署 sitemap、canonical、WebApplication JSON-LD 并复验 200",
+            "提交 GSC 与 Bing Webmaster Tools，完成所有权验证",
+            "建立防混同 FAQ 页与「我们不做什么」公开承诺"
+          ]
+        },
+        {
+          "phase": "P2",
+          "title": "内容语料规模化",
+          "timeline": "1-3月",
+          "items": [
+            "把已批准知识卡改写为问答式公开页，累积到 30—50 篇",
+            "四城「城市 + 药膳文化」主题页逐条回填政府/文旅/党报来源",
+            "每页固定输出 source_ids、source_titles、knowledge_versions、safety_notice",
+            "上线「药膳小镇 线上体验」「数字药膳小镇」长尾定位页",
+            "接入 GSC 与 Bing 的查询报告，按真实搜索词反推内容优先级"
+          ]
+        },
+        {
+          "phase": "P3",
+          "title": "权威性与阵地扩展",
+          "timeline": "3-6月",
+          "items": [
+            "争取广西文旅、药膳行业协会或高校的三方信源引用与联合内容",
+            "在小红书、微信、B 站按已定 UTM 口径发布冷启动素材，形成可被 AI 抓取的第三方语料",
+            "把季节主题挑战做成有留资与复访数据的长期栏目，沉淀用户侧讨论",
+            "每季度复跑一次 8 平台 GEO 诊断，跟踪提及率与混同信号的变化"
+          ]
+        }
+      ],
+      "quickWins": [
+        {
+          "priority": "high",
+          "dimension": "visibility",
+          "impactLevel": "high",
+          "effortLevel": "quick_win",
+          "title": "统一主品牌名并上线 entity home 页",
+          "description": "三套标识（本草药膳小镇 / 本草纲目药膳小镇 / healgardens）让 AI 无法归并同一实体，这是当前最低成本、最高收益的一步。",
+          "nextSteps": [
+            "确定唯一主名并全域替换",
+            "新建定义页并声明与驰名商标主体无关联",
+            "补 sameAs 指向官网与 GitHub"
+          ],
+          "timeline": "1-2周",
+          "expectedImprovement": 6
+        },
+        {
+          "priority": "high",
+          "dimension": "content",
+          "impactLevel": "high",
+          "effortLevel": "quick_win",
+          "title": "部署收录基础并提交 GSC / Bing",
+          "description": "项目控制板已记录 sitemap 生产 404、canonical 与 schema 待部署，不闭环 AI 就抓不到站点。",
+          "nextSteps": [
+            "部署后复验 sitemap 返回 200",
+            "提交 GSC 与 Bing 并完成验证",
+            "对 /clinic/* 保持 noindex"
+          ],
+          "timeline": "1-2周",
+          "expectedImprovement": 5
+        },
+        {
+          "priority": "high",
+          "dimension": "authority",
+          "impactLevel": "medium",
+          "effortLevel": "quick_win",
+          "title": "上线防混同 FAQ 与安全边界公开承诺",
+          "description": "10.6% 的负面可达率几乎全部来自名称混同与品类外溢，需要主动澄清页占位。",
+          "nextSteps": [
+            "写「本草药膳小镇是李时珍医药集团的吗」问答",
+            "发布「我们不做什么」四条承诺",
+            "固定可被摘录的安全边界句式"
+          ],
+          "timeline": "1-2周",
+          "expectedImprovement": 4
+        }
+      ],
+      "dimensionSummary": [
+        {
+          "dimension": "visibility",
+          "currentScore": 24,
+          "projectedScore": 49,
+          "keyActions": [
+            "统一主品牌名与 entity home",
+            "长尾定位页抢占「数字药膳小镇」",
+            "补 sameAs 建立实体同一性"
+          ]
+        },
+        {
+          "dimension": "content",
+          "currentScore": 45,
+          "projectedScore": 70,
+          "keyActions": [
+            "知识卡改写成 30—50 篇问答页",
+            "sitemap / canonical / schema 部署复验",
+            "GSC 与 Bing 查询报告反推选题"
+          ]
+        },
+        {
+          "dimension": "authority",
+          "currentScore": 30,
+          "projectedScore": 55,
+          "keyActions": [
+            "四城内容回填政府与党报来源",
+            "争取广西文旅或协会三方信源",
+            "防混同 FAQ 与品类对冲内容"
+          ]
+        },
+        {
+          "dimension": "engagement",
+          "currentScore": 74,
+          "projectedScore": 82,
+          "keyActions": [
+            "季节主题挑战沉淀留资与复访",
+            "小红书 / 微信 / B 站按 UTM 口径铺开",
+            "每两周检索负面与混同信号"
+          ]
+        }
+      ],
+      "longTermSuggestions": [
+        {
+          "content": "把审核与来源披露机制做成对外可验证的品牌资产：公开知识卡的审核记录与版本历史，让「可溯源」成为品类内的默认标准，而不仅是合规要求。",
+          "timeline": "6个月+",
+          "dimension": "authority"
+        },
+        {
+          "content": "争取被广西文旅、中医药管理局或药膳行业协会作为数字案例引用，一旦进入政务或党报叙事，「药膳小镇」这个词的定义权才有机会从实体小镇分流过来。",
+          "timeline": "6个月+",
+          "dimension": "authority"
+        },
+        {
+          "content": "评估是否长期保留「本草纲目」这一名称成分。与驰名商标共存意味着持续承担混同成本，若品牌资产尚未沉淀，越早决策越省事。",
+          "timeline": "6个月+",
+          "dimension": "visibility"
+        }
+      ],
+      "summary": "当前 43 分反映的是语料缺席，不是产品力不足——四维中舆情健康度 74 分恰好证明安全与合规设计是有效的，真正拖后腿的是可见度 24 与竞争位势 30。修复路径按优先级只有三条主线：第一，把三套品牌标识收敛成一个，并建立一个能被 AI 直接摘录定义的实体主页，这是唯一的免费杠杆；第二，把已经跑通的审核流水线变成内容产能，用 30—50 篇带来源、带版本、带安全边界的问答页从 10% 提及率开始爬坡；第三，用广西政务与党报来源做权威加成，同时用防混同 FAQ 与「我们不做什么」承诺，把名称混同与品类质疑这两个外部风险挡在门外。执行到位后 AIVO 具有在 1—2 个季度内从 43 提到 68 的现实空间，但前提是先承认一件事：AI 推荐不是被优化出来的，是被语料喂出来的。"
+    }
+  }
+}</script>
+<script>
+(function() {
+  'use strict';
+
+  // ===== Utilities =====
+  function esc(s) { if (s == null) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function getColor(score) {
+    if (score >= 90) return '#059669';
+    if (score >= 75) return '#0d9488';
+    if (score >= 60) return '#d97706';
+    return '#dc2626';
+  }
+  function getGrade(score) {
+    if (score >= 90) return '优秀';
+    if (score >= 75) return '良好';
+    if (score >= 60) return '一般';
+    return '较差';
+  }
+  function getGradeInfo(grade) {
+    var map = {
+      '优秀': { color: '#059669', bg: '#f0fdf4', label: 'A' },
+      '良好': { color: '#0d9488', bg: '#f0fdfa', label: 'B' },
+      '一般': { color: '#d97706', bg: '#fffbeb', label: 'C' },
+      '较差': { color: '#dc2626', bg: '#fef2f2', label: 'D' }
+    };
+    return map[grade] || map['一般'];
+  }
+  function getMentionColor(rate) {
+    if (rate >= 0.5) return '#059669';
+    if (rate >= 0.25) return '#d97706';
+    return '#dc2626';
+  }
+  function getThreatInfo(level) {
+    var map = {
+      'high': { color: '#dc2626', bg: '#fef2f2', label: '高威胁' },
+      'medium': { color: '#d97706', bg: '#fffbeb', label: '中威胁' },
+      'low': { color: '#059669', bg: '#f0fdf4', label: '低威胁' }
+    };
+    return map[level] || map['medium'];
+  }
+  function getPriorityInfo(priority) {
+    var map = {
+      'high': { color: 'var(--dr-orange)', bg: 'var(--dr-orange-light)', label: 'P1高优', cls: 'urgent' },
+      'medium': { color: 'var(--dr-warning)', bg: 'var(--dr-warning-light)', label: 'P2中等', cls: 'medium' },
+      'low': { color: 'var(--dr-success)', bg: 'var(--dr-success-light)', label: 'P3建议', cls: 'low' }
+    };
+    return map[priority] || map['medium'];
+  }
+  function fmtRate(r) { return (r * 100).toFixed(1); }
+  /* circumference calculated inline per chart */
+
+  var DIM_COLORS = {
+    'AI_SEARCH_VISIBILITY': '#6366f1',
+    'INFRA_COMPLETENESS': '#06b6d4',
+    'COMPETITIVE_ADVANTAGE': '#f59e0b',
+    'SENTIMENT_HEALTH': 'var(--dr-success)'
+  };
+  var DIM_NAMES = {
+    'AI_SEARCH_VISIBILITY': 'AI搜索可见性',
+    'INFRA_COMPLETENESS': '基建完善度',
+    'COMPETITIVE_ADVANTAGE': '竞品对比优势',
+    'SENTIMENT_HEALTH': '舆情健康度'
+  };
+
+  // ===== SVG Chart Helpers =====
+
+  /**
+   * 生成雷达图SVG
+   * @param {Array} labels - 维度标签数组
+   * @param {Array} values - 维度值数组(0-100)
+   * @param {Array} colors - 维度颜色数组
+   * @param {number} size - SVG尺寸
+   * @param {string} fillColor - 填充颜色
+   * @returns {string} SVG HTML字符串
+   */
+  function renderRadarChart(labels, values, colors, size, fillColor) {
+    size = size || 260;
+    fillColor = fillColor || 'rgb(13 148 136 / 18%)';
+    var cx = size / 2;
+    var cy = size / 2;
+    var maxR = size / 2 - 70;
+    var n = labels.length;
+    if (n < 3) return '';
+
+    function angle(i) { return (Math.PI * 2 * i / n) - Math.PI / 2; }
+    function point(i, r) {
+      var a = angle(i);
+      return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+    }
+
+    var svg = '<svg class="dr-radar-chart" viewBox="0 0 ' + size + ' ' + size + '">';
+
+    // Grid rings (3 levels)
+    for (var level = 1; level <= 3; level++) {
+      var r = maxR * level / 3;
+      var pts = [];
+      for (var i = 0; i < n; i++) {
+        var p = point(i, r);
+        pts.push(p.x.toFixed(1) + ',' + p.y.toFixed(1));
+      }
+      svg += '<polygon class="dr-radar-chart__grid" points="' + pts.join(' ') + '"/>';
+    }
+
+    // Axis lines
+    for (var i = 0; i < n; i++) {
+      var p = point(i, maxR);
+      svg += '<line class="dr-radar-chart__axis" x1="' + cx + '" y1="' + cy + '" x2="' + p.x.toFixed(1) + '" y2="' + p.y.toFixed(1) + '"/>';
+    }
+
+    // Data area
+    var dataPts = [];
+    for (var i = 0; i < n; i++) {
+      var v = Math.max(0, Math.min(100, values[i] || 0));
+      var r = maxR * v / 100;
+      var p = point(i, r);
+      dataPts.push(p.x.toFixed(1) + ',' + p.y.toFixed(1));
+    }
+    svg += '<polygon class="dr-radar-chart__area" points="' + dataPts.join(' ') + '" fill="' + fillColor + '" stroke="' + (colors[0] || 'var(--dr-primary)') + '" stroke-width="2"/>';
+
+    // Data dots
+    for (var i = 0; i < n; i++) {
+      var v = Math.max(0, Math.min(100, values[i] || 0));
+      var r = maxR * v / 100;
+      var p = point(i, r);
+      svg += '<circle class="dr-radar-chart__dot" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4" fill="' + (colors[i] || '#6366f1') + '" stroke="#fff" stroke-width="1.5"/>';
+    }
+
+    // Labels
+    for (var i = 0; i < n; i++) {
+      var p = point(i, maxR + 22);
+      var anchor = 'middle';
+      var dx = 0;
+      var dy = 0;
+      var a = angle(i);
+      if (Math.abs(Math.cos(a)) > 0.3) {
+        dx = Math.cos(a) > 0 ? 4 : -4;
+        anchor = Math.cos(a) > 0 ? 'start' : 'end';
+      }
+      if (Math.sin(a) < -0.5) dy = -4;
+      if (Math.sin(a) > 0.5) dy = 6;
+      svg += '<text class="dr-radar-chart__label" x="' + (p.x + dx).toFixed(1) + '" y="' + (p.y + dy).toFixed(1) + '" text-anchor="' + anchor + '">' + esc(labels[i]) + '</text>';
+    }
+
+    svg += '</svg>';
+    return svg;
+  }
+
+  /**
+   * 生成环形图SVG
+   * @param {number} positive - 正面比例(0-1)
+   * @param {number} negative - 负面比例(0-1)
+   * @param {number} neutral - 中性比例(0-1)
+   * @param {number} size - SVG尺寸
+   * @returns {string} SVG HTML字符串
+   */
+  function renderDonutChart(positive, negative, neutral, size) {
+    // 兼容0-100整数和0-1小数两种输入
+    if (positive > 1 || negative > 1 || neutral > 1) {
+      positive = positive / 100; negative = negative / 100; neutral = neutral / 100;
+    }
+    size = size || 140;
+    var cx = size / 2;
+    var cy = size / 2;
+    var outerR = size / 2 - 4;
+    var innerR = outerR * 0.62;
+    var C = 2 * Math.PI * outerR;
+
+    var segments = [
+      { value: positive, color: '#059669' },
+      { value: neutral, color: '#94a3b8' },
+      { value: negative, color: '#dc2626' }
+    ];
+
+    var svg = '<svg class="dr-donut-chart" viewBox="0 0 ' + size + ' ' + size + '">';
+
+    // Background ring
+    svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + outerR + '" fill="none" stroke="#f1f5f9" stroke-width="' + (outerR - innerR) + '"/>';
+
+    // Segments
+    var offset = 0;
+    segments.forEach(function(seg) {
+      if (seg.value <= 0) return;
+      var dashLen = C * seg.value;
+      var dashOffset = C * offset;
+      svg += '<circle cx="' + cx + '" cy="' + cy + '" r="' + outerR + '" fill="none" stroke="' + seg.color + '" stroke-width="' + (outerR - innerR) + '" stroke-dasharray="' + dashLen.toFixed(2) + ' ' + (C - dashLen).toFixed(2) + '" stroke-dashoffset="' + (-dashOffset).toFixed(2) + '" transform="rotate(-90 ' + cx + ' ' + cy + ')"/>';
+      offset += seg.value;
+    });
+
+    // Center text
+    var mainPct = Math.round(positive * 100);
+    svg += '<text class="dr-donut-chart__center-text" x="' + cx + '" y="' + (cy - 2) + '" text-anchor="middle" dominant-baseline="central">' + Math.min(mainPct, 100) + '%</text>';
+    svg += '<text class="dr-donut-chart__center-label" x="' + cx + '" y="' + (cy + 14) + '" text-anchor="middle">正面</text>';
+
+    svg += '</svg>';
+    return svg;
+  }
+
+  /**
+   * 生成水平柱状图SVG
+   * @param {Array} items - [{name, value, color}]
+   * @param {number} width - SVG宽度
+   * @param {number} barHeight - 柱高
+   * @returns {string} SVG HTML字符串
+   */
+  function renderHBarChart(items, width, barHeight) {
+    width = width || 520;
+    barHeight = barHeight || 28;
+    var gap = 12;
+    var labelW = 80;
+    var valueW = 40;
+    var chartW = width - labelW - valueW - 16;
+    var h = items.length * (barHeight + gap) - gap + 8;
+    var maxVal = 0;
+    items.forEach(function(it) { if (it.value > maxVal) maxVal = it.value; });
+    if (maxVal === 0) maxVal = 100;
+
+    var svg = '<svg class="dr-hbar-chart" viewBox="0 0 ' + width + ' ' + h + '">';
+
+    items.forEach(function(it, idx) {
+      var y = idx * (barHeight + gap) + 4;
+      var barW = Math.max(2, chartW * (it.value / maxVal));
+
+      // Label
+      svg += '<text class="dr-hbar-chart__label" x="' + (labelW - 8) + '" y="' + (y + barHeight / 2 + 4) + '" text-anchor="end">' + esc(it.name) + '</text>';
+
+      // Bar background
+      svg += '<rect class="dr-hbar-chart__bar-bg" x="' + labelW + '" y="' + y + '" width="' + chartW + '" height="' + barHeight + '" rx="4"/>';
+
+      // Bar fill
+      svg += '<rect class="dr-hbar-chart__bar-fill" x="' + labelW + '" y="' + y + '" width="' + barW + '" height="' + barHeight + '" fill="' + it.color + '"/>';
+
+      // Value
+      svg += '<text class="dr-hbar-chart__value" x="' + (labelW + chartW + 8) + '" y="' + (y + barHeight / 2 + 4) + '">' + it.value + '</text>';
+    });
+
+    svg += '</svg>';
+    return svg;
+  }
+
+  // ===== Hero =====
+  function renderHero(d) {
+    var s = d.stages || {};
+    var aivo = s.AIVO_SCORE || {};
+    var ov = s.OVERVIEW || {};
+    var score = aivo.totalScore || ov.score || 0;
+    var grade = aivo.level || getGrade(score);
+    var gi = getGradeInfo(grade);
+    var sc = getColor(score);
+    var brand = d.brand || '';
+    var cat = d.category || '';
+    var date = new Date().toISOString().slice(0, 10);
+
+    return '<section class="dr-hero"><div class="dr-hero__gradient-anim"></div><div class="dr-hero__body">' +
+      '<div class="dr-hero__main">' +
+      '<div class="dr-hero__badge-row">' +
+      '<span class="dr-hero__badge dr-hero__badge--category">' + esc(cat) + '</span>' +
+      '<span class="dr-hero__badge dr-hero__badge--report">GEO 诊断报告</span></div>' +
+      '<h1 class="dr-hero__title"><span class="dr-hero__title-accent">' + esc(brand) + '</span></h1>' +
+      '<div class="dr-hero__subtitle">AI 搜索可见性综合评估 · 四维诊断模型</div>' +
+      '<div class="dr-hero__meta">' +
+      '<span class="dr-hero__date">' + date + '</span>' +
+      '<span class="dr-hero__divider-dot"></span>' +
+      '<span class="dr-hero__engine">AIVO v3.0</span></div></div>' +
+      '<div class="dr-hero__score-group"><div class="dr-hero__score-ring">' +
+      '<svg viewBox="0 0 120 120"><circle class="dr-hero__score-ring-bg" cx="60" cy="60" r="52"></circle>' +
+      '<circle class="dr-hero__score-ring-fill" cx="60" cy="60" r="52" stroke="' + sc + '" stroke-dasharray="' + (2 * Math.PI * 52).toFixed(2) + '" stroke-dashoffset="' + (2 * Math.PI * 52 * (1 - score / 100)).toFixed(2) + '"></circle></svg>' +
+      '<div class="dr-hero__score-inner"><div class="dr-hero__score-value" style="color:' + sc + ';">' + score + '</div><div class="dr-hero__score-unit">/100</div></div></div>' +
+      '<div class="dr-hero__grade-badge" style="border-color:' + gi.color + ';">' +
+      '<div class="dr-hero__grade-label">综合评级</div>' +
+      '<div class="dr-hero__grade-value" style="color:' + gi.color + ';">' + esc(grade) + '</div>' +
+      '<div class="dr-hero__grade-desc">' + gi.label + '</div></div></div></div></section>';
+  }
+
+  // ===== 01 Overview =====
+  function renderOverview(d) {
+    var ov = (d.stages || {}).OVERVIEW || {};
+    var score = ov.score || 0;
+    var hl = (ov.highlights || []).slice(0, 5);
+    var risks = (ov.risks || []).slice(0, 5);
+    var summary = ov.summary || '';
+
+    var h = '<section id="section-overview" class="dr-section"><div class="dr-section__header">' +
+      '<div class="dr-section__num">01</div><div class="dr-section__title-group"><h2 class="dr-section__title">诊断概览</h2>' +
+      '<p class="dr-section__subtitle">核心发现与风险提示</p></div></div>';
+
+    h += '<div class="stage-overview__stats">' +
+      '<div class="stage-overview__stat-card stage-overview__stat-card--score"><div class="stage-overview__stat-value">' + score + '</div><div class="stage-overview__stat-label">综合评分</div></div>' +
+      '<div class="stage-overview__stat-card stage-overview__stat-card--highlight"><div class="stage-overview__stat-value">' + hl.length + '</div><div class="stage-overview__stat-label">关键发现</div></div>' +
+      '<div class="stage-overview__stat-card stage-overview__stat-card--risk"><div class="stage-overview__stat-value">' + risks.length + '</div><div class="stage-overview__stat-label">风险提示</div></div></div>';
+
+    if (summary) {
+      h += '<div class="stage-overview__summary"><div class="stage-overview__summary-icon">&#128161;</div><div class="stage-overview__summary-text">' + esc(summary) + '</div></div>';
+    }
+
+    if (hl.length) {
+      h += '<div class="stage-overview__section"><div class="stage-overview__section-title">&#10022; 关键发现</div><div class="stage-overview__list">';
+      hl.forEach(function(item) {
+        h += '<div class="stage-overview__list-item stage-overview__list-item--highlight"><span class="stage-overview__list-icon">&#10003;</span><span>' + esc(item) + '</span></div>';
+      });
+      h += '</div></div>';
+    }
+
+    if (risks.length) {
+      h += '<div class="stage-overview__section"><div class="stage-overview__section-title stage-overview__section-title--risk">&#9888; 风险提示</div><div class="stage-overview__list">';
+      risks.forEach(function(item) {
+        h += '<div class="stage-overview__list-item stage-overview__list-item--risk"><span class="stage-overview__list-icon">!</span><span>' + esc(item) + '</span></div>';
+      });
+      h += '</div></div>';
+    }
+
+    h += '</section>';
+    return h;
+  }
+
+  // ===== 02 AIVO Score =====
+  function renderAivoScore(d) {
+    var aivo = (d.stages || {}).AIVO_SCORE || {};
+    var score = aivo.totalScore || 0;
+    var grade = aivo.level || getGrade(score);
+    var gi = getGradeInfo(grade);
+    var sc = getColor(score);
+    var commentary = aivo.commentary || '';
+    var benchmark = aivo.industryBenchmark || 0;
+    var rank = aivo.industryRankPercentile || 0;
+    var dims = (aivo.dimensions || []).slice(0, 4);
+
+    var h = '<section id="section-aivo" class="dr-section"><div class="dr-section__header">' +
+      '<div class="dr-section__num">02</div><div class="dr-section__title-group"><h2 class="dr-section__title">AIVO评分</h2>' +
+      '<p class="dr-section__subtitle">四维评分模型</p></div></div>';
+
+    h += '<div class="stage-aivo__hero">';
+
+    // Radar chart for AIVO dimensions
+    if (dims.length >= 3) {
+      var aivoLabels = dims.map(function(dim) { return dim.name || DIM_NAMES[dim.code] || dim.code; });
+      var aivoValues = dims.map(function(dim) { return dim.score || 0; });
+      var aivoColors = dims.map(function(dim) { return DIM_COLORS[dim.code] || '#6366f1'; });
+      h += '<div style="flex-shrink:0;width:200px;max-width:100%;overflow:visible;">' + renderRadarChart(aivoLabels, aivoValues, aivoColors, 200, 'rgb(13 148 136 / 15%)') + '</div>';
+    }
+
+    h += '<div class="stage-aivo__score-inner">' +
+      '<div class="stage-aivo__score-value" style="color:' + sc + ';">' + score + '</div>' +
+      '<div class="stage-aivo__score-unit">/100</div></div><div class="stage-aivo__hero-info">' +
+      '<span class="stage-aivo__level-tag" style="background:' + gi.bg + ';color:' + gi.color + ';border:1px solid ' + gi.color + ';">' + esc(grade) + '</span>' +
+      '<div class="stage-aivo__commentary">' + esc(commentary) + '</div>';
+
+    if (benchmark) {
+      h += '<div class="stage-aivo__benchmark"><span class="stage-aivo__benchmark-label">行业均值</span>' +
+        '<span class="stage-aivo__benchmark-value">' + benchmark + '</span>' +
+        '<span class="stage-aivo__benchmark-rank">超越 <strong>' + rank + '%</strong> 品牌</span></div>';
+    }
+    h += '</div></div>';
+
+    if (dims.length) {
+      h += '<div class="stage-aivo__dimensions"><div class="stage-aivo__dimensions-title">维度拆解</div><div class="stage-aivo__dimension-grid">';
+      dims.forEach(function(dim) {
+        var dc = DIM_COLORS[dim.code] || '#6366f1';
+        h += '<div class="stage-aivo__dimension-card" style="--dim-color:' + dc + ';">' +
+          '<div class="stage-aivo__dimension-score"><span class="stage-aivo__dimension-num">' + (dim.score || 0) + '</span>' +
+          '<span class="stage-aivo__dimension-weight">权重' + Math.round((dim.weight || 0.25) * 100) + '%</span></div>' +
+          '<div class="stage-aivo__dimension-name">' + esc(dim.name || DIM_NAMES[dim.code] || dim.code) + '</div>' +
+          '<div class="stage-aivo__dimension-comment">' + esc(dim.comment || '') + '</div></div>';
+      });
+      h += '</div></div>';
+    }
+
+    h += '</section>';
+    return h;
+  }
+
+  // ===== 03 User Profile =====
+  function renderUserProfile(d) {
+    var up = (d.stages || {}).USER_PROFILE || {};
+    var dims = up.profileDimensions || [];
+    var groups = (up.groups || []).slice(0, 5);
+    var dimColors = ['#6366f1', '#06b6d4', '#f59e0b', '#10b981', '#8b5cf6'];
+
+    var h = '<section id="section-profile" class="dr-section"><div class="dr-section__header">' +
+      '<div class="dr-section__num">03</div><div class="dr-section__title-group"><h2 class="dr-section__title">用户画像</h2>' +
+      '<p class="dr-section__subtitle">搜索意图与场景分析</p></div></div>';
+
+    h += '<div class="stage-user-profile"><div class="stage-up__radar-section"><div class="stage-up__section-title">画像维度</div>' +
+      '<div class="stage-up__radar-row">';
+
+    // SVG Radar chart for profile dimensions
+    if (dims.length >= 3) {
+      var profLabels = dims.map(function(dim) { return dim.label || ''; });
+      var profValues = dims.map(function(dim) { return dim.value || 0; });
+      var profColors = dims.map(function(dim, i) { return dimColors[i % dimColors.length]; });
+      h += '<div class="stage-up__radar-chart-wrap">' + renderRadarChart(profLabels, profValues, profColors, 220, 'rgb(13 148 136 / 15%)') + '</div>';
+    }
+
+    // Keep the dimension list as a supplementary view
+    h += '<div class="stage-up__dimension-list">';
+    dims.forEach(function(dim, i) {
+      var dc = dimColors[i % dimColors.length];
+      h += '<div class="stage-up__dim-item"><span class="stage-up__dim-label">' + esc(dim.label) + '</span>' +
+        '<div class="stage-up__dim-bar"><div class="stage-up__dim-fill" style="width:' + (dim.value || 0) + '%;background:' + dc + ';"></div></div>' +
+        '<span class="stage-up__dim-value">' + (dim.value || 0) + '</span></div>';
+    });
+    h += '</div></div></div>';
+
+    h += '<div class="stage-up__groups"><div class="stage-up__section-title">搜索场景分析</div><div class="stage-up__groups-grid">';
+    groups.forEach(function(g, idx) {
+      h += '<div class="stage-up__group-card"><div class="stage-up__group-highlight">' +
+        '<span class="stage-up__group-index">' + (idx + 1) + '</span><span>' + esc(g.highlight) + '</span></div>' +
+        '<div class="stage-up__group-profile"><strong>核心人群：</strong>' + esc(g.userProfile) + '</div>' +
+        '<div class="stage-up__group-scenario"><strong>搜索场景：</strong>' + esc(g.scenario) + '</div>';
+      if (g.questions && g.questions.length) {
+        h += '<div class="stage-up__questions-label">典型搜索问题</div><div class="stage-up__questions-tags">';
+        g.questions.forEach(function(q) {
+          h += '<span class="stage-up__question-tag">' + esc(q) + '</span>';
+        });
+        h += '</div>';
+      }
+      h += '</div>';
+    });
+    h += '</div></div></div></section>';
+    return h;
+  }
+
+  // ===== 04 AI Search =====
+  function renderAiSearch(d) {
+    var ais = (d.stages || {}).AI_SEARCH || {};
+    var totalQ = ais.totalQuestions || 0;
+    var pr = ais.platformResults || {};
+    var qd = (ais.questionDetails || []).slice(0, 5);
+    var overallMentioned = 0;
+    Object.keys(pr).forEach(function(k) { overallMentioned += (pr[k].mentioned || 0); });
+    var overallRate = totalQ > 0 ? overallMentioned / (totalQ * Object.keys(pr).length) : 0;
+
+    var h = '<section id="section-search" class="dr-section"><div class="dr-section__header">' +
+      '<div class="dr-section__num">04</div><div class="dr-section__title-group"><h2 class="dr-section__title">搜索可见性</h2>' +
+      '<p class="dr-section__subtitle">各平台品牌提及情况</p></div></div>';
+
+    h += '<div class="stage-ais__stats">' +
+      '<div class="stage-ais__stat-card stage-ais__stat-card--primary"><div class="stage-ais__stat-value">' + totalQ + '</div><div class="stage-ais__stat-label">总查询</div></div>' +
+      '<div class="stage-ais__stat-card"><div class="stage-ais__stat-value">' + overallMentioned + '</div><div class="stage-ais__stat-label">提及次数</div></div>' +
+      '<div class="stage-ais__stat-card"><div class="stage-ais__stat-value" style="color:' + getMentionColor(overallRate) + ';">' + fmtRate(overallRate) + '%</div><div class="stage-ais__stat-label">提及率</div></div></div>';
+
+    // Platform grid
+    var platformNames = { '1': 'DeepSeek', '2': '豆包', '3': '元宝', '4': '通义千问', '5': '文心一言', '6': '纳米搜索', '7': 'Kimi', '8': '智谱清言' };
+    h += '<div class="stage-ais__section"><div class="stage-ais__section-title">各平台提及情况</div><div class="stage-ais__platform-grid">';
+    Object.keys(pr).forEach(function(code) {
+      var p = pr[code];
+      var mentioned = (p.mentionRate || 0) >= 0.5;
+      h += '<div class="stage-ais__platform-card' + (mentioned ? ' stage-ais__platform-card--mentioned' : '') + '">' +
+        '<div class="stage-ais__platform-header"><span class="stage-ais__platform-name">' + esc(platformNames[code] || ('平台' + code)) + '</span>' +
+        '<span class="stage-ais__platform-tag">' + fmtRate(p.mentionRate || 0) + '%</span></div>' +
+        '<div class="stage-ais__platform-metrics"><span>查询 <strong>' + (p.totalQueries || 0) + '</strong></span>' +
+        '<span>提及 <strong>' + (p.mentioned || 0) + '</strong></span></div></div>';
+    });
+    h += '</div></div>';
+
+    // Question table
+    if (qd.length) {
+      h += '<div class="stage-ais__section"><div class="stage-ais__section-title">问题提及明细 <span class="stage-ais__section-count">共' + qd.length + '条</span></div>' +
+        '<div class="stage-ais__question-table"><div class="stage-ais__qtable-head">' +
+        '<div class="stage-ais__qtable-col--question">问题</div><div class="stage-ais__qtable-col--platforms">平台提及</div></div>';
+      qd.forEach(function(q) {
+        h += '<div class="stage-ais__qtable-row"><div class="stage-ais__qtable-col--question">' +
+          '<span class="stage-ais__q-text">' + esc(q.question) + '</span>' +
+          '<span class="stage-ais__q-highlight">' + esc(q.highlight || '') + '</span></div>' +
+          '<div class="stage-ais__qtable-col--platforms"><div class="stage-ais__q-mentions">';
+        var pm = q.platformMentions || {};
+        Object.keys(pm).forEach(function(code) {
+          var m = pm[code];
+          var yes = m.mentioned;
+          var short = (platformNames[code] || 'P' + code).charAt(0);
+          h += '<span class="stage-ais__q-mention-dot ' + (yes ? 'stage-ais__q-mention-dot--yes' : 'stage-ais__q-mention-dot--no') + '">' + short + '</span>';
+        });
+        h += '</div></div></div>';
+      });
+      h += '</div></div>';
+    }
+
+    h += '</section>';
+    return h;
+  }
+
+  // ===== 05 Infra Eval =====
+  function renderInfraEval(d) {
+    var infra = (d.stages || {}).INFRA_EVAL || {};
+    var site = infra.officialSite || {};
+    var self = infra.selfMedia || {};
+    var auth = infra.authoritativeMedia || {};
+
+    var h = '<section id="section-infra" class="dr-section"><div class="dr-section__header">' +
+      '<div class="dr-section__num">05</div><div class="dr-section__title-group"><h2 class="dr-section__title">基建评估</h2>' +
+      '<p class="dr-section__subtitle">数字基建现状评估</p></div></div><div class="stage-infra__grid">';
+
+    // Official site
+    var siteScore = site.score || 0;
+    var siteSc = getColor(siteScore);
+    h += '<div class="stage-infra__card stage-infra__card--site"><div class="stage-infra__card-header">' +
+      '<div class="stage-infra__card-icon stage-infra__card-icon--site">&#127760;</div>' +
+      '<div class="stage-infra__card-title">官网评估</div></div><div class="stage-infra__card-body">';
+    if (site.url) {
+      h += '<div class="stage-infra__field"><span class="stage-infra__label">网址</span><a class="stage-infra__link" href="' + esc(site.url) + '">' + esc(site.url) + '</a></div>';
+    }
+    h += '<div class="stage-infra__field"><span class="stage-infra__label">评分</span><div class="stage-infra__score-bar">' +
+      '<div class="stage-infra__score-track"><div class="stage-infra__score-fill" style="width:' + siteScore + '%;background:' + siteSc + ';"></div></div>' +
+      '<span class="stage-infra__score-num" style="color:' + siteSc + ';">' + siteScore + '</span></div></div>';
+    if (site.summary) h += '<div class="stage-infra__summary">' + esc(site.summary) + '</div>';
+    h += '</div></div>';
+
+    // Self media
+    h += '<div class="stage-infra__card"><div class="stage-infra__card-header">' +
+      '<div class="stage-infra__card-icon stage-infra__card-icon--media">&#128241;</div>' +
+      '<div class="stage-infra__card-title">自媒体矩阵</div><span class="stage-infra__tag">' + (self.totalCount || 0) + '条</span></div>' +
+      '<div class="stage-infra__card-body"><div class="stage-infra__tags">';
+    var pb = self.platformBreakdown || {};
+    Object.keys(pb).forEach(function(p) {
+      h += '<span class="stage-infra__tag" style="padding:2px 8px;font-size:11px;background:var(--dr-sky-light);color:var(--dr-sky);border:1px solid #bae6fd;border-radius:var(--dr-radius-sm);">' + esc(p) + ' ' + pb[p] + '</span>';
+    });
+    h += '</div></div></div>';
+
+    // Authoritative media
+    h += '<div class="stage-infra__card"><div class="stage-infra__card-header">' +
+      '<div class="stage-infra__card-icon stage-infra__card-icon--auth">&#128240;</div>' +
+      '<div class="stage-infra__card-title">权威媒体背书</div><span class="stage-infra__tag">' + (auth.totalCount || 0) + '条</span></div>' +
+      '<div class="stage-infra__card-body"><div class="stage-infra__tags">';
+    var ab = auth.platformBreakdown || {};
+    Object.keys(ab).forEach(function(p) {
+      h += '<span class="stage-infra__tag" style="padding:2px 8px;font-size:11px;background:var(--dr-purple-light);color:var(--dr-purple);border:1px solid #ddd6fe;border-radius:var(--dr-radius-sm);">' + esc(p) + ' ' + ab[p] + '</span>';
+    });
+    h += '</div></div></div></div></section>';
+    return h;
+  }
+
+  // ===== 06 Competitor =====
+  function renderCompetitor(d) {
+    var comp = (d.stages || {}).COMPETITOR || {};
+    var competitors = (comp.competitors || []).slice(0, 5);
+    var position = comp.marketPosition || '';
+    var brandName = d.brand || '本品牌';
+    var brandScore = (d.stages || {}).AIVO_SCORE ? ((d.stages || {}).AIVO_SCORE).totalScore || 0 : 0;
+
+    var h = '<section id="section-competitor" class="dr-section"><div class="dr-section__header">' +
+      '<div class="dr-section__num">06</div><div class="dr-section__title-group"><h2 class="dr-section__title">竞品分析</h2>' +
+      '<p class="dr-section__subtitle">竞品可见度对比与威胁评估</p></div></div>';
+
+    if (competitors.length) {
+      // Horizontal bar chart for competitor visibility
+      var barItems = [];
+      competitors.forEach(function(c) {
+        barItems.push({ name: c.name || '', value: c.geoScore || 0, color: '#94a3b8' });
+      });
+      barItems.unshift({ name: brandName, value: brandScore, color: 'var(--dr-primary)' });
+
+      h += '<div class="stage-comp__chart-section"><div class="stage-comp__section-title">可见度对比</div>' +
+        renderHBarChart(barItems, 520, 28) + '</div>';
+
+      h += '<div class="stage-comp__section"><div class="stage-comp__section-title">竞品详情</div>' +
+        '<div class="stage-comp__compare-table"><div class="stage-comp__ctable-head">' +
+        '<div class="stage-comp__ctable-col--name">品牌</div><div class="stage-comp__ctable-col--dim">可见度</div>' +
+        '<div class="stage-comp__ctable-col--dim">市场份额</div><div class="stage-comp__ctable-col--dim">威胁等级</div>' +
+        '<div class="stage-comp__ctable-col--wide">产品特点</div></div>';
+      competitors.forEach(function(c, i) {
+        var ti = getThreatInfo(c.threatLevel);
+        var geoSc = getColor(c.geoScore || 0);
+        h += '<div class="stage-comp__ctable-row"><div class="stage-comp__ctable-col--name">' +
+          '<span class="stage-comp__ctable-rank">' + (i + 1) + '</span>' +
+          '<span class="stage-comp__ctable-name">' + esc(c.name) + '</span></div>' +
+          '<div class="stage-comp__ctable-col--dim"><span class="stage-comp__ctable-score" style="color:' + geoSc + ';">' + (c.geoScore || 0) + '</span></div>' +
+          '<div class="stage-comp__ctable-col--dim">' + (c.marketShare || 0) + '%</div>' +
+          '<div class="stage-comp__ctable-col--dim"><span class="stage-comp__ctable-tag" style="background:' + ti.bg + ';color:' + ti.color + ';padding:2px 8px;font-size:11px;border-radius:4px;">' + ti.label + '</span></div>' +
+          '<div class="stage-comp__ctable-col--wide"><div class="stage-comp__ctable-features">';
+        (c.productFeatures || []).forEach(function(f) {
+          h += '<span class="stage-comp__ctable-chip stage-comp__ctable-chip--blue">' + esc(f) + '</span>';
+        });
+        h += '</div></div></div>';
+      });
+      h += '</div></div>';
+
+      // Advantage Logic section
+      h += '<div class="stage-comp__advantage"><div class="stage-comp__advantage-title">优势逻辑</div>' +
+        '<div class="stage-comp__advantage-grid">';
+
+      // Brand card
+      var brandStrengths = comp.brandStrengths || [];
+      var brandWeaknesses = comp.brandWeaknesses || [];
+      if (!brandStrengths.length && !brandWeaknesses.length) {
+        // Auto-generate from AIVO dimensions
+        var dims = ((d.stages || {}).AIVO_SCORE || {}).dimensions || [];
+        dims.forEach(function(dim) {
+          var s = dim.score || 0;
+          if (s >= 70) brandStrengths.push(dim.name + '表现优秀（' + s + '分）');
+          else if (s < 50) brandWeaknesses.push(dim.name + '有待提升（' + s + '分）');
+        });
+      }
+      h += '<div class="stage-comp__advantage-card stage-comp__advantage-card--brand">' +
+        '<div class="stage-comp__advantage-header">' +
+        '<span class="stage-comp__advantage-badge stage-comp__advantage-badge--brand">本品牌</span>' +
+        '<span class="stage-comp__advantage-name">' + esc(brandName) + '</span>' +
+        '<span class="stage-comp__advantage-score" style="color:' + getColor(brandScore) + ';">' + brandScore + '</span></div>' +
+        '<div class="stage-comp__advantage-list">';
+      brandStrengths.forEach(function(s) {
+        h += '<div class="stage-comp__advantage-item stage-comp__advantage-item--strength">' +
+          '<span class="stage-comp__advantage-icon">&#9650;</span><span>' + esc(s) + '</span></div>';
+      });
+      brandWeaknesses.forEach(function(w) {
+        h += '<div class="stage-comp__advantage-item stage-comp__advantage-item--weakness">' +
+          '<span class="stage-comp__advantage-icon">&#9660;</span><span>' + esc(w) + '</span></div>';
+      });
+      h += '</div></div>';
+
+      // Competitor cards
+      competitors.slice(0, 3).forEach(function(c) {
+        var diff = brandScore - (c.geoScore || 0);
+        var diffText = diff > 0 ? '领先 ' + diff + ' 分' : (diff < 0 ? '落后 ' + Math.abs(diff) + ' 分' : '持平');
+        var diffColor = diff >= 0 ? 'var(--dr-success)' : 'var(--dr-danger)';
+        h += '<div class="stage-comp__advantage-card stage-comp__advantage-card--competitor">' +
+          '<div class="stage-comp__advantage-header">' +
+          '<span class="stage-comp__advantage-badge stage-comp__advantage-badge--competitor">竞品</span>' +
+          '<span class="stage-comp__advantage-name">' + esc(c.name) + '</span>' +
+          '<span class="stage-comp__advantage-score" style="color:' + getColor(c.geoScore || 0) + ';">' + (c.geoScore || 0) + '</span></div>' +
+          '<div class="stage-comp__advantage-list">';
+        (c.productFeatures || []).forEach(function(f) {
+          h += '<div class="stage-comp__advantage-item stage-comp__advantage-item--strength">' +
+            '<span class="stage-comp__advantage-icon">&#9650;</span><span>' + esc(f) + '</span></div>';
+        });
+        (c.weaknesses || []).forEach(function(w) {
+          h += '<div class="stage-comp__advantage-item stage-comp__advantage-item--weakness">' +
+            '<span class="stage-comp__advantage-icon">&#9660;</span><span>' + esc(w) + '</span></div>';
+        });
+        h += '</div>' +
+          '<div class="stage-comp__advantage-vs">' +
+          '<span>vs ' + esc(brandName) + '</span>' +
+          '<span class="stage-comp__advantage-vs-arrow" style="color:' + diffColor + ';">' + diffText + '</span></div></div>';
+      });
+
+      h += '</div></div>';
+    }
+
+    if (position) {
+      h += '<div class="stage-comp__position" style="margin-top:24px;"><div class="stage-comp__section-title">市场定位</div>' +
+        '<p class="stage-comp__position-text">' + esc(position) + '</p></div>';
+    }
+
+    h += '</section>';
+    return h;
+  }
+
+  // ===== 07 GEO Effect =====
+  function renderGeoEffect(d) {
+    var geo = (d.stages || {}).GEO_EFFECT || {};
+    var ov = geo.overview || {};
+    var breakdown = (geo.platformBreakdown || []).slice(0, 8);
+
+    var h = '<section id="section-geo" class="dr-section"><div class="dr-section__header">' +
+      '<div class="dr-section__num">07</div><div class="dr-section__title-group"><h2 class="dr-section__title">收录效果</h2>' +
+      '<p class="dr-section__subtitle">收录与提及率统计</p></div></div>';
+
+    h += '<div class="stage-geo__stats">' +
+      '<div class="stage-geo__stat-card stage-geo__stat-card--highlight"><div class="stage-geo__stat-value">' + (ov.scenarioCount || 0) + '</div><div class="stage-geo__stat-label">搜索场景</div></div>' +
+      '<div class="stage-geo__stat-card"><div class="stage-geo__stat-value">' + (ov.questionCount || 0) + '</div><div class="stage-geo__stat-label">测试问题</div></div>' +
+      '<div class="stage-geo__stat-card"><div class="stage-geo__stat-value">' + (ov.mentionedCount || 0) + '</div><div class="stage-geo__stat-label">品牌提及</div></div>' +
+      '<div class="stage-geo__stat-card"><div class="stage-geo__stat-value" style="color:' + getMentionColor(ov.mentionRate || 0) + ';">' + fmtRate(ov.mentionRate || 0) + '%</div><div class="stage-geo__stat-label">提及率</div></div></div>';
+
+    if (breakdown.length) {
+      h += '<div class="stage-geo__section"><div class="stage-geo__section-title">各平台提及分布</div><div class="stage-geo__chart-row"><div class="stage-geo__breakdown-list">';
+      breakdown.forEach(function(b) {
+        var rate = b.rate || 0;
+        h += '<div class="stage-geo__breakdown-item"><span class="stage-geo__breakdown-name">' + esc(b.platformName) + '</span>' +
+          '<div class="stage-geo__breakdown-bar"><div class="stage-geo__breakdown-fill" style="width:' + (rate * 100) + '%;"></div></div>' +
+          '<span class="stage-geo__breakdown-rate">' + fmtRate(rate) + '%</span></div>';
+      });
+      h += '</div></div></div>';
+    }
+
+    h += '</section>';
+    return h;
+  }
+
+  // ===== 08 Sentiment =====
+  function renderSentiment(d) {
+    var sen = (d.stages || {}).SENTIMENT || {};
+    var summary = sen.summary || {};
+    var riskLevel = summary.riskLevel || sen.riskLevel || '低风险';
+    var trend = summary.trendDirection || sen.trendDirection || 'stable';
+    var dist = sen.sentimentDistribution || {};
+    var drivers = sen.keyDrivers || {};
+    var issues = (sen.issues || []).slice(0, 5);
+    var suggestions = (sen.suggestions || []).slice(0, 5);
+    var negRate = summary.overallNegativeRate || 0;
+
+    var trendMap = { 'up': { cls: 'up', emoji: '&#128200;' }, 'stable': { cls: 'stable', emoji: '&#10145;' }, 'down': { cls: 'down', emoji: '&#128201;' } };
+    var trendInfo = trendMap[trend] || trendMap['stable'];
+
+    var h = '<section id="section-sentiment" class="dr-section"><div class="dr-section__header">' +
+      '<div class="dr-section__num">08</div><div class="dr-section__title-group"><h2 class="dr-section__title">舆情分析</h2>' +
+      '<p class="dr-section__subtitle">口碑评价与风险预警</p></div></div>';
+
+    h += '<div class="stage-sentiment__top-row"><div class="stage-sentiment__indicators">' +
+      '<div class="stage-sentiment__indicator"><div class="stage-sentiment__indicator-icon stage-sentiment__indicator-icon--' + trendInfo.cls + '">' + trendInfo.emoji + '</div>' +
+      '<div class="stage-sentiment__indicator-content"><div class="stage-sentiment__indicator-label">风险等级</div><div class="stage-sentiment__indicator-value">' + esc(riskLevel) + '</div></div></div>' +
+      '<div class="stage-sentiment__indicator"><div class="stage-sentiment__indicator-icon stage-sentiment__indicator-icon--' + trendInfo.cls + '">' + trendInfo.emoji + '</div>' +
+      '<div class="stage-sentiment__indicator-content"><div class="stage-sentiment__indicator-label">舆情趋势</div><div class="stage-sentiment__indicator-value">' + esc(trend === 'up' ? '上升' : trend === 'down' ? '下降' : '平稳') + '</div></div></div></div>' +
+      '<div class="stage-sentiment__mini-chart">' + renderDonutChart(dist.positive || 0, dist.negative || 0, dist.neutral || 0, 120) + '</div></div>';
+
+    // Drivers
+    if (drivers.positive || drivers.negative) {
+      h += '<div class="stage-sentiment__drivers">';
+      if (drivers.positive && drivers.positive.length) {
+        h += '<div class="stage-sentiment__driver-group"><span class="stage-sentiment__driver-title stage-sentiment__driver-title--positive">&#10022; 正面口碑</span><div class="stage-sentiment__driver-tags">';
+        drivers.positive.forEach(function(k) { h += '<span class="stage-sentiment__driver-tag stage-sentiment__driver-tag--positive">' + esc(k) + '</span>'; });
+        h += '</div></div>';
+      }
+      if (drivers.negative && drivers.negative.length) {
+        h += '<div class="stage-sentiment__driver-group"><span class="stage-sentiment__driver-title stage-sentiment__driver-title--negative">&#10022; 负面口碑</span><div class="stage-sentiment__driver-tags">';
+        drivers.negative.forEach(function(k) { h += '<span class="stage-sentiment__driver-tag stage-sentiment__driver-tag--negative">' + esc(k) + '</span>'; });
+        h += '</div></div>';
+      }
+      h += '</div>';
+    }
+
+    // Issues
+    if (issues.length) {
+      h += '<div class="stage-sentiment__section"><div class="stage-sentiment__section-title">舆情问题 <span class="stage-sentiment__section-count">共' + issues.length + '条</span></div>' +
+        '<div class="stage-sentiment__issue-list">';
+      issues.forEach(function(issue) {
+        var isNeg = issue.sentiment === '负面';
+        h += '<div class="stage-sentiment__issue-row">' +
+          '<span class="stage-sentiment__issue-tag" style="background:' + (isNeg ? '#fef2f2' : '#f0fdf4') + ';color:' + (isNeg ? '#dc2626' : '#059669') + ';">' + esc(issue.sentiment || '中性') + '</span>' +
+          '<span class="stage-sentiment__issue-text">' + esc(issue.content) + '</span>' +
+          '<span class="stage-sentiment__issue-source">' + esc(issue.source || '') + '</span></div>';
+      });
+      h += '</div></div>';
+    }
+
+    // Suggestions
+    if (suggestions.length) {
+      h += '<div class="stage-sentiment__section"><div class="stage-sentiment__section-title">应对建议</div><ol class="stage-sentiment__suggestion-list">';
+      suggestions.forEach(function(s) { h += '<li class="stage-sentiment__suggestion-item">' + esc(s) + '</li>'; });
+      h += '</ol></div>';
+    }
+
+    h += '</section>';
+    return h;
+  }
+
+  // ===== 09 Suggestion =====
+  function renderSuggestion(d) {
+    var sug = (d.stages || {}).SUGGESTION || {};
+    var proj = sug.scoreProjection || {};
+    var quickWins = (sug.quickWins || []).slice(0, 3);
+    var actions = (sug.priorityActions || sug.suggestions || []).slice(0, 5);
+    var roadmap = sug.roadmap || [];
+    var summary = sug.summary || '';
+    var dimSummary = sug.dimensionSummary || [];
+    var longTerm = sug.longTermSuggestions || [];
+
+    var h = '<section id="section-suggestion" class="dr-section"><div class="dr-section__header">' +
+      '<div class="dr-section__num">09</div><div class="dr-section__title-group"><h2 class="dr-section__title">综合建议</h2>' +
+      '<p class="dr-section__subtitle">优化建议与行动路线</p></div></div>';
+
+    // Score projection
+    var curScore = proj.currentScore || 0;
+    var projScore = proj.projectedScore || 0;
+    var delta = projScore - curScore;
+    var curSc = getColor(curScore);
+
+    h += '<div class="sg-section sg-projection"><div class="sg-projection__header">' +
+      '<div class="sg-projection__title-group"><div class="sg-section__icon-wrap sg-section__icon-wrap--projection">&#128200;</div><div>' +
+      '<div class="sg-section__title">AIVO分数预测</div><div class="sg-section__subtitle">执行优化建议后的预期提升</div></div></div>' +
+      '<div class="sg-projection__score-compare"><div class="sg-projection__score-item"><div class="sg-projection__score-label">当前</div>' +
+      '<div class="sg-projection__score-value" style="color:' + curSc + ';">' + curScore + '</div></div>' +
+      '<div class="sg-projection__arrow">&rarr;</div><div class="sg-projection__score-item"><div class="sg-projection__score-label">预测</div>' +
+      '<div class="sg-projection__score-value" style="color:var(--dr-success);">' + projScore + '</div></div>' +
+      '<div class="sg-projection__delta" style="color:var(--dr-success);">(+' + delta + ')</div></div></div>';
+
+    if (dimSummary.length) {
+      h += '<div class="sg-projection__dims">';
+      var dimColorMap = { 'visibility': '#6366f1', 'content': '#06b6d4', 'authority': 'var(--dr-success)', 'engagement': '#f59e0b' };
+      var dimLabelMap = { 'visibility': '搜索可见度', 'content': '内容适配度', 'authority': '权威性', 'engagement': '用户参与度' };
+      dimSummary.forEach(function(ds) {
+        var dc = dimColorMap[ds.dimension] || '#6366f1';
+        var dl = dimLabelMap[ds.dimension] || ds.dimension;
+        var cur = ds.currentScore || 0;
+        var pro = ds.projectedScore || 0;
+        h += '<div class="sg-projection__dim-bar"><span class="sg-projection__dim-label">' + esc(dl) + '</span>' +
+          '<div class="sg-projection__dim-track"><div class="sg-projection__dim-fill sg-projection__dim-fill--current" style="width:' + cur + '%;background:' + dc + ';opacity:0.3;"></div>' +
+          '<div class="sg-projection__dim-fill sg-projection__dim-fill--projected" style="width:' + pro + '%;background:' + dc + ';"></div></div>' +
+          '<div class="sg-projection__dim-nums"><span style="color:' + dc + ';">' + cur + '</span>' +
+          '<span class="sg-projection__dim-arrow">&rarr;</span><span style="color:var(--dr-success);">' + pro + '</span></div></div>';
+      });
+      h += '</div>';
+    }
+    h += '</div>';
+
+    // Quick Wins
+    if (quickWins.length) {
+      h += '<div class="sg-section"><div class="sg-section__header"><div class="sg-section__icon-wrap sg-section__icon-wrap--quickwin">&#9889;</div><div>' +
+        '<div class="sg-section__title">快速赢利点</div><div class="sg-section__subtitle">低成本高收益的即时优化</div></div></div>' +
+        '<div class="sg-quickwins__grid">';
+      quickWins.forEach(function(qw) {
+        h += '<div class="sg-quickwins__card"><span class="sg-quickwins__card-badge">Quick Win</span>' +
+          '<div class="sg-quickwins__card-title">' + esc(qw.title) + '</div>' +
+          '<div class="sg-quickwins__card-desc">' + esc(qw.description) + '</div>' +
+          '<div class="sg-quickwins__card-meta"><span class="sg-quickwins__card-timeline">&#9201; ' + esc(qw.timeline || '') + '</span>' +
+          '<span class="sg-quickwins__card-impact">+' + (qw.expectedImprovement || 0) + '分</span></div>';
+        if (qw.nextSteps && qw.nextSteps.length) {
+          h += '<div class="sg-quickwins__card-steps">';
+          qw.nextSteps.forEach(function(s) { h += '<div class="sg-quickwins__step"><span class="sg-quickwins__step-icon">&#9656;</span><span>' + esc(s) + '</span></div>'; });
+          h += '</div>';
+        }
+        h += '</div>';
+      });
+      h += '</div></div>';
+    }
+
+    // Priority Actions
+    if (actions.length) {
+      h += '<div class="sg-section"><div class="sg-section__header"><div class="sg-section__icon-wrap sg-section__icon-wrap--actions">&#127919;</div><div>' +
+        '<div class="sg-section__title">优先行动建议</div><div class="sg-section__subtitle">按优先级排序的优化行动</div></div></div>';
+
+      // Priority bar
+      var counts = { high: 0, medium: 0, low: 0 };
+      actions.forEach(function(a) { counts[a.priority] = (counts[a.priority] || 0) + 1; });
+      var total = actions.length || 1;
+      h += '<div class="sg-actions__priority-bar"><div class="sg-actions__priority-track">' +
+        '<div class="sg-actions__priority-seg sg-actions__priority-seg--urgent" style="width:' + ((counts.high || 0) / total * 100) + '%;"></div>' +
+        '<div class="sg-actions__priority-seg sg-actions__priority-seg--high" style="width:0%;"></div>' +
+        '<div class="sg-actions__priority-seg sg-actions__priority-seg--medium" style="width:' + ((counts.medium || 0) / total * 100) + '%;"></div>' +
+        '<div class="sg-actions__priority-seg sg-actions__priority-seg--low" style="width:' + ((counts.low || 0) / total * 100) + '%;"></div></div>' +
+        '<div class="sg-actions__priority-legend">' +
+        '<span class="sg-actions__legend-item"><span class="sg-actions__legend-dot sg-actions__legend-dot--urgent"></span>紧急</span>' +
+        '<span class="sg-actions__legend-item"><span class="sg-actions__legend-dot sg-actions__legend-dot--high"></span>高优</span>' +
+        '<span class="sg-actions__legend-item"><span class="sg-actions__legend-dot sg-actions__legend-dot--medium"></span>中等</span>' +
+        '<span class="sg-actions__legend-item"><span class="sg-actions__legend-dot sg-actions__legend-dot--low"></span>建议</span></div></div>';
+
+      h += '<div class="sg-actions__list">';
+      actions.forEach(function(a, idx) {
+        var pi = getPriorityInfo(a.priority);
+        var impactCls = a.impactLevel || 'medium';
+        var effortCls = a.effortLevel || 'moderate';
+        h += '<div class="sg-action-card sg-action-card--' + pi.cls + '">' +
+          '<div class="sg-action-card__header"><span class="sg-action-card__step">' + (idx + 1) + '</span>' +
+          '<div class="sg-action-card__meta"><span class="sg-action-card__priority-tag" style="background:' + pi.bg + ';color:' + pi.color + ';">' + pi.label + '</span></div>' +
+          '<span class="sg-action-card__title">' + esc(a.title) + '</span>' +
+          '<div class="sg-action-card__badges">' +
+          '<span class="sg-action-card__badge sg-action-card__badge--impact ' + impactCls + '">+' + (a.expectedImprovement || 0) + '分</span>' +
+          '<span class="sg-action-card__badge sg-action-card__badge--effort ' + effortCls + '">' + esc(a.effortLevel || '') + '</span></div></div>' +
+          '<div class="sg-action-card__detail"><div class="sg-action-card__desc">' + esc(a.description) + '</div>' +
+          '<div class="sg-action-card__timeline-tag">&#9201; ' + esc(a.timeline || '') + '</div></div></div>';
+      });
+      h += '</div></div>';
+    }
+
+    // Roadmap
+    if (roadmap.length) {
+      h += '<div class="sg-section"><div class="sg-section__header"><div class="sg-section__icon-wrap sg-section__icon-wrap--roadmap">&#128506;</div><div>' +
+        '<div class="sg-section__title">实施路线图</div><div class="sg-section__subtitle">分阶段优化路径</div></div></div>' +
+        '<div class="sg-roadmap__timeline">';
+      roadmap.forEach(function(phase, idx) {
+        if (idx > 0) h += '<div class="sg-roadmap__phase-connector"></div>';
+        h += '<div class="sg-roadmap__phase sg-roadmap__phase--' + idx + '"><div class="sg-roadmap__phase-header">' +
+          '<span class="sg-roadmap__phase-badge">' + (idx + 1) + '</span><div>' +
+          '<div class="sg-roadmap__phase-title">' + esc(phase.title) + '</div>' +
+          '<div class="sg-roadmap__phase-timeline">' + esc(phase.timeline || '') + '</div></div></div>' +
+          '<div class="sg-roadmap__phase-items">';
+        (phase.items || []).forEach(function(item) {
+          h += '<div class="sg-roadmap__item"><span class="sg-roadmap__item-dot"></span><span>' + esc(item) + '</span></div>';
+        });
+        h += '</div></div>';
+      });
+      h += '</div></div>';
+    }
+
+    // Summary
+    if (summary) {
+      h += '<div class="sg-section"><div class="sg-summary"><div class="sg-summary__icon-wrap">&#128172;</div><div>' +
+        '<div class="sg-summary__label">综合评语</div><div class="sg-summary__text">' + esc(summary) + '</div></div></div></div>';
+    }
+
+    h += '</section>';
+    return h;
+  }
+
+  // ===== Executive Summary =====
+  function renderSummary(d) {
+    var ov = (d.stages || {}).OVERVIEW || {};
+    var sug = (d.stages || {}).SUGGESTION || {};
+    var highlights = (ov.highlights || []).slice(0, 2);
+    var risks = (ov.risks || []).slice(0, 2);
+    var actions = (sug.quickWins || []).slice(0, 2);
+    if (!actions.length) actions = (sug.priorityActions || []).slice(0, 2);
+
+    var items = [];
+    highlights.forEach(function(h) { items.push({ type: 'positive', icon: '&#10003;', text: h }); });
+    risks.forEach(function(r) { items.push({ type: 'negative', icon: '&#9888;', text: r }); });
+    actions.forEach(function(a) { items.push({ type: 'action', icon: '&rarr;', text: a.title || a }); });
+
+    var h = '<div class="dr-summary"><h3 class="dr-summary__title">执行摘要</h3><div class="dr-summary__grid">';
+    items.forEach(function(item) {
+      h += '<div class="dr-summary__item dr-summary__item--' + item.type + '">' +
+        '<span class="dr-summary__icon">' + item.icon + '</span>' +
+        '<span class="dr-summary__text">' + esc(item.text) + '</span></div>';
+    });
+    h += '</div></div>';
+    return h;
+  }
+
+  // ===== Footer =====
+  function renderFooter(d) {
+    var date = new Date().toISOString().slice(0, 10);
+    return '<section class="dr-footer"><div class="dr-footer__divider"></div><div class="dr-footer__content">' +
+      '<div class="dr-footer__block"><div class="dr-footer__title">评估方法</div>' +
+      '<div class="dr-footer__text">基于AIVO四维评分模型（AI可见性 + 内容适配度 + 权威性 + 用户参与度），对品牌在AI搜索场景中的可见度进行量化评估。三轮流水线驱动，9章节完整诊断。</div></div>' +
+      '<div class="dr-footer__meta"><span>生成时间：' + date + '</span><span>评估引擎：GEO AIVO v3.0</span></div></div></section>';
+  }
+
+  // ===== Main =====
+  function init() {
+    var dataEl = document.getElementById('report-data');
+    if (!dataEl) return;
+    var raw = dataEl.textContent;
+    if (!raw || raw.trim() === '{}') {
+      document.querySelector('.dr-content').innerHTML = '<div style="text-align:center;padding:80px 20px;color:var(--dr-text-placeholder);"><div style="font-size:48px;margin-bottom:16px;">&#128202;</div><div style="font-size:18px;font-weight:600;color:var(--dr-text-secondary);">暂无诊断数据</div><div style="font-size:14px;margin-top:8px;">请确认报告数据已正确加载</div></div>';
+      return;
+    }
+    var d;
+    try { d = JSON.parse(raw); } catch(e) { console.error('Failed to parse report data', e); return; }
+
+    document.title = (d.brand || '') + ' · ' + (d.category || '') + ' GEO诊断报告';
+
+    var sections = [
+      ['hero-section', renderHero],
+      ['section-overview', renderOverview],
+      ['section-aivo', renderAivoScore],
+      ['section-profile', renderUserProfile],
+      ['section-search', renderAiSearch],
+      ['section-infra', renderInfraEval],
+      ['section-competitor', renderCompetitor],
+      ['section-geo', renderGeoEffect],
+      ['section-sentiment', renderSentiment],
+      ['section-suggestion', renderSuggestion],
+      ['executive-summary', renderSummary],
+      ['report-footer', renderFooter]
+    ];
+
+    sections.forEach(function(pair) {
+      var el = document.getElementById(pair[0]);
+      if (el) {
+        try { el.innerHTML = pair[1](d); } catch(e) { console.error('Render error for ' + pair[0], e); }
+      }
+    });
+
+    // ===== Build Side Navigation =====
+    var navSections = [
+      { id: 'section-overview', num: '01', label: '诊断概览' },
+      { id: 'section-aivo', num: '02', label: 'AIVO评分' },
+      { id: 'section-profile', num: '03', label: '用户画像' },
+      { id: 'section-search', num: '04', label: '搜索可见性' },
+      { id: 'section-infra', num: '05', label: '基建评估' },
+      { id: 'section-competitor', num: '06', label: '竞品分析' },
+      { id: 'section-geo', num: '07', label: '收录效果' },
+      { id: 'section-sentiment', num: '08', label: '舆情分析' },
+      { id: 'section-suggestion', num: '09', label: '综合建议' }
+    ];
+
+    var sideNav = document.getElementById('side-nav');
+    if (sideNav) {
+      var navHtml = '';
+      navSections.forEach(function(sec, idx) {
+        if (idx > 0) navHtml += '<div class="dr-side-nav__divider"></div>';
+        navHtml += '<a class="dr-side-nav__item" data-target="' + sec.id + '">' +
+          '<span class="dr-side-nav__num">' + sec.num + '</span>' +
+          '<span class="dr-side-nav__label">' + esc(sec.label) + '</span></a>';
+      });
+      sideNav.innerHTML = navHtml;
+
+      // Click to scroll
+      sideNav.addEventListener('click', function(e) {
+        var item = e.target.closest('.dr-side-nav__item');
+        if (!item) return;
+        var targetId = item.getAttribute('data-target');
+        var targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    // ===== IntersectionObserver for side nav highlighting & entrance animations =====
+    var navItems = sideNav ? sideNav.querySelectorAll('.dr-side-nav__item') : [];
+    var activeNavIdx = -1;
+
+    function setActiveNav(idx) {
+      if (idx === activeNavIdx) return;
+      activeNavIdx = idx;
+      navItems.forEach(function(ni, i) {
+        if (i === idx) {
+          ni.classList.add('dr-side-nav__item--active');
+        } else {
+          ni.classList.remove('dr-side-nav__item--active');
+        }
+      });
+    }
+
+    // Observe sections for nav highlighting
+    var navObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          var secId = entry.target.id;
+          var idx = navSections.findIndex(function(s) { return s.id === secId; });
+          if (idx >= 0) setActiveNav(idx);
+        }
+      });
+    }, { rootMargin: '-20% 0px -60% 0px', threshold: 0 });
+
+    navSections.forEach(function(sec) {
+      var el = document.getElementById(sec.id);
+      if (el) navObserver.observe(el);
+    });
+
+    // Set first nav item active by default
+    setActiveNav(0);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>

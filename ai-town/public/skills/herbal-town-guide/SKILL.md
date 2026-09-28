@@ -1,9 +1,9 @@
 ---
 name: herbal-town-guide
-description: 通过 healgardens.com 的静态页与公开 API 检索本草药膳小镇的城市药膳导览、公开药膳记忆与站点资源；支持 Accept: text/markdown 内容协商获取纯文本视图。
+description: 通过 healgardens.com 的静态页与公开 API 检索本草纲目数智中医（药膳小镇）的城市药膳导览、公开药膳记忆与站点资源；支持 Accept: text/markdown 内容协商获取纯文本视图。
 ---
 
-# 本草药膳小镇检索指南
+# 本草纲目数智中医 · 药膳小镇检索指南
 
 ## 何时使用
 

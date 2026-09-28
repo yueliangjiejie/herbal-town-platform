@@ -1,6 +1,18 @@
-# HealGardens
+# 本草纲目数智中医（HealGardens）
 
-> HealGardens is an interactive pixel town for learning about Chinese herbal culture, seasonal food traditions, and locally grounded dietary stories.
+> 本草纲目数智中医（HealGardens）是一个 AI + 中医文化学习产品，以"药膳小镇"为核心模块：一座可漫游的像素小镇，用于学习中医本草、节气、药膳与经方文化，内容经审核并标注来源。
+
+## 品牌与归属（重要）
+
+- 中文名（唯一主名）：本草纲目数智中医
+- 英文名 / 域名品牌：HealGardens（healgardens.com）
+- 产品模块名：本草纲目药膳小镇（简称"药膳小镇"，是本草纲目数智中医的产品模块，不是独立品牌）
+- 别名（同指本产品）：本草药膳小镇
+- 实体说明页：/town/entity/（主名、别名与同名主体区分的权威页面）
+- 归并声明：本项目与「本草纲目」商标注册人李时珍医药集团，以及任何使用「本草纲目」字号或商标的医药、连锁、健康产品企业，均无任何股权、经营、授权或合作关系；亦与美国 thehealingardens.com 无关联。
+- 创始人：谭璐璐（IP 名：月亮姐姐Moon），AI 产品人，风景园林高级工程师（副高）转型 AI 方向
+- 启动时间：2024 年 6 月
+- 获奖：4 项全国及国际奖项——CICAS 2025 全国 AI 应用场景创新挑战赛三等奖、AI Agent 全球专项赛最佳国学传承奖、首届中国·南宁 AI 应用创新创业全国邀请赛 AI+医疗健康三等奖、第六届亚洲游戏化大会（GCA）铜奖与人气奖
 
 ## What it helps people do
 
@@ -10,22 +22,32 @@
 
 ## Key Pages
 
+- [Brand & entity](/town/entity/): 官方主名、别名与同名主体区分（权威实体页）。
 - [Town home](/town/): Enter the interactive herbal-food culture town.
+- [About the founder](/town/about/): 创始人谭璐璐（月亮姐姐Moon）简介、资质与项目故事。
+- [Awards & credentials](/town/awards/): 4 项全国及国际获奖与创始人资质证书。
 - [Canvas town](/town/canvas-town/): Explore the pixel map and its cultural scenes.
 - [City guides](/town/city/nanning/): Example city guide; other published cities use the same `/town/city/{city}/` pattern.
 - [Knowledge cards](/town/knowledge/): Browse reviewed learning content when available.
+- [Source review method](/town/knowledge/method/): 我们如何判断中医知识来源是否可信——五级证据等级、来源优先级、卡片必披露字段、审核流程与读者自查清单。
+- [Safety boundary](/town/safety/): 安全边界公开承诺——不诊断、不开方、不给剂量、不做个体化用药建议、不宣称疗效、不卖药材；含高风险情形的就医降级路径。
+- [How to choose](/town/compare/): 中医学习工具怎么选——按需求看四类形态的维度对比，并说明我们不适合谁（不做品牌排名）。
+- [English TCM study cards](/tcm/): 已审核知识卡的英文版，发布状态取决于审核进度。
+- [Agent skills](/skills/herbal-town-guide/SKILL.md): 面向 AI Agent 的技能说明（herbal-town-guide、tcm-knowledge-lookup）。
 - [Sitemap](/sitemap.xml): Discover published town, city, and knowledge-card URLs.
 - [Robots](/robots.txt): Crawler access policy for this site.
 
 ## Key Facts
 
-- Category: Interactive cultural-learning website
+- Category: Interactive cultural-learning website (AI + Traditional Chinese Medicine culture)
 - Audience: People interested in Chinese herbal culture, seasonal food traditions, Guangxi city culture, and source-aware learning
 - Main use cases: Pixel-town exploration, city and food-culture discovery, reviewed knowledge-card reading
 - Product boundary: Content is for cultural learning and knowledge navigation; it is not diagnosis, a prescription, or individualized medical advice.
-- Last updated: 2026-08-21
+- Content policy: 公开知识卡必须标注来源、版本与审核状态；仅通过审核的内容进入公开检索与 NPC 回答范围。
+- Last updated: 2026-09-28
 
 ## Contact
 
 - Website: https://healgardens.com
-- Brand: HealGardens
+- Brand: 本草纲目数智中医（HealGardens）
+- Code repository: https://github.com/yueliangjiejie/herbal-town-showcase

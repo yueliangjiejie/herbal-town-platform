@@ -835,7 +835,7 @@ p[contenteditable='true']:empty::before {
 .city-asset-map { position: relative; height: 142px; padding: 10px; background: #b6d09e; }
 .city-lazy-image { display: block; width: 100%; height: 100%; background: linear-gradient(135deg, #d9ebca, #b6d09e); }
 .city-asset-journey-map > .city-lazy-image { min-height: 220px; }
-.city-asset-map::after, .city-asset-journey-map::after { position: absolute; right: 16px; bottom: 14px; content: '本草药膳小镇 · 预览'; color: rgba(255, 247, 220, .88); font: 700 10px/1 system-ui, sans-serif; letter-spacing: 1px; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); pointer-events: none; }
+.city-asset-map::after, .city-asset-journey-map::after { position: absolute; right: 16px; bottom: 14px; content: '药膳小镇 · 预览'; color: rgba(255, 247, 220, .88); font: 700 10px/1 system-ui, sans-serif; letter-spacing: 1px; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); pointer-events: none; }
 .city-asset-minimap { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; border: 2px solid #17241d; background: #d9ebca; }
 .city-asset-empty-map { display: grid; height: 100%; place-items: center; align-content: center; gap: 7px; color: #17241d; text-align: center; background: linear-gradient(135deg, #d9ebca, #e9c17b); }
 .city-asset-empty-map span { font-size: 32px; }

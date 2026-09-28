@@ -1,6 +1,6 @@
 # auth.md
 
-本草药膳小镇（healgardens.com）的 Agent 认证与注册说明。本服务不提供标准 OAuth 授权服务器；机器可读的发现文档发布于 `/.well-known/oauth-protected-resource` 与 `/.well-known/oauth-authorization-server`（声明为资源 owner 密码换 token 的 ROPC 风格端点），本文档说明实际请求格式，是 Agent 接入的权威来源。
+本草纲目数智中医（HealGardens，healgardens.com）的 Agent 认证与注册说明。本服务不提供标准 OAuth 授权服务器；机器可读的发现文档发布于 `/.well-known/oauth-protected-resource` 与 `/.well-known/oauth-authorization-server`（声明为资源 owner 密码换 token 的 ROPC 风格端点），本文档说明实际请求格式，是 Agent 接入的权威来源。
 
 ## 面向的 Agent 角色
 

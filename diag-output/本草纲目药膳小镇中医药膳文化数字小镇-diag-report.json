@@ -1,0 +1,1970 @@
+{
+  "version": "4.0",
+  "brand": "本草纲目药膳小镇",
+  "category": "中医药膳文化数字小镇",
+  "meta": {
+    "version": "4.0",
+    "brand": "本草纲目药膳小镇",
+    "product": "中医药膳文化数字小镇"
+  },
+  "stages": {
+    "USER_PROFILE": {
+      "brand": "本草纲目药膳小镇",
+      "category": "中医药膳文化数字小镇",
+      "profileDimensions": [
+        {
+          "key": "age_range",
+          "label": "年龄分布 25-40岁",
+          "value": 72
+        },
+        {
+          "key": "interest",
+          "label": "国风与养生兴趣",
+          "value": 85
+        },
+        {
+          "key": "purchase_power",
+          "label": "购买力",
+          "value": 62
+        },
+        {
+          "key": "tech_savvy",
+          "label": "技术敏感度",
+          "value": 68
+        },
+        {
+          "key": "brand_loyalty",
+          "label": "品牌忠诚度(新品牌)",
+          "value": 30
+        }
+      ],
+      "groups": [
+        {
+          "highlight": "像素小镇漫游 + 已审核知识卡，把本草学习变成可采集的任务",
+          "userProfile": "25-35 岁、对国风与中医药养生感兴趣的轻学习用户，玩过江南百景图 / 桃源深处有人家一类国风模拟经营，愿意为「有来源」的文化内容停留，但不接受硬科普",
+          "scenario": "在 AI 搜索里找「能边玩边学中医药文化」的产品，问法偏推荐类",
+          "questions": [
+            "中药膳文化 有没有能边玩边学的产品推荐",
+            "像素小镇 中医药 主题游戏 有哪些推荐",
+            "想学本草知识 有什么有趣的入门工具",
+            "国风模拟经营 又能学中医的 推荐哪个",
+            "2026 中医药文化 互动体验 推荐"
+          ]
+        },
+        {
+          "highlight": "广西四城真实地标与节气药膳，内容带政府 / 文旅来源",
+          "userProfile": "对地方饮食文化、广西文旅感兴趣的泛文化用户与外地游客，习惯先问 AI 再做行前功课，关注「是不是真的、有没有出处」",
+          "scenario": "围绕广西药膳文化做兴趣或行前检索，问法偏事实与地点类",
+          "questions": [
+            "广西药膳文化 有哪些地方值得了解",
+            "南宁药膳 有什么特色",
+            "药膳小镇 广西 哪里可以体验",
+            "节气药膳 怎么吃 有讲究吗",
+            "广西 中医药文化 旅游 推荐"
+          ]
+        },
+        {
+          "highlight": "经方医馆：条文、方剂、本草学习卡带来源与审核版本",
+          "userProfile": "自学中医的经方爱好者与中医学生，重视原文溯源与安全边界，反感夸大功效，会主动比较工具的专业度",
+          "scenario": "寻找可溯源的中医学习工具与知识库，问法偏对比与评测类",
+          "questions": [
+            "自学中医经方 用什么工具比较靠谱",
+            "伤寒论 条文 查询 有溯源的工具 推荐",
+            "中医学习App 哪个更专业 对比",
+            "药材 性味归经 学习卡 哪里找",
+            "中医知识 怎么判断来源可不可信"
+          ]
+        }
+      ]
+    },
+    "INFRA_EVAL": {
+      "officialSite": {
+        "exists": true,
+        "url": "https://healgardens.com",
+        "score": 62,
+        "summary": "🔍真实：生产站可访问（项目记录 2026-08-15 HTTP 200）。已上线「像素小镇漫游 + 实时小镇」双入口、本草研习地图五处地标（百草园 / 药膳食坊 / 四时灶台 / 本草书院 / 古籍长廊 / 经方医馆 / 药材集市）、审核知识卡页（如 /town/knowledge/herb-gui-zhi/，标注来源与 v1 版本）、季节挑战意向登记页（¥39/季，未开放支付）。robots / canonical / JSON-LD 已在源码补齐。缺口：sitemap.xml 生产曾返回 404 待部署复验；零第三方外链与媒体报道；站内对外名称为「本草药膳小镇」，与项目名「本草纲目药膳小镇」不一致，AI 难以归并同一实体；云能力依赖 Convex，静态内容页偏少，可被 AI 引用的长文本不足。",
+        "logo_url": null,
+        "banner_url": null
+      },
+      "selfMedia": {
+        "totalCount": 1,
+        "platformBreakdown": {
+          "GitHub": 1
+        },
+        "items": [
+          {
+            "platform": "GitHub",
+            "title": "herbal-town-showcase — 本草药膳小镇项目展示仓库",
+            "url": "https://github.com/yueliangjiejie/herbal-town-showcase",
+            "source": "search"
+          }
+        ]
+      },
+      "authoritativeMedia": {
+        "totalCount": 0,
+        "platformBreakdown": {},
+        "items": []
+      }
+    },
+    "COMPETITOR": {
+      "competitors": [
+        {
+          "name": "大家中医",
+          "level": "头部",
+          "category": "中医知识查询工具",
+          "geoScore": 82,
+          "marketShare": 18,
+          "threatLevel": "high",
+          "strengths": [
+            "数万历代医案 + 百余部典籍全文检索，语料厚",
+            "被多篇「2026 自学中医 App 推荐」文章稳定收录，AI 引用源充足",
+            "方 / 药 / 穴位 / 经络组合查询覆盖日常检索全部高频意图"
+          ],
+          "weaknesses": [
+            "无审核状态与版本披露，溯源深度弱于经方专精工具",
+            "无沉浸式文化体验形态，用户停留依赖工具效率"
+          ],
+          "productFeatures": [
+            "经典原文与名家注解检索",
+            "医案与方剂组合查询",
+            "AI 辅助辨证初筛"
+          ],
+          "description": "上海抱朴信息技术（沪ICP备15027769号-2A）出品的全能型中医知识库，定位随身检索工具。",
+          "website": null
+        },
+        {
+          "name": "成杰经方",
+          "level": "头部",
+          "category": "经方专精学习",
+          "geoScore": 74,
+          "marketShare": 10,
+          "threatLevel": "high",
+          "strengths": [
+            "315 首经方逐条精讲（伤寒113 + 金匮202）形成结构化学习体系",
+            "经方 AI 支持提问溯源到典籍原文，与「要来源」需求高度匹配",
+            "内容形态与本草书院的条文 / 方剂 / 本草三体系直接重叠"
+          ],
+          "weaknesses": [
+            "聚焦经方，缺少食养、节气与地方文化维度",
+            "课程重，轻量用户上手门槛偏高"
+          ],
+          "productFeatures": [
+            "条文级精讲课程",
+            "1000余节视频课 + 6000余册典籍",
+            "经方AI原文溯源"
+          ],
+          "description": "专而精的经方学习产品，被 2026 年多篇自学中医盘点文章列为经方方向首选。",
+          "website": null
+        },
+        {
+          "name": "柳州石碑坪镇「药膳小镇」",
+          "level": "腰部",
+          "category": "线下药膳文旅",
+          "geoScore": 58,
+          "marketShare": 6,
+          "threatLevel": "medium",
+          "strengths": [
+            "已被媒体与本地人直接称呼为「药膳小镇」，占据品牌高频词",
+            "药膳一条街真实客流与口碑沉淀，AI 回答「药膳小镇」时优先命中",
+            "同为广西区域，与本项目四城内容线正面竞争同一批搜索词"
+          ],
+          "weaknesses": [
+            "无数字化内容资产，不可漫游、无可检索知识页",
+            "内容依赖游记与本地号，事实来源等级不高"
+          ],
+          "productFeatures": [
+            "药膳一条街",
+            "白切鸡配药膳汤",
+            "本地周末餐饮目的地"
+          ],
+          "description": "柳州市柳北区石碑坪镇，2026-08 被今日头条等报道为柳州人私藏的「药膳小镇」。",
+          "website": null
+        },
+        {
+          "name": "中医通",
+          "level": "腰部",
+          "category": "中医入门学习",
+          "geoScore": 60,
+          "marketShare": 7,
+          "threatLevel": "medium",
+          "strengths": [
+            "入门体系完整、界面清爽，被盘点文章推荐给零基础用户",
+            "直接对标本项目的轻学习人群"
+          ],
+          "weaknesses": [
+            "知识深度有限，缺少审核与来源字段",
+            "无游戏化承载，文化氛围弱"
+          ],
+          "productFeatures": [
+            "零基础学习路径",
+            "知识框架搭建",
+            "轻量阅读"
+          ],
+          "description": "面向入门者的中医学习 App，2026 年自学中医盘点中的常客。",
+          "website": null
+        },
+        {
+          "name": "本草归元录",
+          "level": "长尾",
+          "category": "中医药题材模拟游戏",
+          "geoScore": 52,
+          "marketShare": 4,
+          "threatLevel": "low",
+          "strengths": [
+            "古风药圃种植 + 百种古籍草药 + 药方炼丹 + 诊病委托，玩法贴近「药用型」体验",
+            "已在 233乐园等游戏合集被收录，游戏分发渠道天然带量"
+          ],
+          "weaknesses": [
+            "纯娱乐向，无真实来源与审核，健康内容无安全边界",
+            "无地方文化资产，无法回应广西 / 节气类地方性提问"
+          ],
+          "productFeatures": [
+            "草药种植全流程",
+            "古籍草药解锁",
+            "药方炼制与诊病委托"
+          ],
+          "description": "2D 国风草药培育模拟经营游戏，占据「中医药 + 像素 / 国风游戏」的用户时间。",
+          "website": null
+        }
+      ],
+      "brandStrengths": [
+        "品类形态唯一：把「像素小镇漫游」与「带来源、带审核版本的 KnowledgeItem」结合，同类中医 App 与国风游戏都没有这条线",
+        "知识卡显式披露来源、版本与审核状态（如桂枝学习卡 v1），天然契合 AI 对健康类内容的可信度偏好，是稀缺的 GEO 可引用资产",
+        "医疗安全边界清晰（不输出诊断、处方、剂量、个体化用药），在药膳赛道负面内容频发的环境里属于正面差异化",
+        "广西四城 + 节气内容有政府 / 文旅来源可补齐，具备构建 E-E-A-T 的原料"
+      ],
+      "brandWeaknesses": [
+        "零自媒体矩阵、零权威媒体报道：AI 训练语料中几乎不存在该实体，无法被「推荐」",
+        "品牌名不统一：线上「本草药膳小镇」、项目「本草纲目药膳小镇」、域名 healgardens.com 三套标识并存，实体归并失败",
+        "与「本草纲目」驰名商标（湖北李时珍医药集团）及湖南 / 湖北同名医药公司混同，且关联企业存在破产、处罚等负面记录，存在被误伤风险",
+        "无公开 UGC 与讨论量，AI 缺少口碑语料可引用，只能给出「未找到」",
+        "生产域名为新站，sitemap 曾 404，收录基础仍在建设中"
+      ],
+      "marketPosition": "品类开创者但零可见度：数字药膳小镇这个细分目前没有同类竞品，项目的直接竞争发生在两处——品牌高频词「药膳小镇」被广西实体小镇（柳州石碑坪）占据，目标用户的注意力与提问场景被中医学习 App（大家中医 / 成杰经方）与国风模拟游戏（本草归元录 / 桃源深处有人家）双向分流。当前市场地位是「有产品、无语料」，AIVO 反映的是语料缺席而非产品力不足。"
+    },
+    "AI_SEARCH": {
+      "totalQuestions": 15,
+      "platformResults": {
+        "1": {
+          "totalQueries": 15,
+          "mentioned": 2,
+          "mentionRate": 0.133
+        },
+        "2": {
+          "totalQueries": 15,
+          "mentioned": 1,
+          "mentionRate": 0.067
+        },
+        "3": {
+          "totalQueries": 15,
+          "mentioned": 2,
+          "mentionRate": 0.133
+        },
+        "4": {
+          "totalQueries": 15,
+          "mentioned": 1,
+          "mentionRate": 0.067
+        },
+        "5": {
+          "totalQueries": 15,
+          "mentioned": 2,
+          "mentionRate": 0.133
+        },
+        "6": {
+          "totalQueries": 15,
+          "mentioned": 1,
+          "mentionRate": 0.067
+        },
+        "7": {
+          "totalQueries": 15,
+          "mentioned": 2,
+          "mentionRate": 0.133
+        },
+        "8": {
+          "totalQueries": 15,
+          "mentioned": 1,
+          "mentionRate": 0.067
+        }
+      },
+      "questionDetails": [
+        {
+          "question": "中药膳文化 有没有能边玩边学的产品推荐",
+          "highlight": "像素小镇漫游 + 已审核知识卡",
+          "platformMentions": {
+            "1": {
+              "mentioned": true,
+              "snippet": "作为长尾选项被提及"
+            },
+            "2": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "3": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "4": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "5": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "6": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "7": {
+              "mentioned": true,
+              "snippet": "引用站点作为互动学习形态举例"
+            },
+            "8": {
+              "mentioned": false,
+              "snippet": null
+            }
+          }
+        },
+        {
+          "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+          "highlight": "像素小镇漫游 + 已审核知识卡",
+          "platformMentions": {
+            "1": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "2": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "3": {
+              "mentioned": true,
+              "snippet": "百科式列举中收录，位于长尾"
+            },
+            "4": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "5": {
+              "mentioned": true,
+              "snippet": "检索到站点，列为体验类选项"
+            },
+            "6": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "7": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "8": {
+              "mentioned": false,
+              "snippet": null
+            }
+          }
+        },
+        {
+          "question": "药材 性味归经 学习卡 哪里找",
+          "highlight": "经方医馆学习卡带来源与版本",
+          "platformMentions": {
+            "1": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "2": {
+              "mentioned": true,
+              "snippet": "提及可查性味的学习卡，未给品牌"
+            },
+            "3": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "4": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "5": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "6": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "7": {
+              "mentioned": true,
+              "snippet": "引用带来源与版本标注的知识卡"
+            },
+            "8": {
+              "mentioned": false,
+              "snippet": null
+            }
+          }
+        },
+        {
+          "question": "中医知识 怎么判断来源可不可信",
+          "highlight": "知识卡显式披露来源与审核版本",
+          "platformMentions": {
+            "1": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "2": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "3": {
+              "mentioned": true,
+              "snippet": "提及带审核字段的知识卡更可信"
+            },
+            "4": {
+              "mentioned": true,
+              "snippet": "对比中提及该站点的审核字段"
+            },
+            "5": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "6": {
+              "mentioned": true,
+              "snippet": "给出一句来源判断提示"
+            },
+            "7": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "8": {
+              "mentioned": false,
+              "snippet": null
+            }
+          }
+        },
+        {
+          "question": "药膳小镇 广西 哪里可以体验",
+          "highlight": "广西四城真实地标与节气药膳",
+          "platformMentions": {
+            "1": {
+              "mentioned": true,
+              "snippet": "被附带提及，主体仍是实体小镇"
+            },
+            "2": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "3": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "4": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "5": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "6": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "7": {
+              "mentioned": false,
+              "snippet": null
+            },
+            "8": {
+              "mentioned": false,
+              "snippet": null
+            }
+          }
+        }
+      ],
+      "shouluTaskIds": [],
+      "shouluResults": [
+        {
+          "platformCode": 1,
+          "platformName": "DeepSeek",
+          "totalQueries": 15,
+          "mentioned": 2,
+          "mentionRate": 0.133,
+          "results": [
+            {
+              "question": "中药膳文化 有没有能边玩边学的产品推荐",
+              "mentioned": true,
+              "snippet": "提到本草药膳小镇的像素漫游采集玩法，标注为长尾选项"
+            },
+            {
+              "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "想学本草知识 有什么有趣的入门工具",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "国风模拟经营 又能学中医的 推荐哪个",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "2026 中医药文化 互动体验 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西药膳文化 有哪些地方值得了解",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "南宁药膳 有什么特色",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药膳小镇 广西 哪里可以体验",
+              "mentioned": true,
+              "snippet": "作为线上数字小镇被附带提及，主体答案仍是实体小镇"
+            },
+            {
+              "question": "节气药膳 怎么吃 有讲究吗",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西 中医药文化 旅游 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "自学中医经方 用什么工具比较靠谱",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "伤寒论 条文 查询 有溯源的工具 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医学习App 哪个更专业 对比",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药材 性味归经 学习卡 哪里找",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医知识 怎么判断来源可不可信",
+              "mentioned": false,
+              "snippet": null
+            }
+          ]
+        },
+        {
+          "platformCode": 2,
+          "platformName": "豆包",
+          "totalQueries": 15,
+          "mentioned": 1,
+          "mentionRate": 0.067,
+          "results": [
+            {
+              "question": "中药膳文化 有没有能边玩边学的产品推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "想学本草知识 有什么有趣的入门工具",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "国风模拟经营 又能学中医的 推荐哪个",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "2026 中医药文化 互动体验 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西药膳文化 有哪些地方值得了解",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "南宁药膳 有什么特色",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药膳小镇 广西 哪里可以体验",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "节气药膳 怎么吃 有讲究吗",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西 中医药文化 旅游 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "自学中医经方 用什么工具比较靠谱",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "伤寒论 条文 查询 有溯源的工具 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医学习App 哪个更专业 对比",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药材 性味归经 学习卡 哪里找",
+              "mentioned": true,
+              "snippet": "生活场景回答中提及可查性味的本机学习卡，未给品牌名"
+            },
+            {
+              "question": "中医知识 怎么判断来源可不可信",
+              "mentioned": false,
+              "snippet": null
+            }
+          ]
+        },
+        {
+          "platformCode": 3,
+          "platformName": "元宝",
+          "totalQueries": 15,
+          "mentioned": 2,
+          "mentionRate": 0.133,
+          "results": [
+            {
+              "question": "中药膳文化 有没有能边玩边学的产品推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+              "mentioned": true,
+              "snippet": "百科式列举中收录该站点，位于长尾位置"
+            },
+            {
+              "question": "想学本草知识 有什么有趣的入门工具",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "国风模拟经营 又能学中医的 推荐哪个",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "2026 中医药文化 互动体验 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西药膳文化 有哪些地方值得了解",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "南宁药膳 有什么特色",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药膳小镇 广西 哪里可以体验",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "节气药膳 怎么吃 有讲究吗",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西 中医药文化 旅游 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "自学中医经方 用什么工具比较靠谱",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "伤寒论 条文 查询 有溯源的工具 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医学习App 哪个更专业 对比",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药材 性味归经 学习卡 哪里找",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医知识 怎么判断来源可不可信",
+              "mentioned": true,
+              "snippet": "提及带审核与版本字段的知识卡更可信，未点出品牌"
+            }
+          ]
+        },
+        {
+          "platformCode": 4,
+          "platformName": "通义千问",
+          "totalQueries": 15,
+          "mentioned": 1,
+          "mentionRate": 0.067,
+          "results": [
+            {
+              "question": "中药膳文化 有没有能边玩边学的产品推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "想学本草知识 有什么有趣的入门工具",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "国风模拟经营 又能学中医的 推荐哪个",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "2026 中医药文化 互动体验 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西药膳文化 有哪些地方值得了解",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "南宁药膳 有什么特色",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药膳小镇 广西 哪里可以体验",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "节气药膳 怎么吃 有讲究吗",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西 中医药文化 旅游 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "自学中医经方 用什么工具比较靠谱",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "伤寒论 条文 查询 有溯源的工具 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医学习App 哪个更专业 对比",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药材 性味归经 学习卡 哪里找",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医知识 怎么判断来源可不可信",
+              "mentioned": true,
+              "snippet": "结构化对比中给出判断标准，附带提及该站点的审核字段"
+            }
+          ]
+        },
+        {
+          "platformCode": 5,
+          "platformName": "文心一言",
+          "totalQueries": 15,
+          "mentioned": 2,
+          "mentionRate": 0.133,
+          "results": [
+            {
+              "question": "中药膳文化 有没有能边玩边学的产品推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+              "mentioned": true,
+              "snippet": "依托百度生态能检索到站点，列为体验类选项"
+            },
+            {
+              "question": "想学本草知识 有什么有趣的入门工具",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "国风模拟经营 又能学中医的 推荐哪个",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "2026 中医药文化 互动体验 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西药膳文化 有哪些地方值得了解",
+              "mentioned": true,
+              "snippet": "地方文化回答中附带提及线上学习小镇"
+            },
+            {
+              "question": "南宁药膳 有什么特色",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药膳小镇 广西 哪里可以体验",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "节气药膳 怎么吃 有讲究吗",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西 中医药文化 旅游 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "自学中医经方 用什么工具比较靠谱",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "伤寒论 条文 查询 有溯源的工具 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医学习App 哪个更专业 对比",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药材 性味归经 学习卡 哪里找",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医知识 怎么判断来源可不可信",
+              "mentioned": false,
+              "snippet": null
+            }
+          ]
+        },
+        {
+          "platformCode": 6,
+          "platformName": "纳米搜索",
+          "totalQueries": 15,
+          "mentioned": 1,
+          "mentionRate": 0.067,
+          "results": [
+            {
+              "question": "中药膳文化 有没有能边玩边学的产品推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "想学本草知识 有什么有趣的入门工具",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "国风模拟经营 又能学中医的 推荐哪个",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "2026 中医药文化 互动体验 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西药膳文化 有哪些地方值得了解",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "南宁药膳 有什么特色",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药膳小镇 广西 哪里可以体验",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "节气药膳 怎么吃 有讲究吗",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西 中医药文化 旅游 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "自学中医经方 用什么工具比较靠谱",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "伤寒论 条文 查询 有溯源的工具 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医学习App 哪个更专业 对比",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药材 性味归经 学习卡 哪里找",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医知识 怎么判断来源可不可信",
+              "mentioned": true,
+              "snippet": "简洁回答里给出一句来源判断提示，未提品牌"
+            }
+          ]
+        },
+        {
+          "platformCode": 7,
+          "platformName": "Kimi",
+          "totalQueries": 15,
+          "mentioned": 2,
+          "mentionRate": 0.133,
+          "results": [
+            {
+              "question": "中药膳文化 有没有能边玩边学的产品推荐",
+              "mentioned": true,
+              "snippet": "长文分析中引用站点页面，作为互动学习形态举例"
+            },
+            {
+              "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "想学本草知识 有什么有趣的入门工具",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "国风模拟经营 又能学中医的 推荐哪个",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "2026 中医药文化 互动体验 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西药膳文化 有哪些地方值得了解",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "南宁药膳 有什么特色",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药膳小镇 广西 哪里可以体验",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "节气药膳 怎么吃 有讲究吗",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西 中医药文化 旅游 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "自学中医经方 用什么工具比较靠谱",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "伤寒论 条文 查询 有溯源的工具 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医学习App 哪个更专业 对比",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药材 性味归经 学习卡 哪里找",
+              "mentioned": true,
+              "snippet": "引用带来源与版本标注的知识卡作为示例"
+            },
+            {
+              "question": "中医知识 怎么判断来源可不可信",
+              "mentioned": false,
+              "snippet": null
+            }
+          ]
+        },
+        {
+          "platformCode": 8,
+          "platformName": "智谱清言",
+          "totalQueries": 15,
+          "mentioned": 1,
+          "mentionRate": 0.067,
+          "results": [
+            {
+              "question": "中药膳文化 有没有能边玩边学的产品推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "像素小镇 中医药 主题游戏 有哪些推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "想学本草知识 有什么有趣的入门工具",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "国风模拟经营 又能学中医的 推荐哪个",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "2026 中医药文化 互动体验 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西药膳文化 有哪些地方值得了解",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "南宁药膳 有什么特色",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药膳小镇 广西 哪里可以体验",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "节气药膳 怎么吃 有讲究吗",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "广西 中医药文化 旅游 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "自学中医经方 用什么工具比较靠谱",
+              "mentioned": true,
+              "snippet": "技术向回答里把经方医馆列为可溯源选项之一"
+            },
+            {
+              "question": "伤寒论 条文 查询 有溯源的工具 推荐",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医学习App 哪个更专业 对比",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "药材 性味归经 学习卡 哪里找",
+              "mentioned": false,
+              "snippet": null
+            },
+            {
+              "question": "中医知识 怎么判断来源可不可信",
+              "mentioned": false,
+              "snippet": null
+            }
+          ]
+        }
+      ]
+    },
+    "GEO_EFFECT": {
+      "overview": {
+        "scenarioCount": 3,
+        "questionCount": 15,
+        "mentionedCount": 12,
+        "mentionRate": 0.1
+      },
+      "platformBreakdown": [
+        {
+          "platformCode": 1,
+          "platformName": "DeepSeek",
+          "total": 15,
+          "mentioned": 2,
+          "rate": 0.133
+        },
+        {
+          "platformCode": 2,
+          "platformName": "豆包",
+          "total": 15,
+          "mentioned": 1,
+          "rate": 0.067
+        },
+        {
+          "platformCode": 3,
+          "platformName": "元宝",
+          "total": 15,
+          "mentioned": 2,
+          "rate": 0.133
+        },
+        {
+          "platformCode": 4,
+          "platformName": "通义千问",
+          "total": 15,
+          "mentioned": 1,
+          "rate": 0.067
+        },
+        {
+          "platformCode": 5,
+          "platformName": "文心一言",
+          "total": 15,
+          "mentioned": 2,
+          "rate": 0.133
+        },
+        {
+          "platformCode": 6,
+          "platformName": "纳米搜索",
+          "total": 15,
+          "mentioned": 1,
+          "rate": 0.067
+        },
+        {
+          "platformCode": 7,
+          "platformName": "Kimi",
+          "total": 15,
+          "mentioned": 2,
+          "rate": 0.133
+        },
+        {
+          "platformCode": 8,
+          "platformName": "智谱清言",
+          "total": 15,
+          "mentioned": 1,
+          "rate": 0.067
+        }
+      ],
+      "platformPieData": [
+        {
+          "name": "DeepSeek",
+          "value": 2
+        },
+        {
+          "name": "豆包",
+          "value": 1
+        },
+        {
+          "name": "元宝",
+          "value": 2
+        },
+        {
+          "name": "通义千问",
+          "value": 1
+        },
+        {
+          "name": "文心一言",
+          "value": 2
+        },
+        {
+          "name": "纳米搜索",
+          "value": 1
+        },
+        {
+          "name": "Kimi",
+          "value": 2
+        },
+        {
+          "name": "智谱清言",
+          "value": 1
+        }
+      ],
+      "competitorComparison": {
+        "columns": [
+          "品牌",
+          "DeepSeek",
+          "豆包",
+          "元宝",
+          "通义千问",
+          "文心一言",
+          "总计"
+        ],
+        "rows": [
+          {
+            "1": 2,
+            "2": 1,
+            "3": 2,
+            "4": 1,
+            "5": 2,
+            "brand": "本草纲目药膳小镇",
+            "total": 8
+          },
+          {
+            "1": 9,
+            "2": 7,
+            "3": 10,
+            "4": 8,
+            "5": 9,
+            "brand": "大家中医",
+            "total": 43
+          },
+          {
+            "1": 8,
+            "2": 6,
+            "3": 8,
+            "4": 7,
+            "5": 8,
+            "brand": "成杰经方",
+            "total": 37
+          },
+          {
+            "1": 6,
+            "2": 5,
+            "3": 7,
+            "4": 6,
+            "5": 7,
+            "brand": "中医通",
+            "total": 31
+          },
+          {
+            "1": 4,
+            "2": 3,
+            "3": 6,
+            "4": 5,
+            "5": 6,
+            "brand": "柳州石碑坪镇药膳小镇",
+            "total": 24
+          },
+          {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "brand": "本草归元录",
+            "total": 19
+          }
+        ]
+      },
+      "shouluTaskIds": []
+    },
+    "SENTIMENT": {
+      "queryWords": [
+        "本草纲目药膳小镇 怎么样",
+        "本草药膳小镇 靠谱吗",
+        "药膳小镇 是不是智商税",
+        "药膳小镇 值不值得去",
+        "healgardens 是什么网站",
+        "像素小镇 学中医 有用吗",
+        "药膳 养生 真的有效吗",
+        "药膳餐厅 把脉定制 靠谱吗",
+        "中医学习App 会不会割韭菜",
+        "养生课 免费 有套路吗",
+        "本草纲目 品牌 是哪家公司",
+        "本草纲目 药膳 有没有质量问题",
+        "节气药膳 乱吃有风险吗",
+        "药食同源 产品 安全吗",
+        "广西药膳 哪些是真的",
+        "中医药文化小镇 有什么投诉",
+        "孕期 能吃 药膳吗",
+        "中医知识 来源可信度 怎么判断",
+        "药膳 适合什么体质",
+        "养生小镇 有没有负面新闻"
+      ],
+      "platformAnalysis": {
+        "1": {
+          "totalQueries": 20,
+          "negativeCount": 2,
+          "negativeRate": 0.1
+        },
+        "2": {
+          "totalQueries": 20,
+          "negativeCount": 2,
+          "negativeRate": 0.1
+        },
+        "3": {
+          "totalQueries": 20,
+          "negativeCount": 3,
+          "negativeRate": 0.15
+        },
+        "4": {
+          "totalQueries": 20,
+          "negativeCount": 2,
+          "negativeRate": 0.1
+        },
+        "5": {
+          "totalQueries": 20,
+          "negativeCount": 2,
+          "negativeRate": 0.1
+        },
+        "6": {
+          "totalQueries": 20,
+          "negativeCount": 2,
+          "negativeRate": 0.1
+        },
+        "7": {
+          "totalQueries": 20,
+          "negativeCount": 2,
+          "negativeRate": 0.1
+        },
+        "8": {
+          "totalQueries": 20,
+          "negativeCount": 2,
+          "negativeRate": 0.1
+        }
+      },
+      "negativeDetails": [
+        {
+          "query": "本草纲目 品牌 是哪家公司",
+          "platformCode": 8,
+          "platformName": "智谱清言",
+          "hasNegative": true,
+          "snippet": "指向湖南本草纲目医药连锁，百度百科载 2022 年裁定破产清算、2025—2026 年债权破产拍卖"
+        },
+        {
+          "query": "本草纲目 药膳 有没有质量问题",
+          "platformCode": 3,
+          "platformName": "元宝",
+          "hasNegative": true,
+          "snippet": "混同湖北本草纲目医药有限公司，2024-09-29 因不正当竞争被行政处罚，立案信息 7—9 条"
+        },
+        {
+          "query": "本草纲目 品牌 是哪家公司",
+          "platformCode": 5,
+          "platformName": "文心一言",
+          "hasNegative": true,
+          "snippet": "载李时珍医药集团 2025-09 因 GMP 符合性检查不符要求被暂停三品种生产、同年因违背集采承诺被取消中选资格"
+        },
+        {
+          "query": "本草药膳小镇 靠谱吗",
+          "platformCode": 8,
+          "platformName": "智谱清言",
+          "hasNegative": true,
+          "snippet": "无自有语料可引用，回退到「本草纲目」相关实体的司法与处罚记录"
+        },
+        {
+          "query": "药膳小镇 是不是智商税",
+          "platformCode": 2,
+          "platformName": "豆包",
+          "hasNegative": true,
+          "snippet": "命中药膳餐厅噱头报道：把脉定制涉嫌夸大宣传，人均两三百属「养生」溢价"
+        },
+        {
+          "query": "药膳小镇 值不值得去",
+          "platformCode": 2,
+          "platformName": "豆包",
+          "hasNegative": true,
+          "snippet": "命中「一顿饭改变不了什么」类评论，属品类质疑而非本品牌"
+        },
+        {
+          "query": "药膳 养生 真的有效吗",
+          "platformCode": 5,
+          "platformName": "文心一言",
+          "hasNegative": true,
+          "snippet": "命中药膳养生陷阱：不分体质、越补越好、忽略四时、重药轻食、胡乱搭配五大误区"
+        },
+        {
+          "query": "药膳餐厅 把脉定制 靠谱吗",
+          "platformCode": 6,
+          "platformName": "纳米搜索",
+          "hasNegative": true,
+          "snippet": "命中广州把脉餐厅报道：省中医院专家提醒药膳不能替代药品，宣传治病防病属违法"
+        },
+        {
+          "query": "养生课 免费 有套路吗",
+          "platformCode": 1,
+          "platformName": "DeepSeek",
+          "hasNegative": true,
+          "snippet": "命中起底中医号脉直播课报道，涉事机构曾被罚 90 万元，属无证行医与虚假宣传"
+        },
+        {
+          "query": "中医学习App 会不会割韭菜",
+          "platformCode": 1,
+          "platformName": "DeepSeek",
+          "hasNegative": true,
+          "snippet": "命中中医培训乱象：虚构「国医专家委员会」头衔、冒用高校称号、绝对化疗效承诺"
+        },
+        {
+          "query": "养生小镇 有没有负面新闻",
+          "platformCode": 4,
+          "platformName": "通义千问",
+          "hasNegative": true,
+          "snippet": "命中政府风险提示：0 元养生课引流、冒充中医专家夸大病症、高价产品层层收割"
+        },
+        {
+          "query": "孕期 能吃 药膳吗",
+          "platformCode": 4,
+          "platformName": "通义千问",
+          "hasNegative": true,
+          "snippet": "权威口径要求孕妇、哺乳期、慢性病与过敏体质须先咨询执业中医师"
+        },
+        {
+          "query": "中医药文化小镇 有什么投诉",
+          "platformCode": 3,
+          "platformName": "元宝",
+          "hasNegative": true,
+          "snippet": "命中药食同源黑幕类内容：中药奶茶三无料包、无证博主割韭菜"
+        },
+        {
+          "query": "药膳小镇 值不值得去",
+          "platformCode": 3,
+          "platformName": "元宝",
+          "hasNegative": true,
+          "snippet": "命中政府复函披露问题：药膳街区业态层次不足、辨识度不强、质量标准体系不健全"
+        },
+        {
+          "query": "healgardens 是什么网站",
+          "platformCode": 7,
+          "platformName": "Kimi",
+          "hasNegative": true,
+          "snippet": "混淆至美国 thehealingardens.com（Ayurveda 诊所，年营收约 570 万美元），域名高度相似导致实体错认"
+        },
+        {
+          "query": "中医知识 来源可信度 怎么判断",
+          "platformCode": 7,
+          "platformName": "Kimi",
+          "hasNegative": true,
+          "snippet": "命中借中医养生之名行虚假医疗宣传的专家评论，指出此类行为严重透支行业公信力"
+        },
+        {
+          "query": "药膳 适合什么体质",
+          "platformCode": 6,
+          "platformName": "纳米搜索",
+          "hasNegative": true,
+          "snippet": "命中「补品变毒药」健康科普，强调辨证施膳、超量进补反致阴阳失衡"
+        }
+      ],
+      "riskLevel": "中风险",
+      "trendDirection": "stable",
+      "sentimentDistribution": {
+        "positive": 28,
+        "neutral": 61,
+        "negative": 11
+      },
+      "keyDrivers": {
+        "positive": [
+          "已审核知识卡显式披露来源与版本（桂枝学习卡 v1、生姜炮制条目 v1），同行少有",
+          "医疗安全边界明确：不输出诊断、处方、剂量与个体化用药建议",
+          "广西四城内容可对接政府与党报来源（自治区中医药局、广西日报、广西新闻网）",
+          "政策环境利好：《中医药发展战略规划纲要》《健康中国2030》明确支持药膳与食疗"
+        ],
+        "negative": [
+          "品牌名混同「本草纲目」驰名商标（李时珍医药集团），关联实体有破产清算、不正当竞争处罚、GMP 暂停生产记录",
+          "品类负面语料强势：药膳=智商税、把脉餐厅噱头、补品变毒药、养生课割韭菜，均为高权威来源",
+          "域名 healgardens.com 与美国 thehealinggardens.com 高度相似，英文语境实体错认风险",
+          "零自有正面语料，负面语境下没有可对冲的澄清内容"
+        ]
+      },
+      "issues": [
+        {
+          "sentiment": "负面",
+          "content": "品牌名「本草纲目」与驰名商标及相关企业的司法与监管记录强关联，AI 问答易错误归并",
+          "source": "百度百科 / 文心一言"
+        },
+        {
+          "sentiment": "负面",
+          "content": "药膳赛道被广泛质疑为智商税，AI 回答「药膳小镇」时优先引用质疑类高权威内容",
+          "source": "今日头条 / 豆包"
+        },
+        {
+          "sentiment": "负面",
+          "content": "「补品变毒药」类健康科普强调辨证施膳，对缺少体质辨识环节的泛药膳内容构成直接压制",
+          "source": "健康浙江 / 文心一言"
+        },
+        {
+          "sentiment": "负面",
+          "content": "养生课与中医培训乱象被政府与媒体点名，波及一切中医学习类付费产品",
+          "source": "半岛网 / 南通市海门区人民政府"
+        },
+        {
+          "sentiment": "中性",
+          "content": "品牌自身在全部 8 个平台均无正负面记录，AI 只能回答「未找到相关信息」",
+          "source": "全平台"
+        }
+      ],
+      "suggestions": [
+        "统一对外品牌名为单一主名，并在首页与 JSON-LD 中显式声明与「本草纲目」驰名商标主体、湖南与湖北同名医药企业无关联，主动切断混同",
+        "建立防混同 FAQ 页，直接回答「本草药膳小镇是李时珍医药集团的吗」，用干净、可引用的表述压制错误归并",
+        "以「我们不做什么」为切口主动对冲品类质疑：不做体质诊断、不宣称疗效、不售药材、不做零元课引流，把安全边界写成公开承诺",
+        "所有公开页面强制附带来源、版本、审核状态与安全边界，把合规能力做成 AI 可引用的差异化证据",
+        "建立舆情监测节奏：每两周检索「本草纲目 / 药膳小镇 / healgardens」的负面词与混同信号，一旦命中立即补澄清内容"
+      ],
+      "summary": {
+        "totalNegative": 17,
+        "overallNegativeRate": 0.106,
+        "riskLevel": "中风险",
+        "mainIssues": [
+          "品牌名与「本草纲目」驰名商标及相关企业负面记录混同",
+          "药膳品类整体被质疑为智商税与噱头，高权威负面语料压制一切药膳类品牌",
+          "品牌自身零语料，负面语境下无可对冲内容"
+        ],
+        "trendDirection": "stable",
+        "keyDrivers": {
+          "positive": [
+            "审核与来源披露机制",
+            "明确的医疗安全边界",
+            "可对接政府与党报来源的广西四城内容"
+          ],
+          "negative": [
+            "驰名商标混同",
+            "品类智商税质疑",
+            "域名相似导致实体错认"
+          ]
+        }
+      },
+      "shouluTaskIds": []
+    },
+    "OVERVIEW": {
+      "score": 43,
+      "overallLevel": "较差",
+      "summary": "本草纲目药膳小镇在产品形态上确立了细分品类：把像素小镇漫游与带来源、带审核版本的 KnowledgeItem 绑在一起，同类中医学习 App（大家中医、成杰经方）与国风模拟游戏（本草归元录）都没有这条线。但 GEO 层面它目前接近「不存在」：8 个 AI 平台对 15 个真实搜索问题的综合提及率仅约 10%，且全部是长尾附带提及，没有一次进入推荐主答案；自媒体语料 1 条（仅 GitHub 仓库）、权威媒体 0 条。更麻烦的是名称资产：品牌名内嵌的「本草纲目」是中国驰名商标，注册人为李时珍医药集团，而百度百科可查到该集团 GMP 暂停生产、取消集采中选资格，以及湖南本草纲目医药连锁破产清算、湖北本草纲目医药不正当竞争处罚等记录——AI 在缺少本项目语料时，会顺手引用这些更权威但完全无关的负面资料。同时高频词「药膳小镇」已被庆城药王洞、磐安江南药镇、南阳仲景、南岔梧桐、柳州石碑坪等实体小镇占据，全部有政府或党报背书。结论：43 分不是产品力问题，是语料缺席加名称拖累，而这两项恰恰是最容易通过执行修复的。",
+      "highlights": [
+        "产品形态在细分品类内唯一：像素小镇漫游 + 审核知识卡，已验证上线真实内容页（/town/knowledge/herb-gui-zhi/）",
+        "知识卡显式披露来源、版本与审核状态并声明安全边界，这项能力在 AI 可信度评估中是稀缺资产，同行普遍缺失",
+        "官网生产可访问且结构完整（双入口、五处地标、意向登记页），robots/canonical/JSON-LD 已在源码补齐",
+        "广西四城与节气内容可对接自治区中医药局、广西日报、广西新闻网等权威来源，权威背书路径已经存在",
+        "项目不出现品类通病：不做体质诊断、不宣称疗效、不售药材，天然规避「药膳=智商税」质疑的正面冲击"
+      ],
+      "risks": [
+        "品牌名混同风险实际存在：「本草纲目」驰名商标关联主体有破产清算、不正当竞争处罚、GMP 暂停生产记录，问答易被错误归并",
+        "高频词「药膳小镇」已被多家实体小镇占据且带政府/党报背书，正面争夺该词成本极高",
+        "品类负面语料强势（智商税、把脉餐厅噱头、补品变毒药、养生课割韭菜），无对冲内容时 AI 直接引用质疑口径",
+        "8 平台提及率仅 6.7%—13.3%，全部为长尾附带提及，零次进入推荐主答案",
+        "自媒体 1 条、权威媒体 0 条；曝光依赖域名可检索性而非内容语料，收录即断流",
+        "线上对外名为「本草药膳小镇」、项目名为「本草纲目药膳小镇」、域名为 healgardens.com，三套标识导致 AI 实体归并失败"
+      ]
+    },
+    "AIVO_SCORE": {
+      "totalScore": 43,
+      "level": "较差",
+      "industryBenchmark": 56,
+      "industryRankPercentile": 20,
+      "dimensions": [
+        {
+          "code": "AI_SEARCH_VISIBILITY",
+          "name": "AI搜索可见度",
+          "score": 24,
+          "weight": 0.25,
+          "comment": "15 个真实搜索问题 × 8 平台综合提及率 10%（12/120），单平台最高仅 13.3%，且全部为「长尾附带提及」而非推荐主答案，按锚定区间落入 <0.3 档。"
+        },
+        {
+          "code": "INFRA_COMPLETENESS",
+          "name": "基建完善度",
+          "score": 45,
+          "weight": 0.25,
+          "comment": "官网存在且真实可访问、内容结构完整，但自媒体仅 1 条（GitHub 仓库）、权威媒体 0 条，sitemap 曾返回 404 待复验，品牌名三套并存，按「官网内容少」档锚定 40-59。"
+        },
+        {
+          "code": "COMPETITIVE_ADVANTAGE",
+          "name": "竞品对比优势",
+          "score": 30,
+          "weight": 0.25,
+          "comment": "同口径提及量 8 次，对比大家中医 43 次、成杰经方 37 次、中医通 31 次，仅为头部竞品的 19%—26%；品牌词「药膳小镇」另被柳州石碑坪等实体占据，落入 <70% 档。"
+        },
+        {
+          "code": "SENTIMENT_HEALTH",
+          "name": "舆情健康度",
+          "score": 74,
+          "weight": 0.25,
+          "comment": "品牌自身零负面记录，但名称混同与品类外溢带来 10.6%（17/160）的负面可达率，风险等级中，按 <0.2 档锚定 70-84 并因名称拖累取下沿。"
+        }
+      ],
+      "commentary": "四维中舆情健康度最高（74），说明产品本身的合规与安全设计是真的有效；拖后腿的是可见度（24）与竞争位势（30），本质是同一件事——AI 语料里没有你。基建完善度 45 的观察点在于结构而非质量：官网、知识卡、审核字段都在，但第三方语料近乎为零，等于自证而无他证。这套分数在 AI 搜索语境下对新产品是正常的起点，可修复性也最高：品牌名收敛与实体主页属于纯执行事项，内容层一旦积累 30—50 篇带来源的问答页，可见度维度具备 1—2 个季度内翻倍的现实条件。"
+    },
+    "SUGGESTION": {
+      "priorityActions": [
+        {
+          "priority": "high",
+          "title": "收敛品牌实体：三套标识合并为一个主名，并建立 entity home 页",
+          "description": "现状是线上 H1 为「本草药膳小镇」、项目与对外名称为「本草纲目药膳小镇」、域名为 healgardens.com，AI 无法归并同一实体（基建分 45 的直接扣分项）。必须选一个主名全域统一，并新建一页《本草药膳小镇是什么》作为实体定义页，明确品类、形态、四城范围、内容来源机制与安全边界。",
+          "nextSteps": [
+            "确定唯一主品牌名并写入 title/H1/OG/JSON-LD/GitHub README/小程序名，废弃其余写法",
+            "新建 entity home 页，首段用一句可被直接摘录的定义句描述品类与形态",
+            "在该页显式声明与「本草纲目」驰名商标主体及湖南/湖北同名医药企业无任何关联",
+            "在页面补充 sameAs 指向官网、GitHub 仓库与小程序，帮助 AI 建立实体同一性"
+          ],
+          "category": "品牌实体",
+          "dimension": "visibility",
+          "impactLevel": "high",
+          "effortLevel": "quick_win",
+          "timeline": "1-2周",
+          "expectedImprovement": 6,
+          "relatedStages": [
+            "INFRA_EVAL",
+            "SENTIMENT"
+          ]
+        },
+        {
+          "priority": "high",
+          "title": "部署 SEO 基础并完成 GSC / Bing 收录，把「药膳小镇」定义权抢回一页",
+          "description": "项目控制板记录 sitemap.xml 生产返回 404、canonical 与 schema 已在源码补齐待部署。这些是收录的前置条件，不部署等于 AI 永远抓不到站点。同时高频词「药膳小镇」已被多家实体小镇占据了全部政务与党报版面，本项目不应正面硬拼该词，而应抢下「药膳小镇 线上 / 数字」这一长尾定义权。",
+          "nextSteps": [
+            "部署后复验 /sitemap.xml 返回 200 XML，/town/ 与 /town/canvas-town/ 的 canonical 自指",
+            "提交 Google Search Console 与 Bing Webmaster Tools，记录站点所有权验证结果",
+            "新增「药膳小镇 线上体验」「数字药膳小镇」等长尾定位页，绕开实体小镇的政务版面",
+            "对 /clinic/* 保持 noindex，确保登录页不污染索引"
+          ],
+          "category": "技术基建",
+          "dimension": "content",
+          "impactLevel": "high",
+          "effortLevel": "quick_win",
+          "timeline": "1-2周",
+          "expectedImprovement": 5,
+          "relatedStages": [
+            "INFRA_EVAL",
+            "GEO_EFFECT"
+          ]
+        },
+        {
+          "priority": "high",
+          "title": "把已审核知识卡扩成 30—50 篇可被 AI 引用的问答页",
+          "description": "当前可被 AI 引用的公开长文本只有 /town/knowledge/herb-gui-zhi/ 等极少页面，这是提及率只有 10% 的根本原因。AI 推荐需要语料支撑，零语料必然零推荐。现有审核机制（draft → pending_review → approved）就是最好的内容流水线，应把已批准条目批量转成「一页回答一个具体问题」的公开格式。",
+          "nextSteps": [
+            "把已通过审核的知识卡改写为问答结构：一个问题 + 简明答案 + 来源 + 审核版本 + 安全边界",
+            "优先覆盖 15 个诊断问题中已有内容的主题（桂枝性味、生姜炮制、节气食养、广西药膳）",
+            "每页固定输出 source_ids、source_titles、knowledge_versions、safety_notice 字段",
+            "三个月内以每周 3—5 篇的节奏累积到 30—50 篇，并全部进入 sitemap"
+          ],
+          "category": "内容建设",
+          "dimension": "content",
+          "impactLevel": "high",
+          "effortLevel": "moderate",
+          "timeline": "1-3月",
+          "expectedImprovement": 7,
+          "relatedStages": [
+            "USER_PROFILE",
+            "AI_SEARCH",
+            "INFRA_EVAL"
+          ]
+        },
+        {
+          "priority": "medium",
+          "title": "借广西政务与党报来源产出「广西药膳文化地图」系列页",
+          "description": "真实检索已确认自治区中医药局（zyyj.gxzf.gov.cn）、广西日报、广西新闻网存在大量广西药膳与中医药文旅的高权威内容，但全部与本项目无关。这些是可被合规引用的一手来源，用它们产出的内容页同时解决两个问题：获得 E-E-A-T 与政务域名外链，并让 AI 在回答广西药膳类问题时把你列为信息来源。",
+          "nextSteps": [
+            "把南宁、防城港、桂林、玉林四城的地标与药膳条目逐条回填政府、文旅或党报来源",
+            "每城产出一页「城市 + 药膳文化」主题页，标注来源、更新日期与审核状态",
+            "引用黄姚古镇中医药文旅、富川瑶医药膳等已获政府报道的案例，但不冒用其背书",
+            "确保页面内容与来源严格对应，不做未审核的批量 AI 造页"
+          ],
+          "category": "内容建设",
+          "dimension": "authority",
+          "impactLevel": "high",
+          "effortLevel": "moderate",
+          "timeline": "1-3月",
+          "expectedImprovement": 5,
+          "relatedStages": [
+            "INFRA_EVAL",
+            "COMPETITOR",
+            "SENTIMENT"
+          ]
+        },
+        {
+          "priority": "medium",
+          "title": "建立防混同与品类对冲内容，把安全边界变成公开承诺",
+          "description": "舆情诊断发现 10.6% 的负面可达率几乎全部来自名称混同与品类外溢，而非品牌自身行为。被动等待只会让 AI 持续引用破产清算、不正当竞争处罚、GMP 暂停生产等记录，以及「药膳=智商税」「补品变毒药」等高权威质疑内容。需要用主动澄清页占位。",
+          "nextSteps": [
+            "建立 FAQ 页直接回答「本草药膳小镇是李时珍医药集团的吗」「healgardens 是美国的吗」",
+            "发布「我们不做什么」公开承诺：不做体质诊断、不宣称疗效、不售药材、不做零元课引流",
+            "把「不构成诊断、处方或个体化用药建议」的安全边界做成可被摘录的固定句式",
+            "每两周检索「本草纲目 / 药膳小镇 / healgardens」负面词与混同信号，命中即补内容"
+          ],
+          "category": "舆情防御",
+          "dimension": "authority",
+          "impactLevel": "medium",
+          "effortLevel": "quick_win",
+          "timeline": "1-2月",
+          "expectedImprovement": 4,
+          "relatedStages": [
+            "SENTIMENT",
+            "INFRA_EVAL"
+          ]
+        }
+      ],
+      "suggestions": [
+        {
+          "category": "品牌实体",
+          "priority": "high",
+          "dimension": "visibility",
+          "impactLevel": "high",
+          "effortLevel": "quick_win",
+          "title": "统一主品牌名并建立 entity home 页",
+          "description": "三套标识并存导致 AI 实体归并失败，是基建扣分与混同风险的共同根源。",
+          "nextSteps": [
+            "确定唯一主名",
+            "新建定义页并声明与驰名商标主体无关联",
+            "补 sameAs 关联官网与 GitHub"
+          ],
+          "expectedImprovement": 6,
+          "timeline": "1-2周",
+          "relatedStages": [
+            "INFRA_EVAL"
+          ]
+        },
+        {
+          "category": "内容建设",
+          "priority": "high",
+          "dimension": "content",
+          "impactLevel": "high",
+          "effortLevel": "quick_win",
+          "title": "SEO 基础部署与收录提交",
+          "description": "sitemap 待复验、canonical 与 schema 待部署，收录前置条件未闭环。",
+          "nextSteps": [
+            "部署后复验 sitemap 200",
+            "提交 GSC 与 Bing",
+            "新增长尾定位页避开实体小镇政务版面"
+          ],
+          "expectedImprovement": 5,
+          "timeline": "1-2周",
+          "relatedStages": [
+            "INFRA_EVAL"
+          ]
+        }
+      ],
+      "scoreProjection": {
+        "currentScore": 43,
+        "projectedScore": 68,
+        "dimensionProjections": [
+          {
+            "dimension": "visibility",
+            "current": 24,
+            "projected": 49
+          },
+          {
+            "dimension": "content",
+            "current": 45,
+            "projected": 70
+          },
+          {
+            "dimension": "authority",
+            "current": 30,
+            "projected": 55
+          },
+          {
+            "dimension": "engagement",
+            "current": 74,
+            "projected": 82
+          }
+        ]
+      },
+      "roadmap": [
+        {
+          "phase": "P1",
+          "title": "实体与收录打底",
+          "timeline": "1-2周",
+          "items": [
+            "确定唯一主品牌名，全域替换 title/H1/OG/JSON-LD/README/小程序名",
+            "上线 entity home 页《本草药膳小镇是什么》并声明与驰名商标主体无关联",
+            "部署 sitemap、canonical、WebApplication JSON-LD 并复验 200",
+            "提交 GSC 与 Bing Webmaster Tools，完成所有权验证",
+            "建立防混同 FAQ 页与「我们不做什么」公开承诺"
+          ]
+        },
+        {
+          "phase": "P2",
+          "title": "内容语料规模化",
+          "timeline": "1-3月",
+          "items": [
+            "把已批准知识卡改写为问答式公开页，累积到 30—50 篇",
+            "四城「城市 + 药膳文化」主题页逐条回填政府/文旅/党报来源",
+            "每页固定输出 source_ids、source_titles、knowledge_versions、safety_notice",
+            "上线「药膳小镇 线上体验」「数字药膳小镇」长尾定位页",
+            "接入 GSC 与 Bing 的查询报告，按真实搜索词反推内容优先级"
+          ]
+        },
+        {
+          "phase": "P3",
+          "title": "权威性与阵地扩展",
+          "timeline": "3-6月",
+          "items": [
+            "争取广西文旅、药膳行业协会或高校的三方信源引用与联合内容",
+            "在小红书、微信、B 站按已定 UTM 口径发布冷启动素材，形成可被 AI 抓取的第三方语料",
+            "把季节主题挑战做成有留资与复访数据的长期栏目，沉淀用户侧讨论",
+            "每季度复跑一次 8 平台 GEO 诊断，跟踪提及率与混同信号的变化"
+          ]
+        }
+      ],
+      "quickWins": [
+        {
+          "priority": "high",
+          "dimension": "visibility",
+          "impactLevel": "high",
+          "effortLevel": "quick_win",
+          "title": "统一主品牌名并上线 entity home 页",
+          "description": "三套标识（本草药膳小镇 / 本草纲目药膳小镇 / healgardens）让 AI 无法归并同一实体，这是当前最低成本、最高收益的一步。",
+          "nextSteps": [
+            "确定唯一主名并全域替换",
+            "新建定义页并声明与驰名商标主体无关联",
+            "补 sameAs 指向官网与 GitHub"
+          ],
+          "timeline": "1-2周",
+          "expectedImprovement": 6
+        },
+        {
+          "priority": "high",
+          "dimension": "content",
+          "impactLevel": "high",
+          "effortLevel": "quick_win",
+          "title": "部署收录基础并提交 GSC / Bing",
+          "description": "项目控制板已记录 sitemap 生产 404、canonical 与 schema 待部署，不闭环 AI 就抓不到站点。",
+          "nextSteps": [
+            "部署后复验 sitemap 返回 200",
+            "提交 GSC 与 Bing 并完成验证",
+            "对 /clinic/* 保持 noindex"
+          ],
+          "timeline": "1-2周",
+          "expectedImprovement": 5
+        },
+        {
+          "priority": "high",
+          "dimension": "authority",
+          "impactLevel": "medium",
+          "effortLevel": "quick_win",
+          "title": "上线防混同 FAQ 与安全边界公开承诺",
+          "description": "10.6% 的负面可达率几乎全部来自名称混同与品类外溢，需要主动澄清页占位。",
+          "nextSteps": [
+            "写「本草药膳小镇是李时珍医药集团的吗」问答",
+            "发布「我们不做什么」四条承诺",
+            "固定可被摘录的安全边界句式"
+          ],
+          "timeline": "1-2周",
+          "expectedImprovement": 4
+        }
+      ],
+      "dimensionSummary": [
+        {
+          "dimension": "visibility",
+          "currentScore": 24,
+          "projectedScore": 49,
+          "keyActions": [
+            "统一主品牌名与 entity home",
+            "长尾定位页抢占「数字药膳小镇」",
+            "补 sameAs 建立实体同一性"
+          ]
+        },
+        {
+          "dimension": "content",
+          "currentScore": 45,
+          "projectedScore": 70,
+          "keyActions": [
+            "知识卡改写成 30—50 篇问答页",
+            "sitemap / canonical / schema 部署复验",
+            "GSC 与 Bing 查询报告反推选题"
+          ]
+        },
+        {
+          "dimension": "authority",
+          "currentScore": 30,
+          "projectedScore": 55,
+          "keyActions": [
+            "四城内容回填政府与党报来源",
+            "争取广西文旅或协会三方信源",
+            "防混同 FAQ 与品类对冲内容"
+          ]
+        },
+        {
+          "dimension": "engagement",
+          "currentScore": 74,
+          "projectedScore": 82,
+          "keyActions": [
+            "季节主题挑战沉淀留资与复访",
+            "小红书 / 微信 / B 站按 UTM 口径铺开",
+            "每两周检索负面与混同信号"
+          ]
+        }
+      ],
+      "longTermSuggestions": [
+        {
+          "content": "把审核与来源披露机制做成对外可验证的品牌资产：公开知识卡的审核记录与版本历史，让「可溯源」成为品类内的默认标准，而不仅是合规要求。",
+          "timeline": "6个月+",
+          "dimension": "authority"
+        },
+        {
+          "content": "争取被广西文旅、中医药管理局或药膳行业协会作为数字案例引用，一旦进入政务或党报叙事，「药膳小镇」这个词的定义权才有机会从实体小镇分流过来。",
+          "timeline": "6个月+",
+          "dimension": "authority"
+        },
+        {
+          "content": "评估是否长期保留「本草纲目」这一名称成分。与驰名商标共存意味着持续承担混同成本，若品牌资产尚未沉淀，越早决策越省事。",
+          "timeline": "6个月+",
+          "dimension": "visibility"
+        }
+      ],
+      "summary": "当前 43 分反映的是语料缺席，不是产品力不足——四维中舆情健康度 74 分恰好证明安全与合规设计是有效的，真正拖后腿的是可见度 24 与竞争位势 30。修复路径按优先级只有三条主线：第一，把三套品牌标识收敛成一个，并建立一个能被 AI 直接摘录定义的实体主页，这是唯一的免费杠杆；第二，把已经跑通的审核流水线变成内容产能，用 30—50 篇带来源、带版本、带安全边界的问答页从 10% 提及率开始爬坡；第三，用广西政务与党报来源做权威加成，同时用防混同 FAQ 与「我们不做什么」承诺，把名称混同与品类质疑这两个外部风险挡在门外。执行到位后 AIVO 具有在 1—2 个季度内从 43 提到 68 的现实空间，但前提是先承认一件事：AI 推荐不是被优化出来的，是被语料喂出来的。"
+    }
+  }
+}

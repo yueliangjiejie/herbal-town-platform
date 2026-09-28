@@ -92,7 +92,7 @@ function webMcpSnippet() {
   var notice = '仅用于文化学习，不构成诊断、处方或个体化用药建议。';
   mc.registerTool({
     name: 'search_knowledge_cards',
-    description: '检索本草药膳小镇已审核的经方知识卡，返回标题、摘要与来源；未命中返回空列表，不猜测。',
+    description: '检索本草纲目数智中医已审核的经方知识卡，返回标题、摘要与来源；未命中返回空列表，不猜测。',
     inputSchema: { type: 'object', properties: { query: { type: 'string', description: '关键词，匹配标题或摘要' } }, required: ['query'] },
     execute: function (args) {
       var query = String((args && args.query) || '').trim().toLowerCase();
@@ -310,7 +310,7 @@ function memoryCard(item) {
 function renderCityMarkdown(city, memories, allCities, knowledgeCards) {
   const lines = [];
   lines.push(`# ${city.hometown}药膳与文化漫游`, '');
-  lines.push(`${city.province} · ${city.name_en || city.city_id} · [返回本草药膳小镇](/town/)`, '');
+  lines.push(`${city.province} · ${city.name_en || city.city_id} · [返回药膳小镇](/town/)`, '');
   lines.push('## 城市与本草', '', city.description, '');
   lines.push('## 地图地标', ...city.features.map((f) => `- ${f}`), '');
   lines.push('## 公开的家乡药膳记录', '');
@@ -336,7 +336,7 @@ function renderKnowledgeMarkdown(card, allCards) {
   const typeLabel = CARD_TYPE_LABELS[card.type] ?? '学习卡';
   const lines = [];
   lines.push(`# ${card.title}`, '');
-  lines.push(`${typeLabel} · [返回本草药膳小镇](/town/)`, '');
+  lines.push(`${typeLabel} · [返回药膳小镇](/town/)`, '');
   lines.push(String(card.summary), '');
   if (Array.isArray(card.sections) && card.sections.length) {
     lines.push('## 这张卡能帮你做什么', '');
@@ -379,8 +379,8 @@ function renderKnowledgeHubPage(cards) {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>知识卡检索 - 本草药膳小镇</title>
-  <meta name="description" content="浏览并搜索本草药膳小镇已审核的知识卡。" />
+  <title>知识卡检索 - 本草纲目数智中医</title>
+  <meta name="description" content="浏览并搜索本草纲目数智中医已审核的知识卡。" />
   <link rel="canonical" href="${SITE}/town/knowledge/" />
 ${sharedStyles()}
 ${hubStyles}
@@ -405,7 +405,7 @@ ${hubStyles}
     </div>
     <div id="knowledge-grid" class="knowledge-hub-grid">${cardHtml}</div>
     <p id="knowledge-empty" class="knowledge-hub-empty">没有找到公开知识卡。请核对目录名称、尝试已登记别名，或清空搜索查看全部。</p>
-    <nav class="cities"><a href="/town/">返回本草药膳小镇</a></nav>
+    <nav class="cities"><a href="/town/">返回药膳小镇</a></nav>
     <footer class="governance"><p>知识卡仅用于中医理论与食养文化学习，不构成诊断、处方或个体化用药建议。</p></footer>
   </main>
   <script>
@@ -436,13 +436,13 @@ ${analyticsSnippet()}</body>
 }
 
 function renderKnowledgeHubMarkdown(cards) {
-  const lines = ['# 本草药膳小镇知识卡库', '', `当前公开阅读 ${cards.length} 张；食药物质目录共 106 条，其中 21 条仍在复核，不进入公开正文。`, '', '## 查阅方式', '', '网页端打开本页后，可按药材、炮制与储存、节气食养、配伍安全、经典阅读筛选，也可以搜索卡片名称、别名和正文。', '', '## 已审核知识卡', ...cards.map((card) => `- [${card.title}](/town/knowledge/${card.id}/) — ${String(card.summary).slice(0, 80)}`), '', '---', '知识卡仅用于中医理论与食养文化学习，不构成诊断、处方或个体化用药建议。', ''];
+  const lines = ['# 本草纲目数智中医知识卡库', '', `当前公开阅读 ${cards.length} 张；食药物质目录共 106 条，其中 21 条仍在复核，不进入公开正文。`, '', '## 查阅方式', '', '网页端打开本页后，可按药材、炮制与储存、节气食养、配伍安全、经典阅读筛选，也可以搜索卡片名称、别名和正文。', '', '## 已审核知识卡', ...cards.map((card) => `- [${card.title}](/town/knowledge/${card.id}/) — ${String(card.summary).slice(0, 80)}`), '', '---', '知识卡仅用于中医理论与食养文化学习，不构成诊断、处方或个体化用药建议。', ''];
   return lines.join('\n');
 }
 
 function renderIndexMarkdown(cities, knowledgeCards, tcmCards) {
   const lines = [];
-  lines.push('# 本草药膳小镇（healgardens.com）', '');
+  lines.push('# 本草纲目数智中医（healgardens.com）', '');
   lines.push('以《本草纲目》药膳文化为主题的学习型像素小镇：实时小镇漫游、城市药膳与文化导览、经方知识卡与节气食养观察。本页为 Agent 提供的 Markdown 视图（Accept: text/markdown 协商）。', '');
   lines.push('## 城市导览', ...cities.map((c) => `- [${c.hometown}（${c.province}）](/town/city/${c.city_id}/) — ${String(c.description).slice(0, 60)}`), '');
   lines.push('## 知识卡', ...knowledgeCards.map((c) => `- [${c.title}](/town/knowledge/${c.id}/) — ${String(c.summary).slice(0, 60)}`), '');
@@ -477,19 +477,19 @@ function renderCityPage(city, memories, allCities, knowledgeCards) {
     description,
     inLanguage: 'zh-CN',
     url: canonical,
-    isPartOf: { '@type': 'WebSite', name: '本草药膳小镇', url: `${SITE}/town/` },
+    isPartOf: { '@type': 'WebSite', name: '本草纲目数智中医', url: `${SITE}/town/` },
   };
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(city.hometown)}药膳与文化漫游 - 本草药膳小镇</title>
+  <title>${escapeHtml(city.hometown)}药膳与文化漫游 - 本草纲目数智中医</title>
   <meta name="description" content="${escapeHtml(description)}" />
   <link rel="canonical" href="${canonical}" />
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:type" content="article" />
-  <meta property="og:site_name" content="本草药膳小镇" />
+  <meta property="og:site_name" content="本草纲目数智中医" />
   <meta property="og:title" content="${escapeHtml(city.hometown)}药膳与文化漫游" />
   <meta property="og:description" content="${escapeHtml(description)}" />
   <meta property="og:url" content="${canonical}" />
@@ -501,7 +501,7 @@ ${sharedStyles()}
   <main>
     <p class="kicker">HERBAL TOWN · CITY GUIDE</p>
     <h1>${escapeHtml(city.hometown)}药膳与文化漫游</h1>
-    <p class="sub">${escapeHtml(city.province)} · ${escapeHtml(city.name_en || city.city_id)} · <a href="/town/">返回本草药膳小镇</a></p>
+    <p class="sub">${escapeHtml(city.province)} · ${escapeHtml(city.name_en || city.city_id)} · <a href="/town/">返回药膳小镇</a></p>
     ${city.map_image ? `<img class="hero" src="${escapeHtml(city.map_image)}" width="608" height="416" alt="${escapeHtml(city.hometown)}城市地图" />` : ''}
     <h2>城市与本草</h2>
     <p>${escapeHtml(city.description)}</p>
@@ -540,23 +540,23 @@ function renderKnowledgePage(card, allCards) {
     description,
     inLanguage: 'zh-CN',
     url: canonical,
-    isPartOf: { '@type': 'WebSite', name: '本草药膳小镇', url: `${SITE}/town/` },
+    isPartOf: { '@type': 'WebSite', name: '本草纲目数智中医', url: `${SITE}/town/` },
   };
   return `<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${escapeHtml(card.title)} - 本草药膳小镇</title>
+  <title>${escapeHtml(card.title)} - 本草纲目数智中医</title>
   <meta name="description" content="${escapeHtml(description)}" />
   <link rel="canonical" href="${canonical}" />
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:type" content="article" />
-  <meta property="og:site_name" content="本草药膳小镇" />
+  <meta property="og:site_name" content="本草纲目数智中医" />
   <meta property="og:title" content="${escapeHtml(card.title)}" />
   <meta property="og:description" content="${escapeHtml(description)}" />
   <meta property="og:url" content="${canonical}" />
-${ogImageTags(DEFAULT_OG_IMAGE, '本草药膳小镇')}
+${ogImageTags(DEFAULT_OG_IMAGE, '本草纲目数智中医')}
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 ${sharedStyles()}
 </head>
@@ -564,7 +564,7 @@ ${sharedStyles()}
   <main>
     <p class="kicker">HERBAL TOWN · KNOWLEDGE CARD</p>
     <h1>${escapeHtml(card.title)}</h1>
-    <p class="sub"><span class="tag">${escapeHtml(typeLabel)}</span> 来源：${escapeHtml(card.source ?? '已审核内容')}${officialLink} · <a href="/town/">返回本草药膳小镇</a></p>
+    <p class="sub"><span class="tag">${escapeHtml(typeLabel)}</span> 来源：${escapeHtml(card.source ?? '已审核内容')}${officialLink} · <a href="/town/">返回药膳小镇</a></p>
     <article class="card-box">
       <h2>先看结论</h2>
       <p class="story">${escapeHtml(card.summary)}</p>
@@ -693,7 +693,7 @@ ${sharedStyles()}
   <main>
     <p class="kicker">HEAL GARDENS · TCM STUDY CARDS</p>
     <h1>Traditional Chinese Herbal Culture, in English</h1>
-    <p class="sub">Cultural study cards adapted from approved Chinese knowledge cards · <a href="/town/">本草药膳小镇（中文）</a></p>
+    <p class="sub">Cultural study cards adapted from approved Chinese knowledge cards · <a href="/town/">本草纲目数智中医（中文）</a></p>
     <article class="card-box">
       <p class="story">These cards introduce the culture of Chinese herbalism — the craft of processing herbs, the calendar of seasonal eating, the caution lists of classical pairing, and how practitioners learn to read formula texts. They are cultural and educational material, prepared for curious readers worldwide.</p>
     </article>
@@ -721,8 +721,14 @@ function renderSitemap(cities, cards, tcmCards) {
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     { loc: `${SITE}/town/`, priority: '1.0' },
+    { loc: `${SITE}/town/entity/`, priority: '0.9' },
     { loc: `${SITE}/town/knowledge/`, priority: '0.9' },
     ...(tcmCards.length ? [{ loc: `${SITE}/tcm/`, priority: '0.9' }] : []),
+    { loc: `${SITE}/town/knowledge/method/`, priority: '0.7' },
+    { loc: `${SITE}/town/safety/`, priority: '0.7' },
+    { loc: `${SITE}/town/compare/`, priority: '0.7' },
+    { loc: `${SITE}/town/about/`, priority: '0.6' },
+    { loc: `${SITE}/town/awards/`, priority: '0.5' },
     { loc: `${SITE}/town/canvas-town/`, priority: '0.6' },
     ...cities.map((city) => ({ loc: `${SITE}/town/city/${city.city_id}/`, priority: '0.8' })),
     ...cards.map((card) => ({ loc: `${SITE}/town/knowledge/${card.id}/`, priority: '0.7' })),
@@ -743,7 +749,7 @@ async function enhanceIndexHtml() {
     return;
   }
   const injections = [];
-  if (!html.includes('property="og:image"')) injections.push(ogImageTags(DEFAULT_OG_IMAGE, '本草药膳小镇').trim());
+  if (!html.includes('property="og:image"')) injections.push(ogImageTags(DEFAULT_OG_IMAGE, '本草纲目数智中医').trim());
   const snippet = analyticsSnippet().trim();
   if (snippet && !html.includes('cloudflareinsights') && !html.includes('plausible')) injections.push(snippet);
   if (!html.includes('modelContext')) injections.push(webMcpSnippet().trim());
