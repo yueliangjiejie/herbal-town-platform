@@ -7,6 +7,7 @@ set -euo pipefail
 TARGET="${DEPLOY_SSH_TARGET:?missing DEPLOY_SSH_TARGET (user@host)}"
 DEPLOY_ROOT="${DEPLOY_ROOT:?missing DEPLOY_ROOT (absolute path on server)}"
 BACKEND_SRC="$(cd "$(dirname "$0")/.." && pwd)/clinic/backend/app"
+SOURCE_MANIFEST="$(cd "$(dirname "$0")/.." && pwd)/knowledge/manifests/sources.json"
 
 case "$DEPLOY_ROOT" in
   /*) ;;
@@ -22,6 +23,17 @@ rsync -az --delete \
   --exclude '__pycache__' \
   --exclude '*.pyc' \
   "$BACKEND_SRC/" "$TARGET:$DEPLOY_ROOT/clinic/backend/app/"
+
+if [[ ! -f "$SOURCE_MANIFEST" ]]; then
+  echo "missing source manifest: $SOURCE_MANIFEST" >&2
+  exit 1
+fi
+echo "== publish knowledge source manifest =="
+ssh "$TARGET" "sudo -n install -d -o herbal-town -g herbal-town '$DEPLOY_ROOT/knowledge/manifests'"
+rsync -az \
+  --rsync-path="sudo -n rsync" \
+  --chown=herbal-town:herbal-town \
+  "$SOURCE_MANIFEST" "$TARGET:$DEPLOY_ROOT/knowledge/manifests/sources.json"
 
 ssh "$TARGET" "sudo -n chown -R herbal-town:herbal-town '$DEPLOY_ROOT/clinic/backend/app'"
 

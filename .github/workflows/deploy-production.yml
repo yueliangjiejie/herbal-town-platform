@@ -20,7 +20,7 @@ jobs:
       VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
       CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
       PLAUSIBLE_DOMAIN: ${{ vars.PLAUSIBLE_DOMAIN }}
-      CITY_PAGES_SITE: ${{ vars.DEPLOY_PUBLIC_URL }}
+      CITY_PAGES_SITE: ${{ vars.DEPLOY_PUBLIC_URL || 'https://healgardens.com' }}
 
     steps:
       - name: Checkout
@@ -75,7 +75,7 @@ jobs:
     outputs:
       eligible: ${{ steps.gate.outputs.eligible }}
     env:
-      CITY_PAGES_SITE: ${{ vars.DEPLOY_PUBLIC_URL }}
+      CITY_PAGES_SITE: ${{ vars.DEPLOY_PUBLIC_URL || 'https://healgardens.com' }}
       CITY_PAGES_DIST: release/ai-town/dist
     steps:
       - name: Checkout
@@ -106,7 +106,7 @@ jobs:
       DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
       DEPLOY_USER: ${{ vars.DEPLOY_USER }}
       DEPLOY_ROOT: ${{ vars.DEPLOY_ROOT }}
-      DEPLOY_PUBLIC_URL: ${{ vars.DEPLOY_PUBLIC_URL }}
+      DEPLOY_PUBLIC_URL: ${{ vars.DEPLOY_PUBLIC_URL || 'https://healgardens.com' }}
       DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
       DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
 
@@ -153,12 +153,12 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: ${{ vars.DEPLOY_PUBLIC_URL }}/clinic/town-knowledge-reviews
+      url: ${{ vars.DEPLOY_PUBLIC_URL || 'https://healgardens.com' }}/clinic/town-knowledge-reviews
     env:
       DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
       DEPLOY_USER: ${{ vars.DEPLOY_USER }}
       DEPLOY_ROOT: ${{ vars.DEPLOY_ROOT }}
-      DEPLOY_PUBLIC_URL: ${{ vars.DEPLOY_PUBLIC_URL }}
+      DEPLOY_PUBLIC_URL: ${{ vars.DEPLOY_PUBLIC_URL || 'https://healgardens.com' }}
       DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
       DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
       RELEASE_VERSION: ${{ github.sha }}
@@ -290,13 +290,13 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: ${{ vars.DEPLOY_PUBLIC_URL }}
+      url: ${{ vars.DEPLOY_PUBLIC_URL || 'https://healgardens.com' }}
     env:
       DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
       DEPLOY_USER: ${{ vars.DEPLOY_USER }}
       DEPLOY_ROOT: ${{ vars.DEPLOY_ROOT }}
       DEPLOY_CADDY_CONFIG: ${{ vars.DEPLOY_CADDY_CONFIG }}
-      DEPLOY_PUBLIC_URL: ${{ vars.DEPLOY_PUBLIC_URL }}
+      DEPLOY_PUBLIC_URL: ${{ vars.DEPLOY_PUBLIC_URL || 'https://healgardens.com' }}
       DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
       DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
       RELEASE_VERSION: ${{ github.sha }}
@@ -367,9 +367,9 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: production
-      url: ${{ vars.DEPLOY_PUBLIC_URL }}
+      url: ${{ vars.DEPLOY_PUBLIC_URL || 'https://healgardens.com' }}
     env:
-      DEPLOY_PUBLIC_URL: ${{ vars.DEPLOY_PUBLIC_URL }}
+      DEPLOY_PUBLIC_URL: ${{ vars.DEPLOY_PUBLIC_URL || 'https://healgardens.com' }}
       JWT_SECRET: ${{ secrets.JWT_SECRET }}
 
     steps:
