@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "reviews": [
+    {"knowledge_id": "herb-gui-zhi", "review_version": 1, "candidate_version": 1, "decision": "in_review", "candidate_sha256": null, "reviewer_role": null, "reviewed_by": null, "reviewed_at": null, "review_comment": "", "confirmed_claim_ids": []},
+    {"knowledge_id": "herb-ginger-processing", "review_version": 1, "candidate_version": 1, "decision": "in_review", "candidate_sha256": null, "reviewer_role": null, "reviewed_by": null, "reviewed_at": null, "review_comment": "", "confirmed_claim_ids": []},
+    {"knowledge_id": "seasonal-autumn", "review_version": 1, "candidate_version": 1, "decision": "in_review", "candidate_sha256": null, "reviewer_role": null, "reviewed_by": null, "reviewed_at": null, "review_comment": "", "confirmed_claim_ids": []},
+    {"knowledge_id": "compatibility-eighteen", "review_version": 1, "candidate_version": 1, "decision": "in_review", "candidate_sha256": null, "reviewer_role": null, "reviewed_by": null, "reviewed_at": null, "review_comment": "", "confirmed_claim_ids": []},
+    {"knowledge_id": "classic-safety", "review_version": 1, "candidate_version": 1, "decision": "in_review", "candidate_sha256": null, "reviewer_role": null, "reviewed_by": null, "reviewed_at": null, "review_comment": "", "confirmed_claim_ids": []}
+  ]
+}
