@@ -6,5 +6,10 @@
   "source_human_reviews": "knowledge/catalog/food_medicinal_review_decisions.json",
   "status": "awaiting_human_review",
   "approved_count": 0,
+  "decision_counts": {
+    "approved": 0,
+    "in_review": 106,
+    "rejected": 0
+  },
   "cards": []
 }

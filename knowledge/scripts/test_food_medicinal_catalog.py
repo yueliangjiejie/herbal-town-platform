@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from build_food_medicinal_cards import build_cards
+from build_food_medicinal_cards import build_cards, validate_complete_review_snapshot
 
 
 CATALOG = Path(__file__).resolve().parents[1] / "catalog" / "food_medicinal_materials_106.json"
@@ -46,12 +46,22 @@ def test_automated_verification_never_counts_as_human_publication():
     assert cards["cards"] == []
 
 
-def test_human_review_snapshot_starts_empty_and_explicit():
+def test_human_review_snapshot_marks_every_item_in_review_explicitly():
     snapshot = json.loads((CATALOG.parent / "food_medicinal_review_decisions.json").read_text(encoding="utf-8"))
+    verification = json.loads(VERIFICATION.read_text(encoding="utf-8"))
 
     assert snapshot["catalog_id"] == "food-medicinal-materials-106"
     assert snapshot["approved_count"] == 0
-    assert snapshot["reviews"] == []
+    assert len(snapshot["reviews"]) == 106
+    assert all(review["decision"] == "in_review" for review in snapshot["reviews"])
+    validate_complete_review_snapshot(verification, snapshot)
+
+
+def test_review_snapshot_requires_every_catalog_item_once():
+    verification = json.loads(VERIFICATION.read_text(encoding="utf-8"))
+    snapshot = json.loads((CATALOG.parent / "food_medicinal_review_decisions.json").read_text(encoding="utf-8"))
+    with pytest.raises(ValueError, match="逐条包含 106"):
+        validate_complete_review_snapshot(verification, {**snapshot, "reviews": snapshot["reviews"][:-1]})
 
 
 def test_complete_human_review_can_be_compiled_with_audit_fields():
@@ -70,6 +80,7 @@ def test_complete_human_review_can_be_compiled_with_audit_fields():
         "food_scope_confirmation": "人工复核的食品范围",
         "review_comment": "人工复核意见",
         "reviewed_by": "reviewer",
+        "reviewer_role": "doctor",
         "reviewed_at": "2026-09-03T10:00:00",
     }
 
@@ -96,8 +107,46 @@ def test_invalid_human_review_cannot_be_compiled():
         "food_scope_confirmation": "人工复核的食品范围",
         "review_comment": "人工复核意见",
         "reviewed_by": "reviewer",
+        "reviewer_role": "doctor",
         "reviewed_at": "2026-09-03T10:00:00",
     }
 
     with pytest.raises(ValueError, match="字段不完整或药典链接无效"):
         build_cards(verification, {"reviews": [review]})
+
+
+def test_invalid_review_timestamp_and_snapshot_count_cannot_be_compiled():
+    verification = json.loads(VERIFICATION.read_text(encoding="utf-8"))
+    record = verification["records"][0]
+    review = {
+        "catalog_item_id": record["catalog_item_id"],
+        "decision": "approved",
+        "official_title": record["name"],
+        "official_url": record["source_url"],
+        "pharmacopoeia_version": record["official_database"],
+        "origin": "人工复核的基原",
+        "medicinal_part": "人工复核的部位",
+        "material_form": "人工复核的形态边界",
+        "food_scope_confirmation": "人工复核的食品范围",
+        "review_comment": "人工复核意见",
+        "reviewed_by": "reviewer",
+        "reviewer_role": "doctor",
+        "reviewed_at": "not-a-date",
+    }
+    with pytest.raises(ValueError, match="字段不完整或药典链接无效"):
+        build_cards(verification, {"reviews": [review]})
+
+    review["reviewed_at"] = "2026-09-03T10:00:00"
+    with pytest.raises(ValueError, match="审核快照数量不一致"):
+        build_cards(verification, {"approved_count": 0, "reviews": [review]})
+
+
+def test_duplicate_review_decisions_for_one_catalog_item_are_rejected():
+    verification = json.loads(VERIFICATION.read_text(encoding="utf-8"))
+    record = verification["records"][0]
+    review = {
+        "catalog_item_id": record["catalog_item_id"],
+        "decision": "rejected",
+    }
+    with pytest.raises(ValueError, match="重复目录条目"):
+        build_cards(verification, {"reviews": [review, review]})

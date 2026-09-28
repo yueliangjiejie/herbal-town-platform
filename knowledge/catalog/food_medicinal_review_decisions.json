@@ -4,5 +4,435 @@
   "catalog_version": "2024-08-four-batches",
   "exported_at": null,
   "approved_count": 0,
-  "reviews": []
+  "decision_counts": {
+    "approved": 0,
+    "in_review": 106,
+    "rejected": 0
+  },
+  "reviews": [
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:01",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:02",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:03",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:04",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:05",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:06",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:07",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:08",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:09",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:10",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:11",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:12",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:13",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:14",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:15",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:16",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:17",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:18",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:19",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:20",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:21",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:22",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:23",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:24",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:25",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:26",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:27",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:28",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:29",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:30",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:31",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:32",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:33",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:34",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:35",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:36",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:37",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:38",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:39",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:40",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:41",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:42",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:43",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:44",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:45",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:46",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:47",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:48",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:49",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:50",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:51",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:52",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:53",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:54",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:55",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:56",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:57",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:58",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:59",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:60",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:61",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:62",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:63",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:64",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:65",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:66",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:67",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:68",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:69",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:70",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:71",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:72",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:73",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:74",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:75",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:76",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:77",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:78",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:79",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:80",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:81",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:82",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:83",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:84",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:85",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:86",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2002:87",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2019-8:01",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2019-8:02",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2019-8:03",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2019-8:04",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2019-8:05",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2019-8:06",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:01",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:02",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:03",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:04",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:05",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:06",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:07",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:08",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2023-9:09",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2024-4:01",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2024-4:02",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2024-4:03",
+      "decision": "in_review"
+    },
+    {
+      "catalog_item_id": "food-medicinal-materials-106:2024-4:04",
+      "decision": "in_review"
+    }
+  ]
 }
