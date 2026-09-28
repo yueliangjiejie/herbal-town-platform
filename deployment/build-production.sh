@@ -10,6 +10,12 @@ TOWN_BASE_PATH="${TOWN_BASE_PATH:-/town/}"
 CLINIC_BASE_PATH="${CLINIC_BASE_PATH:-/clinic/}"
 CONVEX_URL="${VITE_CONVEX_URL:?VITE_CONVEX_URL is required, for example https://convex.example.com}"
 
+# 静态页生成器在 npm run build 中运行，必须在构建开始前指向公开 API。
+CITY_PAGES_SITE="${CITY_PAGES_SITE:-https://healgardens.com}"
+CITY_PAGES_SITE="${CITY_PAGES_SITE%/}"
+export CITY_PAGES_SITE
+export CITY_PAGES_API="${CITY_PAGES_API:-$CITY_PAGES_SITE/api}"
+
 echo "[1/2] building AI Town at ${TOWN_BASE_PATH}"
 (cd "$ROOT_DIR/ai-town" && \
   VITE_BASE_PATH="$TOWN_BASE_PATH" \
@@ -19,8 +25,6 @@ echo "[1/2] building AI Town at ${TOWN_BASE_PATH}"
   npm run build)
 (cd "$ROOT_DIR/ai-town" && node scripts/verify-dist-assets.mjs)
 
-# 静态页生成：从生产 API 拉取公开城市资产、已公示药膳与知识卡（不可达时自动降级为内置种子）
-export CITY_PAGES_API="${CITY_PAGES_API:-${CITY_PAGES_SITE:-https://healgardens.com}/api}"
 # 可选：Cloudflare Web Analytics 打点（在 Cloudflare 控制台开通后填入 token）
 export CF_WEB_ANALYTICS_TOKEN="${CF_WEB_ANALYTICS_TOKEN:-}"
 # 可选：自托管 Plausible 打点（须与 Plausible 实例中登记的站点名一致）

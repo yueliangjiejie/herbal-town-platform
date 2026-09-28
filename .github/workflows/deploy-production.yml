@@ -20,6 +20,7 @@ jobs:
       VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
       CF_WEB_ANALYTICS_TOKEN: ${{ vars.CF_WEB_ANALYTICS_TOKEN }}
       PLAUSIBLE_DOMAIN: ${{ vars.PLAUSIBLE_DOMAIN }}
+      CITY_PAGES_SITE: ${{ vars.DEPLOY_PUBLIC_URL }}
 
     steps:
       - name: Checkout
@@ -247,6 +248,7 @@ jobs:
       url: ${{ vars.DEPLOY_PUBLIC_URL }}
     env:
       DEPLOY_PUBLIC_URL: ${{ vars.DEPLOY_PUBLIC_URL }}
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
 
     steps:
       - name: Checkout
