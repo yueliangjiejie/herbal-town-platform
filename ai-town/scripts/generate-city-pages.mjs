@@ -225,6 +225,7 @@ const FALLBACK_KNOWLEDGE_CARDS = [
 ];
 
 async function loadKnowledge() {
+  const signedOff = (card) => card?.review_status === 'approved' && card?.reviewed_by && card?.reviewed_at;
   async function addCatalogAliases(cards) {
     try {
       const verification = JSON.parse(await readFile(FOOD_MEDICINAL_VERIFICATION_JSON, 'utf8'));
@@ -241,11 +242,11 @@ async function loadKnowledge() {
   }
   try {
     const data = await fetchJson(`${API_BASE}/town/public/knowledge-cards`);
-    const cards = (data?.cards ?? []).filter((card) => card?.id && card?.title && card?.summary);
+    const cards = (data?.cards ?? []).filter((card) => card?.id && card?.title && card?.summary && signedOff(card));
     if (cards.length) return addCatalogAliases(cards);
     throw new Error('empty knowledge cards');
   } catch (error) {
-    console.warn(`[static-pages] 知识卡接口不可用（${error.message}），使用内置白名单兜底`);
+    console.warn(`[static-pages] 知识卡 API 不可用或没有返回可公开的已签核卡（${error.message}），检查本地已签核目录；候选卡不会发布`);
     try {
       const payload = JSON.parse(await readFile(FOOD_MEDICINAL_CARDS_JSON, 'utf8'));
       const foodCards = (payload?.cards ?? []).filter((card) => (
@@ -256,10 +257,10 @@ async function loadKnowledge() {
         && card.reviewed_by
         && card.reviewed_at
       ));
-      return addCatalogAliases([...FALLBACK_KNOWLEDGE_CARDS, ...foodCards]);
+      return addCatalogAliases([...FALLBACK_KNOWLEDGE_CARDS.filter(signedOff), ...foodCards]);
     } catch (localError) {
       console.warn(`[static-pages] 食药物质卡本地数据不可读（${localError.message}），仅生成基础知识卡`);
-      return addCatalogAliases(FALLBACK_KNOWLEDGE_CARDS);
+      return addCatalogAliases(FALLBACK_KNOWLEDGE_CARDS.filter(signedOff));
     }
   }
 }
@@ -776,6 +777,7 @@ async function main() {
     results.push(`知识卡 ${card.id}：${card.title}`);
   }
   const knowledgeDir = path.join(DIST, 'knowledge');
+  await mkdir(knowledgeDir, { recursive: true });
   await writeFile(path.join(knowledgeDir, 'index.html'), renderKnowledgeHubPage(knowledgeCards), 'utf8');
   await writeFile(path.join(knowledgeDir, 'index.md'), renderKnowledgeHubMarkdown(knowledgeCards), 'utf8');
   for (const card of tcmCards) {
