@@ -1,0 +1,16 @@
+# 运行期需要从知识库下沉到部署单元的文件清单。
+#
+# 背景：clinic/backend 的代码按「部署根 + 以下相对路径」读取这些文件
+# （见 app/ 内形如 Path(__file__).resolve().parents[4] / "knowledge" / ... 的解析），
+# 而 deploy-backend.sh 只 rsync clinic/backend/app/，仓库根的 knowledge/ 不在部署范围内，
+# 所以这些文件必须在部署时单独同步，否则运行期会 FileNotFoundError 或静默降级。
+#
+# 维护规则（重要）：
+#   1. 新增任何「运行期读知识库」的依赖时，必须在此登记；
+#   2. clinic/backend/tests/test_runtime_data_bundling.py 会扫描 app/ 下所有越界路径解析，
+#      并断言它们全部登记在本清单中 —— 漏登记会在 CI 直接失败，不依赖人工记忆。
+#
+# 格式：每行一个「仓库相对路径」，以 # 开头的行为注释，空行忽略。
+
+knowledge/manifests/sources.json
+knowledge/catalog/food_medicinal_materials_106_verification.json
