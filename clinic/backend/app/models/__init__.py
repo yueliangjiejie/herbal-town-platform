@@ -80,6 +80,25 @@ class FoodMedicinalReview(Base):
     reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
+class TownBuiltinKnowledgeReview(Base):
+    """五张内置学习卡的不可变版本化人工审核记录。"""
+    __tablename__ = "town_builtin_knowledge_reviews"
+    __table_args__ = (UniqueConstraint("knowledge_id", "review_version", name="uq_town_builtin_review_version"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    knowledge_id: Mapped[str] = mapped_column(String(128), index=True)
+    review_version: Mapped[int] = mapped_column(Integer)
+    candidate_version: Mapped[int] = mapped_column(Integer)
+    decision: Mapped[str] = mapped_column(String(24))
+    candidate_sha256: Mapped[str] = mapped_column(String(64))
+    confirmed_claim_ids: Mapped[str] = mapped_column(Text, default="[]")
+    candidate_snapshot: Mapped[str] = mapped_column(Text)
+    review_comment: Mapped[str] = mapped_column(Text, default="")
+    reviewer_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    reviewed_by: Mapped[str] = mapped_column(String(64))
+    reviewer_role: Mapped[str] = mapped_column(String(32))
+    reviewed_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
 class ReviewTask(Base):
     __tablename__ = "review_tasks"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

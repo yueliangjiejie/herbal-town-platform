@@ -15,7 +15,7 @@ CITY_PAGES_SITE="${CITY_PAGES_SITE:-https://healgardens.com}"
 CITY_PAGES_SITE="${CITY_PAGES_SITE%/}"
 export CITY_PAGES_SITE
 export CITY_PAGES_API="${CITY_PAGES_API:-$CITY_PAGES_SITE/api}"
-export CITY_PAGES_REQUIRE_KNOWLEDGE=true
+export CITY_PAGES_REQUIRE_KNOWLEDGE="${CITY_PAGES_REQUIRE_KNOWLEDGE:-true}"
 
 echo "[0/2] compiling only human-approved food-medicinal cards"
 python3 "$ROOT_DIR/knowledge/scripts/build_food_medicinal_cards.py"

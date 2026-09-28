@@ -48,6 +48,27 @@ def test_approved_card_requires_signed_current_candidate_and_all_claims(inputs):
     assert compiled["cards"][0]["reviewed_by"] == "审核医师甲"
 
 
+def test_approved_source_can_link_to_specific_page_on_registered_official_host(inputs):
+    candidates, reviews, sources = copy.deepcopy(inputs)
+    candidate = candidates["cards"][0]
+    candidate["evidence_complete"] = True
+    for index, ref in enumerate(candidate["evidence_refs"], start=1):
+        ref["source_url"] = f"https://ydz.chp.org.cn/detail/{index}"
+        ref["source_location"] = f"桂枝词条第 {index} 项"
+    review = reviews["reviews"][0]
+    review.update({
+        "decision": "approved",
+        "candidate_sha256": candidate_sha256(candidate),
+        "reviewer_role": "doctor",
+        "reviewed_by": "审核医师甲",
+        "reviewed_at": "2026-09-28T10:00:00+08:00",
+        "review_comment": "逐条核对来源与适用边界",
+        "confirmed_claim_ids": [ref["claim_id"] for ref in candidate["evidence_refs"]],
+    })
+    compiled = compile_cards(candidates, reviews, sources)
+    assert compiled["approved_count"] == 1
+
+
 @pytest.mark.parametrize("mutation", ["hash", "role", "claim", "evidence"])
 def test_invalid_approval_is_rejected(inputs, mutation):
     candidates, reviews, sources = copy.deepcopy(inputs)
@@ -83,6 +104,6 @@ def test_candidate_integrity_is_checked(inputs, mutation):
     elif mutation == "unknown_source":
         candidates["cards"][0]["source_ids"] = ["src-missing"]
     else:
-        candidates["cards"][0]["evidence_refs"][0]["source_url"] = "http://example.com/source"
+        candidates["cards"][0]["evidence_refs"][0]["source_url"] = "https://example.com/source"
     with pytest.raises(ValueError):
         compile_cards(candidates, reviews, sources)

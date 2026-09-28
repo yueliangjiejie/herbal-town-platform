@@ -26,6 +26,7 @@ from app.services.city_assets import ASSET_STATUS_LABEL, asset_payload
 from app.services.citypack import validate_citypack, convert_legacy_asset, load_schema
 from app.services.npc_guard import precheck_risk, check_scene_authority, format_response_with_sources, compose_grounded_output
 from app.services.food_medicinal_catalog import APPROVED_FOOD_MEDICINAL_CARDS
+from app.services.town_builtin_knowledge import approved_builtin_cards
 from app.services.seasonal_food import APPROVED_SEASONAL_FOOD_CARDS, PENDING_NOTICE, seasonal_card_for_term
 from app.services.model_credentials import ModelCredentialError, activate_credential, active_completion, audit as audit_model_credential, delete_credential, model_settings_state, save_credential, test_connection
 from app.core.security import create_token
@@ -253,6 +254,12 @@ APPROVED_KNOWLEDGE.extend(APPROVED_FOOD_MEDICINAL_CARDS)
 # 节气食养卡：知识目录经 doctor + operator/admin 双签核编译后的 approved 子集（未签核卡为空集）。
 APPROVED_KNOWLEDGE.extend(APPROVED_SEASONAL_FOOD_CARDS)
 
+
+def _approved_knowledge(db: Session) -> list[dict]:
+    cards = {item["id"]: item for item in APPROVED_KNOWLEDGE}
+    cards.update({item["id"]: item for item in approved_builtin_cards(db)})
+    return list(cards.values())
+
 # 英文 TCM 科普卡：APPROVED_KNOWLEDGE 已审核知识卡的文化科普改编（base_id 指向原卡以继承证据链），
 # 内容与其享单一数据源 app/data/tcm_cards_en.json（静态页生成器也直读该文件）。
 # 仅用于海外访客的文化学习与 SEO 静态页生成，不含诊断、处方、剂量或疗效表述。
@@ -412,8 +419,8 @@ def scenes(user: User = Depends(get_current_user)):
 
 
 @router.get("/npcs")
-def npcs(user: User = Depends(get_current_user)):
-    cards = {item["id"]: item for item in APPROVED_KNOWLEDGE}
+def npcs(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    cards = {item["id"]: item for item in _approved_knowledge(db)}
     return ok([{**npc, "knowledge_cards": [cards[item_id] for item_id in npc["knowledge_ids"] if item_id in cards]} for npc in NPCS])
 
 
@@ -441,7 +448,7 @@ def _knowledge_context_data(scene_id: str, keyword: str, db: Session):
             }
 
     scopes = set(scene["knowledge_scopes"])
-    approved = [item for item in APPROVED_KNOWLEDGE if scopes.intersection(item["scopes"])]
+    approved = [item for item in _approved_knowledge(db) if scopes.intersection(item["scopes"])]
     if keyword:
         keyword_pairs = {keyword[index:index + 2] for index in range(len(keyword) - 1)}
         approved = [
@@ -687,10 +694,10 @@ def public_city_assets(db: Session = Depends(get_db)):
 
 
 @router.get("/public/knowledge-cards")
-def public_knowledge_cards():
+def public_knowledge_cards(db: Session = Depends(get_db)):
     """已审核知识卡与地标的匿名只读出口，供建构期静态页生成使用；仅返回 APPROVED_KNOWLEDGE。"""
     cards = []
-    for card in APPROVED_KNOWLEDGE:
+    for card in _approved_knowledge(db):
         public_card = {key: card[key] for key in ("id", "type", "title", "summary", "source", "source_ids", "evidence_refs", "evidence_complete", "official_entry", "version", "review_status", "review_version", "reviewer_role", "reviewed_at", "review_basis", "safety_notice", "scopes", "keywords", "sections") if key in card}
         public_card["review_status"] = "approved"
         public_card["reviewed_by"] = card.get("reviewed_by")
@@ -710,12 +717,12 @@ def public_tcm_cards():
     return ok({"cards": cards, "notice": "English TCM study cards adapt approved knowledge cards for cultural learning only; not medical advice, diagnosis, or prescription."})
 
 
-def _seasonal_card_payload(term: str) -> tuple[dict | None, str]:
+def _seasonal_card_payload(term: str, db: Session) -> tuple[dict | None, str]:
     """当前节气的已审核食养卡：优先双签核编译卡，回退到 APPROVED_KNOWLEDGE 中以节气名开头的内置已审核卡（如立秋）。"""
     card = seasonal_card_for_term(term)
     if card:
         return card, "以下为当前节气的已审核当令食养卡，仅作文化学习参考，不构成诊断或处方建议。"
-    builtin = next((item for item in APPROVED_KNOWLEDGE if str(item.get("title", "")).startswith(term)), None)
+    builtin = next((item for item in _approved_knowledge(db) if str(item.get("title", "")).startswith(term)), None)
     if builtin:
         return {
             "id": builtin["id"],
@@ -735,11 +742,11 @@ def _seasonal_card_payload(term: str) -> tuple[dict | None, str]:
 
 
 @router.get("/public/solar-term")
-def public_solar_term():
+def public_solar_term(db: Session = Depends(get_db)):
     """当前节气（UTC+8）的匿名只读出口：节气名 + 已审核当令食养卡（如有）。"""
     now = datetime.now(ZoneInfo("Asia/Shanghai"))
     solar_term = _solar_term(now)
-    card, notice = _seasonal_card_payload(solar_term)
+    card, notice = _seasonal_card_payload(solar_term, db)
     return ok({"solar_term": solar_term, "date": now.date().isoformat(), "timezone": "Asia/Shanghai", "seasonal_card": card, "seasonal_notice": notice})
 
 

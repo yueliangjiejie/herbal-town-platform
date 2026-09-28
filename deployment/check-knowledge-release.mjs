@@ -1,0 +1,67 @@
+import { appendFile, readFile, readdir } from 'node:fs/promises';
+import path from 'node:path';
+import {
+  fetchKnowledgeCardsWithCurl,
+  isPublishableKnowledgeCard,
+} from '../ai-town/scripts/knowledge-card-policy.mjs';
+
+const api = (process.env.CITY_PAGES_API ?? `${process.env.CITY_PAGES_SITE ?? 'https://healgardens.com'}/api`).replace(/\/$/, '');
+const dist = path.resolve(process.env.CITY_PAGES_DIST ?? 'ai-town/dist');
+let apiCards = [];
+let apiReachable = false;
+let reason = '';
+
+try {
+  apiCards = await fetchKnowledgeCardsWithCurl(`${api}/town/public/knowledge-cards`);
+  apiReachable = true;
+} catch (error) {
+  reason = `知识卡 API 不可达或响应无效：${error.message}`;
+}
+
+const validApiCards = apiCards.filter(isPublishableKnowledgeCard);
+const validApiIds = new Set(validApiCards.map((card) => card.id));
+const knowledgeDir = path.join(dist, 'knowledge');
+let pageIds = [];
+try {
+  pageIds = (await readdir(knowledgeDir, { withFileTypes: true }))
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+} catch (error) {
+  reason ||= `静态知识页目录缺失：${error.message}`;
+}
+
+const pagesHaveAuditMetadata = pageIds.length > 0 && (await Promise.all(pageIds.map(async (id) => {
+  try {
+    const html = await readFile(path.join(knowledgeDir, id, 'index.html'), 'utf8');
+    return html.includes('审核人：') && html.includes('审核时间：') && html.includes('来源：');
+  } catch {
+    return false;
+  }
+}))).every(Boolean);
+
+const everyPageHasApiCard = pageIds.every((id) => validApiIds.has(id));
+const eligible = apiReachable
+  && validApiCards.length > 0
+  && pageIds.length === validApiCards.length
+  && everyPageHasApiCard
+  && pagesHaveAuditMetadata;
+if (!eligible && !reason) {
+  if (validApiCards.length === 0 || pageIds.length === 0) {
+    reason = '没有同时具备真实审核记录的 API 卡片和对应静态页';
+  } else if (pageIds.length !== validApiCards.length || !everyPageHasApiCard) {
+    reason = '静态知识页与已签核公开 API 卡片集合不一致';
+  } else {
+    reason = '静态知识页缺少来源或审核信息';
+  }
+}
+
+const result = { eligible, reason, api_reachable: apiReachable, valid_api_cards: validApiCards.length, static_pages: pageIds.length, page_ids: pageIds };
+console.log(JSON.stringify(result, null, 2));
+if (process.env.GITHUB_OUTPUT) {
+  await appendFile(process.env.GITHUB_OUTPUT,
+    `eligible=${eligible}\napi_reachable=${apiReachable}\nreason=${reason.replaceAll('\n', ' ')}\n`);
+}
+if (process.env.GITHUB_STEP_SUMMARY) {
+  await appendFile(process.env.GITHUB_STEP_SUMMARY,
+    `## Knowledge page release gate\n\n- Eligible: **${eligible}**\n- API reachable: ${apiReachable}\n- Qualified API cards: ${validApiCards.length}\n- Static pages: ${pageIds.length}\n- Reason: ${reason || 'all release checks passed'}\n`);
+}
