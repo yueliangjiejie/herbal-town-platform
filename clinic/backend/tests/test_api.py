@@ -24,9 +24,9 @@ def signed_test_knowledge_card():
     return {
         "id": "test-classic-reading",
         "type": "classic",
-        "title": "经方条文阅读方法",
-        "summary": "测试用已审核资料：先区分原文、注家与医案，并逐项核对来源。",
-        "source": "测试来源 · 条目 1",
+        "title": "桂枝｜经方条文阅读方法",
+        "summary": "测试用已审核资料：先区分原文—注家—医案，并逐项核对来源。",
+        "source": "经方学习导读 · 版本、原文与医案需逐条核对",
         "source_ids": ["test-source-1"],
         "evidence_refs": [{"claim_id": "reading-method", "source_id": "test-source-1"}],
         "version": 1,
