@@ -244,6 +244,16 @@ def verify_ticket_flow(canvas_dir: Path) -> None:
     record("无 health_data_shared 泄露", "health_data_shared" not in content)
 
 
+def verify_knowledge_release_gate(project_root: Path) -> None:
+    print("\n=== 7. 知识页撤回门禁映射 ===")
+    workflow = project_root / ".github/workflows/deploy-production.yml"
+    if not workflow.exists():
+        record("生产工作流存在", False, str(workflow))
+        return
+    content = workflow.read_text(encoding="utf-8")
+    record("API 可达性输出映射到 job output", "api_reachable: ${{ steps.gate.outputs.api_reachable }}" in content)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="P0-2 正式验收")
     parser.add_argument("--city-dir", default=None, help="城市 JSON 目录")
@@ -264,6 +274,7 @@ def main() -> int:
     verify_no_external_paths(canvas_dir)
     verify_no_raw_iframe(canvas_dir)
     verify_ticket_flow(canvas_dir)
+    verify_knowledge_release_gate(project_root)
 
     passed = sum(1 for _, ok, _ in results if ok)
     failed = sum(1 for _, ok, _ in results if not ok)
