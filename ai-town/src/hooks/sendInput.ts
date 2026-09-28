@@ -3,6 +3,8 @@ import type { InputArgs, InputReturnValue, Inputs } from '../../convex/aiTown/in
 import { api } from '../../convex/_generated/api';
 import { Id } from '../../convex/_generated/dataModel';
 
+const INPUT_PROCESSING_TIMEOUT_MS = 75_000;
+
 export async function waitForInput(convex: ConvexReactClient, inputId: Id<'inputs'>) {
   const watch = convex.watchQuery(api.aiTown.main.inputStatus, { inputId });
   let result = watch.localQueryResult();
@@ -13,7 +15,13 @@ export async function waitForInput(convex: ConvexReactClient, inputId: Id<'input
     let timeout: ReturnType<typeof setTimeout> | undefined;
     try {
       await new Promise<void>((resolve, reject) => {
-        timeout = setTimeout(() => reject(new Error('小镇操作等待超时，请检查连接后重试。')), 15000);
+        // The engine runs in scheduled 30-second windows and its recovery check
+        // can take up to 60 seconds; a shorter client timeout reports slow work
+        // as a failed join even though the input may still complete.
+        timeout = setTimeout(
+          () => reject(new Error('小镇操作仍未确认，请稍后检查实时状态再重试。')),
+          INPUT_PROCESSING_TIMEOUT_MS,
+        );
         dispose = watch.onUpdate(() => {
           try {
             result = watch.localQueryResult();

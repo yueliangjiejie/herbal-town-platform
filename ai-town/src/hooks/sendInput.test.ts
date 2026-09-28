@@ -8,8 +8,8 @@ test('stalled engine input times out and unsubscribes', async () => {
   const dispose = jest.fn();
   const client = {watchQuery: () => ({localQueryResult: () => null, onUpdate: () => dispose})} as unknown as ConvexReactClient;
   try {
-    const result = expect(waitForInput(client, 'input' as Id<'inputs'>)).rejects.toThrow('等待超时');
-    await jest.advanceTimersByTimeAsync(15000);
+    const result = expect(waitForInput(client, 'input' as Id<'inputs'>)).rejects.toThrow('仍未确认');
+    await jest.advanceTimersByTimeAsync(75_000);
     await result;
     expect(dispose).toHaveBeenCalledTimes(1);
   } finally { jest.useRealTimers(); }
