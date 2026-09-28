@@ -10,6 +10,7 @@
     "dev:backend": "convex dev --tail-logs",
     "dev:frontend": "vite",
     "dashboard": "convex dashboard",
+    "test:knowledge-pages": "node --test scripts/knowledge-card-policy.test.mjs",
     "test": "node scripts/generate-agent-profiles.mjs && NODE_OPTIONS=--experimental-vm-modules jest --verbose",
     "level-editor": "vite src/editor/",
     "le": "vite src/editor/"
