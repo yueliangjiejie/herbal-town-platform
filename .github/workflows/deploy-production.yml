@@ -100,6 +100,11 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
 
+      - name: Compile human-approved knowledge cards
+        run: |
+          python3 knowledge/scripts/build_food_medicinal_cards.py
+          python3 knowledge/scripts/build_town_builtin_knowledge_cards.py
+
       - name: Deploy and verify FastAPI backend
         run: DEPLOY_SSH_TARGET="$DEPLOY_USER@$DEPLOY_HOST" ./deployment/deploy-backend.sh
 

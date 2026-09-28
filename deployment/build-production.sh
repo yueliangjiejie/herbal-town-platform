@@ -15,9 +15,15 @@ CITY_PAGES_SITE="${CITY_PAGES_SITE:-https://healgardens.com}"
 CITY_PAGES_SITE="${CITY_PAGES_SITE%/}"
 export CITY_PAGES_SITE
 export CITY_PAGES_API="${CITY_PAGES_API:-$CITY_PAGES_SITE/api}"
+export CITY_PAGES_REQUIRE_KNOWLEDGE=true
+
+echo "[0/2] compiling only human-approved food-medicinal cards"
+python3 "$ROOT_DIR/knowledge/scripts/build_food_medicinal_cards.py"
+python3 "$ROOT_DIR/knowledge/scripts/build_town_builtin_knowledge_cards.py"
 
 echo "[1/2] building AI Town at ${TOWN_BASE_PATH}"
 (cd "$ROOT_DIR/ai-town" && \
+  npm run test:knowledge-pages && \
   VITE_BASE_PATH="$TOWN_BASE_PATH" \
   VITE_CONVEX_URL="$CONVEX_URL" \
   VITE_CLINIC_URL="${VITE_CLINIC_URL:-/clinic}" \
