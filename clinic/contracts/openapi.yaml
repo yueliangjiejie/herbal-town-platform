@@ -257,6 +257,12 @@ paths:
       summary: 导出已完成人工证据审核的知识卡快照
       security: [{bearerAuth: []}]
       responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/food-medicinal-reviews/export/snapshot:
+    get:
+      operationId: exportFoodMedicinalReviewSnapshot
+      summary: 导出包含全部审核状态的食药物质快照
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
   /api/food-medicinal-reviews/{catalog_item_id}:
     get:
       operationId: getFoodMedicinalReview
@@ -276,6 +282,26 @@ paths:
         content:
           application/json:
             schema: {$ref: '#/components/schemas/FoodMedicinalReviewUpdate'}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town-builtin-reviews:
+    get:
+      operationId: listTownBuiltinReviews
+      summary: 查看内置知识卡审核清单
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town-builtin-reviews/export/snapshot:
+    get:
+      operationId: exportTownBuiltinReviewSnapshot
+      summary: 导出含审核状态的内置知识卡快照
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town-builtin-reviews/{knowledge_id}:
+    put:
+      operationId: saveTownBuiltinReview
+      summary: 保存来源核验、逐条主张确认和签核决定
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: knowledge_id, in: path, required: true, schema: {type: string}}
       responses: {'200': {$ref: '#/components/responses/Success'}}
   /api/graph:
     get:

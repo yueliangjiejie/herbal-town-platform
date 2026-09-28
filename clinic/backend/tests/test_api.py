@@ -20,6 +20,25 @@ def token(username="admin"):
     assert response.status_code == 200
     return response.json()["data"]["token"]
 
+def signed_test_knowledge_card():
+    return {
+        "id": "test-classic-reading",
+        "type": "classic",
+        "title": "桂枝｜经方条文阅读方法",
+        "summary": "测试用已审核资料：先区分原文—注家—医案，并逐项核对来源。",
+        "source": "经方学习导读 · 版本、原文与医案需逐条核对",
+        "source_ids": ["test-source-1"],
+        "evidence_refs": [{"claim_id": "reading-method", "source_id": "test-source-1"}],
+        "version": 1,
+        "review_status": "approved",
+        "reviewed_by": "test-reviewer",
+        "reviewed_at": "2026-09-28T00:00:00Z",
+        "evidence_complete": True,
+        "scopes": ["classic"],
+        "keywords": ["桂枝", "经方条文", "阅读方法"],
+        "sections": [],
+    }
+
 def test_health_and_login():
     root = client.get("/", follow_redirects=False)
     assert root.status_code == 307
@@ -73,7 +92,10 @@ def test_town_learning_records_are_user_scoped_and_do_not_store_question():
     assert any(row["id"] == item["id"] for row in records["items"])
     assert "question" not in item
 
-def test_npc_output_is_grounded_and_enters_reviewable_knowledge_loop():
+def test_npc_output_is_grounded_and_enters_reviewable_knowledge_loop(monkeypatch):
+    card = signed_test_knowledge_card()
+    monkeypatch.setattr("app.routers.town._approved_knowledge", lambda _db: [card])
+    monkeypatch.setattr("app.routers.town_learning.APPROVED_KNOWLEDGE", [card])
     headers = {"Authorization": f"Bearer {token('user')}"}
     context = client.get("/api/town/knowledge-context", params={"scene_id": "classic-school", "keyword": "桂枝"}, headers=headers)
     assert context.status_code == 200
@@ -130,6 +152,7 @@ def test_npc_output_never_generates_without_approved_evidence():
     assert rejected.status_code == 422
 
 def test_canvas_npc_chat_uses_role_model_with_approved_evidence(monkeypatch):
+    monkeypatch.setattr("app.routers.town._approved_knowledge", lambda _db: [signed_test_knowledge_card()])
     captured = {}
     def fake_completion(_db, messages, max_tokens):
         captured.update({"messages": messages, "max_tokens": max_tokens})
@@ -163,6 +186,7 @@ def test_realtime_npc_autonomous_chat_uses_model_with_npc_framing(monkeypatch):
     assert "不要把对方称为访客" in captured["messages"][0]["content"]
 
 def test_canvas_npc_chat_degrades_to_grounded_output(monkeypatch):
+    monkeypatch.setattr("app.routers.town._approved_knowledge", lambda _db: [signed_test_knowledge_card()])
     def unavailable(*_args, **_kwargs):
         raise ModelCredentialError("network", "无法连接模型服务")
     monkeypatch.setattr("app.routers.town.active_completion", unavailable)
@@ -172,6 +196,7 @@ def test_canvas_npc_chat_degrades_to_grounded_output(monkeypatch):
     assert "原文—注家—医案" in response.json()["data"]["reply"]
 
 def test_canvas_npc_chat_follow_up_reuses_previous_topic(monkeypatch):
+    monkeypatch.setattr("app.routers.town._approved_knowledge", lambda _db: [signed_test_knowledge_card()])
     captured = {}
     def fake_completion(_db, messages, max_tokens):
         captured.update({"messages": messages, "max_tokens": max_tokens})
@@ -356,7 +381,7 @@ def test_town_map_tasks_progress_and_one_time_clinic_ticket():
     assert len(town_map["scenes"]) == 5
     assert any(scene["map_position"]["x"] == 50 for scene in town_map["scenes"])
     npcs = client.get("/api/town/npcs", headers=headers).json()["data"]
-    assert any(npc["knowledge_cards"] for npc in npcs)
+    assert not any(npc["knowledge_cards"] for npc in npcs)
     tasks = client.get("/api/town/tasks", headers=headers).json()["data"]
     assert tasks["items"]
     task_id = tasks["items"][0]["id"]

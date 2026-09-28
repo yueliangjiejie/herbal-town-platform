@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "updated_at": "2026-08-28",
+  "updated_at": "2026-09-28",
   "records": [
     {
       "source_id": "src-graph-catalog",
@@ -295,6 +295,35 @@
       "status": "approved",
       "public_scope": "pharmacopoeia_verification",
       "note": "通过官方公开目录及词条详情接口完成 106 条逐条核验：85 条直接标题匹配并编译为目录身份卡，21 条因别名/形态或未直接命中保留待复核；本项目不复制药典全文。"
+    },
+    {
+      "source_id": "src-chongqing-tcm-incompatibility-appendix",
+      "title": "重庆市中药饮片炮制规范及标准·附录9",
+      "version": "2022-04公开版",
+      "acquired_at": "2026-09-28",
+      "source_type": "official_provincial_tcm_standard",
+      "authority": "重庆市药品监督管理局",
+      "source_url": "https://yaojianju.cq.gov.cn/zwgk_n2104/zfxxgkml/zcwjn2104/qtwjn2104/202204/P020220424552289378125.pdf",
+      "evidence_level": "A",
+      "rights_status": "public_reference",
+      "status": "approved",
+      "public_scope": "historical_compatibility_caution_reference",
+      "note": "附录9载有十八反、十九畏药歌及历史经验说明；用于来源核对和风险提示，不作为自动处方判断或自行配伍建议。"
+    },
+    {
+      "source_id": "src-project-knowledge-governance",
+      "title": "本草药膳小镇知识证据与审核规范",
+      "path": "AGENTS.md",
+      "version": "2026-09-28",
+      "sha256": "5401b268da6de3cfc854260b4201cd5152b143bb4e6e32b8d2f124d65651d1c6",
+      "acquired_at": "2026-09-28",
+      "source_type": "project_editorial_policy",
+      "authority": "项目治理规范",
+      "evidence_level": "C",
+      "rights_status": "project_owned",
+      "status": "approved",
+      "public_scope": "editorial_method_only",
+      "note": "仅支持来源、版本、适用范围和审核边界等项目编辑方法；不作为医学、药典、营养或临床事实依据。"
     }
   ]
 }

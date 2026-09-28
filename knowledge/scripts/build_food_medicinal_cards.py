@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -24,7 +25,19 @@ def is_publishable_review(review: dict) -> bool:
     fields_complete = all(value.strip() if isinstance(value, str) else value for value in values)
     parsed_url = urlparse(str(review.get("official_url") or "").strip())
     official_url = parsed_url.scheme == "https" and parsed_url.hostname == "ydz.chp.org.cn"
-    return review.get("decision") == "approved" and fields_complete and official_url
+    reviewed_at = str(review.get("reviewed_at") or "").strip()
+    try:
+        datetime.fromisoformat(reviewed_at.replace("Z", "+00:00"))
+        valid_review_date = True
+    except ValueError:
+        valid_review_date = False
+    return (
+        review.get("decision") == "approved"
+        and review.get("reviewer_role") in {"admin", "doctor"}
+        and fields_complete
+        and official_url
+        and valid_review_date
+    )
 
 
 def make_card(record: dict, review: dict) -> dict:
@@ -50,6 +63,7 @@ def make_card(record: dict, review: dict) -> dict:
         "status": "approved",
         "version": 1,
         "reviewed_by": review["reviewed_by"],
+        "reviewer_role": review["reviewer_role"],
         "reviewed_at": review["reviewed_at"],
         "review_basis": "human_evidence_review",
         "safety_notice": "仅用于目录、药典字段与食品文化学习，不构成诊断、处方、剂量或个体化用药建议。",
@@ -59,16 +73,45 @@ def make_card(record: dict, review: dict) -> dict:
 def build_cards(verification: dict, review_snapshot: dict) -> list[dict]:
     records = {record["catalog_item_id"]: record for record in verification.get("records", [])}
     cards = []
-    for review in review_snapshot.get("reviews", []):
+    seen_review_ids = set()
+    reviews = review_snapshot.get("reviews", [])
+    for review in reviews:
+        catalog_item_id = review.get("catalog_item_id")
+        if catalog_item_id in seen_review_ids:
+            raise ValueError(f"审核快照包含重复目录条目：{catalog_item_id or 'unknown'}")
+        seen_review_ids.add(catalog_item_id)
+        if catalog_item_id not in records:
+            raise ValueError(f"审核快照引用了不存在的目录条目：{catalog_item_id}")
+        if review.get("decision") not in {"approved", "in_review", "rejected"}:
+            raise ValueError(f"审核快照包含无效结论：{catalog_item_id}")
         if review.get("decision") != "approved":
             continue
         if not is_publishable_review(review):
             raise ValueError(f"人工批准记录字段不完整或药典链接无效：{review.get('catalog_item_id', 'unknown')}")
-        catalog_item_id = review.get("catalog_item_id")
-        if catalog_item_id not in records:
-            raise ValueError(f"审核快照引用了不存在的目录条目：{catalog_item_id}")
-        cards.append(make_card(records[catalog_item_id], review))
+        record = records[catalog_item_id]
+        if not all(record.get(field) for field in ("name", "batch_id", "batch_label", "catalog_source_id", "food_scope")):
+            raise ValueError(f"目录证据记录缺少名称、批次、来源或食品范围：{catalog_item_id}")
+        cards.append(make_card(record, review))
+    expected_count = review_snapshot.get("approved_count")
+    actual_count = sum(review.get("decision") == "approved" for review in reviews)
+    if expected_count is not None and expected_count != actual_count:
+        raise ValueError(f"审核快照数量不一致：approved_count={expected_count}，实际批准记录={actual_count}")
     return cards
+
+
+def review_decision_counts(reviews: list[dict]) -> dict[str, int]:
+    return {decision: sum(review.get("decision") == decision for review in reviews) for decision in ("approved", "in_review", "rejected")}
+
+
+def validate_complete_review_snapshot(verification: dict, review_snapshot: dict) -> None:
+    expected = {record.get("catalog_item_id") for record in verification.get("records", [])}
+    actual = [review.get("catalog_item_id") for review in review_snapshot.get("reviews", [])]
+    if len(actual) != len(expected) or set(actual) != expected:
+        raise ValueError("审核快照必须逐条包含 106 个目录条目的当前状态，不能漏项或重复")
+    if review_snapshot.get("catalog_id") != verification.get("catalog_id"):
+        raise ValueError("审核快照目录 ID 与核验目录不一致")
+    if review_snapshot.get("catalog_version") != verification.get("catalog_version"):
+        raise ValueError("审核快照目录版本与核验目录不一致")
 
 
 def main() -> None:
@@ -78,7 +121,13 @@ def main() -> None:
     args = parser.parse_args()
     verification = json.loads(VERIFICATION.read_text(encoding="utf-8"))
     review_snapshot = json.loads(args.reviews.read_text(encoding="utf-8"))
+    validate_complete_review_snapshot(verification, review_snapshot)
     cards = build_cards(verification, review_snapshot)
+    decisions = review_snapshot.get("reviews", [])
+    counts = review_decision_counts(decisions)
+    expected_counts = review_snapshot.get("decision_counts")
+    if expected_counts is not None and expected_counts != counts:
+        raise ValueError("审核快照 decision_counts 与逐条结论不一致")
     try:
         review_source = str(args.reviews.relative_to(ROOT))
     except ValueError:
@@ -91,6 +140,7 @@ def main() -> None:
         "source_human_reviews": review_source,
         "status": "approved_subset" if cards else "awaiting_human_review",
         "approved_count": len(cards),
+        "decision_counts": counts,
         "cards": cards,
     }
     args.output.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

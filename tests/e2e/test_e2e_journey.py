@@ -45,12 +45,12 @@ class TestGuestOnboardingToTown:
         assert len(scenes) == 5
         assert any(s["id"] == "clinic" for s in scenes)
 
-    def test_town_npcs_have_knowledge_cards(self):
-        """NPC 有审核知识卡"""
+    def test_town_npcs_hide_unsigned_knowledge_cards(self):
+        """未完成真实签核前，NPC 不公开内置知识卡"""
         h = login("user")
         npcs = client.get("/api/town/npcs", headers=h).json()["data"]
         assert len(npcs) == 6
-        assert any(npc["knowledge_cards"] for npc in npcs)
+        assert not any(npc["knowledge_cards"] for npc in npcs)
 
 
 # ── E2E-2: 城市切换与漫游 ───────────────────────────────────────────

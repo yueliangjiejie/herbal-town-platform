@@ -26,6 +26,7 @@ from app.services.city_assets import ASSET_STATUS_LABEL, asset_payload
 from app.services.citypack import validate_citypack, convert_legacy_asset, load_schema
 from app.services.npc_guard import precheck_risk, check_scene_authority, format_response_with_sources, compose_grounded_output
 from app.services.food_medicinal_catalog import APPROVED_FOOD_MEDICINAL_CARDS
+from app.services.town_builtin_knowledge import approved_builtin_cards
 from app.services.seasonal_food import APPROVED_SEASONAL_FOOD_CARDS, PENDING_NOTICE, seasonal_card_for_term
 from app.services.model_credentials import ModelCredentialError, activate_credential, active_completion, audit as audit_model_credential, delete_credential, model_settings_state, save_credential, test_connection
 from app.core.security import create_token
@@ -221,57 +222,30 @@ SCENES = [
     },
 ]
 
-APPROVED_KNOWLEDGE = [
-    {
-        "id": "herb-gui-zhi",
-        "type": "herb",
-        "title": "桂枝｜先分清桂枝、桂皮，再读本草字段",
-        "summary": "从植物部位、名称辨析、传统性味字段和经典阅读入口认识桂枝。桂枝、桂皮、肉桂不能因为名称相近就互相替代；传统性味与归经是学习分类语言，不等于个人用药建议。",
-        "source": "项目审核本草卡片 · v2（传统字段需核对原文）",
-        "evidence_complete": False,
-        "scopes": ["herb", "classic"],
-    },
-    {
-        "id": "herb-ginger-processing",
-        "type": "processing",
-        "title": "生姜｜怎么挑、怎么存、鲜姜和干姜怎么分",
-        "summary": "选表皮完整、颜色自然、质地坚硬且无霉变的姜；家庭储存重在阴凉、通风、干燥。鲜姜、干姜和中药材炮制品属于不同处理语境，家庭切片或爆香不能直接等同于炮制；软烂、霉点、黏液或异味时停止使用。",
-        "keywords": ["生姜", "姜", "嫩姜", "老姜", "干姜", "炮制", "储存", "发霉", "变质", "怎么挑", "怎么存"],
-        "sections": [
-            {"heading": "买姜先看四件事", "body": "选表皮完整、颜色自然、块体饱满、质地坚硬的生姜。避开软化、出水、有黏液、虫蛀、霉变、腐烂或切口明显变褐变黑的姜；出现刺鼻的异常气味也不要购买。"},
-            {"heading": "家庭怎么保存", "body": "放在阴凉、通风、干燥处，避免阳光直射和潮湿闷袋，不要与强气味物品混放，并定期检查状态。药典中的药材贮藏要求是药材标准，不能直接替代厨房食品保存说明。"},
-            {"heading": "鲜姜、干姜、炮制品不是一回事", "body": "鲜姜是日常厨房食材；干姜是经过干燥处理的另一种材料；炮制是中药材加工语境中的专业术语。家庭切片、爆香或煮汤不能直接等同于药材炮制，也不能自行把不同名称的材料互换。"},
-            {"heading": "看到异常怎么办", "body": "看到软烂、霉点、黏液、酸败味或明显变色时，不要把异常部分混入食物，也不要只削掉一点来掩盖明显腐败。来源、品名或状态说不清楚时，先停止使用并咨询食品或药材专业人员。"},
-            {"heading": "拿回家就能做的观察", "body": "记录品名、购买日期、外观、气味、储存位置和几天后的变化。这样能把“挑选”和“储存”变成可复查的观察，而不是只背一个泛化的功效标签。"}
-        ],
-        "source": "广州市南沙区市场监管局食品安全提示（2026）· 国家卫生健康委食药物质目录",
-        "scopes": ["processing", "source"],
-    },
-    {
-        "id": "seasonal-autumn",
-        "type": "seasonal-food",
-        "title": "立秋｜把节气变成一张可观察的餐桌记录",
-        "summary": "立秋是传统历法中的节气节点。记录日期、天气、市场食材、家常做法和地域故事，把饮食文化观察与个人健康判断分开，不把节气饮食写成治病承诺。",
-        "source": "2026年节气数据（香港天文台）· 项目节气食养观察卡",
-        "scopes": ["seasonal-food", "ingredient", "allergy-warning"],
-    },
-    {
-        "id": "compatibility-eighteen",
-        "type": "compatibility",
-        "title": "十八反｜把口诀当作复核提醒，不当成处方结论",
-        "summary": "十八反是传统本草学习中的配伍警示口诀。学习时应核对版本、原文、注家和适用语境，不能把复杂传统压缩成自动判方或自行配伍依据；真实处方必须交由专业人员复核。",
-        "source": "项目配伍安全规则库 · 传统文献版本与适用范围待复核",
-        "scopes": ["compatibility", "review-status"],
-    },
-    {
-        "id": "classic-safety",
-        "type": "classic",
-        "title": "经方条文｜用“原文—注家—医案”三栏读经典",
-        "summary": "读经方资料时先区分原文、后世注解和医案，再记录版本、页码、证据、反证与未覆盖内容。医案属于特定条件下的记录，不能直接当成普遍诊疗结论。",
-        "source": "经方学习导读 · 版本、原文与医案需逐条核对",
-        "scopes": ["classic", "clause", "case"],
-    },
-]
+BUILTIN_KNOWLEDGE_CARDS_PATH = Path(__file__).resolve().parents[1] / "data" / "town_builtin_knowledge_cards.json"
+
+
+def _load_builtin_knowledge_cards() -> list[dict]:
+    """只加载签核编译器输出中具备完整审核与证据字段的内置知识卡。"""
+    try:
+        payload = json.loads(BUILTIN_KNOWLEDGE_CARDS_PATH.read_text(encoding="utf-8"))
+    except (OSError, TypeError, ValueError):
+        return []
+    cards = payload.get("cards", [])
+    return [
+        card for card in cards
+        if card.get("review_status") == "approved"
+        and card.get("reviewed_by")
+        and card.get("reviewed_at")
+        and card.get("evidence_complete") is True
+        and card.get("source_ids")
+        and isinstance(card.get("version"), int)
+        and card["version"] > 0
+    ]
+
+
+BUILTIN_KNOWLEDGE_CANDIDATES = _load_builtin_knowledge_cards()
+APPROVED_KNOWLEDGE = list(BUILTIN_KNOWLEDGE_CANDIDATES)
 
 # 官方药典目录核验后的食药物质卡：只加载编译产物中 status=approved 的子集。
 # 21 条别名/未直接命中项仍留在审核清单，不进入 NPC 上下文。
@@ -279,6 +253,12 @@ APPROVED_KNOWLEDGE.extend(APPROVED_FOOD_MEDICINAL_CARDS)
 
 # 节气食养卡：知识目录经 doctor + operator/admin 双签核编译后的 approved 子集（未签核卡为空集）。
 APPROVED_KNOWLEDGE.extend(APPROVED_SEASONAL_FOOD_CARDS)
+
+
+def _approved_knowledge(db: Session) -> list[dict]:
+    cards = {item["id"]: item for item in APPROVED_KNOWLEDGE}
+    cards.update({item["id"]: item for item in approved_builtin_cards(db)})
+    return list(cards.values())
 
 # 英文 TCM 科普卡：APPROVED_KNOWLEDGE 已审核知识卡的文化科普改编（base_id 指向原卡以继承证据链），
 # 内容与其享单一数据源 app/data/tcm_cards_en.json（静态页生成器也直读该文件）。
@@ -439,8 +419,8 @@ def scenes(user: User = Depends(get_current_user)):
 
 
 @router.get("/npcs")
-def npcs(user: User = Depends(get_current_user)):
-    cards = {item["id"]: item for item in APPROVED_KNOWLEDGE}
+def npcs(db: Session = Depends(get_db), user: User = Depends(get_current_user)):
+    cards = {item["id"]: item for item in _approved_knowledge(db)}
     return ok([{**npc, "knowledge_cards": [cards[item_id] for item_id in npc["knowledge_ids"] if item_id in cards]} for npc in NPCS])
 
 
@@ -468,7 +448,7 @@ def _knowledge_context_data(scene_id: str, keyword: str, db: Session):
             }
 
     scopes = set(scene["knowledge_scopes"])
-    approved = [item for item in APPROVED_KNOWLEDGE if scopes.intersection(item["scopes"])]
+    approved = [item for item in _approved_knowledge(db) if scopes.intersection(item["scopes"])]
     if keyword:
         keyword_pairs = {keyword[index:index + 2] for index in range(len(keyword) - 1)}
         approved = [
@@ -714,12 +694,13 @@ def public_city_assets(db: Session = Depends(get_db)):
 
 
 @router.get("/public/knowledge-cards")
-def public_knowledge_cards():
+def public_knowledge_cards(db: Session = Depends(get_db)):
     """已审核知识卡与地标的匿名只读出口，供建构期静态页生成使用；仅返回 APPROVED_KNOWLEDGE。"""
     cards = []
-    for card in APPROVED_KNOWLEDGE:
-        public_card = {key: card[key] for key in ("id", "type", "title", "summary", "source", "source_ids", "official_entry", "version", "review_status", "reviewed_at", "review_basis", "safety_notice", "scopes", "keywords", "sections") if key in card}
-        public_card.setdefault("review_status", "approved")
+    for card in _approved_knowledge(db):
+        public_card = {key: card[key] for key in ("id", "type", "title", "summary", "source", "source_ids", "evidence_refs", "evidence_complete", "official_entry", "version", "review_status", "review_version", "reviewer_role", "reviewed_at", "review_basis", "safety_notice", "scopes", "keywords", "sections") if key in card}
+        public_card["review_status"] = "approved"
+        public_card["reviewed_by"] = card.get("reviewed_by")
         public_card.setdefault("version", 1)
         public_card.setdefault("safety_notice", "仅用于文化学习，不构成诊断、处方或个体化用药建议。")
         cards.append(public_card)
@@ -736,12 +717,12 @@ def public_tcm_cards():
     return ok({"cards": cards, "notice": "English TCM study cards adapt approved knowledge cards for cultural learning only; not medical advice, diagnosis, or prescription."})
 
 
-def _seasonal_card_payload(term: str) -> tuple[dict | None, str]:
+def _seasonal_card_payload(term: str, db: Session) -> tuple[dict | None, str]:
     """当前节气的已审核食养卡：优先双签核编译卡，回退到 APPROVED_KNOWLEDGE 中以节气名开头的内置已审核卡（如立秋）。"""
     card = seasonal_card_for_term(term)
     if card:
         return card, "以下为当前节气的已审核当令食养卡，仅作文化学习参考，不构成诊断或处方建议。"
-    builtin = next((item for item in APPROVED_KNOWLEDGE if str(item.get("title", "")).startswith(term)), None)
+    builtin = next((item for item in _approved_knowledge(db) if str(item.get("title", "")).startswith(term)), None)
     if builtin:
         return {
             "id": builtin["id"],
@@ -761,11 +742,11 @@ def _seasonal_card_payload(term: str) -> tuple[dict | None, str]:
 
 
 @router.get("/public/solar-term")
-def public_solar_term():
+def public_solar_term(db: Session = Depends(get_db)):
     """当前节气（UTC+8）的匿名只读出口：节气名 + 已审核当令食养卡（如有）。"""
     now = datetime.now(ZoneInfo("Asia/Shanghai"))
     solar_term = _solar_term(now)
-    card, notice = _seasonal_card_payload(solar_term)
+    card, notice = _seasonal_card_payload(solar_term, db)
     return ok({"solar_term": solar_term, "date": now.date().isoformat(), "timezone": "Asia/Shanghai", "seasonal_card": card, "seasonal_notice": notice})
 
 
