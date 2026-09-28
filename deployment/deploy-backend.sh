@@ -6,6 +6,7 @@ set -euo pipefail
 
 TARGET="${DEPLOY_SSH_TARGET:?missing DEPLOY_SSH_TARGET (user@host)}"
 DEPLOY_ROOT="${DEPLOY_ROOT:?missing DEPLOY_ROOT (absolute path on server)}"
+GOOGLE_ADMIN_EMAIL="${GOOGLE_ADMIN_EMAIL:?missing GOOGLE_ADMIN_EMAIL (verified Google account)}"
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BACKEND_SRC="$REPO_ROOT/clinic/backend/app"
 # 运行期读知识库的依赖清单：部署脚本按它逐条下沉，测试按它校验完整性。
@@ -15,6 +16,10 @@ case "$DEPLOY_ROOT" in
   /*) ;;
   *) echo "DEPLOY_ROOT must be absolute" >&2; exit 1 ;;
 esac
+if [[ ! "$GOOGLE_ADMIN_EMAIL" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+$ ]]; then
+  echo "GOOGLE_ADMIN_EMAIL must be one email address" >&2
+  exit 1
+fi
 
 echo "== rsync app code to $TARGET:$DEPLOY_ROOT/clinic/backend/app =="
 # 目标目录归 herbal-town 服务用户所有，远端 rsync 需经 sudo 提权写入，
@@ -52,12 +57,16 @@ done < "$RUNTIME_ASSETS"
 ssh "$TARGET" "sudo -n chown -R herbal-town:herbal-town '$DEPLOY_ROOT/clinic/backend/app'"
 
 echo "== ensure encrypted model vault master key =="
-ssh "$TARGET" "sudo -n bash -s -- '$DEPLOY_ROOT/clinic/backend/.env'" <<'REMOTE_SCRIPT'
+ssh "$TARGET" "sudo -n bash -s -- '$DEPLOY_ROOT/clinic/backend/.env' '$GOOGLE_ADMIN_EMAIL'" <<'REMOTE_SCRIPT'
 set -euo pipefail
 env_file="$1"
+google_admin_email="$2"
 umask 077
 mkdir -p "$(dirname "$env_file")"
 touch "$env_file"
+sed -i.bak '/^GOOGLE_ADMIN_EMAIL=/d' "$env_file"
+printf 'GOOGLE_ADMIN_EMAIL=%s\n' "$google_admin_email" >> "$env_file"
+rm -f "$env_file.bak"
 model_vault_key="$(sed -n 's/^MODEL_SECRET_MASTER_KEY=//p' "$env_file" | tail -n 1)"
 if [[ -z "$model_vault_key" || "$model_vault_key" == replace-with-64-hex-character-server-only-secret ]]; then
   model_vault_key="$(openssl rand -hex 32)"
