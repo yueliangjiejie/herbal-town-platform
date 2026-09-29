@@ -1,6 +1,7 @@
 # 获奖与资质｜本草纲目数智中医
 
 - 本页：https://healgardens.com/town/awards/
+- 获奖事实单一引用页：https://healgardens.com/town/awards/notice/
 - 站点：本草纲目数智中医（HealGardens）· 药膳小镇
 - 免责：本项目用于中医文化与知识学习，不替代执业医师诊断；获奖情况不构成对健康效果的任何承诺。
 
