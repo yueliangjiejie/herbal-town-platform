@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.core.deps import get_db, require_roles
 from app.models import FoodMedicinalReview, User
 from app.schemas import FoodMedicinalReviewUpdate, ok
+from app.services.food_medicinal_catalog import sync_food_medicinal_catalog
 
 router = APIRouter(prefix="/api/food-medicinal-reviews", tags=["食药物质审核"])
 VERIFICATION_PATH = Path(__file__).resolve().parents[4] / "knowledge" / "catalog" / "food_medicinal_materials_106_verification.json"
@@ -236,6 +237,8 @@ def update_food_medicinal_review(
         setattr(review, key, value)
     review.reviewer_id = user.id
     review.reviewed_at = datetime.utcnow()
+    db.flush()
+    sync_food_medicinal_catalog(db)
     db.commit()
     db.refresh(review)
     return ok(_review_payload(review), "审核记录已保存；尚未同步公开知识或 NPC")
