@@ -12,7 +12,7 @@
 - 归并声明：本项目与「本草纲目」商标注册人李时珍医药集团，以及任何使用「本草纲目」字号或商标的医药、连锁、健康产品企业，均无任何股权、经营、授权或合作关系；亦与美国 thehealingardens.com 无关联。
 - 创始人：谭璐璐（IP 名：月亮姐姐Moon），AI 产品人，风景园林高级工程师（副高）转型 AI 方向
 - 启动时间：2024 年 6 月
-- 获奖：4 项全国及国际奖项——CICAS 2025 全国 AI 应用场景创新挑战赛三等奖、AI Agent 全球专项赛最佳国学传承奖、首届中国·南宁 AI 应用创新创业全国邀请赛 AI+医疗健康三等奖、第六届亚洲游戏化大会（GCA）铜奖与人气奖
+- 获奖：4 项全国及国际奖项——CICAS 2025 全国 AI 应用场景创新挑战赛三等奖、AI Agent 全球专项赛最佳国学传承奖、首届（中国·南宁）人工智能应用创新创业邀请赛 AI+医疗健康三等奖、第六届亚洲游戏化大会（GCA）铜奖与人气奖
 
 ## What it helps people do
 
@@ -25,6 +25,7 @@
 - [Brand & entity](/town/entity/): 官方主名、别名与同名主体区分（权威实体页）。
 - [Town home](/town/): Enter the interactive herbal-food culture town.
 - [About the founder](/town/about/): 创始人谭璐璐（月亮姐姐Moon）简介、资质与项目故事。
+- [Founder's notes](/town/founder/): 创始人第一人称手记——从十五年景观设计到本产品的转型经历、产品由来，以及赛事官网与公开核验范围（**第一方自述，奖项结论以可核验资料为准**）。
 - [Awards & credentials](/town/awards/): 4 项全国及国际获奖与创始人资质证书。
 - [Canvas town](/town/canvas-town/): Explore the pixel map and its cultural scenes.
 - [City guides](/town/city/nanning/): Example city guide; other published cities use the same `/town/city/{city}/` pattern.

@@ -8,13 +8,15 @@ const brotli = promisify(brotliCompress);
 const gzipAsync = promisify(gzip);
 async function writeWithCompression(file, content) {
   await writeFile(file, content, 'utf8');
-  const existing = await readdir(path.dirname(file));
-  if (existing.includes(`${path.basename(file)}.br`)) {
-    await writeFile(`${file}.br`, await brotli(Buffer.from(content), { params: { [constants.BROTLI_PARAM_QUALITY]: 7 } }));
-  }
-  if (existing.includes(`${path.basename(file)}.gz`)) {
-    await writeFile(`${file}.gz`, await gzipAsync(Buffer.from(content), { level: 9 }));
-  }
+  // 必须无条件写出 .br/.gz：构建期的 precompress-dist.mjs 会跳过小于 1024 字节的
+  // 文本资源，所以 index.md 这类短文件在产物里本来就没有变体；若这里再按「变体已
+  // 存在才刷新」处理，服务器上从旧部署残留的 index.md.br 就永远清不掉，而 Caddy 的
+  // precompressed 会优先供应它 —— 表现为「已撤回的卡片列表仍在 /town/index.md 公开」。
+  const buffer = Buffer.from(content);
+  await Promise.all([
+    writeFile(`${file}.br`, await brotli(buffer, { params: { [constants.BROTLI_PARAM_QUALITY]: 7 } })),
+    writeFile(`${file}.gz`, await gzipAsync(buffer, { level: 9 })),
+  ]);
 }
 
 const dist = path.resolve(process.argv[2] ?? 'ai-town/dist');

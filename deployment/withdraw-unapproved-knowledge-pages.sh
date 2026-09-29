@@ -28,10 +28,24 @@ ssh "$TARGET" "mkdir -p '$target_town/assets' '$target_knowledge'"
 rsync -az "$DIST/index.html" "$DIST/index.html.br" "$DIST/index.html.gz" "$TARGET:$target_town/"
 rsync -az "$DIST/assets/" "$TARGET:$target_town/assets/"
 rsync -az --delete "$DIST/knowledge/" "$TARGET:$target_knowledge/"
-rsync -az "$DIST"/sitemap.xml* "$TARGET:$DEPLOY_ROOT/ai-town/dist/"
 rsync -az "$DIST"/index.md* "$TARGET:$DEPLOY_ROOT/ai-town/dist/"
+# 源控静态页与站点级文件（entity/about/awards/compare/safety/canvas-town/skills/…）：
+# 与签核状态无关，必须随撤回路径一起发布，否则这些页会永远停在历史上某次完整
+# deploy 的版本 —— 改动等于不生效。清单见 deployment/static-town-paths.txt。
+static_manifest="$(cd "$(dirname "$0")" && pwd)/static-town-paths.txt"
+test -s "$static_manifest"
+while IFS= read -r entry; do
+  case "$entry" in ''|'#'*) continue ;; esac
+  if [ "${entry%/}" != "$entry" ]; then
+    test -d "$DIST/$entry"
+    rsync -az --delete "$DIST/$entry" "$TARGET:$target_town/$entry"
+  else
+    test -s "$DIST/$entry"
+    rsync -az "$DIST/$entry"* "$TARGET:$target_town/"
+  fi
+done < "$static_manifest"
 entry_asset="$(sed -nE 's/.*src="([^" ]+\.js)".*/\1/p' "$DIST/index.html" | head -n 1)"
 test -n "$entry_asset"
 entry_asset_file="${entry_asset##*/}"
-ssh "$TARGET" "test -s '$target_town/index.html' && test -s '$target_town/index.html.br' && test -s '$target_town/index.html.gz' && grep -Fq '$entry_asset' '$target_town/index.html' && test -s '$target_town/assets/$entry_asset_file' && test -s '$target_knowledge/method/index.html' && test ! -e '$target_knowledge/herb-gui-zhi' && test ! -e '$target_knowledge/herb-ginger-processing' && test ! -e '$target_knowledge/seasonal-autumn' && test ! -e '$target_knowledge/compatibility-eighteen' && test ! -e '$target_knowledge/classic-safety'"
-echo "unsigned town knowledge pages withdrawn; town shell and assets deployed"
+ssh "$TARGET" "test -s '$target_town/index.html' && test -s '$target_town/index.html.br' && test -s '$target_town/index.html.gz' && grep -Fq '$entry_asset' '$target_town/index.html' && test -s '$target_town/assets/$entry_asset_file' && test -s '$target_town/entity/index.html' && test -s '$target_town/founder/index.html' && test -s '$target_town/canvas-town/index.html' && test -s '$target_knowledge/method/index.html' && test ! -e '$target_knowledge/herb-gui-zhi' && test ! -e '$target_knowledge/herb-ginger-processing' && test ! -e '$target_knowledge/seasonal-autumn' && test ! -e '$target_knowledge/compatibility-eighteen' && test ! -e '$target_knowledge/classic-safety'"
+echo "unsigned town knowledge pages withdrawn; town shell, static pages and assets deployed"

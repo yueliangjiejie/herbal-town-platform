@@ -737,6 +737,7 @@ function renderSitemap(cities, cards, tcmCards) {
     { loc: `${SITE}/town/safety/`, priority: '0.7' },
     { loc: `${SITE}/town/compare/`, priority: '0.7' },
     { loc: `${SITE}/town/about/`, priority: '0.6' },
+    { loc: `${SITE}/town/founder/`, priority: '0.6' },
     { loc: `${SITE}/town/awards/`, priority: '0.5' },
     { loc: `${SITE}/town/canvas-town/`, priority: '0.6' },
     ...cities.map((city) => ({ loc: `${SITE}/town/city/${city.city_id}/`, priority: '0.8' })),
