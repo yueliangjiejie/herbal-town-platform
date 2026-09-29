@@ -17,6 +17,7 @@ type ProgressState = { solar_term: string; completed_count: number; total_count:
 
 const API_BASE = (import.meta.env.VITE_TCM_API_URL as string | undefined) ?? 'http://127.0.0.1:8000/api';
 const STORAGE_KEY = 'herbal-town-learning-progress-v1';
+const TOTAL_TASK_POINTS = TOWN_TASKS.reduce((total, task) => total + task.points, 0);
 
 // 节气以后端为唯一权威（/town/public/solar-term，多年份数据文件），前端不再维护本地对照表。
 function localUnitProgress(items: ProgressItem[]): UnitProgress[] {
@@ -244,10 +245,10 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
           <h2>本草小镇 · 五处学习地标</h2>
           <p>{notice}</p>
         </div>
-        <div className="town-progress-summary" title="当前学习进度">
-          <span>{solarTermLabel}</span>
+        <div className="town-progress-summary" title="任务完成率按完成任务数计算；学习点为已完成任务分值之和">
+          <span>{solarTermLabel} · 任务完成率</span>
           <strong>{progress.percent}%</strong>
-          <small>{progress.completed_count}/{progress.total_count} 任务 · {progress.points} 学习点{syncState !== 'cloud' ? ' · 本机进度' : ' · 云端同步'}</small>
+          <small>{progress.completed_count}/{progress.total_count} 任务 · {progress.points}/{TOTAL_TASK_POINTS} 学习点{syncState !== 'cloud' ? ' · 本机进度' : ' · 云端同步'}</small>
           {syncState !== 'cloud' && localStorage.getItem(STORAGE_KEY) && (
             <button type="button" className="town-progress-reset" onClick={resetLocalProgress}>重置本机进度</button>
           )}
@@ -303,7 +304,7 @@ export default function TownAtlasPanel({ onClinicEntry }: { onClinicEntry: (scen
           <p className="town-scene-copy">{activeScene.description}</p>
           <div className="town-rail-section"><span className="town-section-label">本地 NPC</span><div className="town-npc-list">{sceneNpcs.map((npc) => <span key={npc.id} className="town-npc-chip"><b>{npc.name.slice(0, 1)}</b>{npc.name}<small>{npc.role}</small></span>)}</div></div>
           <div className="town-rail-section"><span className="town-section-label">已审核知识</span>{sceneCards.length ? sceneCards.slice(0, 2).map((card) => <a className="town-knowledge-card" key={card.id} href={`/town/knowledge/${card.id}/`} aria-label={`阅读${card.title}`}><div><span>{card.type}</span><strong>{card.title}</strong></div><p>{card.summary}</p><small>来源：{card.source} · 点击阅读全文</small></a>) : <div className="town-empty-card">暂无已签核知识卡；审核通过后将在此展示。</div>}</div>
-          <div className="town-rail-section"><span className="town-section-label">今日任务</span>{sceneTasks.map((task) => <button key={task.id} className={`town-task ${task.completed ? 'is-complete' : ''}`} onClick={() => { void completeTask(task.id); }} disabled={task.completed || busyTask === task.id}><span className="town-task-check">{task.completed ? '✓' : '○'}</span><span><strong>{task.title}</strong><small>{task.description}</small></span><em>+{task.points}</em></button>)}</div>
+          <div className="town-rail-section"><span className="town-section-label">学习任务</span>{sceneTasks.map((task) => <button key={task.id} className={`town-task ${task.completed ? 'is-complete' : ''}`} onClick={() => { void completeTask(task.id); }} disabled={task.completed || busyTask === task.id}><span className="town-task-check">{task.completed ? '✓' : '○'}</span><span><strong>{task.title}</strong><small>{task.description}</small></span><em>{task.completed ? `已获 +${task.points}` : `+${task.points}`}</em></button>)}</div>
         </aside>
       </div>
       {completedUnits.length > 0 && (
