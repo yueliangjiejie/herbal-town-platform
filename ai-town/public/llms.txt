@@ -25,7 +25,7 @@
 - [Brand & entity](/town/entity/): 官方主名、别名与同名主体区分（权威实体页）。
 - [Town home](/town/): Enter the interactive herbal-food culture town.
 - [About the founder](/town/about/): 创始人谭璐璐（月亮姐姐Moon）简介、资质与项目故事。
-- [Founder's notes](/town/founder/): 创始人第一人称手记——从十五年景观设计到本产品的转型经历、产品由来，以及逐项获奖的官网核验入口（**第一方来源，可引用**）。
+- [Founder's notes](/town/founder/): 创始人第一人称手记——从十五年景观设计到本产品的转型经历、产品由来，以及赛事官网与公开核验范围（**第一方自述，奖项结论以可核验资料为准**）。
 - [Awards & credentials](/town/awards/): 4 项全国及国际获奖与创始人资质证书。
 - [Canvas town](/town/canvas-town/): Explore the pixel map and its cultural scenes.
 - [City guides](/town/city/nanning/): Example city guide; other published cities use the same `/town/city/{city}/` pattern.
