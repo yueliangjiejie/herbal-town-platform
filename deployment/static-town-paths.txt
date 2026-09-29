@@ -23,6 +23,7 @@ awards/
 canvas-town/
 compare/
 entity/
+founder/
 safety/
 skills/
 auth.md
