@@ -4,6 +4,7 @@ import {
   fetchKnowledgeCardsWithCurl,
   isPublishableKnowledgeCard,
 } from '../ai-town/scripts/knowledge-card-policy.mjs';
+import { staticKnowledgePageIds } from './static-knowledge-pages.mjs';
 
 const api = (process.env.CITY_PAGES_API ?? `${process.env.CITY_PAGES_SITE ?? 'https://healgardens.com'}/api`).replace(/\/$/, '');
 const dist = path.resolve(process.env.CITY_PAGES_DIST ?? 'ai-town/dist');
@@ -21,10 +22,11 @@ try {
 const validApiCards = apiCards.filter(isPublishableKnowledgeCard);
 const validApiIds = new Set(validApiCards.map((card) => card.id));
 const knowledgeDir = path.join(dist, 'knowledge');
+const staticPageIds = new Set(await staticKnowledgePageIds());
 let pageIds = [];
 try {
   pageIds = (await readdir(knowledgeDir, { withFileTypes: true }))
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => entry.isDirectory() && !staticPageIds.has(entry.name))
     .map((entry) => entry.name);
 } catch (error) {
   reason ||= `静态知识页目录缺失：${error.message}`;
@@ -40,13 +42,17 @@ const pagesHaveAuditMetadata = pageIds.length > 0 && (await Promise.all(pageIds.
 }))).every(Boolean);
 
 const everyPageHasApiCard = pageIds.every((id) => validApiIds.has(id));
+const cardCollidesWithStaticPage = validApiCards.some((card) => staticPageIds.has(card.id));
 const eligible = apiReachable
   && validApiCards.length > 0
+  && !cardCollidesWithStaticPage
   && pageIds.length === validApiCards.length
   && everyPageHasApiCard
   && pagesHaveAuditMetadata;
 if (!eligible && !reason) {
-  if (validApiCards.length === 0 || pageIds.length === 0) {
+  if (cardCollidesWithStaticPage) {
+    reason = '已签核知识卡 ID 与静态说明页路径冲突';
+  } else if (validApiCards.length === 0 || pageIds.length === 0) {
     reason = '没有同时具备真实审核记录的 API 卡片和对应静态页';
   } else if (pageIds.length !== validApiCards.length || !everyPageHasApiCard) {
     reason = '静态知识页与已签核公开 API 卡片集合不一致';

@@ -26,6 +26,7 @@ import {
   isPublishableKnowledgeCard,
   mergePublishableKnowledgeCards,
 } from './knowledge-card-policy.mjs';
+import { staticKnowledgePageIds } from '../../deployment/static-knowledge-pages.mjs';
 
 const API_BASE = (process.env.CITY_PAGES_API ?? 'http://127.0.0.1:8000/api').replace(/\/$/, '');
 const REQUIRE_KNOWLEDGE = process.env.CITY_PAGES_REQUIRE_KNOWLEDGE === 'true';
@@ -764,6 +765,9 @@ async function enhanceIndexHtml() {
 async function main() {
   const { cities, source } = await loadCities();
   const knowledgeCards = await loadKnowledge();
+  const staticPageIds = new Set(await staticKnowledgePageIds());
+  const collidingCard = knowledgeCards.find((card) => staticPageIds.has(card.id));
+  if (collidingCard) throw new Error(`知识卡 ID 与静态说明页路径冲突：${collidingCard.id}`);
   const tcmCards = await loadTcmCards();
   const results = [];
   for (const city of cities) {

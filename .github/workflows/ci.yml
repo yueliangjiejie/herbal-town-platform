@@ -89,6 +89,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Check knowledge withdrawal
+        run: node --test ../deployment/withdraw-unapproved-knowledge-pages.test.mjs
+
   # ── 安全扫描 ──────────────────────────────────────────────────────
   security-scan:
     runs-on: ubuntu-latest
