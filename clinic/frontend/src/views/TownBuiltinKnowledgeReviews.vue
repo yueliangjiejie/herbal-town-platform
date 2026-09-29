@@ -15,6 +15,9 @@ const cardStatus = (decision: string) => decision === 'approved' ? '已批准' :
 const statusType = (decision: string) => decision === 'approved' ? 'success' : decision === 'rejected' ? 'danger' : 'warning'
 const allClaimsConfirmed = computed(() => Boolean(selected.value)
   && selected.value.card.evidence_refs.every((ref: any) => confirmedClaimIds.value.includes(ref.claim_id)))
+const unconfirmedClaimIds = computed(() => evidenceRefs.value
+  .filter((ref: any) => !confirmedClaimIds.value.includes(ref.claim_id))
+  .map((ref: any) => ref.claim_id))
 const evidenceGaps = computed(() => evidenceRefs.value.flatMap((ref: any) => {
   const source = selected.value?.sources[ref.source_id]
   if (!source) return [`${ref.claim_id}：来源 ID 不在来源清单`]
@@ -39,6 +42,11 @@ const canApprove = computed(() => Boolean(selected.value)
   && evidenceGaps.value.length === 0
   && allClaimsConfirmed.value
   && canSave.value)
+const approvalBlockers = computed(() => [
+  ...evidenceGaps.value,
+  ...unconfirmedClaimIds.value.map((claimId: string) => `${claimId}：请核对原文后勾选主张`),
+  ...(!canSave.value ? ['请填写至少 2 字的审核意见'] : []),
+])
 
 async function load() {
   loading.value = true
@@ -91,6 +99,17 @@ async function save(decision: 'in_review' | 'approved' | 'rejected') {
   }
 }
 
+async function approve() {
+  if (!selected.value) return
+  if (!canApprove.value) {
+    const claimId = evidenceGaps.value[0]?.split('：')[0] || unconfirmedClaimIds.value[0]
+    document.getElementById(claimId ? `claim-${claimId}` : 'review-comment')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    ElMessage.warning(`批准前还需完成 ${approvalBlockers.value.length} 项；请按页面提示核对`)
+    return
+  }
+  await save('approved')
+}
+
 onMounted(load)
 </script>
 
@@ -128,7 +147,7 @@ onMounted(load)
           @click="selectItem(item)"
         >
           <span><b>{{ item.card.title }}</b><small>v{{ item.candidate_version }} · 审核 v{{ item.review.review_version }}</small></span>
-          <el-tag :type="statusType(item.review.decision)" size="small">{{ cardStatus(item.review.decision) }}</el-tag>
+          <el-tag :type="statusType(item.review.decision)" size="small">{{ item.review.decision === 'in_review' && item.evidence_gaps.length ? '待补证据' : cardStatus(item.review.decision) }}</el-tag>
         </button>
       </el-card>
 
@@ -146,7 +165,7 @@ onMounted(load)
           </section>
         </div>
 
-        <div v-for="(ref, index) in evidenceRefs" :key="ref.claim_id" class="claim-review">
+        <div v-for="(ref, index) in evidenceRefs" :id="`claim-${ref.claim_id}`" :key="ref.claim_id" class="claim-review">
           <div class="claim-heading">
             <b>{{ ref.claim_id }}</b>
             <el-checkbox v-model="confirmedClaimIds" :label="ref.claim_id">我已核对这条主张</el-checkbox>
@@ -167,20 +186,20 @@ onMounted(load)
           </el-form-item>
         </div>
 
-        <el-alert v-if="evidenceGaps.length" title="还需补齐的证据" type="error" :closable="false">
-          <ul class="gap-list"><li v-for="gap in evidenceGaps" :key="gap">{{ gap }}</li></ul>
-        </el-alert>
-
-        <el-form-item label="审核意见（至少 2 字）">
+        <el-form-item id="review-comment" label="审核意见（至少 2 字）">
           <el-input v-model="reviewComment" type="textarea" :rows="3" placeholder="保存证据修改、批准或驳回前，记录核对过程与理由" />
         </el-form-item>
         <div v-if="selected.review.reviewed_by" class="review-audit-line">
           上次记录：{{ selected.review.reviewed_by }}（{{ selected.review.reviewer_role }}）· {{ selected.review.reviewed_at }} · {{ selected.review.review_comment }}
         </div>
+        <el-alert v-if="approvalBlockers.length" :title="`批准前还需完成 ${approvalBlockers.length} 项`" type="warning" :closable="false">
+          <ul class="gap-list"><li v-for="blocker in approvalBlockers" :key="blocker">{{ blocker }}</li></ul>
+          <p>可先保存证据修改；核对原文、逐条勾选并写明审核意见后，再点击批准。</p>
+        </el-alert>
         <div class="builtin-review-actions">
           <el-button :loading="saving" :disabled="!canSave" @click="save('in_review')">保存待审核 / 证据修改</el-button>
           <el-button :loading="saving" :disabled="!canSave" type="danger" plain @click="save('rejected')">驳回并留档</el-button>
-          <el-button :loading="saving" type="primary" :disabled="!canApprove" @click="save('approved')">确认批准并发布到小镇 API</el-button>
+          <el-button :loading="saving" type="primary" @click="approve">确认批准并发布到小镇 API</el-button>
         </div>
       </el-card>
     </div>
