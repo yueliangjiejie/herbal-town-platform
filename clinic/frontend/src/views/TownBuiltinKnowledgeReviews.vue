@@ -15,10 +15,30 @@ const cardStatus = (decision: string) => decision === 'approved' ? '已批准' :
 const statusType = (decision: string) => decision === 'approved' ? 'success' : decision === 'rejected' ? 'danger' : 'warning'
 const allClaimsConfirmed = computed(() => Boolean(selected.value)
   && selected.value.card.evidence_refs.every((ref: any) => confirmedClaimIds.value.includes(ref.claim_id)))
+const evidenceGaps = computed(() => evidenceRefs.value.flatMap((ref: any) => {
+  const source = selected.value?.sources[ref.source_id]
+  if (!source) return [`${ref.claim_id}：来源 ID 不在来源清单`]
+  const gaps: string[] = []
+  const location = String(ref.source_location || '').trim()
+  if (!location || ['需补', '待核对', '待补', '待复核'].some(marker => location.includes(marker))) gaps.push(`${ref.claim_id}：需补齐来源具体位置`)
+  const url = String(ref.source_url || '').trim()
+  if (source.source_url) {
+    try {
+      const submitted = new URL(url)
+      if (submitted.protocol !== 'https:' || submitted.hostname !== new URL(source.source_url).hostname) gaps.push(`${ref.claim_id}：需提供该来源官方 HTTPS 链接`)
+    } catch {
+      gaps.push(`${ref.claim_id}：需提供该来源官方 HTTPS 链接`)
+    }
+  } else if (source.path && url) {
+    gaps.push(`${ref.claim_id}：项目内部来源不应填写外部链接`)
+  }
+  return gaps
+}))
+const canSave = computed(() => reviewComment.value.trim().length >= 2)
 const canApprove = computed(() => Boolean(selected.value)
-  && selected.value.evidence_gaps.length === 0
+  && evidenceGaps.value.length === 0
   && allClaimsConfirmed.value
-  && reviewComment.value.trim().length >= 2)
+  && canSave.value)
 
 async function load() {
   loading.value = true
@@ -83,7 +103,7 @@ onMounted(load)
         <p>逐条核对主张与来源。签核立即用于公开知识 API 和 NPC；静态知识页需后续正式构建发布。</p>
       </div>
       <div class="builtin-review-header-actions">
-        <el-button tag="a" href="https://github.com/yueliangjiejie/herbal-town-platform/actions/workflows/deploy-production.yml" target="_blank" rel="noopener noreferrer" type="primary" plain>签核后发布静态页</el-button>
+        <el-button tag="a" href="https://github.com/yueliangjiejie/herbal-town-platform/actions/workflows/deploy-production.yml" target="_blank" rel="noopener noreferrer" type="primary" plain>签核后发布静态页（GitHub）</el-button>
         <el-button @click="exportSnapshot">导出审核记录</el-button>
         <el-button :loading="loading" @click="load">刷新审核状态</el-button>
       </div>
@@ -147,19 +167,19 @@ onMounted(load)
           </el-form-item>
         </div>
 
-        <el-alert v-if="selected.evidence_gaps.length" title="还需补齐的证据" type="error" :closable="false">
-          <ul class="gap-list"><li v-for="gap in selected.evidence_gaps" :key="gap">{{ gap }}</li></ul>
+        <el-alert v-if="evidenceGaps.length" title="还需补齐的证据" type="error" :closable="false">
+          <ul class="gap-list"><li v-for="gap in evidenceGaps" :key="gap">{{ gap }}</li></ul>
         </el-alert>
 
-        <el-form-item label="审核意见">
-          <el-input v-model="reviewComment" type="textarea" :rows="3" placeholder="记录核对过程、限制或驳回原因" />
+        <el-form-item label="审核意见（至少 2 字）">
+          <el-input v-model="reviewComment" type="textarea" :rows="3" placeholder="保存证据修改、批准或驳回前，记录核对过程与理由" />
         </el-form-item>
         <div v-if="selected.review.reviewed_by" class="review-audit-line">
           上次记录：{{ selected.review.reviewed_by }}（{{ selected.review.reviewer_role }}）· {{ selected.review.reviewed_at }} · {{ selected.review.review_comment }}
         </div>
         <div class="builtin-review-actions">
-          <el-button :loading="saving" @click="save('in_review')">保存待审核 / 证据修改</el-button>
-          <el-button :loading="saving" type="danger" plain @click="save('rejected')">驳回并留档</el-button>
+          <el-button :loading="saving" :disabled="!canSave" @click="save('in_review')">保存待审核 / 证据修改</el-button>
+          <el-button :loading="saving" :disabled="!canSave" type="danger" plain @click="save('rejected')">驳回并留档</el-button>
           <el-button :loading="saving" type="primary" :disabled="!canApprove" @click="save('approved')">确认批准并发布到小镇 API</el-button>
         </div>
       </el-card>
