@@ -1,0 +1,32 @@
+# 撤回路径必须同步的源控静态资源清单。
+#
+# 背景：knowledge-release-gate 判定 eligible != true 时，唯一的生产发布出口是
+# withdraw-unapproved-pages 作业（跑 withdraw-unapproved-knowledge-pages.sh）。
+# 该脚本原本只同步 index.html / assets/ / knowledge/ / sitemap.xml / index.md，
+# 而 ai-town/public/ 下其余的源控静态页不会随发布更新 ——
+# 这些页会永远停在历史上某次完整 deploy 的版本，等于改了不生效：
+#   实体页消歧、获奖/关于页更新、canvas-town 内的品牌文案、已发布 Agent Skill。
+#
+# 维护规则（重要）：
+#   1. 新增 ai-town/public/ 下的顶层条目时，必须在此登记；
+#   2. deployment/withdraw-unapproved-knowledge-pages.test.mjs 会枚举
+#      ai-town/public/ 的顶层条目，断言除 knowledge/（撤回逻辑单独处理）
+#      与 assets/（已由脚本内独立语句同步，且不打 --delete 以免误删在用哈希资源）
+#      之外全部登记在本清单中 —— 漏登记会在 CI 直接失败，不依赖人工记忆。
+#
+# 格式：每行一个「相对 ai-town/dist 根的路径」，目录以 / 结尾；
+#       以 # 开头的行为注释，空行忽略。
+#       目录条目按 --delete 同步；文件条目连同 .br/.gz 变体一起同步。
+
+about/
+awards/
+canvas-town/
+compare/
+entity/
+safety/
+skills/
+auth.md
+favicon.ico
+llms.txt
+robots.txt
+sitemap.xml
