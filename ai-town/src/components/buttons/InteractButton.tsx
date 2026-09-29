@@ -188,7 +188,7 @@ export default function InteractButton({ inline = false }: { inline?: boolean })
           onClick={() => void joinOrLeaveGame()}
           className="rounded border border-amber-300 bg-emerald-800 px-5 py-3 font-bold text-white disabled:opacity-50"
         >
-          {pending ? '正在处理…' : isPlaying ? '退出实时互动' : '进入实时互动'}
+          {pending ? '正在处理…' : isPlaying ? '退出实时小镇' : '进入实时小镇'}
         </button>
       ) : <Button
         plain
@@ -197,10 +197,10 @@ export default function InteractButton({ inline = false }: { inline?: boolean })
         title={isPlaying ? '离开当前小镇互动角色' : '进入实时小镇，与地图中的 NPC 交流'}
       >
         <span className="town-footer-label town-footer-label-wide">
-          {pending ? '连接中…' : isPlaying ? `离开·${activeName}` : '实时互动'}
+          {pending ? '连接中…' : isPlaying ? `离开·${activeName}` : '实时小镇'}
         </span>
         <span className="town-footer-label town-footer-label-compact">
-          {pending ? '连接中' : isPlaying ? '离开' : '互动'}
+          {pending ? '连接中' : isPlaying ? '离开' : '小镇'}
         </span>
       </Button>}
       {nameDialogOpen && createPortal(
