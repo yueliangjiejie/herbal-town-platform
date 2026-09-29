@@ -66,11 +66,9 @@ export default function Home() {
 
   function openRealtimeTown() {
     setRealtimeActivated(true);
-    window.requestAnimationFrame(() => {
-      document.getElementById('realtime-town-shell')?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
+    document.getElementById('realtime-town-shell')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
     });
   }
 
