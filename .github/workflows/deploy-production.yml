@@ -13,7 +13,49 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  review-snapshot:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+      DEPLOY_ROOT: ${{ vars.DEPLOY_ROOT }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Export current human decisions without publishing
+        run: |
+          set -euo pipefail
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_ROOT DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            if [ -z "${!name:-}" ]; then echo "Missing production environment value: $name" >&2; exit 1; fi
+          done
+          case "$DEPLOY_ROOT" in /*) ;; *) echo "DEPLOY_ROOT must be absolute" >&2; exit 1 ;; esac
+          umask 077
+          mkdir -p "$HOME/.ssh" release-reviews
+          printf '%s\n' "$DEPLOY_SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" \
+            "cd '$DEPLOY_ROOT/clinic/backend' && sudo -n -u herbal-town .venv/bin/python -" \
+            < deployment/export-food-medicinal-reviews.py \
+            > release-reviews/food_medicinal_review_decisions.json
+          python3 knowledge/scripts/build_food_medicinal_cards.py \
+            --reviews release-reviews/food_medicinal_review_decisions.json \
+            --output release-reviews/food_medicinal_cards.json
+
+      - name: Store review snapshot for this release
+        uses: actions/upload-artifact@v4
+        with:
+          name: review-snapshot-${{ github.sha }}
+          retention-days: 14
+          path: release-reviews/food_medicinal_review_decisions.json
+
   build:
+    needs: review-snapshot
     runs-on: ubuntu-latest
     env:
       VITE_CONVEX_URL: ${{ vars.VITE_CONVEX_URL }}
@@ -39,11 +81,20 @@ jobs:
         working-directory: clinic/frontend
         run: npm ci
 
+      - name: Download and install current review snapshot
+        uses: actions/download-artifact@v4
+        with:
+          name: review-snapshot-${{ github.sha }}
+          path: release-reviews
+
+      - name: Compile this release from current human decisions
+        run: cp release-reviews/food_medicinal_review_decisions.json knowledge/catalog/food_medicinal_review_decisions.json
+
       - name: Build production artifacts
         run: |
           test -n "$VITE_CONVEX_URL"
           test -n "$VITE_GOOGLE_CLIENT_ID"
-          CITY_PAGES_REQUIRE_KNOWLEDGE=false ./deployment/build-production.sh
+          CITY_PAGES_REQUIRE_KNOWLEDGE=false CITY_PAGES_KNOWLEDGE_SOURCE=signed_snapshot ./deployment/build-production.sh
 
       - name: Validate deployment scripts
         run: |
@@ -63,6 +114,8 @@ jobs:
           path: |
             ai-town/dist
             clinic/frontend/dist
+            knowledge/catalog/food_medicinal_review_decisions.json
+            clinic/backend/app/data/food_medicinal_cards.json
             deployment/Caddyfile.healgardens
             deployment/deploy-on-server.sh
             deployment/deploy-clinic-review-console.sh
@@ -78,6 +131,7 @@ jobs:
     env:
       CITY_PAGES_SITE: ${{ vars.DEPLOY_PUBLIC_URL || 'https://healgardens.com' }}
       CITY_PAGES_DIST: release/ai-town/dist
+      CITY_PAGES_FOOD_CARDS: release/clinic/backend/app/data/food_medicinal_cards.json
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -98,7 +152,7 @@ jobs:
         run: node deployment/check-knowledge-release.mjs
 
   backend:
-    needs: build
+    needs: [build, knowledge-release-gate]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
@@ -134,10 +188,28 @@ jobs:
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/id_ed25519" "$HOME/.ssh/known_hosts"
 
+      - name: Download signed review snapshot used by the site build
+        uses: actions/download-artifact@v4
+        with:
+          name: review-snapshot-${{ github.sha }}
+          path: release-reviews
+
+      - name: Install the same review snapshot before compiling backend cards
+        run: cp release-reviews/food_medicinal_review_decisions.json knowledge/catalog/food_medicinal_review_decisions.json
+
       - name: Compile human-approved knowledge cards
         run: |
           python3 knowledge/scripts/build_food_medicinal_cards.py
           python3 knowledge/scripts/build_town_builtin_knowledge_cards.py
+
+      - name: Download site artifact and compare the signed card batch
+        uses: actions/download-artifact@v4
+        with:
+          name: production-${{ github.sha }}
+          path: release
+
+      - name: Verify backend and site use the same food cards
+        run: cmp clinic/backend/app/data/food_medicinal_cards.json release/clinic/backend/app/data/food_medicinal_cards.json
 
       - name: Deploy and verify FastAPI backend
         run: DEPLOY_SSH_TARGET="$DEPLOY_USER@$DEPLOY_HOST" ./deployment/deploy-backend.sh
@@ -148,6 +220,15 @@ jobs:
             "$DEPLOY_PUBLIC_URL/api/town/knowledge-context" \
             -H 'Content-Type: application/json' \
             --data '{"scene_id":"classic-school","keyword":"生姜怎么储存"}' >/dev/null
+
+      - name: Verify deployed API matches this signed static page batch
+        if: needs.knowledge-release-gate.outputs.eligible == 'true'
+        run: node deployment/check-knowledge-release.mjs
+        env:
+          CITY_PAGES_SITE: ${{ vars.DEPLOY_PUBLIC_URL || 'https://healgardens.com' }}
+          CITY_PAGES_DIST: release/ai-town/dist
+          CITY_PAGES_FOOD_CARDS: release/clinic/backend/app/data/food_medicinal_cards.json
+          KNOWLEDGE_RELEASE_PHASE: post_deploy
 
   review-console:
     needs: [build, backend]
