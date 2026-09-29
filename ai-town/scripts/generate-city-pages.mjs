@@ -30,6 +30,7 @@ import { staticKnowledgePageIds } from '../../deployment/static-knowledge-pages.
 
 const API_BASE = (process.env.CITY_PAGES_API ?? 'http://127.0.0.1:8000/api').replace(/\/$/, '');
 const REQUIRE_KNOWLEDGE = process.env.CITY_PAGES_REQUIRE_KNOWLEDGE === 'true';
+const SIGNED_SNAPSHOT_RELEASE = process.env.CITY_PAGES_KNOWLEDGE_SOURCE === 'signed_snapshot';
 // 英文 TCM 卡单一数据源：与后端共享 clinic/backend/app/data/tcm_cards_en.json，
 // 构建期直读本地文件，不依赖 API（GitHub Actions runner 访问生产 API 曾整体 fetch failed）
 const TCM_CARDS_JSON = path.resolve(process.cwd(), '../clinic/backend/app/data/tcm_cards_en.json');
@@ -258,7 +259,12 @@ async function loadKnowledge() {
   }
 
   const localCards = await loadLocalApprovedCards();
-  const cards = mergePublishableKnowledgeCards(apiCards, localCards);
+  // Production builds use the just-exported human review snapshot for food cards.
+  // The live API may still contain an older batch until the backend is deployed.
+  const currentApiCards = SIGNED_SNAPSHOT_RELEASE
+    ? apiCards.filter((card) => !String(card.id).startsWith('food-medicinal-'))
+    : apiCards;
+  const cards = mergePublishableKnowledgeCards(currentApiCards, localCards);
   const apiApprovedCount = apiCards.filter(isPublishableKnowledgeCard).length;
   console.info(`[static-pages] 知识卡来源：API ${apiApprovedCount}/${apiCards.length} 张合格；本地签核快照 ${localCards.length} 张；合并后 ${cards.length} 张`);
   assertKnowledgeRelease({ apiReachable, cards, required: REQUIRE_KNOWLEDGE });

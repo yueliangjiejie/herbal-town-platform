@@ -25,8 +25,8 @@ from app.schemas import TownCityAssetGovernanceUpdate, TownCityAssetReviewDecisi
 from app.services.city_assets import ASSET_STATUS_LABEL, asset_payload
 from app.services.citypack import validate_citypack, convert_legacy_asset, load_schema
 from app.services.npc_guard import precheck_risk, check_scene_authority, format_response_with_sources, compose_grounded_output
-from app.services.food_medicinal_catalog import APPROVED_FOOD_MEDICINAL_CARDS
-from app.services.town_builtin_knowledge import approved_builtin_cards
+from app.services.food_medicinal_catalog import current_approved_food_medicinal_cards
+from app.services.town_builtin_knowledge import approved_builtin_cards, latest_reviews
 from app.services.seasonal_food import APPROVED_SEASONAL_FOOD_CARDS, PENDING_NOTICE, seasonal_card_for_term
 from app.services.model_credentials import ModelCredentialError, activate_credential, active_completion, audit as audit_model_credential, delete_credential, model_settings_state, save_credential, test_connection
 from app.core.security import create_token
@@ -247,17 +247,16 @@ def _load_builtin_knowledge_cards() -> list[dict]:
 BUILTIN_KNOWLEDGE_CANDIDATES = _load_builtin_knowledge_cards()
 APPROVED_KNOWLEDGE = list(BUILTIN_KNOWLEDGE_CANDIDATES)
 
-# 官方药典目录核验后的食药物质卡：只加载编译产物中 status=approved 的子集。
-# 21 条别名/未直接命中项仍留在审核清单，不进入 NPC 上下文。
-APPROVED_KNOWLEDGE.extend(APPROVED_FOOD_MEDICINAL_CARDS)
-
 # 节气食养卡：知识目录经 doctor + operator/admin 双签核编译后的 approved 子集（未签核卡为空集）。
 APPROVED_KNOWLEDGE.extend(APPROVED_SEASONAL_FOOD_CARDS)
 
 
 def _approved_knowledge(db: Session) -> list[dict]:
     cards = {item["id"]: item for item in APPROVED_KNOWLEDGE}
+    for card_id in latest_reviews(db):
+        cards.pop(card_id, None)
     cards.update({item["id"]: item for item in approved_builtin_cards(db)})
+    cards.update({item["id"]: item for item in current_approved_food_medicinal_cards(db)})
     return list(cards.values())
 
 # 英文 TCM 科普卡：APPROVED_KNOWLEDGE 已审核知识卡的文化科普改编（base_id 指向原卡以继承证据链），

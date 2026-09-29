@@ -45,6 +45,7 @@ def make_card(record: dict, review: dict) -> dict:
     official_title = review["official_title"]
     return {
         "id": f"food-medicinal-{record['batch_id']}-{record['catalog_item_id'].rsplit(':', 1)[-1]}",
+        "catalog_item_id": record["catalog_item_id"],
         "type": "herb",
         "title": f"{name}｜食药物质目录与药典核对卡",
         "summary": f"目录名称“{name}”经人工复核对应药典词条“{official_title}”。本卡用于身份、形态和食品范围学习，不提供功效、处方或剂量。",

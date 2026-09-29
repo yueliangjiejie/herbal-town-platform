@@ -107,6 +107,7 @@ onMounted(load)
         <p>逐条确认药典身份、基原、部位、形态和食品目录范围；待审、批准、驳回状态都会保留，审核记录不会自动发布。</p>
       </div>
       <div>
+        <el-button v-if="canApprove && approvedCount" tag="a" href="https://github.com/yueliangjiejie/herbal-town-platform/actions/workflows/deploy-production.yml" target="_blank" rel="noopener noreferrer" type="primary" plain>发布已批准知识卡</el-button>
         <el-button v-if="canApprove" @click="exportApproved">导出完整审核快照</el-button>
         <el-button :loading="loading" @click="load">刷新</el-button>
       </div>
@@ -114,7 +115,7 @@ onMounted(load)
 
     <el-alert
       title="批准不是发布"
-      description="只有完成证据核对并留下审核意见的条目才可标记为批准。生成知识卡、同步 NPC 和生产发布仍需另行执行。"
+      description="批准记录会保存在审核台。完成签核后点击“发布已批准知识卡”，在 GitHub Actions 选择 main 运行 Deploy production；构建会读取当前审核快照，仅发布有效批准的条目。待审和驳回条目不会公开。"
       type="warning"
       :closable="false"
       show-icon
