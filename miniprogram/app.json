@@ -9,6 +9,7 @@
     "pages/tcm-detail/tcm-detail",
     "pages/clinic/clinic",
     "pages/townlive/townlive",
+    "pages/card/card",
     "pages/profile/profile"
   ],
   "window": {

@@ -1,0 +1,14 @@
+<view class="page">
+  <view wx:if="{{loading}}" class="notice">正在核验名片审核状态…</view>
+  <view wx:elif="{{error}}" class="notice"><text>{{error}}</text><button class="button-ghost" bindtap="loadCard">重新加载</button></view>
+  <view wx:elif="{{card}}">
+    <text class="card-kicker">已审核城市 · 家乡名片</text>
+    <text class="detail-title">{{card.hometown}}</text>
+    <text class="muted">{{card.description}}</text>
+    <image wx:if="{{card.imageUrl}}" class="map" src="{{card.imageUrl}}" mode="widthFix" lazy-load="{{true}}" />
+    <view wx:if="{{card.memory}}" class="card"><text class="card-title">{{card.memory.title}}</text><text class="story">{{card.memory.story}}</text><image wx:if="{{card.memory.photo}}" class="map" src="https://healgardens.com{{card.memory.photo}}" mode="widthFix" lazy-load="{{true}}" /></view>
+    <text class="notice">仅供地方饮食文化学习，不构成诊断、处方或个体化用药建议。</text>
+    <button class="button-secondary share-button" open-type="share">转发这张名片</button>
+    <button class="button-ghost" bindtap="copyWebLink">复制网页版链接</button>
+  </view>
+</view>

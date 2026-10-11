@@ -10,6 +10,11 @@ healgardens.com, www.healgardens.com {
 
   @townExact path /town
   redir @townExact /town/ 308
+  # Server-rendered, review-gated cards need real HTML for social crawlers.
+  handle /town/card/* {
+    header Cache-Control "no-store"
+    reverse_proxy 127.0.0.1:8000
+  }
   handle_path /town/* {
     root * /srv/herbal-town-platform/ai-town/dist
     route {

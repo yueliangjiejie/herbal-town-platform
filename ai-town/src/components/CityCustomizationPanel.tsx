@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import QRCode from 'qrcode';
 
 type CityStyle = 'mountain' | 'water-town' | 'ancient-city' | 'plain' | 'custom';
 
@@ -29,6 +30,9 @@ type CityAsset = {
 };
 
 type Landmark = { label: string; x: number; y: number; icon: string };
+type ApprovedMemory = { id: number; hometown: string; title: string; status: number; share_consent: boolean };
+type PublicCard = { slug: string; url: string; hometown: string; map_image: string };
+type MyCard = { slug: string; url: string; city_id: string; revoked: boolean; available: boolean };
 
 const API_BASE = ((import.meta.env as unknown as Record<string, string | undefined>).VITE_TCM_API_URL ?? 'http://127.0.0.1:8000/api').replace(/\/$/, '');
 const STORAGE_KEY = 'herbal-town-city-profile-v1';
@@ -110,12 +114,20 @@ export default function CityCustomizationPanel() {
   const [cityAssets, setCityAssets] = useState<CityAsset[]>([]);
   const [selectedCityId, setSelectedCityId] = useState<string | null>(null);
   const [selectedFeature, setSelectedFeature] = useState<string | null>(null);
+  const [approvedMemories, setApprovedMemories] = useState<ApprovedMemory[]>([]);
+  const [selectedMemoryId, setSelectedMemoryId] = useState('');
+  const [shareConsent, setShareConsent] = useState(false);
+  const [publicCard, setPublicCard] = useState<PublicCard | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState('');
+  const [myCards, setMyCards] = useState<MyCard[]>([]);
   const cardRef = useRef<SVGSVGElement>(null);
 
   const selectedStyle = STYLE_OPTIONS.find((item) => item.id === (profile?.style ?? style)) ?? STYLE_OPTIONS[0];
   const landmarks = useMemo(() => profile ? profileLandmarks(profile) : [], [profile]);
   const cityLabel = profile ? (profile.province ? `${profile.province} · ${profile.hometown}` : profile.hometown) : '我的家乡';
   const selectedAsset = useMemo(() => cityAssets.find((asset) => asset.city_id === selectedCityId) ?? cityAssets[0] ?? null, [cityAssets, selectedCityId]);
+  const shareableAsset = cityAssets.find((asset) => asset.hometown === profile?.hometown && asset.public_ready && asset.map_image) ?? null;
+  const shareableMemories = approvedMemories.filter((memory) => memory.hometown === profile?.hometown && memory.status === 2 && memory.share_consent);
 
   useEffect(() => {
     const localProfile = readLocalProfile();
@@ -137,6 +149,14 @@ export default function CityCustomizationPanel() {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload.data));
       })
       .catch(() => setNotice('家乡档案暂未同步，已保留本机生成和下载功能。'));
+    if (token) fetch(`${API_BASE}/town/food-memories`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((response) => response.ok ? response.json() as Promise<{ data?: { items?: ApprovedMemory[] } }> : Promise.reject(new Error('memories unavailable')))
+      .then((payload) => setApprovedMemories((payload.data?.items ?? []).filter((item) => item.status === 2 && item.share_consent)))
+      .catch(() => setApprovedMemories([]));
+    if (token) fetch(`${API_BASE}/town/share-cards`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((response) => response.ok ? response.json() as Promise<{ data?: { items?: MyCard[] } }> : Promise.reject(new Error('cards unavailable')))
+      .then((payload) => setMyCards(payload.data?.items ?? []))
+      .catch(() => setMyCards([]));
     fetch(`${API_BASE}/town/public/city-assets`)
       .then((response) => response.ok ? response.json() as Promise<{ data?: { items?: CityAsset[] } }> : Promise.reject(new Error('assets unavailable')))
       .then((payload) => {
@@ -207,6 +227,9 @@ export default function CityCustomizationPanel() {
     const landmarks = Array.from(new Set(landmarkDraft.split(/[，,、\n]/).map((item) => item.trim()).filter(Boolean))).slice(0, 5);
     const next: CityProfile = { hometown: city, province: province.trim(), style, landmarks: landmarks.length ? landmarks : DEFAULT_LANDMARKS[style], generated_at: new Date().toISOString() };
     setProfile(next);
+    setPublicCard(null);
+    setQrDataUrl('');
+    setShareConsent(false);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     setLandmarkDraft('');
     setSaving(true);
@@ -221,6 +244,45 @@ export default function CityCustomizationPanel() {
     setLandmarkDraft('');
     localStorage.removeItem(STORAGE_KEY);
     setNotice('已清除本机预览，可以重新选择家乡。');
+    setPublicCard(null);
+    setQrDataUrl('');
+    setShareConsent(false);
+  }
+
+  async function createPublicCard() {
+    const token = localStorage.getItem('token');
+    if (!token) return setNotice('请先登录，再选择公开这张名片。游客仍可下载本机预览。');
+    if (!shareableAsset || !shareConsent) return setNotice('请选择已审核城市素材，并明确勾选公开分享同意。');
+    setSaving(true);
+    try {
+      const response = await fetch(`${API_BASE}/town/share-cards`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ city_id: shareableAsset.city_id, memory_id: selectedMemoryId ? Number(selectedMemoryId) : null, share_consent: true }),
+      });
+      const payload = await response.json() as { data?: PublicCard; msg?: string };
+      if (!response.ok || !payload.data) throw new Error(payload.msg || '创建失败');
+      setPublicCard(payload.data);
+      setMyCards((cards) => [{slug: payload.data!.slug, url: payload.data!.url, city_id: shareableAsset.city_id, revoked: false, available: true}, ...cards]);
+      setQrDataUrl(await QRCode.toDataURL(payload.data.url, { width: 240, margin: 2 }));
+      setNotice('公开名片已创建。只有已审核内容进入链接；你可以随时撤回。');
+    } catch (error) { setNotice(error instanceof Error ? error.message : '公开名片创建失败'); }
+    finally { setSaving(false); }
+  }
+
+  async function revokePublicCard(slug: string) {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    setSaving(true);
+    try {
+      const response = await fetch(`${API_BASE}/town/share-cards/${slug}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } });
+      if (!response.ok) throw new Error('撤回失败，请稍后重试');
+      setMyCards((cards) => cards.map((card) => card.slug === slug ? {...card, revoked: true} : card));
+      if (publicCard?.slug === slug) { setPublicCard(null); setQrDataUrl(''); }
+      setShareConsent(false);
+      setNotice('公开链接已撤回；原二维码和分享页不再可用。');
+    } catch (error) { setNotice(error instanceof Error ? error.message : '撤回失败'); }
+    finally { setSaving(false); }
   }
 
   function downloadCard() {
@@ -251,6 +313,46 @@ export default function CityCustomizationPanel() {
     image.src = url;
   }
 
+  async function downloadPublicCard() {
+    if (!publicCard || !qrDataUrl) return;
+    try {
+      // The source can be revoked after link creation; revalidate before exporting an image.
+      const response = await fetch(`${API_BASE}/town/share-cards/${publicCard.slug}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error('原素材或名片已撤回，不能继续导出');
+      const payload = await response.json() as { data: PublicCard };
+      const loadImage = (src: string) => new Promise<HTMLImageElement>((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error('已审核地图暂时无法下载'));
+        image.src = src;
+      });
+      const [map, qr] = await Promise.all([loadImage(payload.data.map_image), loadImage(qrDataUrl)]);
+      const canvas = document.createElement('canvas');
+      canvas.width = 1600;
+      canvas.height = 1080;
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error('浏览器暂不支持图片导出');
+      context.fillStyle = '#fff8e8';
+      context.fillRect(0, 0, 1600, 1080);
+      context.drawImage(map, 0, 0, 1600, 820);
+      context.drawImage(qr, 24, 838, 220, 220);
+      context.fillStyle = '#173f35';
+      context.font = 'bold 48px sans-serif';
+      context.fillText(`${payload.data.hometown} · 家乡像素名片`, 280, 912);
+      context.font = '25px sans-serif';
+      context.fillText(payload.data.url, 280, 970);
+      context.fillText('文化学习 · 仅展示已审核内容', 280, 1022);
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `${payload.data.hometown}-已审核名片.png`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      }, 'image/png');
+    } catch (error) { setNotice(error instanceof Error ? error.message : '图片导出失败'); }
+  }
+
   return (
     <section className="city-customizer" aria-label="家乡像素名片生成器">
       <div className="city-customizer-head">
@@ -274,7 +376,7 @@ export default function CityCustomizationPanel() {
         </form>
         <div className="city-card-preview">
           {profile ? <>
-            <div className="city-card-toolbar"><span>像素名片预览 · {formatDate(profile.generated_at)}</span><button type="button" onClick={downloadCard}>下载 PNG</button></div>
+            <div className="city-card-toolbar"><span>像素名片预览 · {formatDate(profile.generated_at)}</span><button type="button" onClick={publicCard ? downloadPublicCard : downloadCard}>{publicCard ? '下载带二维码 PNG' : '下载 PNG'}</button></div>
             <svg ref={cardRef} className="city-card-svg" viewBox="0 0 800 460" role="img" aria-label={`${cityLabel}像素名片`} xmlns="http://www.w3.org/2000/svg">
               <defs><pattern id="pixel-grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#ffffff" strokeOpacity=".12" /></pattern><linearGradient id="card-paper" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor={selectedStyle.colors[1]} /><stop offset="1" stopColor="#fff8df" /></linearGradient></defs>
               <rect width="800" height="460" rx="8" fill="url(#card-paper)" /><rect x="20" y="20" width="520" height="420" rx="5" fill={selectedStyle.colors[0]} /><rect x="20" y="20" width="520" height="420" rx="5" fill="url(#pixel-grid)" /><path d="M40 294 C150 238 205 335 300 282 S440 212 522 255" fill="none" stroke="#d9ebca" strokeWidth="24" opacity=".48" /><path d="M42 298 C150 242 207 339 300 286 S440 216 522 259" fill="none" stroke="#f7df91" strokeWidth="4" strokeDasharray="8 10" opacity=".9" />
@@ -282,10 +384,20 @@ export default function CityCustomizationPanel() {
               <text x="488" y="62" fill="#fff7dc" fontSize="12" textAnchor="middle" fontFamily="system-ui">北</text><text x="488" y="82" fill="#fff7dc" fontSize="22" textAnchor="middle">↑</text>
               <path d="M92 374 L168 334 L304 348 L420 322 L492 366" fill="none" stroke="#17241d" strokeWidth="3" strokeDasharray="4 7" opacity=".8" />
               {landmarks.map((landmark) => <g key={landmark.label} transform={`translate(${landmark.x * 5.1},${landmark.y * 4.9})`}><circle r="22" fill="#fff2ca" stroke="#17241d" strokeWidth="4" /><text y="7" textAnchor="middle" fontSize="19" fontWeight="700" fill="#17241d">{landmark.icon}</text><text y="39" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff7dc" stroke="#17241d" strokeWidth="3" paintOrder="stroke" fontFamily="system-ui">{landmark.label}</text></g>)}
-              <rect x="566" y="20" width="214" height="420" rx="5" fill="#fffdf2" stroke="#17241d" strokeWidth="4" /><circle cx="730" cy="66" r="26" fill="#f4c64f" stroke="#17241d" strokeWidth="3" /><text x="730" y="71" textAnchor="middle" fontSize="14" fontWeight="700" fill="#17241d">本草</text><text x="592" y="102" fill="#d85b44" fontSize="11" fontFamily="system-ui" letterSpacing="2">HOMETOWN CARD</text><text x="592" y="137" fill="#17241d" fontSize="22" fontWeight="700" fontFamily="serif">{profile.hometown}</text><text x="592" y="164" fill="#66746c" fontSize="12" fontFamily="system-ui">{profile.province || '我的家乡'} · 像素漫游</text><line x1="592" y1="184" x2="754" y2="184" stroke="#17241d" strokeDasharray="2 7" /><text x="592" y="216" fill="#66746c" fontSize="11" fontFamily="system-ui">家乡气质</text><text x="592" y="240" fill="#17241d" fontSize="15" fontWeight="700" fontFamily="system-ui">{selectedStyle.label}</text><text x="592" y="273" fill="#66746c" fontSize="11" fontFamily="system-ui">名片地标</text><text x="592" y="299" fill="#17241d" fontSize="13" fontFamily="system-ui">{landmarks.slice(0, 3).map((item) => item.label).join(' · ')}</text><text x="592" y="350" fill="#d85b44" fontSize="12" fontFamily="system-ui">{formatDate(profile.generated_at)}</text><path d="M592 382h150M592 390h110M592 398h135" stroke="#17241d" strokeWidth="4" strokeDasharray="3 5" /></svg>
+              <rect x="566" y="20" width="214" height="420" rx="5" fill="#fffdf2" stroke="#17241d" strokeWidth="4" /><circle cx="730" cy="66" r="26" fill="#f4c64f" stroke="#17241d" strokeWidth="3" /><text x="730" y="71" textAnchor="middle" fontSize="14" fontWeight="700" fill="#17241d">本草</text><text x="592" y="102" fill="#d85b44" fontSize="11" fontFamily="system-ui" letterSpacing="2">HOMETOWN CARD</text><text x="592" y="137" fill="#17241d" fontSize="22" fontWeight="700" fontFamily="serif">{profile.hometown}</text><text x="592" y="164" fill="#66746c" fontSize="12" fontFamily="system-ui">{profile.province || '我的家乡'} · 像素漫游</text><line x1="592" y1="184" x2="754" y2="184" stroke="#17241d" strokeDasharray="2 7" /><text x="592" y="216" fill="#66746c" fontSize="11" fontFamily="system-ui">家乡气质</text><text x="592" y="240" fill="#17241d" fontSize="15" fontWeight="700" fontFamily="system-ui">{selectedStyle.label}</text><text x="592" y="273" fill="#66746c" fontSize="11" fontFamily="system-ui">名片地标</text><text x="592" y="299" fill="#17241d" fontSize="13" fontFamily="system-ui">{landmarks.slice(0, 3).map((item) => item.label).join(' · ')}</text><text x="592" y="350" fill="#d85b44" fontSize="12" fontFamily="system-ui">{formatDate(profile.generated_at)}</text><path d="M592 382h150M592 390h110M592 398h135" stroke="#17241d" strokeWidth="4" strokeDasharray="3 5" /><text x="592" y="426" fill="#aa483d" fontSize="11" fontWeight="700" fontFamily="system-ui">本机草稿 · 未经审核</text></svg>
+            <div className="city-share-controls">
+              <strong>发布家乡名片</strong><small>本机预览可自定义；公开链接仅能使用已审核城市素材和你本人已审核、同意分享的药膳记录。</small>
+              {shareableAsset ? <>
+                <label>药膳记忆（可选）<select value={selectedMemoryId} onChange={(event) => setSelectedMemoryId(event.target.value)}><option value="">只分享城市地图</option>{shareableMemories.map((memory) => <option key={memory.id} value={memory.id}>{memory.title}</option>)}</select></label>
+                <label className="city-share-consent"><input type="checkbox" checked={shareConsent} onChange={(event) => setShareConsent(event.target.checked)} />我确认公开分享这张已审核城市名片</label>
+                {!publicCard && <button type="button" disabled={!shareConsent || saving} onClick={createPublicCard}>创建可撤回的公开链接</button>}
+              </> : <small>这座城市的图片或事实仍在审核，暂不能创建公开链接。</small>}
+              {publicCard && <div className="city-share-result"><a href={publicCard.url} target="_blank" rel="noopener noreferrer">打开公开名片</a>{qrDataUrl && <img src={qrDataUrl} width="120" height="120" alt="公开名片二维码" />}<button type="button" onClick={() => navigator.clipboard.writeText(publicCard.url).then(() => setNotice('链接已复制')).catch(() => setNotice('复制失败，请打开链接手动复制'))}>复制链接</button><button type="button" disabled={saving} onClick={() => revokePublicCard(publicCard.slug)}>撤回名片</button></div>}
+            </div>
           </> : <div className="city-card-empty"><div className="city-card-empty-mark">乡</div><h3>你的家乡，还没有被画出来</h3><p>填写城市并选择一种气质，系统会生成一张可保存、可分享的本草小镇像素名片。</p></div>}
         </div>
       </div>
+      {!!myCards.length && <div className="city-share-controls"><strong>我创建的公开名片</strong>{myCards.map((card) => <div key={card.slug} className="city-share-result"><span>{card.city_id} · {card.revoked ? '已撤回' : card.available ? '公开中' : '原内容失效，链接已停止公开'}</span>{!card.revoked && <>{card.available && <a href={card.url} target="_blank" rel="noopener noreferrer">查看</a>}<button type="button" disabled={saving} onClick={() => revokePublicCard(card.slug)}>撤回</button></>}</div>)}</div>}
       {!!cityAssets.length && <div className="city-asset-library" aria-label="已公开城市地图">
         <div className="city-asset-library-head"><div><span className="town-kicker">PUBLISHED CITY MAPS · 城市漫游</span><h3>已公开城市地图</h3><p>这里仅展示已完成来源、事实、版权、去水印与运营审核的城市内容。</p></div></div>
         <div className="city-asset-grid">{cityAssets.map((asset) => <article key={asset.city_id} className={`city-asset-card ${selectedAsset?.city_id === asset.city_id ? 'is-selected' : ''}`}>

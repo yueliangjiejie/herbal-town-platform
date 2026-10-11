@@ -28,5 +28,12 @@
     <button class="button-ghost" bindtap="copySite">复制网页版地址</button>
   </view>
 
+  <view class="card">
+    <text class="card-title">查看家乡像素名片</text>
+    <text class="muted">粘贴网页版已审核的公开名片链接，在小程序中查看并转发；撤回或审核失效的名片不会展示。</text>
+    <input value="{{cardLink}}" bindinput="onCardLinkInput" placeholder="粘贴 /town/card/… 链接" />
+    <button class="button-secondary" bindtap="openCardLink">打开名片</button>
+  </view>
+
   <view class="notice">版本 {{version}} · healgardens.com</view>
 </view>
