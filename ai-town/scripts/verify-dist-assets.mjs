@@ -36,4 +36,14 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
+// These city packs are pending fact/rights review; Vite must never copy them to public output.
+const pendingCities = ["fangchenggang", "guilin", "yulin"];
+const leaked = pendingCities.flatMap((city) => ["json", "png"].flatMap((extension) =>
+  ["", ".br", ".gz"].map((suffix) => path.join(distDir, "canvas-town", "cities", `${city}.${extension}${suffix}`))
+)).filter((file) => fs.existsSync(file));
+if (leaked.length > 0) {
+  console.error("Pending city assets leaked into public build:", leaked);
+  process.exit(1);
+}
+
 console.log(`Verified ${references.length} local build references in ${indexPath}`);
