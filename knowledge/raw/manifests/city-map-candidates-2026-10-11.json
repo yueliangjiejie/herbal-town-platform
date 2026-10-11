@@ -1,0 +1,46 @@
+{
+  "acquired_at": "2026-10-11",
+  "generator": "Codex built-in image_gen",
+  "status": "draft",
+  "public_scope": "internal_audit_only",
+  "guilin_preferred_candidate": "knowledge/raw/attachments/city-map-candidates-2026-10-11/guilin.png",
+  "notes": "三图仅为原创构图候选；未完成版权、事实、网格、点位、运营签核，不得复制进 ai-town/public 或数据库 public_ready 路径。官方网页仅提供城市特色线索，不授予其图片复制权。",
+  "candidates": [
+    {
+      "city_id": "guilin",
+      "path": "knowledge/raw/attachments/city-map-candidates-2026-10-11/guilin.png",
+      "visual_selection": "preferred_by_user_pending_review",
+      "sha256": "c1fb58d90491e9dc6cb8a7f3174d7d3e220011143677506f385097da63d025d5",
+      "dimensions": [1516, 1037],
+      "prompt": "Create ONE original top-down orthographic 2D pixel-art game map candidate for a Guangxi Guilin herbal-food CULTURAL LEARNING town. Landscape 1216x832 preferred, exactly 19:13 aspect ratio; entire image a seamless explorable game world, not an illustration/card/mockup. Distinctive Guilin limestone karst peaks and Li River, curved walkable stone promenade and visible bridges, small historic Guangxi-style pavilions, osmanthus garden, herbal culture exhibit, food learning kitchen. A central broad clear pedestrian pathway must connect 6 visually recognizable points, no isolated islands. Pixel-art tiles with coherent 32px grid, crisp nearest-neighbor aesthetic, high contrast readable walkways, no people or characters. Rich jade water, muted green mountains, warm wood roofs. Strictly no text, letters, logos, signatures, watermarks, marks, or UI. Entirely newly composed, do not recreate any existing commercial game art. This is an internal pending-review candidate, not a final published asset.",
+      "fact_lead": "https://swj.guilin.gov.cn/zwgk/fdzdgknr/tzgg/t26889334.shtml"
+    },
+    {
+      "city_id": "guilin",
+      "revision_of": "knowledge/raw/attachments/city-map-candidates-2026-10-11/guilin.png",
+      "path": "knowledge/raw/attachments/city-map-candidates-2026-10-11/guilin-elephant-trunk-v2.png",
+      "visual_selection": "rejected_by_user_keep_as_internal_iteration",
+      "sha256": "56beb7a55e38f06cad346b6eb64d551de7d4ea6011275a22b4913653e54cd397",
+      "dimensions": [1516, 1037],
+      "prompt": "Second image_gen revision of the original candidate: preserve the overall town layout and connected walkways, replace the generic upper-left rock/waterfall with a natural limestone mass suggesting Elephant Trunk Hill by the Li River and an open Water Moon Cave. Do not cover paths, bridges, buildings or NPC areas. No text, logos or watermarks. A more literal third iteration was rejected by the user and is not included in this project candidate.",
+      "fact_lead": "https://sjfw.mct.gov.cn/site/dataservice/culdetails?curId=10&id=35020",
+      "review_note": "用户最终选定初版，认为第二版不如第一版，第三版过于刻意。本修订图仅保留内部迭代记录，不作为发布候选。"
+    },
+    {
+      "city_id": "fangchenggang",
+      "path": "knowledge/raw/attachments/city-map-candidates-2026-10-11/fangchenggang.png",
+      "sha256": "b9a695c12b72e5338f2080413b09c04d8d01bc6d7cf43217bc67e609e828cec6",
+      "dimensions": [1516, 1037],
+      "prompt": "Create ONE original top-down orthographic 2D pixel-art GAME MAP candidate for Fangchenggang, Guangxi coastal herbal-food CULTURAL LEARNING town. Landscape 19:13 aspect ratio, preferred 1216x832. Entire frame is an explorable game world, no mockup/card/UI. Distinctive south China coast and gentle bay with mangroves, fishing boats, a harbor promenade, small coastal architecture, lighthouse-like navigation landmark, shaded food-learning hall and plant-learning garden. A broad continuous stone path connects six points from central plaza to all landmarks; visibly walkable, no isolated points across water. Crisp readable 32px pixel grid, rich sea blue, coral accents, green mangroves, sandy stone. Do not portray real businesses or imply endorsements. No characters, no text, no logo, no watermark, no signature. Entirely newly composed, not copying any commercial game image. Internal pending-review candidate only.",
+      "fact_lead": "https://www.fcgs.gov.cn/csgk/rsfcg/fcggk/t17107353.shtml"
+    },
+    {
+      "city_id": "yulin",
+      "path": "knowledge/raw/attachments/city-map-candidates-2026-10-11/yulin.png",
+      "sha256": "1a2d88c1c51d7a30f051d70a32642129409a314116e19ef3eea69b551a646ece",
+      "dimensions": [1516, 1037],
+      "prompt": "Create ONE original top-down orthographic 2D pixel-art GAME MAP candidate for Yulin, Guangxi, as a southern food culture learning town. Landscape 19:13 aspect ratio, preferred 1216x832. Entire frame is a seamless explorable game world, not a card or mockup. Distinctive warm-red tiled arcades and covered local food culture market, learning kitchen, herb identification exhibit, small shaded square, community garden, traditional southern streets. A broad continuous pedestrian network clearly connects central spawn to six visible landmark entrances. Buildings are generic fictional cultural venues, no real merchant branding or advertisements. Crisp nearest-neighbor coherent 32px tile-like pixel aesthetics, warm terracotta, deep green, ochre, understated festive details. No characters, text, letters, logos, watermarks, signatures, UI. Entirely newly composed, no copy from existing game. Internal pending-review candidate only.",
+      "fact_lead": "https://www.yulin.gov.cn/dhjl/xwfbh_30372/t19011858.shtml"
+    }
+  ]
+}
