@@ -102,7 +102,7 @@
       if(!res.ok)return;
       const data=await res.json();
       (data.data?.items||[]).forEach(item=>sceneContents.set(`${item.zone_id}:${item.scene_index}`,item));
-    }catch(err){console.warn('采集点数据库内容不可用，保留城市包内容',err)}
+    }catch(err){console.warn('已审核采集点暂不可用，仅展示学习场景占位',err)}
   }
 
   async function consumeMiniProgramEntry(){
@@ -391,12 +391,13 @@
   function openScene(i){
     if(i===null||i===undefined||!currentZone)return;
     activeScene=i;const s=zones[currentZone].scenes[i],content=sceneContents.get(`${currentZone}:${i}`);
+    const learningVenue=currentZone==='yaoshanguan'||currentZone==='yeshi';
     $('#storyTitle').textContent=content?.dish_title?`${s.name}｜${content.dish_title}`:s.name;
-    $('#storyText').textContent=content?.summary||s.text;
+    $('#storyText').textContent=(learningVenue?'文化学习场景，暂无商家入驻。':'')+(content?.summary||'此处内容正在核对来源与事实，审核通过后展示。');
     $('#factA').textContent='食材 / 来源';
-    $('#factAText').textContent=content?(content.ingredients.length?content.ingredients.join('、'):content.source):(s.at||'待运营补充');
+    $('#factAText').textContent=content?(content.ingredients.length?content.ingredients.join('、'):content.source):'尚无已审核内容';
     $('#factB').textContent='做法与边界';
-    $('#factBText').textContent=content?`${content.preparation} ${content.safety_notice}`:(s.bt||'文化学习，不构成医疗建议');
+    $('#factBText').textContent=content?`${content.preparation} ${content.safety_notice}`:'文化学习，不构成医疗建议；不提供商品、广告或购买入口。';
     // story art: 地图裁剪背景 + 药膳 emoji 插图叠加
     const art=$('#storyArt');
     art.style.backgroundSize='300% auto';
@@ -411,6 +412,7 @@
     }
     artOverlay.textContent=s.art||'🏥';
     $('#collect').textContent=visited.has(currentZone+':'+i)?(city&&city.ui?city.ui.collectedLabel:'已收集'):(city&&city.ui?city.ui.collectLabel:'收藏');
+    $('#collect').disabled=!content;
 
     // 医馆入口：只使用一次性票据跳转
     const clinicBtn=$('#clinicEnter');
