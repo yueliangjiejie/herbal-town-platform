@@ -362,3 +362,24 @@
 - review: pending_review；签核入口 knowledge/catalog/seasonal_food_review_decisions.json（同一卡需 doctor 与 operator/admin 双 approve），门禁由 scripts/compile_seasonal_food_cards.py 强制并有测试覆盖（tests/test_seasonal_food.py 6 项）。
 - conflicts: none；立秋既有已审核卡 seasonal-autumn 继续生效，新卡标 superseded 不参与编译。
 - next: 运营与老中医逐卡签核（重点关注各卡 review_focus：苦杏仁毒性、附子不入菜、蚕豆病、扁豆熟制等）；签核后重跑编译脚本并重启 herbal-town-api，当令卡即出现在 /api/town/public/solar-term 与研习地图。
+
+## [2026-10-11] ingest | 四城地图资产治理 | city-map-candidates-2026-10-11
+- changed: 三城带水印 PNG/JSON 原件移入 `knowledge/raw/attachments/city-maps-pending/`，新图仅保存于 `knowledge/raw/attachments/city-map-candidates-2026-10-11/`；新增 4 份城市资料包报告、候选生成 manifest；没有新增已审核知识页或图谱关系。
+- evidence: D；本地文件 SHA-256、生成记录与城市政府网页线索（尚未保存网页快照和逐条核验）。
+- review: 新图 `draft`；旧三城素材 `pending_review`，南宁现有视觉保留但新增用途仍待人工签核。
+- conflicts: 旧三城 JSON 的登记哈希与现存文件不符，已按移入非公开区的文件重算；图与网格尺寸不一致，不能发布或用于 NPC/名片。
+- value: 地图资产与来源台账有复用价值；仅记录资产和审核缺口，不把风格图转成城市知识主张。
+- next: 运营核对城市事实与食养资料，版权/安全负责人审核图像，技术重建网格并跑可达性，管理员逐城签核；未批准前不进入公共 API。
+
+## [2026-10-11] compile | 桂林象鼻山视觉候选修订 | city-map-guilin-elephant-v2
+- changed: 保留初版候选，另存含漓江、水月洞和象鼻山意象的第二版图；第三版因造型过于刻意被用户否决，不纳入项目候选。
+- evidence: D；生成提示词和文件哈希见 `knowledge/raw/manifests/city-map-candidates-2026-10-11.json`；象山景区事实线索见城市资料包报告，未完成来源快照与逐项核验。
+- review: draft；只确定视觉偏好，不代表事实、版权、网格或公开发布签核。
+- conflicts: 新图尺寸仍与运行时网格不一致，不能直接替换公开地图。
+- next: 运营和素材审核人确认视觉与来源，技术重建碰撞/采集点后再做可达性和发布验收。
+
+## [2026-10-11] review | 桂林视觉候选选版 | city-map-guilin-v1
+- changed: 用户最终选择最初第一版 `guilin.png`；第二版改为未采用的内部试稿，第三版不纳入项目。
+- evidence: D；用户视觉偏好确认，不是景区事实或地图可达性证据。
+- review: draft；事实、版权、内容安全、网格和正式发布仍待审核。
+- next: 仅以第一版作为后续人工审核和网格重建起点，不把试稿混入公共构建。
