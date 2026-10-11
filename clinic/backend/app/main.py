@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from app.core.config import settings
 from app.core.database import Base, engine
-from app.routers import auth, consultations, diagnostics, food_memories, food_medicinal_reviews, knowledge, mcp, platform, seasonal_challenge, town, town_builtin_reviews, town_content, town_learning, town_templates
+from app.routers import auth, consultations, diagnostics, food_memories, food_medicinal_reviews, knowledge, mcp, platform, seasonal_challenge, share_cards, town, town_builtin_reviews, town_content, town_learning, town_templates
 from app.seed import seed
 
 Path(settings.upload_dir).mkdir(parents=True, exist_ok=True)
@@ -17,7 +17,7 @@ seed()
 app = FastAPI(title=settings.app_name, version="1.0.0", description="中医知识学习与辨证辅助，不替代执业医师诊断。", openapi_url="/api/openapi.json", docs_url="/api/docs")
 cors_origins = [origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()]
 app.add_middleware(CORSMiddleware, allow_origins=cors_origins, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
-for router in (auth.router, consultations.router, diagnostics.router, food_memories.router, food_medicinal_reviews.router, knowledge.router, mcp.router, platform.router, seasonal_challenge.router, town.router, town_builtin_reviews.router, town_content.router, town_learning.router, town_templates.router): app.include_router(router)
+for router in (auth.router, consultations.router, diagnostics.router, food_memories.router, food_medicinal_reviews.router, knowledge.router, mcp.router, platform.router, seasonal_challenge.router, share_cards.router, town.router, town_builtin_reviews.router, town_content.router, town_learning.router, town_templates.router): app.include_router(router)
 app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
 
 @app.exception_handler(HTTPException)

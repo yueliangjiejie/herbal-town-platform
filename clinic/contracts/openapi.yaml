@@ -775,6 +775,36 @@ paths:
           application/json:
             schema: {$ref: '#/components/schemas/TownFoodMemoryCreate'}
       responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/share-cards:
+    get:
+      summary: 查看本人创建的家乡名片及撤回状态
+      security: [{bearerAuth: []}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+    post:
+      summary: 明确同意后创建仅含已审核城市与本人药膳记录的可撤回名片
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [city_id, share_consent]
+              properties:
+                city_id: {type: string}
+                memory_id: {type: [integer, 'null']}
+                share_consent: {type: boolean}
+      responses: {'200': {$ref: '#/components/responses/Success'}}
+  /api/town/share-cards/{slug}:
+    get:
+      summary: 匿名读取实时复核的公开名片
+      parameters: [{name: slug, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {$ref: '#/components/responses/Success'}, '404': {description: 已撤回或引用内容审核失效}}
+    delete:
+      summary: 名片主人撤回公开链接
+      security: [{bearerAuth: []}]
+      parameters: [{name: slug, in: path, required: true, schema: {type: string}}]
+      responses: {'200': {$ref: '#/components/responses/Success'}}
   /api/town/food-memories/published:
     get:
       operationId: listPublishedTownFoodMemories

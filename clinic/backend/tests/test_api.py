@@ -8,7 +8,7 @@ os.environ["DATABASE_URL"] = "sqlite:///./test_nihaisha.db"
 from fastapi.testclient import TestClient
 from app.main import app
 from app.core.database import SessionLocal
-from app.models import KnowledgeItem, TownEntryTicket, TownEntryTicketEvent, TownModelCredential, TownModelCredentialAudit, TownSceneContent
+from app.models import KnowledgeItem, TownCityAsset, TownEntryTicket, TownEntryTicketEvent, TownFoodMemory, TownModelCredential, TownModelCredentialAudit, TownSceneContent, TownShareCard, User
 from sqlalchemy import select
 from app.services.model_credentials import ModelCredentialError, decrypt_api_key, test_connection as verify_model_connection
 from app.services.city_assets import load_city_asset_files
@@ -19,6 +19,60 @@ def token(username="admin"):
     response = client.post("/api/auth/login", json={"username": username, "password": "123456"})
     assert response.status_code == 200
     return response.json()["data"]["token"]
+
+def test_public_share_card_requires_approved_sources_and_can_be_revoked():
+    headers = {"Authorization": f"Bearer {token('user')}"}
+    with SessionLocal() as db:
+        owner = db.scalar(select(User).where(User.username == "user"))
+        city = TownCityAsset(
+            city_id="test-share-city", hometown="测试城", province="广西",
+            width=64, height=64, tile_dim=32, tiles_w=2, tiles_h=2,
+            walkable_json="[[1,1],[1,1]]", source_refs_json='["https://example.org/source"]',
+            map_image="/town/assets/approved-test.png", asset_status=2,
+            rights_status="approved", watermark_status="clear", fact_check_status="verified",
+        )
+        memory = TownFoodMemory(user_id=owner.id, hometown="测试城", title="家乡饮食记录",
+                                story="学习地方饮食文化。", share_consent=1, status=2)
+        db.add_all([city, memory])
+        db.commit()
+        db.refresh(memory)
+        try:
+            body = {"city_id": city.city_id, "memory_id": memory.id, "share_consent": True}
+            assert client.post("/api/town/share-cards", json={**body, "share_consent": False}, headers=headers).status_code == 422
+            created = client.post("/api/town/share-cards", json=body, headers=headers)
+            assert created.status_code == 200
+            slug = created.json()["data"]["slug"]
+            assert owner.username not in slug
+            page = client.get(f"/town/card/{slug}/")
+            assert page.status_code == 200
+            assert "og:image" in page.text and "家乡饮食记录" in page.text
+            assert page.headers["cache-control"] == "no-store"
+            assert client.get(f"/api/town/share-cards/{slug}").headers["cache-control"] == "no-store"
+            memory.share_consent = 0
+            db.commit()
+            assert client.get(f"/api/town/share-cards/{slug}").status_code == 404
+            memory.share_consent = 1
+            db.commit()
+            memory.status = 1
+            db.commit()
+            assert client.get(f"/api/town/share-cards/{slug}").status_code == 404
+            cards = client.get("/api/town/share-cards", headers=headers).json()["data"]["items"]
+            assert next(item for item in cards if item["slug"] == slug)["available"] is False
+            memory.status = 2
+            db.commit()
+            city.asset_status = 1
+            db.commit()
+            assert client.get(f"/town/card/{slug}/").status_code == 404
+            city.asset_status = 2
+            db.commit()
+            assert client.delete(f"/api/town/share-cards/{slug}", headers={"Authorization": f"Bearer {token('admin')}"}).status_code == 404
+            assert client.delete(f"/api/town/share-cards/{slug}", headers=headers).status_code == 200
+            assert client.get(f"/town/card/{slug}/").status_code == 404
+        finally:
+            db.query(TownShareCard).filter(TownShareCard.city_id == city.city_id).delete()
+            db.delete(memory)
+            db.delete(city)
+            db.commit()
 
 def signed_test_knowledge_card():
     return {

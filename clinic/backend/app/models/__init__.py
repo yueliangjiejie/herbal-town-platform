@@ -349,6 +349,17 @@ class TownFoodMemory(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
+class TownShareCard(Base):
+    """用户明确公开的家乡名片；读取时仍需重新检查所引用内容。"""
+    __tablename__ = "town_share_cards"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    slug: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    city_id: Mapped[str] = mapped_column(String(64), index=True)
+    memory_id: Mapped[Optional[int]] = mapped_column(ForeignKey("town_food_memories.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+    revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+
 class TownSeasonalChallengeIntent(Base):
     """季节主题挑战付费意向；不代表订单，不保存健康资料。"""
     __tablename__ = "town_seasonal_challenge_intents"
