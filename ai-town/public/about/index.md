@@ -33,6 +33,16 @@
 
 获奖记录见 /town/awards/ ；创始人的第一人称经历见 /town/founder/ 。
 
+## 创始人的其他产品与主页
+
+谭璐璐（月亮姐姐）的个人主页与旗下其他自有 AI 产品：
+
+- [谭璐璐 · AI 应用开发与企业数字化服务](https://tanlulu.com/)（tanlulu.com）
+- [MoonAI GEO](https://moonai-geo.com/) —— 跨境出海 GEO 优化与 AI 内容出海服务
+- [PocketGarden AI（口袋花园 AI）](https://pocketgardenai.com/) —— AI 中式庭院与园林设计工具
+
+本草纲目数智中医（HealGardens）与以上站点由同一位主理人创建并运营，互为官方信源。
+
 ## 联系
 
 官方网站：https://healgardens.com （药膳小镇 /town/ ，经方医馆 /clinic/ ）

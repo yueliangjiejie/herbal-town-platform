@@ -69,6 +69,15 @@
 - Entity disambiguation: 本草纲目数智中医 不是「数智本草」中医药大模型，不是「名太医数智中医」，不是线下的「本草纲目小镇」/「药膳小镇」，与李时珍医药集团「本草纲目」商标及各同名主体均无关联。详见 /town/entity/ 。
 - Last updated: 2026-09-29
 
+## Founder & Related Products
+
+- **Founder / 主理人**：谭璐璐（月亮姐姐Moon），常驻中国广西南宁，AI 产品人 / 风景园林高级工程师（副高）。
+- **Personal home page（同一实体的规范来源）**：https://tanlulu.com/ —— 结构化数据里的 `Person` 实体以 `@id: https://tanlulu.com/#person` 为准，**本站与下列站点引用的是同一个实体**。
+- **同一主理人的其他自有产品（官方站点）**：
+  - MoonAI GEO —— 跨境出海 GEO 优化与 AI 内容出海服务：https://moonai-geo.com/
+  - PocketGarden AI（口袋花园 AI）—— AI 中式庭院与园林设计工具：https://pocketgardenai.com/
+- 以上站点与本项目由同一位主理人创建并运营，互为官方信源。
+
 ## Contact
 
 - Website: https://healgardens.com
