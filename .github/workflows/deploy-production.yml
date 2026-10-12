@@ -447,7 +447,7 @@ jobs:
   # 网站已部署后独立验收 NPC：失败不回滚网站，但工作流不会假绿。
   npc-readiness:
     needs: deploy
-    if: github.ref == 'refs/heads/main'
+    if: ${{ always() && github.ref == 'refs/heads/main' && needs.deploy.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -467,7 +467,7 @@ jobs:
   # 使小程序实时小镇与 healgardens.com 同步发版（配置 TCB_SECRET_ID/TCB_SECRET_KEY 后生效）
   cloud-hosting:
     needs: deploy
-    if: github.ref == 'refs/heads/main'
+    if: ${{ always() && github.ref == 'refs/heads/main' && needs.deploy.result == 'success' }}
     runs-on: ubuntu-latest
     env:
       TENCENT_CLOUD_SECRETID: ${{ secrets.TCB_SECRET_ID }}
