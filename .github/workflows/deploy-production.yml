@@ -127,6 +127,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       eligible: ${{ steps.gate.outputs.eligible }}
+      site_safe: ${{ steps.gate.outputs.site_safe }}
       api_reachable: ${{ steps.gate.outputs.api_reachable }}
     env:
       CITY_PAGES_SITE: ${{ vars.DEPLOY_PUBLIC_URL || 'https://healgardens.com' }}
@@ -369,7 +370,7 @@ jobs:
 
   deploy:
     needs: [build, backend, knowledge-release-gate, convex]
-    if: github.ref == 'refs/heads/main' && needs.knowledge-release-gate.outputs.eligible == 'true' && needs.convex.result == 'success'
+    if: ${{ always() && github.ref == 'refs/heads/main' && needs.build.result == 'success' && needs.backend.result == 'success' && needs.knowledge-release-gate.result == 'success' && needs.knowledge-release-gate.outputs.site_safe == 'true' && (needs.convex.result == 'success' || (needs.knowledge-release-gate.outputs.eligible == 'false' && needs.convex.result == 'skipped')) }}
     runs-on: ubuntu-latest
     environment:
       name: production

@@ -74,6 +74,11 @@ const eligible = apiReachable
   && everyPageHasExpectedCard
   && pagesHaveAuditMetadata
   && apiMatchesRelease;
+// An empty, reachable, audited batch may deploy the site, but it approves no knowledge.
+// Any unexpected static page or source error still blocks deployment.
+const emptyKnowledgeRelease = apiReachable && !reason
+  && expectedCards.length === 0 && pageIds.length === 0 && !cardCollidesWithStaticPage;
+const siteSafe = eligible || emptyKnowledgeRelease;
 if (!eligible && !reason) {
   if (cardCollidesWithStaticPage) {
     reason = '已签核知识卡 ID 与静态说明页路径冲突';
@@ -88,14 +93,14 @@ if (!eligible && !reason) {
   }
 }
 
-const result = { eligible, reason, api_reachable: apiReachable, valid_api_cards: validApiCards.length, signed_food_cards: snapshotFoodCards.length, expected_cards: expectedCards.length, static_pages: pageIds.length, page_ids: pageIds };
+const result = { eligible, site_safe: siteSafe, reason, api_reachable: apiReachable, valid_api_cards: validApiCards.length, signed_food_cards: snapshotFoodCards.length, expected_cards: expectedCards.length, static_pages: pageIds.length, page_ids: pageIds };
 console.log(JSON.stringify(result, null, 2));
 if (process.env.GITHUB_OUTPUT) {
   await appendFile(process.env.GITHUB_OUTPUT,
-    `eligible=${eligible}\napi_reachable=${apiReachable}\nreason=${reason.replaceAll('\n', ' ')}\n`);
+    `eligible=${eligible}\nsite_safe=${siteSafe}\napi_reachable=${apiReachable}\nreason=${reason.replaceAll('\n', ' ')}\n`);
 }
 if (process.env.GITHUB_STEP_SUMMARY) {
   await appendFile(process.env.GITHUB_STEP_SUMMARY,
-    `## Knowledge page release gate\n\n- Eligible: **${eligible}**\n- API reachable: ${apiReachable}\n- Qualified API cards: ${validApiCards.length}\n- Signed food cards in this release: ${snapshotFoodCards.length}\n- Static pages: ${pageIds.length}\n- Reason: ${reason || 'all release checks passed'}\n`);
+    `## Knowledge page release gate\n\n- Knowledge eligible: **${eligible}**\n- Site safe to deploy: **${siteSafe}**\n- API reachable: ${apiReachable}\n- Qualified API cards: ${validApiCards.length}\n- Signed food cards in this release: ${snapshotFoodCards.length}\n- Static pages: ${pageIds.length}\n- Reason: ${reason || 'all release checks passed'}\n`);
 }
 if (postDeploy && !eligible) process.exitCode = 1;

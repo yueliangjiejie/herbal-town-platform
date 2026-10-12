@@ -92,6 +92,9 @@ jobs:
       - name: Check knowledge withdrawal
         run: node --test ../deployment/withdraw-unapproved-knowledge-pages.test.mjs
 
+      - name: Check empty knowledge release safety
+        run: node --test ../deployment/check-knowledge-release.test.mjs
+
   # ── 安全扫描 ──────────────────────────────────────────────────────
   security-scan:
     runs-on: ubuntu-latest
