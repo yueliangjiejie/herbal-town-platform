@@ -13,6 +13,7 @@
 | 2026 节气 | [concepts/节气-2026.md](concepts/节气-2026.md) | date approved / editorial pending | `src-solar-terms-2026` |
 | 南宁药膳小镇 | [city/nanning.md](city/nanning.md) | pending_review | `src-town-scene-catalog`、`src-city-assets-nanning` |
 | 广西四城资产 | [city/guangxi-four-cities.md](city/guangxi-four-cities.md) | pending_review | 四城城市资产 manifest |
+| 桂林山水与地方饮食 | [city/guilin.md](city/guilin.md) | pending_review | 选定原图、文旅部、广西人大网、农业农村部转载报道 |
 | 知识图谱 | [concepts/知识图谱.md](concepts/知识图谱.md) | pending_review | `src-graph-catalog` |
 
 ## 迭代入口

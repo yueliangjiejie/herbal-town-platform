@@ -1,0 +1,80 @@
+{
+  "city_id": "guilin",
+  "status": "pending_review",
+  "version": 1,
+  "safety_notice": "仅供地方文化学习；地图是艺术创作，不是真实景区导览，不构成诊断、处方或个体化饮食建议。",
+  "items": [
+    {
+      "zone_id": "elephant-hill", "scene_index": 0, "scene_id": "hill-observation", "name": "象鼻山意象观察",
+      "summary": "画面左上方有拱形山体，借用了桂林象鼻山的景观意象。这是虚构地图，不能用来规划真实游览路线。",
+      "dish_title": "山水视觉学习卡", "ingredients": [], "preparation": "先观察山体轮廓，再与文化和旅游部的象山景区文字资料区分。",
+      "source_ids": ["src-guilin-user-selected-gallery-2026-10-13", "src-mct-xiangshan"], "source_location": "原图左上区域；文旅部页面景区介绍段落", "art": "⛰️", "status": "pending_review"
+    },
+    {
+      "zone_id": "elephant-hill", "scene_index": 1, "scene_id": "flower-garden", "name": "黄色花木色彩观察",
+      "summary": "山体附近有黄色花木与亭阁。只观察画面色彩，不根据像素图推断花木品种。",
+      "dish_title": "画面观察卡", "ingredients": [], "preparation": "记录黄色花木如何引导视线；不要把它称为桂花或药用植物。",
+      "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "source_location": "原图左上区域", "art": "🌼", "status": "pending_review"
+    },
+    {
+      "zone_id": "central-square", "scene_index": 0, "scene_id": "map-orientation", "name": "山水地图辨路",
+      "summary": "画面中央广场连接山体、石桥与两侧建筑；图中道路只对应游戏内行走路线。",
+      "dish_title": "地图辨路卡", "ingredients": [], "preparation": "从广场辨认通向石桥的步道，不将艺术地图当成真实导航。",
+      "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "source_location": "原图中央广场", "art": "🗺️", "status": "pending_review"
+    },
+    {
+      "zone_id": "central-square", "scene_index": 1, "scene_id": "bookhouse-exterior", "name": "本草书院外观观察",
+      "summary": "广场北侧的传统屋顶建筑在游戏中作为虚构书院场景，不代表现实机构。",
+      "dish_title": "建筑观察卡", "ingredients": [], "preparation": "观察屋顶和广场的位置关系；不暗示现实景区或院校合作。",
+      "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "source_location": "原图中央建筑", "art": "📖", "status": "pending_review"
+    },
+    {
+      "zone_id": "north-bridge", "scene_index": 0, "scene_id": "stone-bridge", "name": "石桥结构观察",
+      "summary": "画面北侧石桥跨越水面；游戏只允许沿桥面标出的路段行走。",
+      "dish_title": "桥面观察卡", "ingredients": [], "preparation": "观察桥孔与路面的差别，不向水面移动。",
+      "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "source_location": "原图北侧石桥", "art": "🌉", "status": "pending_review"
+    },
+    {
+      "zone_id": "north-bridge", "scene_index": 1, "scene_id": "east-pavilion", "name": "江岸亭阁观察",
+      "summary": "石桥东端有亭阁与台阶，作为虚构漫游路线的视觉转向点。",
+      "dish_title": "亭阁观察卡", "ingredients": [], "preparation": "沿游戏内标出的桥面和步道前往，不穿越建筑边缘。",
+      "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "source_location": "原图右上石桥东端", "art": "🏮", "status": "pending_review"
+    },
+    {
+      "zone_id": "west-food-hall", "scene_index": 0, "scene_id": "rice-noodles", "name": "桂林米粉资料核对",
+      "summary": "桂林米粉是桂林的地方饮食文化主题。这里先练习核对名称与来源，不展示未经审核的做法或功效。",
+      "dish_title": "桂林米粉文化卡", "ingredients": [], "preparation": "阅读广西人大网关于桂林米粉的报道，区分地方饮食事实与个人食养建议。",
+      "source_ids": ["src-gxrd-guilin-rice-noodles-2026"], "source_location": "报道正文第 2 段", "art": "🍜", "status": "pending_review"
+    },
+    {
+      "zone_id": "west-food-hall", "scene_index": 1, "scene_id": "food-memory", "name": "家乡饮食记忆",
+      "summary": "西侧建筑是饮食场景意象。可记录自己的家乡饮食记忆，但个人投稿不会自动公开。",
+      "dish_title": "个人记录提示卡", "ingredients": [], "preparation": "只写个人见闻；涉及他人资料或照片时先取得同意。",
+      "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "source_location": "原图左侧建筑", "art": "📋", "status": "pending_review"
+    },
+    {
+      "zone_id": "east-herb-hall", "scene_index": 0, "scene_id": "herb-exhibit", "name": "草木陈列观察",
+      "summary": "东侧建筑内有绿色陈列意象；仅凭画面不能鉴定植物或药材。",
+      "dish_title": "草木观察卡", "ingredients": [], "preparation": "记录颜色和陈列位置，不推断品种、药性或用途。",
+      "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "source_location": "原图右侧建筑", "art": "🌿", "status": "pending_review"
+    },
+    {
+      "zone_id": "east-herb-hall", "scene_index": 1, "scene_id": "oil-tea", "name": "恭城油茶资料核对",
+      "summary": "恭城油茶是桂林恭城的地方饮食文化主题。这里不把采访中的健康功效说法当成已核验结论。",
+      "dish_title": "恭城油茶文化卡", "ingredients": [], "preparation": "阅读农业农村部网站转载报道中关于地方传统美食的段落，不给出个体化饮用建议。",
+      "source_ids": ["src-moa-gongcheng-oil-tea-2024"], "source_location": "‘物畅其流 货通天下’首段", "art": "🍵", "status": "pending_review"
+    },
+    {
+      "zone_id": "south-landing", "scene_index": 0, "scene_id": "south-bridge", "name": "南岸石桥观察",
+      "summary": "南侧步道连接中央广场和画中江岸；可行走范围以游戏碰撞网格为准。",
+      "dish_title": "步道观察卡", "ingredients": [], "preparation": "沿桥面行走，留意水面与路面的边界。",
+      "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "source_location": "原图南侧中央桥面", "art": "🚶", "status": "pending_review"
+    },
+    {
+      "zone_id": "south-landing", "scene_index": 1, "scene_id": "river-view", "name": "水岸景观观察",
+      "summary": "从画面南侧回看山体与水面，认识艺术地图的景观层次；不代表真实游览路径。",
+      "dish_title": "水岸观察卡", "ingredients": [], "preparation": "先找近处水岸，再找远处山体，描述画面的前后层次。",
+      "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "source_location": "原图南侧水岸", "art": "🌊", "status": "pending_review"
+    }
+  ]
+}

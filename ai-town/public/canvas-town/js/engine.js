@@ -411,7 +411,7 @@
     // story art: 地图裁剪背景 + 药膳 emoji 插图叠加
     const art=$('#storyArt');
     art.style.backgroundSize='300% auto';
-    art.style.backgroundPosition=`${s.x/WORLD.w*100}% ${s.y/WORLD.h*100}%`;
+    art.style.backgroundPosition=s.artFocus?.position||`${s.x/WORLD.w*100}% ${s.y/WORLD.h*100}%`;
     art.style.backgroundImage=`var(--city-map-url)`;
     // 添加药膳食材插图（emoji 叠加在地图裁剪上）
     let artOverlay=art.querySelector('.art-emoji');
@@ -420,7 +420,7 @@
       artOverlay.className='art-emoji';
       art.appendChild(artOverlay);
     }
-    artOverlay.textContent=s.art||'🏥';
+    artOverlay.textContent=s.artFocus?.showIcon===false?'':(s.art||'🏥');
     $('#collect').textContent=visited.has(currentZone+':'+i)?(city&&city.ui?city.ui.collectedLabel:'已收集'):(city&&city.ui?city.ui.collectLabel:'收藏');
     $('#collect').disabled=!content;
 
@@ -646,7 +646,7 @@
         if(!item)return;
         btn.disabled=true;btn.textContent='保存中…';
         try{
-          const res=await fetch(`${API_BASE}/api/town/learning-records/knowledge-output-candidates`,{method:'POST',headers:{'Authorization':`Bearer ${session().token}`,'Content-Type':'application/json'},body:JSON.stringify({city_id:currentCityId,npc_name:npcName,title:`「${item.title}」学习小结`,output_text:`${item.title}\n${item.summary||''}\n来源：${item.source||'未标注来源'}\n学习场景：在南宁像素小镇与${npcName}交谈后检索到本知识卡，整理为个人学习成果草稿。`,knowledge_ids:[item.id]})});
+          const res=await fetch(`${API_BASE}/api/town/learning-records/knowledge-output-candidates`,{method:'POST',headers:{'Authorization':`Bearer ${session().token}`,'Content-Type':'application/json'},body:JSON.stringify({city_id:currentCityId,npc_name:npcName,title:`「${item.title}」学习小结`,output_text:`${item.title}\n${item.summary||''}\n来源：${item.source||'未标注来源'}\n学习场景：在${city.name}像素小镇与${npcName}交谈后检索到本知识卡，整理为个人学习成果草稿。`,knowledge_ids:[item.id]})});
           if(!res.ok)throw new Error('candidate save '+res.status);
           btn.textContent='已存为成果草稿，可在"我的小镇"查看';
         }catch{btn.disabled=false;btn.textContent='保存失败，请重试';}

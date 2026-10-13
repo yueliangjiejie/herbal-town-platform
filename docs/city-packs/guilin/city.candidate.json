@@ -35,9 +35,9 @@
     {"name": "安全巡检官", "character": "f2", "pixelX": 1290, "pixelY": 235}
   ],
   "zones": {
-    "elephant-hill": {"name": "象鼻山意象", "icon": "⛰️", "x": 375, "y": 270, "desc": "观察画面中的山水意象，不作真实景区路线", "scenes": [
-      {"id": "hill-observation", "name": "象鼻山意象观察", "x": 350, "y": 225, "art": "⛰️", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13", "src-mct-xiangshan"], "status": "pending_review"},
-      {"id": "flower-garden", "name": "黄色花木色彩观察", "x": 470, "y": 335, "art": "🌼", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
+    "elephant-hill": {"name": "象鼻山意象", "icon": "⛰️", "x": 540, "y": 380, "desc": "观察画面中的山水意象，不作真实景区路线", "scenes": [
+      {"id": "hill-observation", "name": "象鼻山意象观察", "x": 430, "y": 235, "art": "⛰️", "artFocus": {"position": "0% 0%", "showIcon": false}, "source_ids": ["src-guilin-user-selected-gallery-2026-10-13", "src-mct-xiangshan"], "status": "pending_review"},
+      {"id": "flower-garden", "name": "黄色花木色彩观察", "x": 500, "y": 310, "art": "🌼", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
     ]},
     "central-square": {"name": "山水学习广场", "icon": "📜", "x": 752, "y": 425, "desc": "在虚构书院前观察地图动线", "scenes": [
       {"id": "map-orientation", "name": "山水地图辨路", "x": 752, "y": 450, "art": "🗺️", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"},
@@ -48,12 +48,12 @@
       {"id": "east-pavilion", "name": "江岸亭阁观察", "x": 1290, "y": 235, "art": "🏮", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
     ]},
     "west-food-hall": {"name": "地方饮食学习馆", "icon": "🍜", "x": 380, "y": 625, "desc": "饮食文化资料待审核，暂无商家入驻", "scenes": [
-      {"id": "rice-noodles", "name": "桂林米粉资料核对", "x": 365, "y": 585, "art": "🍜", "source_ids": ["src-gx-education-rice-noodle"], "status": "pending_review"},
+      {"id": "rice-noodles", "name": "桂林米粉资料核对", "x": 365, "y": 585, "art": "🍜", "source_ids": ["src-gxrd-guilin-rice-noodles-2026"], "status": "pending_review"},
       {"id": "food-memory", "name": "家乡饮食记忆", "x": 520, "y": 630, "art": "📋", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
     ]},
     "east-herb-hall": {"name": "草木学习馆", "icon": "🌿", "x": 1130, "y": 635, "desc": "植物与油茶资料待审核，不提供用药建议", "scenes": [
       {"id": "herb-exhibit", "name": "草木陈列观察", "x": 1135, "y": 585, "art": "🌿", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"},
-      {"id": "oil-tea", "name": "恭城油茶资料核对", "x": 1280, "y": 642, "art": "🍵", "source_ids": ["src-gx-health-food-culture"], "status": "pending_review"}
+      {"id": "oil-tea", "name": "恭城油茶资料核对", "x": 1280, "y": 642, "art": "🍵", "source_ids": ["src-moa-gongcheng-oil-tea-2024"], "status": "pending_review"}
     ]},
     "south-landing": {"name": "南岸步道", "icon": "🚶", "x": 748, "y": 800, "desc": "沿南岸步道观察地图", "scenes": [
       {"id": "south-bridge", "name": "南岸石桥观察", "x": 748, "y": 800, "art": "🚶", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"},
