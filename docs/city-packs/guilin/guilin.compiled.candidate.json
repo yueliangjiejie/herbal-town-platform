@@ -156,8 +156,8 @@
           "status": "pending_review"
         },
         {
-          "id": "osmanthus-garden",
-          "name": "桂花园色彩观察",
+          "id": "flower-garden",
+          "name": "黄色花木色彩观察",
           "x": 470,
           "y": 335,
           "art": "🌼",
