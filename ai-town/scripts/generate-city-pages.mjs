@@ -749,8 +749,101 @@ function renderSitemap(cities, cards, tcmCards) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
 }
 
-// 为构建产物首页补 og:image 与统计脚本（vite 构建的 index.html 不含这两项）
-async function enhanceIndexHtml() {
+// 首页（/town/）的构建产物是一个空的 React 外壳：不执行 JS 的 AI 爬虫在 <body> 里
+// 读不到一个字，也看不到任何外链 —— 四站实体网络在首页断了一根线（另外三站都向本站
+// 单向输出了链接，本站却没有任何回链）。这里把一段静态正文与互链预渲染进 <div id="root">：
+//   - 不跑 JS 的爬虫 → 直接读到正文、站内导航与三个姊妹站的外链
+//   - 真人访问 → React 18 的 createRoot() 在首次提交时会清空容器（已实测），
+//     静态内容被应用整体替换，不会重复展示，也不会残留样式
+// 只注入 dist/index.html（本脚本只在 `npm run build` 里跑）；deployment/sync-cloud-hosting.sh
+// 用裸 `vite build` 并把 dist/index.html 复制成 13 个路由副本，那条链路不经过这里，
+// 因此不会把首页正文串到云托管的 /knowledge/ 等路由上。
+const ROOT_ANCHOR_RE = /<div id="root">\s*<\/div>/;
+
+const TOWN_SIBLING_SITES = [
+  { href: 'https://tanlulu.com/', label: '谭璐璐 · AI 应用开发与企业数字化服务', domain: 'tanlulu.com' },
+  { href: 'https://moonai-geo.com/', label: 'MoonAI GEO · 跨境出海 GEO 优化与 AI 内容出海', domain: 'moonai-geo.com' },
+  { href: 'https://pocketgardenai.com/', label: 'PocketGarden AI（口袋花园 AI）· AI 中式庭院与园林设计工具', domain: 'pocketgardenai.com' },
+];
+
+const TOWN_AWARDS = [
+  'CICAS 2025 全国 AI 应用场景创新挑战赛 三等奖',
+  'AI Agent 全球专项赛 最佳国学传承奖',
+  '首届中国·南宁 AI 应用创新创业全国邀请赛 AI+医疗健康 三等奖',
+  '第六届亚洲游戏化大会（GCA）铜奖、人气奖',
+];
+
+function townHomeFallbackHtml({ hasTcmHub }) {
+  const navItems = [
+    ['/town/about/', '关于创始人谭璐璐（月亮姐姐Moon）'],
+    ['/town/founder/', '创始人手记：从十五年景观设计到本草纲目数智中医'],
+    ['/town/awards/', '获奖记录与专业资质'],
+    ['/town/knowledge/', '本草与药膳知识卡库'],
+    ['/town/knowledge/method/', '知识卡是怎么审核的'],
+    ['/town/entity/', '品牌与实体说明（同名混同的澄清）'],
+    ['/town/safety/', '安全边界公开承诺：我们不做什么'],
+    ...(hasTcmHub ? [['/town/tcm/', 'English Study Cards（英文中医学习卡）']] : []),
+    ['/town/canvas-town/', '像素画布版小镇（低配设备可用）'],
+    ['/clinic/', '经方医馆'],
+  ].map(([href, label]) => `        <li><a href="${href}">${escapeHtml(label)}</a></li>`).join('\n');
+  const siblingItems = TOWN_SIBLING_SITES
+    .map(({ href, label, domain }) => `        <li><a href="${href}">${escapeHtml(label)}</a>（${escapeHtml(domain)}）</li>`)
+    .join('\n');
+  const awardItems = TOWN_AWARDS.map((award) => `        <li>${escapeHtml(award)}</li>`).join('\n');
+
+  return `<div id="town-fallback">
+      <style>
+        #town-fallback{min-height:100vh;background:#14162a;color:#e7e9f3;font:16px/1.85 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+        #town-fallback .tf-inner{max-width:760px;margin:0 auto;padding:44px 20px 64px}
+        #town-fallback .tf-status{margin:0 0 26px;font-size:13px;color:#7c8099}
+        #town-fallback .tf-kicker{margin:0;letter-spacing:.28em;font-size:12px;color:#f5c164;text-transform:uppercase}
+        #town-fallback h1{margin:8px 0 10px;font-size:29px;line-height:1.35;color:#ffe1a6}
+        #town-fallback h2{margin:34px 0 10px;font-size:19px;color:#ffe1a6;border-left:4px solid #f5c164;padding-left:10px}
+        #town-fallback p,#town-fallback li{color:#cfd3e4}
+        #town-fallback a{color:#f5c164}
+        #town-fallback ul{margin:10px 0 0;padding-left:1.35em}
+        #town-fallback li{margin:5px 0}
+        #town-fallback .tf-note{margin-top:30px;border-left:4px solid #f5c164;background:rgba(255,255,255,.06);padding:12px 14px;font-size:14px}
+        #town-fallback footer{margin-top:34px;font-size:13px;color:#7c8099}
+      </style>
+      <div class="tf-inner">
+        <p class="tf-status">正在载入可漫游的像素小镇……若长时间无响应，可直接使用下方链接浏览本站内容。</p>
+        <p class="tf-kicker">HealGardens</p>
+        <h1>本草纲目数智中医 · 药膳小镇</h1>
+        <p>本草纲目数智中医（HealGardens）是一座可以走进去的像素小镇：把《本草纲目》里的本草、节气、药膳与经方知识，做成可以漫游、可以与 AI 居民对话、可以按节气学习的内容。知识卡均经人工审核并标注来源，用于中医文化学习，<strong>不替代执业医师诊断</strong>。</p>
+
+        <h2>这座小镇里有什么</h2>
+        <ul>
+          <li><strong>像素小镇漫游</strong>：在 2D 像素场景中走进药圃、灶房与街市，与 AI 居民交流，按节气认识本草。</li>
+          <li><strong>经审核的知识卡</strong>：每张卡片标明来源与审核版本，覆盖药材、炮制与储存、节气食养、配伍安全、经典阅读五类。</li>
+          <li><strong>药膳城市页</strong>：以广西各城市的药膳食材与做法为线索，把地方饮食文化与中医食养连起来。</li>
+          <li><strong>经方医馆</strong>：与小镇同源的经方学习入口，与小镇共享同一套知识来源。</li>
+        </ul>
+
+        <h2>站内导航</h2>
+        <ul>
+${navItems}
+        </ul>
+
+        <h2>创始人与关联站点</h2>
+        <p>本草纲目数智中医由谭璐璐（月亮姐姐Moon）于 2024 年 6 月发起。她常驻广西南宁，从事 AI 应用开发与企业数字化服务。下列站点与本站由同一位主理人创建并运营，互为官方信源：</p>
+        <ul>
+${siblingItems}
+        </ul>
+
+        <h2>获奖记录</h2>
+        <ul>
+${awardItems}
+        </ul>
+
+        <div class="tf-note">本项目用于中医文化与知识学习，不替代执业医师诊断，不构成处方用药建议。</div>
+        <footer>© 本草纲目数智中医 · 药膳小镇（healgardens.com）</footer>
+      </div>
+    </div>`;
+}
+
+// 为构建产物首页补静态正文/互链、og:image 与统计脚本（vite 构建的 index.html 不含这些）
+async function enhanceIndexHtml(tcmCards) {
   const file = path.join(DIST, 'index.html');
   let html;
   try {
@@ -759,15 +852,32 @@ async function enhanceIndexHtml() {
     console.warn('[static-pages] 未找到 dist/index.html，跳过首页增强');
     return;
   }
+
+  const notes = [];
+
+  // 锚点缺失说明 vite 的 HTML 产物结构变了。静默跳过会让首页重新退回"零正文、零外链"，
+  // 所以这里直接中止构建：宁可部署失败，也不要把断了互链的首页发上线。
+  if (!html.includes('id="town-fallback"')) {
+    if (!ROOT_ANCHOR_RE.test(html)) {
+      throw new Error('[static-pages] dist/index.html 中未找到 <div id="root"></div> 锚点，无法注入首页静态兜底；vite 的 HTML 产物结构可能已变更');
+    }
+    html = html.replace(ROOT_ANCHOR_RE, `<div id="root">${townHomeFallbackHtml({ hasTcmHub: tcmCards.length > 0 })}</div>`);
+    notes.push('首页静态正文与四站互链');
+  }
+
   const injections = [];
   if (!html.includes('property="og:image"')) injections.push(ogImageTags(DEFAULT_OG_IMAGE, '本草纲目数智中医').trim());
   const snippet = analyticsSnippet().trim();
   if (snippet && !html.includes('cloudflareinsights') && !html.includes('plausible')) injections.push(snippet);
   if (!html.includes('modelContext')) injections.push(webMcpSnippet().trim());
-  if (!injections.length) return;
-  html = html.replace('</head>', `${injections.join('\n')}\n</head>`);
+  if (injections.length) {
+    html = html.replace('</head>', `${injections.join('\n')}\n</head>`);
+    notes.push('og:image / 统计脚本 / WebMCP');
+  }
+
+  if (!notes.length) return;
   await writeFile(file, html, 'utf8');
-  console.log('[static-pages] dist/index.html 已注入 og:image / 统计脚本');
+  console.log(`[static-pages] dist/index.html 已增强：${notes.join(' + ')}`);
 }
 
 async function main() {
@@ -815,7 +925,7 @@ async function main() {
   }
   await writeFile(path.join(DIST, 'sitemap.xml'), renderSitemap(cities, knowledgeCards, tcmCards), 'utf8');
   await writeFile(path.join(DIST, 'index.md'), renderIndexMarkdown(cities, knowledgeCards, tcmCards), 'utf8');
-  await enhanceIndexHtml();
+  await enhanceIndexHtml(tcmCards);
   console.log(`[static-pages] 生成 ${cities.length} 个城市页 + ${knowledgeCards.length} 个知识卡页 + ${tcmCards.length} 个英文 TCM 页（数据源：${source}）`);
   for (const line of results) console.log(`[static-pages] ${line}`);
 }
