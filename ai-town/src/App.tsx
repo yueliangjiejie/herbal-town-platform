@@ -62,7 +62,7 @@ export default function Home() {
   const [realtimeActivated, setRealtimeActivated] = useState(false);
   const env = import.meta.env as unknown as Record<string, string | undefined>;
   const clinicBaseUrl = (env.VITE_CLINIC_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
-  const canvasTownUrl = `${import.meta.env.BASE_URL}canvas-town/`;
+  const canvasTownUrl = `${import.meta.env.BASE_URL}canvas-town/guangxi/`;
 
   function openRealtimeTown() {
     setRealtimeActivated(true);
@@ -105,7 +105,7 @@ export default function Home() {
           </div>
           <p>这里是百草、节气、药膳与经方知识的互动学习入口。游客可以浏览公开内容；登录经方医馆账号后可保留学习进度和 NPC 知识检索记录。</p>
           <h2 className="mt-6 text-2xl font-bold text-amber-200">一、从哪里开始</h2>
-          <p className="mt-2">总览页提供五处学习地标、家乡像素名片和家乡药膳记录。顶部并列提供两种玩法：“像素小镇漫游”进入南宁像素地图采集知识卡；“实时小镇”进入在线区域与 NPC 交流。</p>
+          <p className="mt-2">总览页提供五处学习地标、家乡像素名片和家乡药膳记录。顶部并列提供两种玩法：“像素小镇漫游”先在广西选城，目前南宁已开放；“实时小镇”进入在线区域与 NPC 交流。</p>
           <h2 className="mt-6 text-2xl font-bold text-amber-200">二、漫游与采集</h2>
           <ul className="mt-2 list-disc space-y-2 pl-6">
             <li>电脑使用 WASD、方向键或点击地面移动；手机使用方向按钮。</li>
@@ -148,8 +148,8 @@ export default function Home() {
             </div>
             <div className="town-hero-entry-grid" aria-label="选择小镇玩法">
               <a href={canvasTownUrl} className="town-hero-cta">
-                <span>进入像素小镇漫游</span>
-                <small>单机探索 · 操控小人采药材、集知识卡</small>
+                <span>进入广西像素小镇</span>
+                <small>先选城市 · 南宁已开放，桂林整城审核中</small>
                 <b aria-hidden="true">→</b>
               </a>
               <button type="button" className="town-hero-cta town-hero-cta-realtime" onClick={openRealtimeTown}>
@@ -159,7 +159,7 @@ export default function Home() {
               </button>
             </div>
           </div>
-          <p className="town-hero-hint">两个入口已并列：像素漫游是单机采集玩法；实时小镇可与在线 NPC 交谈。</p>
+          <p className="town-hero-hint">像素漫游先在广西地图选城；实时小镇可与在线 NPC 交谈。未完成整城审核的城市只展示进度，不开放漫游。</p>
         </header>
 
         <TownAtlasPanel onClinicEntry={(sceneId) => { void handleClinicEntry(sceneId); }} />
