@@ -13,6 +13,9 @@ from app.schemas import ok
 from app.services.town_scene_contents import scene_content_payload
 
 router = APIRouter(prefix="/api/town/content", tags=["本草药膳小镇内容"])
+# 城市整包通过人工审核并发布地图后，才把其 ID 加入公开名单。
+# 单点审核通过不等于整座城市可公开；南宁是已上线的既有城市。
+PUBLIC_CONTENT_CITY_IDS = frozenset({"nanning"})
 
 
 class SceneContentUpdate(BaseModel):
@@ -31,8 +34,11 @@ class SceneContentReview(BaseModel):
 
 @router.get("/{city_id}")
 def public_city_content(city_id: str, db: Session = Depends(get_db)):
+    city_id = city_id.strip().lower()
+    if city_id not in PUBLIC_CONTENT_CITY_IDS:
+        return ok({"city_id": city_id, "items": [], "total": 0})
     rows = db.scalars(select(TownSceneContent).where(
-        TownSceneContent.city_id == city_id.strip().lower(), TownSceneContent.status == 2,
+        TownSceneContent.city_id == city_id, TownSceneContent.status == 2,
     ).order_by(TownSceneContent.zone_id, TownSceneContent.scene_index)).all()
     return ok({"city_id": city_id, "items": [scene_content_payload(row) for row in rows], "total": len(rows)})
 

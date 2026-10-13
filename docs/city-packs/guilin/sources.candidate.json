@@ -49,6 +49,32 @@
       "snapshot_sha256": null,
       "rights_status": "text_facts_only_pending_operational_review",
       "status": "pending_review"
+    },
+    {
+      "source_id": "src-gxrd-guilin-rice-noodles-2026",
+      "title": "关口前移 精细化指导桂林米粉立法",
+      "institution": "广西壮族自治区人大常委会办公厅",
+      "url": "https://www.gxrd.gov.cn/html/art191954.html",
+      "retrieved_at": "2026-10-13",
+      "source_type": "official_webpage",
+      "page_location": "正文第 2 段（桂林米粉为地方美食）",
+      "claim_scope": "仅支持桂林米粉的地方饮食文化定位，不引入配方、疗效或未复核的非遗级别",
+      "snapshot_sha256": null,
+      "rights_status": "text_facts_only_pending_operational_review",
+      "status": "pending_review"
+    },
+    {
+      "source_id": "src-moa-gongcheng-oil-tea-2024",
+      "title": "在这里，‘土特产’与现代市场碰撞融合！",
+      "institution": "农业农村部市场与信息化司网页（转载农民日报）",
+      "url": "https://scs.moa.gov.cn/sclt/202412/t20241223_6468380.htm",
+      "retrieved_at": "2026-10-13",
+      "source_type": "official_host_reprint",
+      "page_location": "‘物畅其流 货通天下’首段（恭城油茶为桂林恭城传统美食）",
+      "claim_scope": "仅支持地方饮食文化定位；同段有关健康功效的采访说法不得转为项目主张",
+      "snapshot_sha256": null,
+      "rights_status": "text_facts_only_pending_operational_review",
+      "status": "pending_review"
     }
   ]
 }

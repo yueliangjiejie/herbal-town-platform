@@ -753,6 +753,30 @@ def test_town_scene_contents_are_database_backed_and_public():
     assert item["dish_title"] and item["source"] and item["safety_notice"]
     assert item["clinic_entry"] is True
 
+def test_new_city_scene_defaults_to_pending_review():
+    with SessionLocal() as db:
+        item = TownSceneContent(
+            city_id="guilin", zone_id="candidate-test", scene_index=0,
+            name="桂林候选点", summary="仅用于审核门禁测试",
+        )
+        db.add(item)
+        db.flush()
+        assert item.status == 1
+        db.rollback()
+
+def test_guilin_content_stays_private_even_if_one_scene_is_approved():
+    from app.routers.town_content import public_city_content
+
+    with SessionLocal() as db:
+        db.add(TownSceneContent(
+            city_id="guilin", zone_id="candidate-test", scene_index=0,
+            name="桂林候选点", summary="仅用于审核门禁测试", status=2,
+        ))
+        db.flush()
+        result = public_city_content("guilin", db)
+        assert result["data"]["total"] == 0
+        db.rollback()
+
 def test_town_scene_content_update_requires_operator():
     body = {
         "summary": "测试内容更新权限，不提供医疗建议。", "dish_title": "测试文化卡",

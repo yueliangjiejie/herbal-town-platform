@@ -211,7 +211,7 @@ class TownSceneContent(Base):
     safety_notice: Mapped[str] = mapped_column(Text, default="文化学习与饮食记录，不构成医疗建议")
     art: Mapped[str] = mapped_column(String(16), default="🍲")
     clinic_entry: Mapped[int] = mapped_column(Integer, default=0)
-    status: Mapped[int] = mapped_column(Integer, default=2, index=True)
+    status: Mapped[int] = mapped_column(Integer, default=1, index=True)
     updated_by: Mapped[Optional[int]] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

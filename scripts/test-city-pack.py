@@ -15,6 +15,7 @@ spec.loader.exec_module(verify)
 CITY = ROOT / "docs/city-packs/guilin/guilin.compiled.candidate.json"
 SOURCES = ROOT / "docs/city-packs/guilin/sources.candidate.json"
 IMAGE = ROOT / "ai-town/assets/candidates/guilin-elephant-trunk-selected.webp"
+CONTENT = ROOT / "docs/city-packs/guilin/scene-content.candidate.json"
 
 
 class CityPackGateTests(unittest.TestCase):
@@ -47,6 +48,35 @@ class CityPackGateTests(unittest.TestCase):
             for scene in zone["scenes"]:
                 scene["status"] = "approved"
         self.assertTrue(any("versioned content" in error for error in verify.check_pack(city, IMAGE, self.sources, release=True)))
+
+    def test_all_guilin_content_candidates_match_map_and_sources(self):
+        content = json.loads(CONTENT.read_text(encoding="utf-8"))
+        self.assertEqual("pending_review", content["status"])
+        self.assertEqual(1, content["version"])
+        scenes = {
+            (zone_id, index): scene
+            for zone_id, zone in self.city["zones"].items()
+            for index, scene in enumerate(zone["scenes"])
+        }
+        records = {(item["zone_id"], item["scene_index"]): item for item in content["items"]}
+        self.assertEqual(12, len(content["items"]))
+        self.assertEqual(set(scenes), set(records))
+        source_ids = {source["source_id"] for source in self.sources["sources"]}
+        for key, item in records.items():
+            scene = scenes[key]
+            self.assertEqual(scene["id"], item["scene_id"])
+            self.assertEqual(scene["name"], item["name"])
+            self.assertEqual(scene["art"], item["art"])
+            self.assertEqual(scene["source_ids"], item["source_ids"])
+            self.assertEqual("pending_review", item["status"])
+            self.assertTrue(item["summary"] and item["source_location"] and item["preparation"])
+            self.assertTrue(set(item["source_ids"]) <= source_ids)
+            self.assertEqual([], item["ingredients"])
+
+    def test_elephant_hill_story_framing_uses_selected_map_without_icon_cover(self):
+        scene = self.city["zones"]["elephant-hill"]["scenes"][0]
+        self.assertEqual("hill-observation", scene["id"])
+        self.assertEqual({"position": "0% 0%", "showIcon": False}, scene["artFocus"])
 
 
 if __name__ == "__main__":
