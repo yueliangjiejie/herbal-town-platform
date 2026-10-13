@@ -87,7 +87,6 @@ console.log(`Verified ${references.length} local build references in ${indexPath
 const REQUIRED_SITEMAP_URLS = [
   "/town/",
   "/town/entity/",
-  "/town/knowledge/",
   "/town/knowledge/method/",
   "/town/safety/",
   "/town/compare/",
@@ -197,6 +196,22 @@ if (sitemap === null) {
   if (duplicated.length > 0) {
     invariantFailures.push(`dist/sitemap.xml 存在重复 <loc>：${duplicated.join("、")}`);
   }
+
+  // 知识卡库首页的收录状态是二选一的，不能固定要求「必须在 sitemap 里」：
+  //   · 公开态（卡片已获签核）→ 必须在 sitemap 里
+  //   · 撤回态（deployment/withdraw-unapproved-knowledge-pages.mjs 把它换成 noindex
+  //     「审核中」占位页）→ 必须从 sitemap 里摘掉，noindex 与 sitemap 互斥
+  // 这条断言必须跟着「谁在写这个页面」走，否则撤回路径一跑就自相矛盾。
+  const knowledgeHub = readDist(path.join("knowledge", "index.html"));
+  const hubIsIndexable = knowledgeHub !== null && !/name="robots"[^>]*noindex/.test(knowledgeHub);
+  const hubInSitemap = paths.includes("/town/knowledge/");
+  if (knowledgeHub === null) {
+    invariantFailures.push("dist/knowledge/index.html 不存在（知识卡库首页未生成）");
+  } else if (hubIsIndexable !== hubInSitemap) {
+    invariantFailures.push(hubIsIndexable
+      ? "知识卡库首页可被索引（无 noindex），但 dist/sitemap.xml 里没有 /town/knowledge/"
+      : "dist/sitemap.xml 收录了 /town/knowledge/，但该页带 noindex（提交一个被 noindex 的 URL）");
+  }
 }
 
 // 5) /town/ 的 Markdown 孪生（Accept: text/markdown）必须留得住核心导航。它曾经只剩
@@ -212,10 +227,78 @@ if (indexMarkdown === null) {
   }
 }
 
+// 6) 三篇公开内容页必须挂进实体图：about / isPartOf 用 @id 引用，且带 Article 节点。
+//    历史写法是内联一个匿名 Organization 对象（只有 name/url、没有 @id）—— schema.org
+//    处理方把它当作独立实体，于是 #organization 上的 sameAs / award /
+//    disambiguatingDescription（整套消歧资产）传不到这三页，AI 回答「这是谁」时拿到
+//    的只是一个没有身份的机构名。而这三页恰好是站上（知识卡全部处于审核门禁内的
+//    当下）唯一可被 AI 引用的正文。
+const ENTITY_ID = "https://healgardens.com/#organization";
+const WEBSITE_ID = "https://healgardens.com/#website";
+const CONTENT_PAGES = [
+  ["knowledge/method/index.html", "/town/knowledge/method/"],
+  ["safety/index.html", "/town/safety/"],
+  ["compare/index.html", "/town/compare/"],
+];
+const asIdRefs = (value) => (Array.isArray(value) ? value : [value])
+  .map((node) => (node && typeof node === "object" ? node["@id"] : undefined));
+// 深度收集节点：匿名 Organization 通常**嵌套**在 WebPage.about / isPartOf 里，
+// 只扫顶层 @graph 会漏掉它（第一版断言就漏了，靠 about 的 @id 检查兜住）。
+const collectNodes = (value, out = []) => {
+  if (Array.isArray(value)) {
+    for (const item of value) collectNodes(item, out);
+  } else if (value && typeof value === "object") {
+    out.push(value);
+    for (const item of Object.values(value)) collectNodes(item, out);
+  }
+  return out;
+};
+
+for (const [relativePath, publicPath] of CONTENT_PAGES) {
+  const markup = readDist(relativePath);
+  if (markup === null) {
+    invariantFailures.push(`${publicPath} 的构建产物缺失（${relativePath}）`);
+    continue;
+  }
+  let graph;
+  try {
+    const raw = markup.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+    const parsed = JSON.parse(raw);
+    graph = Array.isArray(parsed["@graph"]) ? parsed["@graph"] : [parsed];
+  } catch {
+    invariantFailures.push(`${publicPath} 的 JSON-LD 无法解析`);
+    continue;
+  }
+  const page = graph.find((node) => node["@type"] === "WebPage");
+  const article = graph.find((node) => node["@type"] === "Article");
+
+  const anonymousOrganization = collectNodes(graph).filter((node) =>
+    node["@type"] === "Organization" && typeof node["@id"] !== "string");
+  if (anonymousOrganization.length > 0) {
+    invariantFailures.push(`${publicPath} 出现了没有 @id 的匿名 Organization 节点（schema.org 会当成独立实体，${ENTITY_ID} 上的消歧资产传不过来）`);
+  }
+  if (!page || !asIdRefs(page.about).includes(ENTITY_ID)) {
+    invariantFailures.push(`${publicPath} 的 WebPage.about 未通过 @id 指向 ${ENTITY_ID}`);
+  }
+  if (!page || !asIdRefs(page.isPartOf).includes(WEBSITE_ID)) {
+    invariantFailures.push(`${publicPath} 的 WebPage.isPartOf 未通过 @id 指向 ${WEBSITE_ID}`);
+  }
+  if (!article || typeof article["@id"] !== "string") {
+    invariantFailures.push(`${publicPath} 缺少带 @id 的 Article 节点`);
+    continue;
+  }
+  if (!asIdRefs(article.author).includes(ENTITY_ID) || !asIdRefs(article.publisher).includes(ENTITY_ID)) {
+    invariantFailures.push(`${publicPath} 的 Article.author / publisher 未指向 ${ENTITY_ID}`);
+  }
+  if (!page || !asIdRefs(page.mainEntity).includes(article["@id"])) {
+    invariantFailures.push(`${publicPath} 的 WebPage.mainEntity 未指向本页 Article`);
+  }
+}
+
 if (invariantFailures.length > 0) {
   console.error("Site invariants failed:");
   for (const failure of invariantFailures) console.error(`- ${failure}`);
   process.exit(1);
 }
 
-console.log(`Verified site invariants: ${REQUIRED_SITEMAP_URLS.length} canonical URLs, homepage awards (JSON-LD + static list), sitemap shape, markdown navigation`);
+console.log(`Verified site invariants: ${REQUIRED_SITEMAP_URLS.length} canonical URLs, homepage awards (JSON-LD + static list), sitemap shape, markdown navigation, ${CONTENT_PAGES.length} content pages in entity graph`);

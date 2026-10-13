@@ -20,14 +20,31 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "Article",
+            "@id": "https://healgardens.com/town/knowledge/method/#article",
+            "headline": "我们如何判断中医知识来源是否可信",
+            "description": "本草纲目数智中医公开知识治理方法：证据等级、来源优先级、卡片必披露字段、审核流程与读者自查清单。",
+            "url": "https://healgardens.com/town/knowledge/method/",
+            "inLanguage": "zh-CN",
+            "author": { "@id": "https://healgardens.com/#organization" },
+            "publisher": { "@id": "https://healgardens.com/#organization" },
+            "audience": { "@type": "EducationalAudience", "audienceType": "中医与食养文化学习者" },
+            "isPartOf": { "@id": "https://healgardens.com/#website" },
+            "about": [
+              { "@id": "https://healgardens.com/#organization" },
+              { "@type": "Thing", "name": "中医药膳与节气食养文化学习" }
+            ]
+          },
+          {
             "@type": "WebPage",
             "@id": "https://healgardens.com/town/knowledge/method/#webpage",
             "url": "https://healgardens.com/town/knowledge/method/",
             "name": "我们如何判断中医知识来源是否可信",
             "description": "本草纲目数智中医公开知识治理方法：证据等级、来源优先级、卡片必披露字段、审核流程与读者自查清单。",
             "inLanguage": "zh-CN",
-            "isPartOf": { "@type": "WebSite", "name": "本草纲目数智中医", "url": "https://healgardens.com/" },
-            "about": { "@type": "Organization", "name": "本草纲目数智中医", "url": "https://healgardens.com/" }
+            "isPartOf": { "@id": "https://healgardens.com/#website" },
+            "about": { "@id": "https://healgardens.com/#organization" },
+            "mainEntity": { "@id": "https://healgardens.com/town/knowledge/method/#article" }
           },
           {
             "@type": "BreadcrumbList",

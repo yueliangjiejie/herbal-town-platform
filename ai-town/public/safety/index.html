@@ -20,14 +20,28 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "Article",
+            "@id": "https://healgardens.com/town/safety/#article",
+            "headline": "我们不做什么：安全边界公开承诺",
+            "description": "本草纲目数智中医公开承诺：不诊断、不开方、不给剂量、不做个体化用药建议、不宣称疗效、不卖药材，并说明高风险情形下的就医降级路径。",
+            "url": "https://healgardens.com/town/safety/",
+            "inLanguage": "zh-CN",
+            "author": { "@id": "https://healgardens.com/#organization" },
+            "publisher": { "@id": "https://healgardens.com/#organization" },
+            "audience": { "@type": "EducationalAudience", "audienceType": "中医与食养文化学习者" },
+            "isPartOf": { "@id": "https://healgardens.com/#website" },
+            "about": { "@id": "https://healgardens.com/#organization" }
+          },
+          {
             "@type": "WebPage",
             "@id": "https://healgardens.com/town/safety/#webpage",
             "url": "https://healgardens.com/town/safety/",
             "name": "我们不做什么：安全边界公开承诺",
             "description": "本草纲目数智中医公开承诺：不诊断、不开方、不给剂量、不做个体化用药建议、不宣称疗效、不卖药材，并说明高风险情形下的就医降级路径。",
             "inLanguage": "zh-CN",
-            "isPartOf": { "@type": "WebSite", "name": "本草纲目数智中医", "url": "https://healgardens.com/" },
-            "about": { "@type": "Organization", "name": "本草纲目数智中医", "url": "https://healgardens.com/" }
+            "isPartOf": { "@id": "https://healgardens.com/#website" },
+            "about": { "@id": "https://healgardens.com/#organization" },
+            "mainEntity": { "@id": "https://healgardens.com/town/safety/#article" }
           },
           {
             "@type": "BreadcrumbList",
