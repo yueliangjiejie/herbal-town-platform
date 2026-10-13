@@ -2,14 +2,14 @@
   "acquired_at": "2026-10-11",
   "generator": "Codex built-in image_gen",
   "status": "draft",
-  "public_scope": "internal_audit_only",
-  "guilin_preferred_candidate": "knowledge/raw/attachments/city-map-candidates-2026-10-11/guilin.png",
-  "notes": "三图仅为原创构图候选；未完成版权、事实、网格、点位、运营签核，不得复制进 ai-town/public 或数据库 public_ready 路径。官方网页仅提供城市特色线索，不授予其图片复制权。",
+  "public_scope": "guilin_user_selected_visual_preview_only; all_city_game_packs_pending_review",
+  "guilin_preferred_candidate": "knowledge/raw/attachments/city-map-candidates-2026-10-11/guilin-elephant-trunk-user-selected-first.png",
+  "notes": "用户于 2026-10-13 指定图库原图并要求公开展示桂林视觉画面；仅其压缩派生图进入独立的非互动预览页。三城游戏地图、知识、网格、NPC 和 city-assets/public_ready 仍待事实、版权、点位与运营审核。官方网页只提供地标名称线索，不授予图片复制权。",
   "candidates": [
     {
       "city_id": "guilin",
       "path": "knowledge/raw/attachments/city-map-candidates-2026-10-11/guilin.png",
-      "visual_selection": "preferred_by_user_pending_review",
+      "visual_selection": "superseded_by_explicit_user_gallery_selection_2026-10-13",
       "sha256": "c1fb58d90491e9dc6cb8a7f3174d7d3e220011143677506f385097da63d025d5",
       "dimensions": [1516, 1037],
       "prompt": "Create ONE original top-down orthographic 2D pixel-art game map candidate for a Guangxi Guilin herbal-food CULTURAL LEARNING town. Landscape 1216x832 preferred, exactly 19:13 aspect ratio; entire image a seamless explorable game world, not an illustration/card/mockup. Distinctive Guilin limestone karst peaks and Li River, curved walkable stone promenade and visible bridges, small historic Guangxi-style pavilions, osmanthus garden, herbal culture exhibit, food learning kitchen. A central broad clear pedestrian pathway must connect 6 visually recognizable points, no isolated islands. Pixel-art tiles with coherent 32px grid, crisp nearest-neighbor aesthetic, high contrast readable walkways, no people or characters. Rich jade water, muted green mountains, warm wood roofs. Strictly no text, letters, logos, signatures, watermarks, marks, or UI. Entirely newly composed, do not recreate any existing commercial game art. This is an internal pending-review candidate, not a final published asset.",
@@ -24,7 +24,23 @@
       "dimensions": [1516, 1037],
       "prompt": "Second image_gen revision of the original candidate: preserve the overall town layout and connected walkways, replace the generic upper-left rock/waterfall with a natural limestone mass suggesting Elephant Trunk Hill by the Li River and an open Water Moon Cave. Do not cover paths, bridges, buildings or NPC areas. No text, logos or watermarks. A more literal third iteration was rejected by the user and is not included in this project candidate.",
       "fact_lead": "https://sjfw.mct.gov.cn/site/dataservice/culdetails?curId=10&id=35020",
-      "review_note": "用户最终选定初版，认为第二版不如第一版，第三版过于刻意。本修订图仅保留内部迭代记录，不作为发布候选。"
+      "review_note": "这张图库修订图与用户于 2026-10-13 附图构图相近，但并非同一文件：附图宽 1517 像素，本图宽 1516 像素，山体与局部画面也不同。保留历史，不作为公开预览图。"
+    },
+    {
+      "city_id": "guilin",
+      "path": "knowledge/raw/attachments/city-map-candidates-2026-10-11/guilin-elephant-trunk-user-selected-first.png",
+      "visual_selection": "explicit_user_gallery_selection_2026-10-13",
+      "source_id": "src-guilin-user-selected-gallery-2026-10-13",
+      "source_type": "Codex image_gen gallery output supplied by project owner",
+      "source_gallery_file": "exec-36ebbc56-0f08-41d4-acb1-ae4752509154.png",
+      "sha256": "a08bd792a7bc338565c2ec8f4e9ad96cb8ec15f98e7fbea02fbac24d39d3edee",
+      "dimensions": [1517, 1037],
+      "rights_scope": "project owner explicitly requested public display of this gallery output on 2026-10-13; no third-party image imported",
+      "watermark_check": "no visible watermark or text in visual inspection; not a legal originality certification",
+      "content_scope": "visual concept only; not a real-world map, approved city game pack, medical claim or NPC knowledge",
+      "public_derivative": "ai-town/public/canvas-town/guilin-preview/guilin-elephant-trunk.webp",
+      "public_derivative_sha256": "e2bdc089a10f399e97b9acffae019648827e07d3419831f56601c80231e673d4",
+      "fact_lead": "https://sjfw.mct.gov.cn/site/dataservice/culdetails?curId=10&id=35020"
     },
     {
       "city_id": "fangchenggang",
