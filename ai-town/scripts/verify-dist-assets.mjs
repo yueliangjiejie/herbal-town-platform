@@ -295,10 +295,80 @@ for (const [relativePath, publicPath] of CONTENT_PAGES) {
   }
 }
 
+// 7) /town/canvas-town/ 与 /town/canvas-town/guangxi/ 也必须挂进实体图，并各自带 .md 孪生。
+//    这两页是手写静态页（不在 generate-city-pages.mjs 的产出里），于是长期漏在实体图外：
+//    · 结构化数据为 0 —— 两页都被 sitemap 明确要求收录，却没有任何 WebPage / about /
+//      isPartOf，AI 拿到的是两个「无身份、无归属」的页面。
+//    · 没有 index.md 孪生 —— Caddy 的 try_files 会回落到 /index.md，于是带
+//      Accept: text/markdown 的请求拿到的是**整站导航**而不是这一页的正文（线上实测两页
+//      都返回 2598B 的根 index.md）。所以「孪生存在」必须断言，且必须确认是**本页内容**：
+//      只查文件是否存在，挡不住「孪生写成了根 index.md 的副本」。
+const CANVAS_PAGES = [
+  {
+    relativePath: "canvas-town/index.html",
+    markdownPath: "canvas-town/index.md",
+    publicPath: "/town/canvas-town/",
+    heading: "本草药膳漫游记",
+    requiredNode: "WebApplication",
+  },
+  {
+    relativePath: "canvas-town/guangxi/index.html",
+    markdownPath: "canvas-town/guangxi/index.md",
+    publicPath: "/town/canvas-town/guangxi/",
+    heading: "广西选城",
+  },
+];
+for (const page of CANVAS_PAGES) {
+  const markup = readDist(page.relativePath);
+  if (markup === null) {
+    invariantFailures.push(`${page.publicPath} 的构建产物缺失（${page.relativePath}）`);
+    continue;
+  }
+  let nodes;
+  try {
+    const parsed = JSON.parse(markup.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1]);
+    nodes = Array.isArray(parsed["@graph"]) ? parsed["@graph"] : [parsed];
+  } catch {
+    invariantFailures.push(`${page.publicPath} 缺少可解析的 JSON-LD（页面在 sitemap 里却没有任何结构化数据）`);
+    continue;
+  }
+  const anonymousOrganization = collectNodes(nodes).filter((node) =>
+    node["@type"] === "Organization" && typeof node["@id"] !== "string");
+  if (anonymousOrganization.length > 0) {
+    invariantFailures.push(`${page.publicPath} 出现了没有 @id 的匿名 Organization 节点（schema.org 会当成独立实体，${ENTITY_ID} 上的消歧资产传不过来）`);
+  }
+  const webpage = nodes.find((node) => node["@type"] === "WebPage");
+  if (!webpage || !asIdRefs(webpage.about).includes(ENTITY_ID)) {
+    invariantFailures.push(`${page.publicPath} 的 WebPage.about 未通过 @id 指向 ${ENTITY_ID}`);
+  }
+  if (!webpage || !asIdRefs(webpage.isPartOf).includes(WEBSITE_ID)) {
+    invariantFailures.push(`${page.publicPath} 的 WebPage.isPartOf 未通过 @id 指向 ${WEBSITE_ID}`);
+  }
+  const breadcrumb = nodes.find((node) => node["@type"] === "BreadcrumbList");
+  if (!breadcrumb || (breadcrumb.itemListElement ?? []).length < 2) {
+    invariantFailures.push(`${page.publicPath} 缺少不少于两级的 BreadcrumbList`);
+  }
+  if (page.requiredNode) {
+    const required = nodes.find((node) => node["@type"] === page.requiredNode);
+    if (!required || typeof required["@id"] !== "string") {
+      invariantFailures.push(`${page.publicPath} 缺少带 @id 的 ${page.requiredNode} 节点`);
+    } else if (!webpage || !asIdRefs(webpage.mainEntity).includes(required["@id"])) {
+      invariantFailures.push(`${page.publicPath} 的 WebPage.mainEntity 未指向本页 ${page.requiredNode}`);
+    }
+  }
+
+  const markdown = readDist(page.markdownPath);
+  if (markdown === null) {
+    invariantFailures.push(`${page.publicPath} 缺少 Markdown 孪生（${page.markdownPath}）—— Caddy 会回落到 /index.md，把整站导航当成这一页的正文`);
+  } else if (markdown === indexMarkdown || !markdown.includes(page.heading)) {
+    invariantFailures.push(`${page.publicPath} 的 Markdown 孪生不是本页内容（${page.markdownPath}）`);
+  }
+}
+
 if (invariantFailures.length > 0) {
   console.error("Site invariants failed:");
   for (const failure of invariantFailures) console.error(`- ${failure}`);
   process.exit(1);
 }
 
-console.log(`Verified site invariants: ${REQUIRED_SITEMAP_URLS.length} canonical URLs, homepage awards (JSON-LD + static list), sitemap shape, markdown navigation, ${CONTENT_PAGES.length} content pages in entity graph`);
+console.log(`Verified site invariants: ${REQUIRED_SITEMAP_URLS.length} canonical URLs, homepage awards (JSON-LD + static list), sitemap shape, markdown navigation, ${CONTENT_PAGES.length} content pages + ${CANVAS_PAGES.length} canvas pages in entity graph`);
