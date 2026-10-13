@@ -431,18 +431,52 @@ jobs:
         run: |
           set -euo pipefail
           base="$DEPLOY_PUBLIC_URL"
-          town_html="$(mktemp)"
-          trap 'rm -f "$town_html"' EXIT
-          curl --fail --silent --show-error "$base/town/" -o "$town_html"
-          curl --fail --silent --show-error "$base/robots.txt" -o /dev/null
-          curl --fail --silent --show-error "$base/llms.txt" -o /dev/null
-          curl --fail --silent --show-error "$base/sitemap.xml" -o /dev/null
-          curl --fail --silent --show-error "$base/clinic/login" -o /dev/null
-          asset="$(sed -nE 's/.*src="([^" ]+\.js)".*/\1/p' "$town_html" | head -n 1)"
-          test -n "$asset"
-          curl --fail --silent --show-error "$base$asset" -o /dev/null
-          missing_status="$(curl --silent --show-error -o /dev/null -w '%{http_code}' "$base/town/assets/deploy-missing-${RELEASE_VERSION}.js")"
-          test "$missing_status" = 404
+
+          # 发布版本指纹：构建时把 GITHUB_SHA 写进 <meta name="build-revision">。
+          # 这里要求线上 /town/ 的指纹与本次发布的产物一致 —— 这样「部署了但其实没生效」
+          # （切换被打断、回滚、边缘缓存吞掉新版本）会被抓成红灯，而不是假绿。
+          expected_revision="$(sed -nE 's/.*name="build-revision" content="([^"]+)".*/\1/p' release/ai-town/dist/index.html | head -n 1)"
+
+          verify() {
+            local town_html asset missing_status
+            town_html="$(mktemp)"
+            curl --fail --silent --show-error "$base/town/" -o "$town_html"
+            curl --fail --silent --show-error "$base/robots.txt" -o /dev/null
+            curl --fail --silent --show-error "$base/llms.txt" -o /dev/null
+            curl --fail --silent --show-error "$base/sitemap.xml" -o /dev/null
+            curl --fail --silent --show-error "$base/clinic/login" -o /dev/null
+            asset="$(sed -nE 's/.*src="([^" ]+\.js)".*/\1/p' "$town_html" | head -n 1)"
+            if [ -z "$asset" ]; then
+              echo "no entry script found in served /town/" >&2
+              rm -f "$town_html"; return 1
+            fi
+            curl --fail --silent --show-error "$base$asset" -o /dev/null
+            if [ -n "$expected_revision" ] && ! grep -Fq "content=\"$expected_revision\"" "$town_html"; then
+              echo "served /town/ does not carry build-revision $expected_revision (stale release?)" >&2
+              rm -f "$town_html"; return 1
+            fi
+            missing_status="$(curl --silent --show-error -o /dev/null -w '%{http_code}' "$base/town/assets/deploy-missing-${RELEASE_VERSION}.js")"
+            rm -f "$town_html"
+            test "$missing_status" = 404
+          }
+
+          # 切换本身是「移走旧目录 + 放上新目录」两步，且 review-console 只与 deploy
+          # 共用 .switch.lock 串行化；这里对整组检查做重试，瞬时 404 不等于发布失败。
+          # 注意：指纹不符是「重试也救不回来」的错误，同样会在 3 次后判红。
+          attempt=1
+          while :; do
+            if verify; then
+              echo "public deployment verified (build-revision=${expected_revision:-未写入})"
+              exit 0
+            fi
+            if [ "$attempt" -ge 3 ]; then
+              echo "public deployment verification failed after 3 attempts" >&2
+              exit 1
+            fi
+            echo "verification attempt $attempt failed; retrying in 6s" >&2
+            attempt=$((attempt + 1))
+            sleep 6
+          done
 
   # 网站已部署后独立验收 NPC：失败不回滚网站，但工作流不会假绿。
   npc-readiness:
