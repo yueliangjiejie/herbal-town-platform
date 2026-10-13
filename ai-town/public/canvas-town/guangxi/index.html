@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="在广西地图选择药膳小镇：南宁像素漫游已开放；桂林、防城港和玉林通过整城审核后再开放。">
+  <title>广西选城 · 本草药膳小镇</title>
+  <link rel="canonical" href="https://healgardens.com/town/canvas-town/guangxi/">
+  <style>
+    :root{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#f8efd6;background:#10241e}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at 72% 8%,#285347 0,transparent 38%),linear-gradient(145deg,#10241e,#182e29 60%,#122620)}
+    a{color:inherit}
+    .wrap{max-width:1180px;margin:auto;padding:24px clamp(16px,4vw,42px) 56px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+    .top strong{letter-spacing:.15em;font-size:13px;color:#f0c976}
+    .top a{font-size:13px;text-decoration:none;border-bottom:1px solid #c9ae74;padding:7px 2px}
+    .intro{margin:34px 0 24px}
+    .eyebrow{font-size:11px;letter-spacing:.22em;color:#e5bd68;font-weight:800}
+    h1{font-size:clamp(36px,5vw,62px);line-height:1.12;margin:9px 0 14px;font-family:serif}
+    .intro p{color:#d5dfd5;line-height:1.8;max-width:720px;margin:0}
+    .layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(310px,.9fr);gap:20px;align-items:start}
+    .map-panel,.city-list{min-width:0;border:1px solid #b9a16c;background:rgba(9,29,24,.77);box-shadow:0 14px 38px #071b174f}
+    .map-panel{padding:16px}
+    .map-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:0 2px 10px;border-bottom:1px solid #708b7659}
+    .map-heading b{font-size:17px}
+    .map-heading span,.map-note{font-size:11px;color:#aabbb0}
+    .map{position:relative;aspect-ratio:1.25;min-height:320px;max-height:560px;margin-top:14px;overflow:hidden;background:radial-gradient(circle at 50% 48%,#275847,#15392e 70%)}
+    .map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    .map .land{fill:#829f72;stroke:#f1d392;stroke-width:4;stroke-linejoin:round;filter:drop-shadow(0 8px 0 #09221d)}
+    .map .relief{fill:none;stroke:#3d7857;stroke-width:13;stroke-linecap:round;opacity:.48}
+    .map .river{fill:none;stroke:#aad3bf;stroke-width:7;stroke-linecap:round;opacity:.7}
+    .marker{position:absolute;transform:translate(-50%,-50%);display:grid;gap:2px;justify-items:center;min-width:76px;padding:7px 9px;border:2px solid #dfc079;background:#173d31;color:#fff5d8;text-decoration:none;box-shadow:3px 4px 0 #09231d;z-index:1}
+    .marker:before{content:"";width:9px;height:9px;border-radius:50%;background:#dfc079;box-shadow:0 0 0 4px #dfc07940}
+    .marker b{font-size:13px;white-space:nowrap}
+    .marker small{font-size:10px;white-space:nowrap;color:#c5d3c6}
+    .marker.open{background:#76502e;border-color:#f5d384}
+    .marker.open:before{background:#ffd87e;box-shadow:0 0 0 5px #ffd87e70}
+    .marker:hover,.marker:focus-visible{background:#286d55;outline:2px solid #fff0b1;outline-offset:2px}
+    .marker.guilin{left:72%;top:25%}.marker.nanning{left:44%;top:63%}.marker.fangchenggang{left:27%;top:81%}.marker.yulin{left:73%;top:70%}
+    .map-note{margin:10px 2px 1px;line-height:1.6}
+    .city-list{padding:16px;display:grid;gap:10px}
+    .city-list h2{font-size:17px;margin:0 0 4px}
+    .city{scroll-margin-top:16px;border:1px solid #6b8b77;background:#1b372e;padding:14px 15px}
+    .city:target{border-color:#f4d481;box-shadow:inset 4px 0 #f4d481}
+    .city-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
+    .city h3{font-size:20px;margin:0;font-family:serif}
+    .badge{font-size:11px;font-weight:800;color:#e6c678;white-space:nowrap}
+    .badge.open{color:#9ee4a7}
+    .city p{font-size:12px;line-height:1.7;color:#cedacf;margin:8px 0 0}
+    .enter{display:inline-block;margin-top:11px;padding:9px 14px;background:#e5bf6d;color:#183024;text-decoration:none;font-size:13px;font-weight:900}
+    .enter:hover,.enter:focus-visible{background:#fff0ae;outline:2px solid #fff0ae;outline-offset:2px}
+    .footer-note{font-size:12px;color:#b7c8bc;margin:20px 0 0;line-height:1.7}
+    @media(max-width:760px){.layout{grid-template-columns:minmax(0,1fr)}.map{min-height:0}.intro{margin-top:24px}.marker{min-width:60px;padding:5px}.marker b{font-size:11px}.marker small{font-size:9px}}
+    @media(max-width:390px){.map{min-height:270px}.marker.fangchenggang{left:31%;top:82%}.marker.yulin{left:72%;top:72%}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <nav class="top" aria-label="页面导航">
+      <strong>本草药膳小镇 · 广西</strong>
+      <a href="../../">← 返回小镇首页</a>
+    </nav>
+    <header class="intro">
+      <span class="eyebrow">GUANGXI · CITY SELECTOR</span>
+      <h1>从广西，走进一座小镇</h1>
+      <p>点选城市查看开放进度。只有地图、行走路径、采集点与内容审核全部通过，才能进入该城的互动漫游。</p>
+    </header>
+    <div class="layout">
+      <section class="map-panel" aria-label="广西城市方位示意图">
+        <div class="map-heading"><b>广西城市地图</b><span>1 座已开放 · 3 座审核中</span></div>
+        <div class="map">
+          <svg viewBox="0 0 600 480" role="img" aria-label="广西城市方位示意，不是测绘地图" preserveAspectRatio="xMidYMid meet">
+            <path class="land" d="M126 44 193 54 229 29 306 68 353 46 423 72 442 119 492 136 518 198 475 239 500 297 459 339 432 398 376 408 326 453 259 420 215 439 154 407 121 359 74 347 82 292 48 247 89 201 68 142 117 111Z"/>
+            <path class="relief" d="M135 120q66-41 110-12t99-9m-223 89q80 22 137-7t117-19m-212 96q73-26 125-2t135-16m-195 95q87-25 176 17"/>
+            <path class="river" d="M360 73q-30 69-91 116t-43 86q16 41 91 33t107 46"/>
+          </svg>
+          <a class="marker guilin" href="#city-guilin"><b>桂林</b><small>审核中</small></a>
+          <a class="marker nanning open" href="#city-nanning"><b>南宁</b><small>已开放</small></a>
+          <a class="marker fangchenggang" href="#city-fangchenggang"><b>防城港</b><small>审核中</small></a>
+          <a class="marker yulin" href="#city-yulin"><b>玉林</b><small>审核中</small></a>
+        </div>
+        <p class="map-note">城市方位仅供选城导航，不是测绘或行政边界图。后续城市通过整城验收后逐步加入。</p>
+      </section>
+      <section class="city-list" aria-label="城市开放状态">
+        <h2>选择一座城市</h2>
+        <article class="city" id="city-nanning">
+          <div class="city-head"><h3>南宁药膳小镇</h3><span class="badge open">● 已开放</span></div>
+          <p>进入已开放的南宁像素地图，行走、认识人物并查阅已审核的学习内容。</p>
+          <a class="enter" href="../?city=nanning">进入南宁漫游 →</a>
+        </article>
+        <article class="city" id="city-guilin">
+          <div class="city-head"><h3>桂林药膳小镇</h3><span class="badge">◇ 整城审核中</span></div>
+          <p>象鼻山主题地图已选定为候选；行走、采集点与城市内容仍需完成事实、版权及人工发布验收。通过后才开放入口。</p>
+        </article>
+        <article class="city" id="city-fangchenggang">
+          <div class="city-head"><h3>防城港药膳小镇</h3><span class="badge">◇ 整城审核中</span></div>
+          <p>滨海主题城市正在筹备完整地图、互动点与内容审核，暂不开放漫游。</p>
+        </article>
+        <article class="city" id="city-yulin">
+          <div class="city-head"><h3>玉林药膳小镇</h3><span class="badge">◇ 整城审核中</span></div>
+          <p>地方饮食主题城市正在筹备完整地图、互动点与内容审核，暂不开放漫游。</p>
+        </article>
+      </section>
+    </div>
+    <p class="footer-note">这里先从广西开始；未来扩展到其他省份时，仍按“省份选城 → 整城审核 → 开放漫游”的顺序，不以一张预览图代替完整小镇。</p>
+  </main>
+</body>
+</html>

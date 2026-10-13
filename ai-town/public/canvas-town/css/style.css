@@ -11,6 +11,8 @@ button,input{font:inherit;color:inherit}
 .brand b{font-size:17px}
 .brand small{display:block;font-size:10px;opacity:.63}
 .city-selector{display:flex;gap:5px}
+.city-region-link{border:2px solid var(--ink);background:var(--paper);padding:6px 10px;color:var(--ink);font-size:11px;font-weight:900;text-decoration:none;white-space:nowrap}
+.city-region-link:hover,.city-region-link:focus-visible{background:var(--mint)}
 .city-btn{border:2px solid var(--ink);background:var(--paper);padding:5px 10px;font-size:10px;font-weight:900;cursor:pointer;transition:.15s}
 .city-btn:hover{background:var(--mint)}
 .city-btn.active{background:var(--jade);color:var(--paper)}
@@ -136,6 +138,8 @@ button,input{font:inherit;color:inherit}
 .npc-panel b{position:relative;font-size:22px;color:var(--gold)}
 .npc-panel span{position:relative;font-size:11px;opacity:.8}
 .intro-copy{padding:34px;display:flex;flex-direction:column;justify-content:center}
+.intro-city-link{align-self:flex-start;margin-bottom:12px;color:var(--deep);font-size:12px;font-weight:900;text-decoration:underline;text-underline-offset:3px}
+.intro-city-link:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .intro-copy small{color:var(--red);font-weight:900;letter-spacing:2px}
 .intro-copy h1{margin:10px 0 8px;font-size:30px;line-height:1.25}
 .intro-copy p{margin:0 0 20px;color:#536159;font-size:13px;line-height:1.8}
@@ -218,7 +222,7 @@ button,input{font:inherit;color:inherit}
   .pin{width:42px;height:42px;border-width:3px}.pin span{font-size:17px}.pin b{left:34px;top:34px;border-width:2px;padding:3px 5px;font-size:8px}
   .topbar{padding:0 7px}.topbar button,.top-home{padding:6px;font-size:9px}
   .brand small{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .city-selector{gap:3px}.city-btn{padding:4px 6px;font-size:8px}
+  .city-selector{gap:3px}.city-btn,.city-region-link{padding:4px 6px;font-size:8px}
   .trip-result{grid-template-columns:1fr}.card-wrap canvas{height:auto;max-height:55vh}.result-copy{padding:20px}.result-copy h2{font-size:22px}
   .asset-credit{display:none}
 }
@@ -238,7 +242,7 @@ button,input{font:inherit;color:inherit}
   .world-map{padding-top:0;place-items:center}.map-canvas{width:min(100%,calc((100vh - 46px)*var(--map-ratio,1.5)))}
   .map-title{left:8px;top:12px;width:145px;padding:7px}.map-title h1{font-size:14px;line-height:1.25}.map-title p{display:none}
   .topbar{border-bottom-width:3px}.brandmark{width:32px;height:32px;font-size:17px}.brand b{font-size:13px}.brand small{display:none}
-  .topbar button{padding:5px 7px}.city-selector{gap:3px}.city-btn{padding:4px 6px;font-size:8px}
+  .topbar button{padding:5px 7px}.city-selector{gap:3px}.city-btn,.city-region-link{padding:4px 6px;font-size:8px}
   .hud{left:8px;top:8px;width:174px;padding:6px;border-width:2px;box-shadow:3px 3px 0 rgba(0,0,0,.24)}.hud strong{font-size:14px}.hud-line>span{font-size:20px!important}.hud-state{margin-top:4px;padding-top:4px;font-size:8px}
   .dpad{left:10px;bottom:8px;width:92px;height:92px}.dpad button{width:32px;height:32px;border-width:2px}.up{left:30px}.left{top:30px}.right{top:30px}.down{left:30px}
   .look{right:12px;bottom:10px;width:58px;height:58px;border-width:3px;font-size:11px}
