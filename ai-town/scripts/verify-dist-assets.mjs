@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const distDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../dist");
@@ -43,6 +44,22 @@ const leaked = pendingCities.flatMap((city) => ["json", "png"].flatMap((extensio
 )).filter((file) => fs.existsSync(file));
 if (leaked.length > 0) {
   console.error("Pending city assets leaked into public build:", leaked);
+  process.exit(1);
+}
+
+const repoRoot = path.resolve(distDir, "../..");
+const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, "knowledge/raw/manifests/city-map-candidates-2026-10-11.json"), "utf8"));
+const selected = manifest.candidates.find((candidate) => candidate.path === manifest.guilin_preferred_candidate);
+const previewImage = path.join(distDir, "canvas-town/guilin-preview/guilin-elephant-trunk.webp");
+const previewPage = path.join(distDir, "canvas-town/guilin-preview/index.html");
+const canvasPage = path.join(distDir, "canvas-town/index.html");
+const sha256 = (file) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+if (!selected || !fs.existsSync(previewImage) || !fs.existsSync(previewPage) ||
+    sha256(path.join(repoRoot, selected.path)) !== selected.sha256 ||
+    sha256(previewImage) !== selected.public_derivative_sha256 ||
+    !fs.readFileSync(previewPage, "utf8").includes('src="guilin-elephant-trunk.webp"') ||
+    !fs.readFileSync(canvasPage, "utf8").includes('href="guilin-preview/"')) {
+  console.error("Guilin preview does not match the user-selected gallery original or is not linked from Canvas Town");
   process.exit(1);
 }
 
