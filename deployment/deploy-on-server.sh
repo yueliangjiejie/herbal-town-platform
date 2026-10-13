@@ -97,6 +97,17 @@ prune_old_backups() {
       fi
       if rm -rf -- "$victim"; then
         removed=$((removed + 1))
+        continue
+      fi
+      # 少数历史备份里的文件是 root 所有（早期流程用 sudo 落盘留下的），普通用户删不掉，
+      # 会永久卡在那里、每次部署都报一次失败。$victim 已在上面通过全部安全闸
+      # （在 $DEPLOY_ROOT 下、basename 为 dist 的同级 dist.previous.* / dist.failed.*），
+      # 所以允许用 sudo -n 兜一次。sudo -n 无免密权限时立即失败，不会交互卡死；
+      # 需要彻底关掉这条通道时设 PRUNE_USE_SUDO=0。
+      if [[ "${PRUNE_USE_SUDO:-1}" != "0" ]] && [[ "$victim" != *".."* ]] \
+        && sudo -n rm -rf -- "$victim" 2>/dev/null; then
+        removed=$((removed + 1))
+        echo "prune: removed $victim via sudo (root-owned leftovers)"
       else
         echo "prune: could not remove $victim" >&2
       fi
