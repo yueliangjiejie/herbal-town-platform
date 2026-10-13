@@ -79,3 +79,143 @@ if (playableCities.length !== 1 || playableCities[0] !== "nanning" ||
 }
 
 console.log(`Verified ${references.length} local build references in ${indexPath}`);
+
+// ── SEO / GEO 构建产物不变量 ───────────────────────────────────────────────
+// 刻意**不复用** scripts/generate-city-pages.mjs 的常量：检查项与被检查方共用同一份
+// 数据时，「常量和产物一起被改错」这类问题就查不出来。改本段前先想清楚「要拦住什么
+// 回归」，别把它写成对实现的复述。
+const REQUIRED_SITEMAP_URLS = [
+  "/town/",
+  "/town/entity/",
+  "/town/knowledge/",
+  "/town/knowledge/method/",
+  "/town/safety/",
+  "/town/compare/",
+  "/town/about/",
+  "/town/founder/",
+  "/town/awards/",
+  "/town/awards/notice/",
+  "/town/canvas-town/",
+  "/town/canvas-town/guangxi/",
+];
+
+const readDist = (relativePath) => {
+  const file = path.join(distDir, relativePath);
+  return fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+};
+
+// 取页面里 Organization 节点的 award 数组，兼容顶层对象 / @graph / 数组三种包装。
+const organizationAwards = (markup) => {
+  const nodes = [];
+  for (const [, raw] of markup.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      continue;
+    }
+    if (Array.isArray(parsed)) nodes.push(...parsed);
+    else if (Array.isArray(parsed["@graph"])) nodes.push(...parsed["@graph"]);
+    else nodes.push(parsed);
+  }
+  return nodes.find((node) => node["@type"] === "Organization")?.award ?? null;
+};
+
+const invariantFailures = [];
+
+// 1) /town/ 必须带首页静态正文。交互式小镇是纯 SPA，缺了正文对不执行 JS 的抓取方
+//    （多数 AI 检索爬虫）就等同空壳 —— 这是「站外零收录」的直接成因之一。
+if (!html.includes('id="town-fallback"')) {
+  invariantFailures.push('dist/index.html 缺少首页静态正文兜底（id="town-fallback"）');
+}
+
+// 2) 首页获奖口径必须与权威页 /town/awards/ 逐字一致。历史故障：首页用媒体口径
+//    （「全国 AI 应用场景创新挑战赛」「…全国邀请赛」），却与权威源声明同一个 @id，
+//    AI 按 @id 归并时会拿到互相矛盾的事实。
+const homepageAwards = organizationAwards(html);
+const awardsMarkup = readDist(path.join("awards", "index.html"));
+const authoritativeAwards = awardsMarkup === null ? null : organizationAwards(awardsMarkup);
+if (!Array.isArray(homepageAwards) || homepageAwards.length === 0) {
+  invariantFailures.push("dist/index.html 的 Organization.award 缺失或为空");
+} else if (!Array.isArray(authoritativeAwards) || authoritativeAwards.length === 0) {
+  invariantFailures.push("dist/awards/index.html 的 Organization.award 缺失或为空（权威源不可用）");
+} else {
+  const mismatches = homepageAwards
+    .map((entry, index) => (entry === authoritativeAwards[index]
+      ? null
+      : `[${index}] 首页「${entry}」≠ 权威「${authoritativeAwards[index]}」`))
+    .filter(Boolean);
+  if (authoritativeAwards.length !== homepageAwards.length) {
+    mismatches.push(`项数不同：首页 ${homepageAwards.length} / 权威 ${authoritativeAwards.length}`);
+  }
+  if (mismatches.length > 0) {
+    invariantFailures.push(`首页 Organization.award 与 /town/awards/ 口径不一致：${mismatches.join("；")}`);
+  }
+}
+
+// 3) 首页静态正文里的「获奖记录」列表也要与权威口径逐字一致。它由
+//    generate-city-pages.mjs 的 TOWN_AWARDS 渲染，与第 2 项是两条独立代码路径 ——
+//    只查 JSON-LD 会漏掉「常量与 JSON-LD 分叉」。标题被改名时本项取到 0 条，
+//    会以「项数不同」失败而不是静默放过。
+const awardSection = html.match(/<h2>获奖记录<\/h2>[\s\S]*?<\/ul>/)?.[0] ?? "";
+const fallbackAwards = [...awardSection.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(([, item]) => item.trim());
+if (Array.isArray(authoritativeAwards) && authoritativeAwards.length > 0) {
+  const drift = fallbackAwards.length !== authoritativeAwards.length
+    || fallbackAwards.some((item, index) => item !== authoritativeAwards[index]);
+  if (drift) {
+    invariantFailures.push(
+      `首页静态正文「获奖记录」与 /town/awards/ 口径不一致（TOWN_AWARDS 未与权威源同步）：正文 ${fallbackAwards.length} 条 / 权威 ${authoritativeAwards.length} 条`,
+    );
+  }
+}
+
+// 4) sitemap 必须覆盖全部与数据无关的规范页面，且无重复、无相对 URL。历史故障：
+//    dist 里残留只含 4 条 URL 的旧 sitemap，提交给搜索引擎后表现为「网址数骤降」。
+const sitemap = readDist("sitemap.xml");
+if (sitemap === null) {
+  invariantFailures.push("dist/sitemap.xml 不存在");
+} else if (!sitemap.includes("<urlset")) {
+  invariantFailures.push("dist/sitemap.xml 根元素不是 <urlset>");
+} else {
+  const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, location]) => location.trim());
+  const nonAbsolute = locations.filter((location) => !/^https?:\/\//.test(location));
+  if (nonAbsolute.length > 0) {
+    invariantFailures.push(`dist/sitemap.xml 含非绝对 URL：${nonAbsolute.join("、")}`);
+  }
+  const paths = locations.map((location) => {
+    try {
+      return new URL(location).pathname;
+    } catch {
+      return location;
+    }
+  });
+  const missing = REQUIRED_SITEMAP_URLS.filter((url) => !paths.includes(url));
+  if (missing.length > 0) {
+    invariantFailures.push(`dist/sitemap.xml 缺少规范页面：${missing.join("、")}`);
+  }
+  const duplicated = [...new Set(paths.filter((p, index) => paths.indexOf(p) !== index))];
+  if (duplicated.length > 0) {
+    invariantFailures.push(`dist/sitemap.xml 存在重复 <loc>：${duplicated.join("、")}`);
+  }
+}
+
+// 5) /town/ 的 Markdown 孪生（Accept: text/markdown）必须留得住核心导航。它曾经只剩
+//    「城市导览 / 知识卡」两个标题，Agent 拿不到任何站内去向。
+const indexMarkdown = readDist("index.md");
+if (indexMarkdown === null) {
+  invariantFailures.push("dist/index.md 不存在");
+} else {
+  const requiredLinks = ["/town/entity/", "/town/founder/", "/town/awards/notice/", "/town/knowledge/method/"];
+  const missingLinks = requiredLinks.filter((link) => !indexMarkdown.includes(link));
+  if (missingLinks.length > 0) {
+    invariantFailures.push(`dist/index.md 缺少核心导航链接：${missingLinks.join("、")}`);
+  }
+}
+
+if (invariantFailures.length > 0) {
+  console.error("Site invariants failed:");
+  for (const failure of invariantFailures) console.error(`- ${failure}`);
+  process.exit(1);
+}
+
+console.log(`Verified site invariants: ${REQUIRED_SITEMAP_URLS.length} canonical URLs, homepage awards (JSON-LD + static list), sitemap shape, markdown navigation`);

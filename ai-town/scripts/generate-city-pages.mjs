@@ -454,21 +454,48 @@ function renderKnowledgeHubMarkdown(cards) {
 }
 
 function renderIndexMarkdown(cities, knowledgeCards, tcmCards) {
+  // 除动态数据外，必须包含与首页静态兜底（townHomeFallbackHtml）、/llms.txt 一致的
+  // 静态核心事实：项目定义、核心页面导航、获奖指向、内容边界 —— 否则不执行脚本的
+  // 检索方拿到的只有两个标题。
+  // ⚠️ 结构约束：`## 知识卡` 小节会被 deployment/withdraw-unapproved-knowledge-pages.mjs
+  // 用正则整段替换（匹配到下一个 `## ` 为止），因此它后面必须仍有 `## ` 小节。
   const lines = [];
-  lines.push('# 本草纲目数智中医（healgardens.com）', '');
+  lines.push('# 本草纲目数智中医（HealGardens）· 药膳小镇', '');
   lines.push('以《本草纲目》药膳文化为主题的学习型像素小镇：实时小镇漫游、城市药膳与文化导览、经方知识卡与节气食养观察。本页为 Agent 提供的 Markdown 视图（Accept: text/markdown 协商）。', '');
-  lines.push('## 城市导览', ...cities.map((c) => `- [${c.hometown}（${c.province}）](/town/city/${c.city_id}/) — ${String(c.description).slice(0, 60)}`), '');
-  lines.push('## 知识卡', ...knowledgeCards.map((c) => `- [${c.title}](/town/knowledge/${c.id}/) — ${String(c.summary).slice(0, 60)}`), '');
+  lines.push('## 这是什么', '',
+    '本草纲目数智中医（英文名 HealGardens，产品模块名「药膳小镇」）是一个以中医文化学习为目的的 AI + 互动产品：在可漫游的像素小镇中阅读本草、炮制、节气食养、配伍安全与经典阅读类知识。公开知识卡须标注来源与版本，仅通过人工审核的内容进入公开检索与小镇问答范围。', '');
+  lines.push('## 从哪里开始', '',
+    '- [关于本项目](/town/about/)：定位、内容范围与不做什么',
+    '- [创始人手记](/town/founder/)：项目缘起与主理人',
+    '- [实体确认与消歧](/town/entity/)：本项目与同名、近名主体的区别',
+    '- [知识卡库](/town/knowledge/)：公开知识卡与来源标注方式',
+    '- [知识卡阅读方法](/town/knowledge/method/)',
+    '- [内容与安全边界](/town/safety/)',
+    '- [对比与差异](/town/compare/)',
+    '- [获奖与资质](/town/awards/)：4 项获奖与核验入口',
+    '- [获奖公示](/town/awards/notice/)：获奖事实的单一引用页',
+    '- [像素小镇地图](/town/canvas-town/)', '');
+  lines.push('## 获奖', '',
+    '项目获 4 项公开赛事奖项：CICAS 通用人工智能场景赛（个人开发组）、AI Agent 全球专项赛（最佳国学传承奖，特别奖）、首届（中国·南宁）人工智能应用创新创业邀请赛（AI+医疗健康赛道）、第六届亚洲游戏化研究与发展大会 GCA（游戏化文化体验赛道）。逐项全称、等级与可核验入口见[获奖公示](/town/awards/notice/)。', '');
+  lines.push('## 内容边界', '',
+    '本站内容仅用于中医理论与食养文化学习，不构成诊断、处方或个体化用药建议；药膳内容为饮食文化记录，不提供疗效保证。', '');
+  lines.push('## 城市导览', ...(cities.length
+    ? cities.map((c) => `- [${c.hometown}（${c.province}）](/town/city/${c.city_id}/) — ${String(c.description).slice(0, 60)}`)
+    : ['（当前没有已发布的城市导览页。）']), '');
+  lines.push('## 知识卡', ...(knowledgeCards.length
+    ? knowledgeCards.map((c) => `- [${c.title}](/town/knowledge/${c.id}/) — ${String(c.summary).slice(0, 60)}`)
+    : ['当前没有完成审核的公开知识卡。']), '');
   if (tcmCards.length) {
     lines.push('## TCM Study Cards (English)', ...tcmCards.map((c) => `- [${c.title}](/tcm/${c.id}/) — ${String(c.summary).slice(0, 60)}`), '');
   }
   lines.push('## 机器可读资源', '',
+    '- 站点说明（LLM 入口）：[/llms.txt](/llms.txt)',
+    '- 站点地图：[/sitemap.xml](/sitemap.xml)',
     '- API 目录：[/.well-known/api-catalog](/.well-known/api-catalog)（RFC 9727）',
     '- OpenAPI 规范：[/api/openapi.json](/api/openapi.json)',
     '- 认证说明：[/auth.md](/auth.md)',
-    '- 站点地图：[/sitemap.xml](/sitemap.xml)',
     '- 健康状态：[/health](/health)', '');
-  lines.push('---', '交互式小镇需要浏览器（WebGL/WebSocket）。内容仅用于文化学习，不构成诊断、处方或个体化用药建议。', '');
+  lines.push('---', '交互式小镇需要浏览器（WebGL/WebSocket）；无脚本环境可阅读以上静态页面与 /llms.txt。内容仅用于文化学习，不构成诊断、处方或个体化用药建议。', '');
   return lines.join('\n');
 }
 
@@ -772,11 +799,15 @@ const TOWN_SIBLING_SITES = [
   { href: 'https://pocketgardenai.com/', label: 'PocketGarden AI（口袋花园 AI）· AI 中式庭院与园林设计工具', domain: 'pocketgardenai.com' },
 ];
 
+// ⚠️ 权威源 = ai-town/public/awards/index.html 的 Organization.award。
+// 首页兜底获奖列表、首页 JSON-LD（ai-town/index.html）与权威页三者必须逐字一致：
+// 它们声明同一个 @id，口径分叉时 AI 按 @id 归并会拿到互相矛盾的事实。
+// 改这里要三处同改，校验见 scripts/verify-dist-assets.mjs 的「首页获奖口径」断言。
 const TOWN_AWARDS = [
-  'CICAS 2025 全国 AI 应用场景创新挑战赛 三等奖',
-  'AI Agent 全球专项赛 最佳国学传承奖',
-  '首届中国·南宁 AI 应用创新创业全国邀请赛 AI+医疗健康 三等奖',
-  '第六届亚洲游戏化大会（GCA）铜奖、人气奖',
+  '2025 第三届全国人工智能应用场景创新挑战赛（CICAS）· 通用人工智能场景赛 · 个人开发组 三等奖',
+  '2025 第三届全国人工智能应用场景创新挑战赛 · AI Agent 全球专项赛 · 第一轮巡回赛线上积分赛 · 最佳国学传承奖（特别奖）',
+  '2025 首届（中国·南宁）人工智能应用创新创业邀请赛 ·「创新大比拼」阶段 · AI+医疗健康赛道 三等奖',
+  '2026 第六届亚洲游戏化研究与发展大会（GCA）「游戏化设计与应用案例大赛」· 游戏化文化体验赛道 铜奖、人气奖 —《本草纲目数智中医：药膳小镇游戏化健康管理平台》',
 ];
 
 function townHomeFallbackHtml({ hasTcmHub }) {
