@@ -58,7 +58,13 @@ if command -v flock >/dev/null 2>&1; then
   flock -w 600 9 || { echo "another release switch is holding $lock_file; aborting" >&2; exit 1; }
 fi
 
-if [[ -e "$current" ]]; then mv "$current" "$previous"; fi
+if [[ -e "$current" ]]; then
+  mv "$current" "$previous"
+  # 钉住备份目录 mtime（mv 保留原 mtime）→ 让 deploy-on-server.sh 的保留策略
+  # 按「第几次备份」而不是「内容构建时间」排序。清理统一由 deploy-on-server.sh
+  # 的 prune_old_backups 负责：两个 job 切的是同一个 clinic 目录，清理点只留一处。
+  touch "$previous" 2>/dev/null || true
+fi
 mv "$staging" "$current"
 
 # 逐字节确认切换真的生效，杜绝「报成功但目录里还是旧的」。

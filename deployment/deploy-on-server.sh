@@ -54,6 +54,58 @@ hash_file() {
 TOWN_SHA="$(hash_file "$STAGING/town/index.html")"
 CLINIC_SHA="$(hash_file "$STAGING/clinic/index.html")"
 
+# ── 历史备份清理 ─────────────────────────────────────────────────────────────
+# 每次发布都会留下一个完整的 dist 目录备份（dist.previous.<sha>.<ts>.<pid>，
+# 失败时还有 dist.failed.*）。备份名唯一化之后这些目录不再互相覆盖，不清理会
+# 持续吃磁盘 —— 所以只保留最近 KEEP_BACKUPS 个，其余删除。
+#
+# 三条安全约束，缺一不可：
+#   1. 只允许操作 $DEPLOY_ROOT 下、且 basename 恰为 dist 的目录 —— 防止参数传错时误删别处；
+#   2. 只删 basename 匹配 dist.previous.* / dist.failed.* 的条目 —— 绝不碰正在用的 dist；
+#   3. 本轮刚生成的备份（$never）永不删除 —— 切换成功但随后线上校验失败时还要用它回滚。
+#
+# 调用点固定在脚本最末、且已在 `trap - ERR` 之后：清理失败绝不能把一次成功的发布回滚掉。
+KEEP_BACKUPS="${KEEP_BACKUPS:-3}"
+
+prune_old_backups() {
+  local dir="$1" keep="$2" never="$3"
+  local victim base removed=0
+  # 🔴 备份是 dist 的「同级兄弟」（…/ai-town/dist.previous.xxx），不在 dist/ 里面。
+  #    所以要 glob 父目录，而不是 glob "$dir" 本身 —— 后者永远匹配不到，会静默不删任何东西。
+  local parent
+  parent="$(dirname "$dir")"
+
+  [[ "$dir" == "$DEPLOY_ROOT"/* ]] || { echo "prune: refuse '$dir' (outside DEPLOY_ROOT)" >&2; return 0; }
+  [[ "$(basename "$dir")" == "dist" ]] || { echo "prune: refuse '$dir' (not a dist dir)" >&2; return 0; }
+  [[ -n "$parent" && "$parent" != "/" ]] || { echo "prune: refuse '$dir' (no parent)" >&2; return 0; }
+  [[ -d "$dir" ]] || return 0
+  case "$keep" in '' | *[!0-9]*) keep=3 ;; esac
+
+  local pattern
+  for pattern in 'dist.previous.*' 'dist.failed.*'; do
+    # ls -1dt 按 mtime 倒序（最新在前）；tail -n +N 跳过最新 keep 个，剩下的就是要删的
+    while IFS= read -r victim; do
+      [[ -n "$victim" ]] || continue
+      base="$(basename "$victim")"
+      case "$base" in
+        dist.previous.* | dist.failed.*) ;;
+        *) continue ;;
+      esac
+      [[ "$(dirname "$victim")" == "$parent" ]] || continue
+      if [[ -n "$never" && "$victim" == "$never" ]]; then
+        continue
+      fi
+      if rm -rf -- "$victim"; then
+        removed=$((removed + 1))
+      else
+        echo "prune: could not remove $victim" >&2
+      fi
+    done < <(ls -1dt "$parent"/$pattern 2>/dev/null | tail -n "+$((keep + 1))")
+  done
+
+  echo "prune: removed $removed old backup dir(s) next to $dir (keep newest $keep)"
+}
+
 rollback() {
   echo "!! release switch failed; rolling back to the previous release" >&2
   set +e
@@ -78,8 +130,17 @@ if command -v flock >/dev/null 2>&1; then
   flock -w 600 9 || { echo "another release switch is holding $LOCK_FILE; aborting" >&2; exit 1; }
 fi
 
-if [[ -e "$TOWN_CURRENT" ]]; then mv "$TOWN_CURRENT" "$TOWN_PREVIOUS"; fi
-if [[ -e "$CLINIC_CURRENT" ]]; then mv "$CLINIC_CURRENT" "$CLINIC_PREVIOUS"; fi
+if [[ -e "$TOWN_CURRENT" ]]; then
+  mv "$TOWN_CURRENT" "$TOWN_PREVIOUS"
+  # mv 不改目录 mtime（实测保留原值），而 prune 用 `ls -1dt` 按 mtime 排序选「最近」。
+  # 不钉住 mtime 的话，排序反映的是「内容构建时间」而不是「第几次备份」——
+  # 会把刚生成的备份误判成旧的。touch 失败不影响发布，故吞掉。
+  touch "$TOWN_PREVIOUS" 2>/dev/null || true
+fi
+if [[ -e "$CLINIC_CURRENT" ]]; then
+  mv "$CLINIC_CURRENT" "$CLINIC_PREVIOUS"
+  touch "$CLINIC_PREVIOUS" 2>/dev/null || true
+fi
 mv "$STAGING/town" "$TOWN_CURRENT"
 mv "$STAGING/clinic" "$CLINIC_CURRENT"
 
@@ -107,3 +168,8 @@ sudo -n caddy reload --config "$CADDY_CONFIG" --adapter caddyfile
 
 trap - ERR
 echo "deployed release $VERSION (town $TOWN_SHA, clinic $CLINIC_SHA)"
+
+# 清理历史备份（见 prune_old_backups 注释）。放在最后且已 trap - ERR：
+# 这里失败只应记一笔日志，绝不能把刚成功切好的发布变成失败或回滚。
+prune_old_backups "$DEPLOY_ROOT/ai-town/dist" "$KEEP_BACKUPS" "$TOWN_PREVIOUS" || true
+prune_old_backups "$DEPLOY_ROOT/clinic/frontend/dist" "$KEEP_BACKUPS" "$CLINIC_PREVIOUS" || true
