@@ -43,6 +43,11 @@ const PLAUSIBLE_DOMAIN = process.env.PLAUSIBLE_DOMAIN ?? '';
 const PLAUSIBLE_SRC = (process.env.PLAUSIBLE_SRC ?? 'https://plausible.shipsolo.io/js/script.js').replace(/\/$/, '');
 const DIST = path.resolve(process.cwd(), 'dist');
 const DEFAULT_OG_IMAGE = '/town/assets/og/og-a-hero.jpg';
+// 构建期写入 dist/index.html 的发布指纹（CI 里 GITHUB_SHA 自动存在）。
+// deploy-production.yml 的「Verify public deployment」会要求线上 /town/ 带同一个值，
+// 于是「切换被打断 / 回滚 / 边缘缓存吞掉新版本」都会变成红灯，而不是假绿。
+// 本地构建没有 GITHUB_SHA，此时不写，线上校验也自动跳过这一条。
+const BUILD_REVISION = (process.env.GITHUB_SHA ?? '').trim();
 
 const CARD_TYPE_LABELS = {
   herb: '药材',
@@ -866,6 +871,9 @@ async function enhanceIndexHtml(tcmCards) {
   }
 
   const injections = [];
+  if (BUILD_REVISION && !html.includes('name="build-revision"')) {
+    injections.push(`  <meta name="build-revision" content="${escapeHtml(BUILD_REVISION)}" />\n`);
+  }
   if (!html.includes('property="og:image"')) injections.push(ogImageTags(DEFAULT_OG_IMAGE, '本草纲目数智中医').trim());
   const snippet = analyticsSnippet().trim();
   if (snippet && !html.includes('cloudflareinsights') && !html.includes('plausible')) injections.push(snippet);
