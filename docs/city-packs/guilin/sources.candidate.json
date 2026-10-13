@@ -1,0 +1,54 @@
+{
+  "city_id": "guilin",
+  "status": "pending_review",
+  "sources": [
+    {
+      "source_id": "src-guilin-user-selected-gallery-2026-10-13",
+      "title": "用户指定的象鼻山意象第一版图库原图",
+      "institution": "项目 Codex image_gen 图库；由项目负责人选定",
+      "original_path": "knowledge/raw/attachments/city-map-candidates-2026-10-11/guilin-elephant-trunk-user-selected-first.png",
+      "sha256": "a08bd792a7bc338565c2ec8f4e9ad96cb8ec15f98e7fbea02fbac24d39d3edee",
+      "source_type": "generated_visual",
+      "claim_scope": "仅支持对这幅虚构画面的观察，不支持真实地理位置或医学事实",
+      "rights_status": "owner_selected_for_visual_display; full_game_scope_pending_review",
+      "status": "pending_review"
+    },
+    {
+      "source_id": "src-mct-xiangshan",
+      "title": "文化和旅游部：桂林市两江四湖·象山景区",
+      "institution": "中华人民共和国文化和旅游部",
+      "url": "https://sjfw.mct.gov.cn/site/dataservice/culdetails?curId=10&id=35020",
+      "retrieved_at": "2026-10-13",
+      "source_type": "official_webpage",
+      "claim_scope": "仅用于核对象鼻山地标名称及景区归属，不复制网页图片",
+      "snapshot_sha256": null,
+      "rights_status": "text_facts_only_pending_operational_review",
+      "status": "pending_review"
+    },
+    {
+      "source_id": "src-gx-education-rice-noodle",
+      "title": "广西中等职业教育质量报告（2023年度）",
+      "institution": "广西壮族自治区教育厅",
+      "url": "https://jyt.gxzf.gov.cn/zfxxgk/fdzdgknr/qtndbg/zyjyjl/P020240313564049011523.pdf",
+      "retrieved_at": "2026-10-13",
+      "source_type": "official_pdf",
+      "claim_scope": "桂林米粉制作技艺教学的存在；不据此编造配方或疗效",
+      "page_location": "第 27 页附近，待按 PDF 原件复核",
+      "snapshot_sha256": null,
+      "rights_status": "metadata_only_pending_review",
+      "status": "pending_review"
+    },
+    {
+      "source_id": "src-gx-health-food-culture",
+      "title": "广西中医药（壮瑶医药）传承创新发展新闻发布会",
+      "institution": "广西壮族自治区卫生健康委员会",
+      "url": "https://wsjkw.gxzf.gov.cn/hdjl_49617/hdjlxwfb/zzqxwfb/t27067348.shtml",
+      "retrieved_at": "2026-10-13",
+      "source_type": "official_webpage",
+      "claim_scope": "恭城油茶作为地方饮食文化线索；不宣称个体疗效",
+      "snapshot_sha256": null,
+      "rights_status": "text_facts_only_pending_operational_review",
+      "status": "pending_review"
+    }
+  ]
+}

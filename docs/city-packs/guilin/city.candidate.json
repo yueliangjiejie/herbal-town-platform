@@ -1,0 +1,63 @@
+{
+  "id": "guilin",
+  "name": "桂林",
+  "status": "pending_review",
+  "subtitle": "桂林山水漫游记",
+  "brandmark": "桂",
+  "world": {"w": 1517, "h": 1037},
+  "assets": {"map": "cities/guilin.webp", "ticketBase": "cities/guilin.webp", "sprite": "../assets/chinese-town-characters.png"},
+  "theme": {"ink": "#18332d", "paper": "#f7f2df", "deep": "#123d34", "jade": "#237866", "mint": "#80cdb5", "gold": "#e6c267", "red": "#a85e4c", "water": "#249eae"},
+  "tileDim": 16,
+  "player": {"startX": 752, "startY": 590},
+  "camera": {"zoom": 1.5},
+  "waters": [],
+  "npc": {
+    "name": "李时珍", "role": "本草学习引导员", "spriteFilter": "",
+    "welcome": {"kicker": "桂林山水学习地图", "title": "你好，欢迎来到桂林。\n先告诉我你叫什么？", "text": "这是一张以桂林山水为灵感的虚构像素地图。沿已标出的步道走访文化学习点；内容以通过审核的资料为准。", "inputPlaceholder": "输入你的名字", "submitLabel": "开始认识"},
+    "guide": [
+      {"title": "你好，{name}！", "text": "先看整张地图，象鼻山意象在左上方；画面是艺术创作，不是真实景区导览。"},
+      {"title": "选择一条步道", "text": "点击地标进入区域，再用方向键或点击道路行走。水面、山体和房屋不可穿过。"},
+      {"title": "靠近学习点", "text": "到达闪光点后可查看已审核资料。未审核的内容不会被收进手账，也不会进入 NPC 答案。"}
+    ],
+    "guideNextLabel": "继续", "guideStartLabel": "开始漫游"
+  },
+  "ui": {
+    "greetingSuffix": "的桂林漫游", "mapWaitTitle": "{name}，从哪里开始看桂林？", "mapWaitKicker": "桂林山水学习地图", "mapWaitHint": "选择金色地标；放大后可拖动地图查看细节。", "zoneWaitName": "等待出发", "zoneWaitIcon": "🗺️", "promptLabel": "查看已审核介绍", "finishLabel": "✓ 结束漫游", "backLabel": "◎ 返回地图", "lookLabel": "看看", "collectLabel": "收进手账", "collectedLabel": "已收录", "continueLabel": "继续走走", "continueTripLabel": "继续漫游", "downloadLabel": "下载桂林漫游明信片", "resultKicker": "本次桂林漫游结束", "resultTitle": "你的桂林像素明信片做好了", "resultDesc": "记录这次走访的学习点；未审核内容不会被计入收藏。", "statZonesLabel": "走过区域", "statFindsLabel": "已审核收录", "storyKicker": "桂林学习手账", "rotateKicker": "手机体验提示", "rotateTitle": "横屏看地图更清楚", "rotateText": "横过手机能看到更完整的地图；也可放大后拖动。", "rotateButton": "继续体验", "assetCredit": "桂林意象图：项目生成、用户选定；非真实景区地图 · 角色：OpenGameArt（CC0）", "resetLabel": "↺ 重新开始"
+  },
+  "pins": {"tipDrag": "放大后拖动地图", "tipZoom": "点击「＋」放大地图"},
+  "postcard": {"loadingText": "桂林地图正在加载…", "downloadPrefix": "桂林像素漫游明信片"},
+  "npcSpawns": [
+    {"name": "李时珍", "character": "f1", "pixelX": 720, "pixelY": 540},
+    {"name": "老药工", "character": "f4", "pixelX": 540, "pixelY": 630},
+    {"name": "食养师", "character": "f6", "pixelX": 1130, "pixelY": 630},
+    {"name": "药膳掌柜", "character": "f3", "pixelX": 380, "pixelY": 610},
+    {"name": "经方先生", "character": "f7", "pixelX": 920, "pixelY": 250},
+    {"name": "安全巡检官", "character": "f2", "pixelX": 1290, "pixelY": 235}
+  ],
+  "zones": {
+    "elephant-hill": {"name": "象鼻山意象", "icon": "⛰️", "x": 375, "y": 270, "desc": "观察画面中的山水意象，不作真实景区路线", "scenes": [
+      {"id": "hill-observation", "name": "象鼻山意象观察", "x": 350, "y": 225, "art": "⛰️", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13", "src-mct-xiangshan"], "status": "pending_review"},
+      {"id": "osmanthus-garden", "name": "桂花园色彩观察", "x": 470, "y": 335, "art": "🌼", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
+    ]},
+    "central-square": {"name": "山水学习广场", "icon": "📜", "x": 752, "y": 425, "desc": "在虚构书院前观察地图动线", "scenes": [
+      {"id": "map-orientation", "name": "山水地图辨路", "x": 752, "y": 450, "art": "🗺️", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"},
+      {"id": "bookhouse-exterior", "name": "本草书院外观观察", "x": 752, "y": 535, "art": "📖", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
+    ]},
+    "north-bridge": {"name": "石桥与江岸", "icon": "🌉", "x": 1030, "y": 224, "desc": "沿石桥观察水岸与建筑位置", "scenes": [
+      {"id": "stone-bridge", "name": "石桥结构观察", "x": 1020, "y": 224, "art": "🌉", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"},
+      {"id": "east-pavilion", "name": "江岸亭阁观察", "x": 1290, "y": 235, "art": "🏮", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
+    ]},
+    "west-food-hall": {"name": "地方饮食学习馆", "icon": "🍜", "x": 380, "y": 625, "desc": "饮食文化资料待审核，暂无商家入驻", "scenes": [
+      {"id": "rice-noodles", "name": "桂林米粉资料核对", "x": 365, "y": 585, "art": "🍜", "source_ids": ["src-gx-education-rice-noodle"], "status": "pending_review"},
+      {"id": "food-memory", "name": "家乡饮食记忆", "x": 520, "y": 630, "art": "📋", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
+    ]},
+    "east-herb-hall": {"name": "草木学习馆", "icon": "🌿", "x": 1130, "y": 635, "desc": "植物与油茶资料待审核，不提供用药建议", "scenes": [
+      {"id": "herb-exhibit", "name": "草木陈列观察", "x": 1135, "y": 585, "art": "🌿", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"},
+      {"id": "oil-tea", "name": "恭城油茶资料核对", "x": 1280, "y": 642, "art": "🍵", "source_ids": ["src-gx-health-food-culture"], "status": "pending_review"}
+    ]},
+    "south-landing": {"name": "南岸步道", "icon": "🚶", "x": 748, "y": 800, "desc": "沿南岸步道观察地图", "scenes": [
+      {"id": "south-bridge", "name": "南岸石桥观察", "x": 748, "y": 800, "art": "🚶", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"},
+      {"id": "river-view", "name": "水岸景观观察", "x": 748, "y": 850, "art": "🌊", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
+    ]}
+  }
+}

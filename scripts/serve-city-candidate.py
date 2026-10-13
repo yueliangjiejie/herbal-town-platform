@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Serve a private city candidate on loopback without copying it into public/ or dist/."""
+
+import argparse
+import http.server
+import json
+import shutil
+import tempfile
+from pathlib import Path
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("city", type=Path)
+    parser.add_argument("--image", required=True, type=Path)
+    parser.add_argument("--port", type=int, default=4184)
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[1]
+    city = json.loads(args.city.read_text(encoding="utf-8"))
+    if city.get("status") == "approved":
+        raise SystemExit("This temporary preview is for private candidates, not production releases")
+    with tempfile.TemporaryDirectory(prefix="herbal-city-qa-") as directory:
+        site = Path(directory)
+        shutil.copytree(root / "ai-town/public/canvas-town", site / "canvas-town")
+        (site / "assets").mkdir()
+        shutil.copy2(root / "ai-town/public/assets/chinese-town-characters.png", site / "assets/chinese-town-characters.png")
+        shutil.copy2(args.city, site / "canvas-town/cities" / f"{city['id']}.json")
+        shutil.copy2(args.image, site / "canvas-town/cities" / f"{city['id']}.webp")
+        engine = site / "canvas-town/js/engine.js"
+        source = engine.read_text(encoding="utf-8")
+        marker = "const publishedCities=new Set(['nanning']);"
+        if source.count(marker) != 1:
+            raise SystemExit("QA marker changed; do not silently bypass release gate")
+        engine.write_text(source.replace(marker, f"const publishedCities=new Set(['nanning','{city['id']}']);"), encoding="utf-8")
+        handler = lambda *a, **kw: http.server.SimpleHTTPRequestHandler(*a, directory=directory, **kw)
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", args.port), handler)
+        print(f"PRIVATE QA ONLY: http://127.0.0.1:{args.port}/canvas-town/?city={city['id']}", flush=True)
+        try:
+            server.serve_forever()
+        finally:
+            server.server_close()
+
+
+if __name__ == "__main__":
+    main()

@@ -11,9 +11,8 @@ button,input{font:inherit;color:inherit}
 .brand b{font-size:17px}
 .brand small{display:block;font-size:10px;opacity:.63}
 .city-selector{display:flex;gap:5px}
-.city-btn,.city-preview-link{border:2px solid var(--ink);background:var(--paper);padding:5px 10px;font-size:10px;font-weight:900;cursor:pointer;transition:.15s}
-.city-preview-link{display:inline-flex;align-items:center;color:var(--ink);text-decoration:none}
-.city-btn:hover,.city-preview-link:hover{background:var(--mint)}
+.city-btn{border:2px solid var(--ink);background:var(--paper);padding:5px 10px;font-size:10px;font-weight:900;cursor:pointer;transition:.15s}
+.city-btn:hover{background:var(--mint)}
 .city-btn.active{background:var(--jade);color:var(--paper)}
 .city-btn[data-publish-status="pending"]{opacity:.62;cursor:not-allowed}
 .top-actions{display:flex;gap:7px;flex-shrink:0}
@@ -83,7 +82,7 @@ button,input{font:inherit;color:inherit}
 .overview{position:absolute;z-index:20;inset:58px 0 0;background:#0d3318;transition:opacity .32s,transform .32s}
 .overview.hidden{opacity:0;pointer-events:none;transform:scale(1.025)}
 .world-map{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at center,#285540,#0d3318 72%);touch-action:none}
-.map-canvas{position:relative;width:min(100%,calc((100vh - 58px)*1.5));aspect-ratio:3/2;flex:none;transform:translate3d(0,0,0) scale(1);transform-origin:center;transition:transform .35s cubic-bezier(.32,.72,0,1);will-change:transform}
+.map-canvas{position:relative;width:min(100%,calc((100vh - 58px)*var(--map-ratio,1.5)));aspect-ratio:var(--map-ratio,1.5);flex:none;transform:translate3d(0,0,0) scale(1);transform-origin:center;transition:transform .35s cubic-bezier(.32,.72,0,1);will-change:transform}
 .map-canvas.dragging{transition:none}
 .map-canvas>img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;image-rendering:pixelated;filter:saturate(.92) contrast(1.05)}
 .map-canvas:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 54%,rgba(3,18,11,.26)),repeating-linear-gradient(0deg,transparent 0 3px,rgba(0,0,0,.035) 3px 4px)}
@@ -219,7 +218,7 @@ button,input{font:inherit;color:inherit}
   .pin{width:42px;height:42px;border-width:3px}.pin span{font-size:17px}.pin b{left:34px;top:34px;border-width:2px;padding:3px 5px;font-size:8px}
   .topbar{padding:0 7px}.topbar button,.top-home{padding:6px;font-size:9px}
   .brand small{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .city-selector{gap:3px}.city-btn,.city-preview-link{padding:4px 6px;font-size:8px}
+  .city-selector{gap:3px}.city-btn{padding:4px 6px;font-size:8px}
   .trip-result{grid-template-columns:1fr}.card-wrap canvas{height:auto;max-height:55vh}.result-copy{padding:20px}.result-copy h2{font-size:22px}
   .asset-credit{display:none}
 }
@@ -229,10 +228,10 @@ button,input{font:inherit;color:inherit}
 }
 @media(max-width:950px) and (orientation:landscape) and (max-height:520px){
   .frame{grid-template-rows:46px minmax(0,1fr)}.overview{inset:46px 0 0}
-  .world-map{padding-top:0;place-items:center}.map-canvas{width:min(100%,calc((100vh - 46px)*1.5))}
+  .world-map{padding-top:0;place-items:center}.map-canvas{width:min(100%,calc((100vh - 46px)*var(--map-ratio,1.5)))}
   .map-title{left:8px;top:12px;width:145px;padding:7px}.map-title h1{font-size:14px;line-height:1.25}.map-title p{display:none}
   .topbar{border-bottom-width:3px}.brandmark{width:32px;height:32px;font-size:17px}.brand b{font-size:13px}.brand small{display:none}
-  .topbar button{padding:5px 7px}.city-selector{gap:3px}.city-btn,.city-preview-link{padding:4px 6px;font-size:8px}
+  .topbar button{padding:5px 7px}.city-selector{gap:3px}.city-btn{padding:4px 6px;font-size:8px}
   .hud{left:8px;top:8px;width:174px;padding:6px;border-width:2px;box-shadow:3px 3px 0 rgba(0,0,0,.24)}.hud strong{font-size:14px}.hud-line>span{font-size:20px!important}.hud-state{margin-top:4px;padding-top:4px;font-size:8px}
   .dpad{left:10px;bottom:8px;width:92px;height:92px}.dpad button{width:32px;height:32px;border-width:2px}.up{left:30px}.left{top:30px}.right{top:30px}.down{left:30px}
   .look{right:12px;bottom:10px;width:58px;height:58px;border-width:3px;font-size:11px}

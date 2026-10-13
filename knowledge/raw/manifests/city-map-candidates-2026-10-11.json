@@ -2,9 +2,9 @@
   "acquired_at": "2026-10-11",
   "generator": "Codex built-in image_gen",
   "status": "draft",
-  "public_scope": "guilin_user_selected_visual_preview_only; all_city_game_packs_pending_review",
+  "public_scope": "nanning_only; all_other_city_game_packs_pending_review",
   "guilin_preferred_candidate": "knowledge/raw/attachments/city-map-candidates-2026-10-11/guilin-elephant-trunk-user-selected-first.png",
-  "notes": "用户于 2026-10-13 指定图库原图并要求公开展示桂林视觉画面；仅其压缩派生图进入独立的非互动预览页。三城游戏地图、知识、网格、NPC 和 city-assets/public_ready 仍待事实、版权、点位与运营审核。官方网页只提供地标名称线索，不授予图片复制权。",
+  "notes": "用户于 2026-10-13 指定图库原图；后续要求城市必须整套体验审核后才能展示，故撤下非互动公开预览。原图与压缩派生图保留在非公开候选目录，待事实、版权、点位、内容与运营审核。官方网页只提供地标名称线索，不授予图片复制权。",
   "candidates": [
     {
       "city_id": "guilin",
@@ -38,8 +38,8 @@
       "rights_scope": "project owner explicitly requested public display of this gallery output on 2026-10-13; no third-party image imported",
       "watermark_check": "no visible watermark or text in visual inspection; not a legal originality certification",
       "content_scope": "visual concept only; not a real-world map, approved city game pack, medical claim or NPC knowledge",
-      "public_derivative": "ai-town/public/canvas-town/guilin-preview/guilin-elephant-trunk.webp",
-      "public_derivative_sha256": "e2bdc089a10f399e97b9acffae019648827e07d3419831f56601c80231e673d4",
+      "candidate_derivative": "ai-town/assets/candidates/guilin-elephant-trunk-selected.webp",
+      "candidate_derivative_sha256": "e2bdc089a10f399e97b9acffae019648827e07d3419831f56601c80231e673d4",
       "fact_lead": "https://sjfw.mct.gov.cn/site/dataservice/culdetails?curId=10&id=35020"
     },
     {
