@@ -89,7 +89,11 @@
     return res.json();
   }
 
-  async function loadNpcSpawns(){
+  async function loadNpcSpawns(cityData){
+    if(Array.isArray(cityData.npcSpawns)){
+      npcSpawns=cityData.npcSpawns;
+      return;
+    }
     const res=await fetch('./npc-spawns.json');
     if(!res.ok)throw new Error('npc-spawns.json '+res.status);
     npcSpawns=await res.json();
@@ -135,6 +139,7 @@
     player.character=humanSession().character;
 
     const root=document.documentElement,t=c.theme,set=(k,v)=>root.style.setProperty(k,v);
+    set('--map-ratio',String(WORLD.w/WORLD.h));
     set('--ink',t.ink);set('--paper',t.paper);set('--deep',t.deep);
     set('--jade',t.jade);set('--mint',t.mint);set('--gold',t.gold);
     set('--red',t.red);set('--water',t.water);
@@ -271,15 +276,16 @@
   }
 
   /* ---- BFS 寻路 ---- */
-  const GRID_COLS=38,GRID_ROWS=26;
+  const gridSize=()=>({cols:walkable?.[0]?.length||0,rows:walkable?.length||0});
   function nearestWalkableTile(x,y){
     if(!walkable||!walkable.length)return{x,y};
+    const {cols,rows}=gridSize();
     const gx=Math.floor(x/tileDim),gy=Math.floor(y/tileDim);
     for(let r=0;r<8;r++){
       for(let dy=-r;dy<=r;dy++){
         for(let dx=-r;dx<=r;dx++){
           const nx=gx+dx,ny=gy+dy;
-          if(nx>=0&&nx<GRID_COLS&&ny>=0&&ny<GRID_ROWS&&walkable[ny]&&walkable[ny][nx]===1){
+          if(nx>=0&&nx<cols&&ny>=0&&ny<rows&&walkable[ny]&&walkable[ny][nx]===1){
             return{x:nx*tileDim+tileDim/2,y:ny*tileDim+tileDim/2};
           }
         }
@@ -289,6 +295,7 @@
   }
   function findPath(targetX,targetY){
     if(!walkable||!walkable.length)return null;
+    const {cols,rows}=gridSize();
     const start=nearestWalkableTile(player.x,player.y);
     if(!start)return null;
     const target=nearestWalkableTile(targetX,targetY);
@@ -296,16 +303,16 @@
     const sx=Math.floor(start.x/tileDim),sy=Math.floor(start.y/tileDim);
     const tx=Math.floor(target.x/tileDim),ty=Math.floor(target.y/tileDim);
     if(sx===tx&&sy===ty)return[{x:target.x,y:target.y}];
-    const startIdx=sy*GRID_COLS+sx,targetIdx=ty*GRID_COLS+tx;
-    const prev=new Int32Array(GRID_COLS*GRID_ROWS).fill(-2);
+    const startIdx=sy*cols+sx,targetIdx=ty*cols+tx;
+    const prev=new Int32Array(cols*rows).fill(-2);
     const queue=[startIdx];
     prev[startIdx]=-1;
     let cursor=0;
     while(cursor<queue.length&&prev[targetIdx]===-2){
-      const idx=queue[cursor++],cx=idx%GRID_COLS,cy=Math.floor(idx/GRID_COLS);
+      const idx=queue[cursor++],cx=idx%cols,cy=Math.floor(idx/cols);
       for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){
-        const nx=cx+dx,ny=cy+dy,next=ny*GRID_COLS+nx;
-        if(nx>=0&&nx<GRID_COLS&&ny>=0&&ny<GRID_ROWS&&walkable[ny]&&walkable[ny][nx]===1&&prev[next]===-2){
+        const nx=cx+dx,ny=cy+dy,next=ny*cols+nx;
+        if(nx>=0&&nx<cols&&ny>=0&&ny<rows&&walkable[ny]&&walkable[ny][nx]===1&&prev[next]===-2){
           prev[next]=idx;queue.push(next);
         }
       }
@@ -313,7 +320,7 @@
     if(prev[targetIdx]===-2)return null;
     const path=[];
     for(let idx=targetIdx;idx!==-1;idx=prev[idx]){
-      path.unshift({x:(idx%GRID_COLS)*tileDim+tileDim/2,y:Math.floor(idx/GRID_COLS)*tileDim+tileDim/2});
+      path.unshift({x:(idx%cols)*tileDim+tileDim/2,y:Math.floor(idx/cols)*tileDim+tileDim/2});
     }
     return path;
   }
@@ -352,19 +359,22 @@
     }
     player.moving=!!(dx||dy);
     if(player.moving){
+      const beforeX=player.x,beforeY=player.y;
       const len=Math.hypot(dx,dy),dist=Math.min(2.8,dt*.16);
       dx=dx/len*dist;dy=dy/len*dist;
       const nextX=Math.max(24,Math.min(WORLD.w-24,player.x+dx));
       const nextY=Math.max(24,Math.min(WORLD.h-24,player.y+dy));
       if(!isBlocked(nextX,player.y))player.x=nextX;else dx=0;
       if(!isBlocked(player.x,nextY))player.y=nextY;else dy=0;
-      if(dx===0&&dy===0)player.target=null;
-      player.steps+=dist/3;player.anim+=dt;
+      player.moving=player.x!==beforeX||player.y!==beforeY;
+      if(!player.moving)player.target=null;
+      player.steps+=Math.hypot(player.x-beforeX,player.y-beforeY)/3;
+      if(player.moving)player.anim+=dt;
       if(player.anim>=105){player.anim%=105;player.frame=(player.frame+1)%4}
       if(Math.abs(dx)>Math.abs(dy))player.dir=dx<0?'left':'right';else if(dy!==0)player.dir=dy<0?'up':'down';
       const nextZone=nearestZoneId(player.x,player.y);
       if(nextZone!==currentZone)setCurrentZone(nextZone,true);
-      $('#walkState').textContent='行走中';$('#steps').textContent=Math.floor(player.steps);$('#frameNo').textContent=player.frame+1;
+      $('#walkState').textContent=player.moving?'行走中':'站立';$('#steps').textContent=Math.floor(player.steps);$('#frameNo').textContent=player.frame+1;
     }else{
       player.anim=0;player.frame=0;
       $('#walkState').textContent='站立';$('#frameNo').textContent='1';
@@ -778,6 +788,7 @@
         currentCityId=cityId==='nanning'?'fangchenggang':'nanning';
         return;
       }
+      await Promise.all([loadNpcSpawns(c),loadSceneContents(cityId)]);
       const ui=c.ui;
       $('#playerGreeting').textContent=`一个像素${c.name}药膳小镇`;
       $('#mapWaitKicker').textContent=ui.mapWaitKicker;
@@ -851,7 +862,7 @@
     try{
       const c=await loadCity(`./cities/${currentCityId}.json`);
       applyCity(c);
-      await Promise.all([loadNpcSpawns(),loadSceneContents(currentCityId)]);
+      await Promise.all([loadNpcSpawns(c),loadSceneContents(currentCityId)]);
       const ui=c.ui;
       $('#playerGreeting').textContent=`一个像素${c.name}药膳小镇`;
       $('#mapWaitKicker').textContent=ui.mapWaitKicker;

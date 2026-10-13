@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>城市碰撞网格人工复核</title>
+<style>
+body{margin:0;background:#101b18;color:#fff;font:14px system-ui}header{position:sticky;top:0;padding:10px;background:#101b18;z-index:1}button{margin-left:12px}canvas{display:block;max-width:100%;height:auto;margin:auto;image-rendering:pixelated}
+</style>
+<header>仅供本地人工核对：绿色为可行走格；红点为出生点，黄色为 NPC，白点为采集点。<button id="toggle">隐藏/显示网格</button><span id="status"></span></header>
+<canvas id="map"></canvas>
+<script>
+(async()=>{
+  const query=new URLSearchParams(location.search);
+  const city=await (await fetch(query.get('city'))).json();
+  const image=new Image(); image.src=query.get('image'); await image.decode();
+  const canvas=document.querySelector('#map'),ctx=canvas.getContext('2d');
+  canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+  let overlay=true;
+  function dot(x,y,color,label){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.font='bold 16px system-ui';ctx.fillText(label,x+11,y-8)}
+  function draw(){
+    ctx.drawImage(image,0,0);
+    if(!overlay)return;
+    const tile=city.tileDim;ctx.fillStyle='rgba(15,255,92,.35)';
+    city.walkable.forEach((row,y)=>row.forEach((cell,x)=>{if(cell)ctx.fillRect(x*tile,y*tile,tile,tile)}));
+    dot(city.player.startX,city.player.startY,'#f33','出生点');
+    city.npcSpawns.forEach(n=>dot(n.pixelX,n.pixelY,'#ffbd17',n.name));
+    Object.values(city.zones).forEach(z=>z.scenes.forEach(s=>dot(s.x,s.y,'#fff',s.name)));
+  }
+  document.querySelector('#toggle').onclick=()=>{overlay=!overlay;draw()};
+  document.querySelector('#status').textContent=`${city.name} ${canvas.width}×${canvas.height} / ${city.walkable[0].length}×${city.walkable.length} 格`;
+  draw();
+})().catch(error=>{document.querySelector('#status').textContent=error.message});
+</script></html>
