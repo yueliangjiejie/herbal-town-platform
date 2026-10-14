@@ -11,7 +11,7 @@ from app.core.database import SessionLocal
 from app.models import KnowledgeItem, TownCityAsset, TownEntryTicket, TownEntryTicketEvent, TownFoodMemory, TownModelCredential, TownModelCredentialAudit, TownSceneContent, TownShareCard, User
 from sqlalchemy import delete, select
 from app.services.model_credentials import ModelCredentialError, decrypt_api_key, test_connection as verify_model_connection
-from app.services.city_assets import load_city_asset_files, normalize_city_asset
+from app.services.city_assets import load_city_asset_files, normalize_city_asset, seed_city_assets
 
 client = TestClient(app)
 
@@ -584,6 +584,26 @@ def test_city_asset_normalizer_supports_manifest_and_grid_bundles():
     assert fangchenggang_errors == []
     guilin = normalize_city_asset(Path(__file__).resolve().parents[3] / "docs/city-packs/guilin/guilin.compiled.candidate.json")
     assert {npc["id"] for npc in guilin["npc_spawns"] if npc["name"] == "食养师"} == {"seasonal-dietitian"}
+
+def test_existing_city_npc_alias_is_corrected_without_resetting_review():
+    with SessionLocal() as db:
+        row = db.scalar(select(TownCityAsset).where(TownCityAsset.city_id == "nanning"))
+        original, review_status = row.npc_spawns_json, row.asset_status
+        spawns = json.loads(original)
+        for npc in spawns:
+            if npc["name"] == "食养师":
+                npc["id"] = "city-npc-legacy"
+        row.npc_spawns_json = json.dumps(spawns, ensure_ascii=False)
+        db.commit()
+        try:
+            seed_city_assets(db)
+            db.commit()
+            db.refresh(row)
+            assert {npc["id"] for npc in json.loads(row.npc_spawns_json) if npc["name"] == "食养师"} == {"seasonal-dietitian"}
+            assert row.asset_status == review_status
+        finally:
+            row.npc_spawns_json = original
+            db.commit()
 
 def test_nanning_player_can_reach_all_collection_points():
     project_root = Path(__file__).resolve().parents[3]

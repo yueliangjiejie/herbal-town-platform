@@ -143,6 +143,14 @@ def seed_city_assets(db: Session) -> None:
     for asset, checksum, errors in load_city_asset_files():
         row = db.scalar(select(TownCityAsset).where(TownCityAsset.city_id == asset["city_id"]))
         if row and row.asset_checksum == checksum:
+            # A shared NPC alias can be corrected without resetting a reviewed map.
+            existing_spawns = _json_list(row.npc_spawns_json)
+            if len(existing_spawns) == len(asset["npc_spawns"]) and all(
+                {key: old.get(key) for key in ("name", "x", "y", "pixel_x", "pixel_y")}
+                == {key: new.get(key) for key in ("name", "x", "y", "pixel_x", "pixel_y")}
+                for old, new in zip(existing_spawns, asset["npc_spawns"])
+            ) and existing_spawns != asset["npc_spawns"]:
+                row.npc_spawns_json = json.dumps(asset["npc_spawns"], ensure_ascii=False)
             continue
         if not row:
             row = TownCityAsset(city_id=asset["city_id"])
