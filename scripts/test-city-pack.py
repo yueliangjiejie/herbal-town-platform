@@ -2,6 +2,7 @@
 """Regression tests for multi-city geometry and fail-closed publication checks."""
 
 import copy
+import hashlib
 import importlib.util
 import json
 import unittest
@@ -35,6 +36,11 @@ class CityPackGateTests(unittest.TestCase):
         city["npcSpawns"][0]["pixelX"] = 8
         city["npcSpawns"][0]["pixelY"] = 8
         self.assertTrue(any("NPC 李时珍: blocked" in error for error in verify.check_pack(city, IMAGE, self.sources)))
+
+    def test_city_cannot_silently_replace_shared_npc_sprite(self):
+        city = copy.deepcopy(self.city)
+        city["npcSpawns"][0]["character"] = "new-guilin-sprite"
+        self.assertTrue(any("reuse the 6 shared NPC" in error for error in verify.check_pack(city, IMAGE, self.sources)))
 
     def test_wrong_grid_size_is_detected(self):
         city = copy.deepcopy(self.city)
@@ -77,6 +83,13 @@ class CityPackGateTests(unittest.TestCase):
         scene = self.city["zones"]["elephant-hill"]["scenes"][0]
         self.assertEqual("hill-observation", scene["id"])
         self.assertEqual({"position": "0% 0%", "showIcon": False}, scene["artFocus"])
+
+    def test_shared_npc_atlas_matches_recorded_source_without_claiming_rights(self):
+        source = next(item for item in self.sources["sources"] if item["source_id"] == "src-town-shared-character-atlas-v2")
+        self.assertEqual("pending_review", source["status"])
+        for path_key, hash_key in (("original_path", "sha256"), ("derived_path", "derived_sha256")):
+            path = ROOT / source[path_key]
+            self.assertEqual(source[hash_key], hashlib.sha256(path.read_bytes()).hexdigest())
 
 
 if __name__ == "__main__":

@@ -9,6 +9,11 @@ import struct
 from collections import deque
 from pathlib import Path
 
+SHARED_NPC_CHARACTERS = {
+    "李时珍": "f1", "老药工": "f4", "经方先生": "f7",
+    "食养师": "f6", "药膳掌柜": "f3", "安全巡检官": "f2",
+}
+
 
 def image_size(image):
     data = image.read_bytes()
@@ -65,8 +70,10 @@ def check_pack(city, image, sources=None, release=False):
         cell = point(f"NPC {npc['name']}", npc["pixelX"], npc["pixelY"])
         if cell and cell not in seen:
             errors.append(f"NPC {npc['name']}: unreachable")
-    if len(city.get("npcSpawns", [])) != 6:
-        errors.append("city requires 6 NPC spawn points")
+    if len(city.get("npcSpawns", [])) != 6 or {
+        npc.get("name"): npc.get("character") for npc in city.get("npcSpawns", [])
+    } != SHARED_NPC_CHARACTERS:
+        errors.append("city must reuse the 6 shared NPC names and sprite characters")
     scenes = []
     for zone_id, zone in city.get("zones", {}).items():
         cell = point(f"zone {zone_id}", zone["x"], zone["y"])

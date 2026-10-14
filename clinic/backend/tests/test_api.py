@@ -11,7 +11,7 @@ from app.core.database import SessionLocal
 from app.models import KnowledgeItem, TownCityAsset, TownEntryTicket, TownEntryTicketEvent, TownFoodMemory, TownModelCredential, TownModelCredentialAudit, TownSceneContent, TownShareCard, User
 from sqlalchemy import delete, select
 from app.services.model_credentials import ModelCredentialError, decrypt_api_key, test_connection as verify_model_connection
-from app.services.city_assets import load_city_asset_files
+from app.services.city_assets import load_city_asset_files, normalize_city_asset
 
 client = TestClient(app)
 
@@ -574,6 +574,7 @@ def test_city_asset_normalizer_supports_manifest_and_grid_bundles():
     assert nanning["tiles_h"] == 26
     assert nanning["features"]
     assert len(nanning["npc_spawns"]) == 7
+    assert {npc["id"] for npc in nanning["npc_spawns"] if npc["name"] == "食养师"} == {"seasonal-dietitian"}
     assert nanning_errors == []
     fangchenggang, fangchenggang_errors = assets["fangchenggang"]
     assert fangchenggang["source_format"] == "grid"
@@ -581,6 +582,8 @@ def test_city_asset_normalizer_supports_manifest_and_grid_bundles():
     assert fangchenggang["tiles_h"] == 26
     assert len(fangchenggang["npc_spawns"]) == 2
     assert fangchenggang_errors == []
+    guilin = normalize_city_asset(Path(__file__).resolve().parents[3] / "docs/city-packs/guilin/guilin.compiled.candidate.json")
+    assert {npc["id"] for npc in guilin["npc_spawns"] if npc["name"] == "食养师"} == {"seasonal-dietitian"}
 
 def test_nanning_player_can_reach_all_collection_points():
     project_root = Path(__file__).resolve().parents[3]

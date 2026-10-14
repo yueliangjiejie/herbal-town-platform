@@ -23,6 +23,7 @@ NPC_ID_BY_NAME = {
     "经方医师": "clinic-guide",
     "药膳掌柜": "diet-kitchenkeeper",
     "节气食养师": "seasonal-dietitian",
+    "食养师": "seasonal-dietitian",
 }
 PROVINCE = "广西壮族自治区"
 
