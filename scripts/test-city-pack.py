@@ -91,6 +91,12 @@ class CityPackGateTests(unittest.TestCase):
             path = ROOT / source[path_key]
             self.assertEqual(source[hash_key], hashlib.sha256(path.read_bytes()).hexdigest())
 
+    def test_selected_map_rights_are_verified_only_for_generated_visual(self):
+        source = next(item for item in self.sources["sources"] if item["source_id"] == "src-guilin-user-selected-gallery-2026-10-13")
+        self.assertEqual("generated_visual", source["source_type"])
+        self.assertEqual("verified", source["status"])
+        self.assertEqual("owner_approved_for_web_game_screenshots_and_share_images", source["rights_status"])
+
 
 if __name__ == "__main__":
     unittest.main()

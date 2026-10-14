@@ -105,9 +105,13 @@ def check_pack(city, image, sources=None, release=False):
             registry = {item["source_id"]: item for item in sources.get("sources", [])}
             for source_id in {ref for scene in scenes for ref in scene.get("source_ids", [])}:
                 item = registry.get(source_id)
+                rights_ok = item and (item.get("rights_status") == "approved_for_public_claims" or (
+                    item.get("source_type") == "generated_visual"
+                    and item.get("rights_status") == "owner_approved_for_web_game_screenshots_and_share_images"
+                ))
                 if not item or item.get("status") != "verified" or not (
                     item.get("sha256") or item.get("snapshot_sha256")
-                ) or item.get("rights_status") != "approved_for_public_claims":
+                ) or not rights_ok:
                     errors.append(f"source {source_id}: not verified for public claims")
                     continue
                 source_file = item.get("original_path") or item.get("snapshot_path")
