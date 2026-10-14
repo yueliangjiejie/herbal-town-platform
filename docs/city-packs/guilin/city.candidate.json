@@ -35,9 +35,9 @@
     {"name": "安全巡检官", "character": "f2", "pixelX": 1290, "pixelY": 235}
   ],
   "zones": {
-    "elephant-hill": {"name": "象鼻山意象", "icon": "⛰️", "x": 540, "y": 380, "desc": "观察画面中的山水意象，不作真实景区路线", "scenes": [
-      {"id": "hill-observation", "name": "象鼻山意象观察", "x": 430, "y": 235, "art": "⛰️", "artFocus": {"position": "0% 0%", "showIcon": false}, "source_ids": ["src-guilin-user-selected-gallery-2026-10-13", "src-mct-xiangshan"], "status": "pending_review"},
-      {"id": "flower-garden", "name": "黄色花木色彩观察", "x": 500, "y": 310, "art": "🌼", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
+    "elephant-hill": {"name": "象鼻山意象", "icon": "⛰️", "x": 570, "y": 380, "desc": "沿花园东侧步道远观山水意象，不进入花圃或山体", "scenes": [
+      {"id": "hill-observation", "name": "象鼻山意象观察", "x": 570, "y": 300, "art": "⛰️", "artFocus": {"position": "0% 18%", "showIcon": false}, "source_ids": ["src-guilin-user-selected-gallery-2026-10-13", "src-mct-xiangshan"], "status": "pending_review"},
+      {"id": "flower-garden", "name": "黄色花木色彩观察", "x": 570, "y": 330, "art": "🌼", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
     ]},
     "central-square": {"name": "山水学习广场", "icon": "📜", "x": 752, "y": 425, "desc": "在虚构书院前观察地图动线", "scenes": [
       {"id": "map-orientation", "name": "山水地图辨路", "x": 752, "y": 450, "art": "🗺️", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"},

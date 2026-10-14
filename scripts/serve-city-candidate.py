@@ -19,6 +19,8 @@ def main():
     city = json.loads(args.city.read_text(encoding="utf-8"))
     if city.get("status") == "approved":
         raise SystemExit("This temporary preview is for private candidates, not production releases")
+    if not city.get("walkable"):
+        raise SystemExit("Preview requires the compiled city JSON with its collision grid")
     with tempfile.TemporaryDirectory(prefix="herbal-city-qa-") as directory:
         site = Path(directory)
         shutil.copytree(root / "ai-town/public/canvas-town", site / "canvas-town")
@@ -26,6 +28,7 @@ def main():
         shutil.copy2(root / "ai-town/public/assets/chinese-town-characters.png", site / "assets/chinese-town-characters.png")
         shutil.copy2(args.city, site / "canvas-town/cities" / f"{city['id']}.json")
         shutil.copy2(args.image, site / "canvas-town/cities" / f"{city['id']}.webp")
+        shutil.copy2(root / "scripts/city-grid-preview.html", site / "qa-grid.html")
         engine = site / "canvas-town/js/engine.js"
         source = engine.read_text(encoding="utf-8")
         marker = "const publishedCities=new Set(['nanning']);"
@@ -35,6 +38,7 @@ def main():
         handler = lambda *a, **kw: http.server.SimpleHTTPRequestHandler(*a, directory=directory, **kw)
         server = http.server.ThreadingHTTPServer(("127.0.0.1", args.port), handler)
         print(f"PRIVATE QA ONLY: http://127.0.0.1:{args.port}/canvas-town/?city={city['id']}", flush=True)
+        print(f"GRID QA: http://127.0.0.1:{args.port}/qa-grid.html?city=/canvas-town/cities/{city['id']}.json&image=/canvas-town/cities/{city['id']}.webp", flush=True)
         try:
             server.serve_forever()
         finally:
