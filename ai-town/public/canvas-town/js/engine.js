@@ -107,6 +107,7 @@
       const data=await res.json();
       if(data.city_id!==cityId||data.status!=='pending_review')throw new Error('candidate content city/status mismatch');
       (data.items||[]).forEach(item=>sceneContents.set(`${item.zone_id}:${item.scene_index}`,{...item,safety_notice:data.safety_notice}));
+      $('#promptLabel').textContent='查看待审手账';
       return;
     }
     try{
@@ -418,7 +419,7 @@
     $('#factA').textContent=currentCityId==='guilin'?'文化依据':'食材 / 来源';
     $('#factAText').textContent=content?(content.ingredients.length?content.ingredients.join('、'):content.source):'尚无已审核内容';
     $('#factB').textContent=currentCityId==='guilin'?'观察与提问':'做法与边界';
-    $('#factBText').textContent=content?`${content.preparation} ${content.safety_notice}`:'文化学习，不构成医疗建议；不提供商品、广告或购买入口。';
+    $('#factBText').textContent=content?content.preparation:'内容仍在整理，欢迎继续漫游。';
     // story art: 地图裁剪背景 + 药膳 emoji 插图叠加
     const art=$('#storyArt');
     art.style.backgroundSize='300% auto';
@@ -624,7 +625,8 @@
     $('#npcChatName').textContent=npcName;
     $('#npcChatRole').textContent=NPC_ROLES[npcName]||'';
     const prior=npcChatHistory.map(item=>`<div class="npc-msg ${item.role==='user'?'npc-user':'npc-bot'}">${esc(item.text)}</div>`).join('');
-    $('#npcChatMessages').innerHTML=prior||`<div class="npc-msg npc-bot">你好，我是${npcName}。${NPC_ROLES[npcName]||'欢迎来到药膳小镇'}。请问你想了解什么？</div>`;
+    const previewNotice=window.TOWN_LIVE_NPC_PREVIEW?'<div class="npc-msg npc-bot">本机预览已连接线上问答；发送的文字会传至 healgardens.com。</div>':'';
+    $('#npcChatMessages').innerHTML=previewNotice+(prior||`<div class="npc-msg npc-bot">你好，我是${npcName}。${NPC_ROLES[npcName]||'欢迎来到药膳小镇'}。请问你想了解什么？</div>`);
     $('#npcChatSources').innerHTML='';
     $('#npcChatKnowledge').innerHTML='';
     knowledgeResults=[];

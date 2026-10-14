@@ -218,6 +218,7 @@ def test_canvas_npc_chat_uses_role_model_with_approved_evidence(monkeypatch):
     assert response.json()["data"]["sources"] == ["经方学习导读 · 版本、原文与医案需逐条核对"]
     assert captured["max_tokens"] == 350
     assert "经方条文" in captured["messages"][0]["content"]
+    assert "不要猜测访客当前城市的地标或区域名称" in captured["messages"][0]["content"]
 
 def test_realtime_npc_autonomous_chat_uses_model_with_npc_framing(monkeypatch):
     captured = {}

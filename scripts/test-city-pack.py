@@ -71,7 +71,7 @@ class CityPackGateTests(unittest.TestCase):
     def test_all_guilin_content_candidates_match_map_and_sources(self):
         content = json.loads(CONTENT.read_text(encoding="utf-8"))
         self.assertEqual("pending_review", content["status"])
-        self.assertEqual(2, content["version"])
+        self.assertEqual(3, content["version"])
         scenes = {
             (zone_id, index): scene
             for zone_id, zone in self.city["zones"].items()

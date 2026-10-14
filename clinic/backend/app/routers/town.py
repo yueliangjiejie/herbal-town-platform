@@ -116,7 +116,10 @@ def _npc_model_messages(
             "leave": "本轮请用一句自然的话结束交谈，不再提出新问题。",
         }[message_type]
     else:
-        counterpart_rule = "你正在与一位小镇访客交谈，直接回应当前问题。"
+        counterpart_rule = (
+            "你正在与一位小镇访客交谈，直接回应当前问题。"
+            "介绍玩法时只讲地图选区域、点景点、看手账和与居民对话等通用操作；不要猜测访客当前城市的地标或区域名称。"
+        )
         turn_rule = "访客未主动结束前不要告别，并在合适时给出一个可选的下一步问题。"
     system = (
         f"{NPC_AGENT_BRIEFS[npc_id]}\n"
