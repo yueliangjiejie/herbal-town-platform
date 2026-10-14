@@ -37,27 +37,27 @@
   "zones": {
     "elephant-hill": {"name": "象鼻山意象", "icon": "⛰️", "x": 570, "y": 380, "desc": "沿花园东侧步道远观山水意象，不进入花圃或山体", "scenes": [
       {"id": "hill-observation", "name": "象鼻山意象观察", "x": 570, "y": 300, "art": "⛰️", "artFocus": {"position": "0% 18%", "showIcon": false}, "source_ids": ["src-guilin-user-selected-gallery-2026-10-13", "src-mct-xiangshan"], "status": "pending_review"},
-      {"id": "flower-garden", "name": "黄色花木色彩观察", "x": 570, "y": 330, "art": "🌼", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
+      {"id": "flower-garden", "name": "黄色花木色彩观察", "x": 600, "y": 408, "art": "🌼", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
     ]},
     "central-square": {"name": "山水学习广场", "icon": "📜", "x": 752, "y": 425, "desc": "在虚构书院前观察地图动线", "scenes": [
-      {"id": "map-orientation", "name": "山水地图辨路", "x": 752, "y": 450, "art": "🗺️", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"},
-      {"id": "bookhouse-exterior", "name": "本草书院外观观察", "x": 752, "y": 535, "art": "📖", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
+      {"id": "map-orientation", "name": "山水地图辨路", "x": 752, "y": 450, "art": "🗺️", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13", "src-mct-xiangshan"], "status": "pending_review"},
+      {"id": "bookhouse-exterior", "name": "本草书院外观观察", "x": 776, "y": 600, "art": "📖", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13", "src-mct-xiangshan"], "status": "pending_review"}
     ]},
     "north-bridge": {"name": "石桥与江岸", "icon": "🌉", "x": 1030, "y": 224, "desc": "沿石桥观察水岸与建筑位置", "scenes": [
       {"id": "stone-bridge", "name": "石桥结构观察", "x": 1020, "y": 224, "art": "🌉", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"},
-      {"id": "east-pavilion", "name": "江岸亭阁观察", "x": 1290, "y": 235, "art": "🏮", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
+      {"id": "east-pavilion", "name": "江岸亭阁观察", "x": 1368, "y": 232, "art": "🏮", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13", "src-mct-xiangshan"], "status": "pending_review"}
     ]},
     "west-food-hall": {"name": "地方饮食学习馆", "icon": "🍜", "x": 380, "y": 625, "desc": "饮食文化资料待审核，暂无商家入驻", "scenes": [
-      {"id": "rice-noodles", "name": "桂林米粉资料核对", "x": 365, "y": 585, "art": "🍜", "source_ids": ["src-gxrd-guilin-rice-noodles-2026"], "status": "pending_review"},
-      {"id": "food-memory", "name": "家乡饮食记忆", "x": 520, "y": 630, "art": "📋", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
+      {"id": "rice-noodles", "name": "桂林米粉资料核对", "x": 296, "y": 616, "art": "🍜", "source_ids": ["src-gxrd-guilin-rice-noodles-2026"], "status": "pending_review"},
+      {"id": "food-memory", "name": "家乡饮食记忆", "x": 456, "y": 632, "art": "📋", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
     ]},
     "east-herb-hall": {"name": "草木学习馆", "icon": "🌿", "x": 1130, "y": 635, "desc": "植物与油茶资料待审核，不提供用药建议", "scenes": [
-      {"id": "herb-exhibit", "name": "草木陈列观察", "x": 1135, "y": 585, "art": "🌿", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"},
+      {"id": "herb-exhibit", "name": "草木陈列观察", "x": 1048, "y": 616, "art": "🌿", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"},
       {"id": "oil-tea", "name": "恭城油茶资料核对", "x": 1280, "y": 642, "art": "🍵", "source_ids": ["src-mct-gongcheng-oil-tea-2023"], "status": "pending_review"}
     ]},
     "south-landing": {"name": "南岸步道", "icon": "🚶", "x": 748, "y": 800, "desc": "沿南岸步道观察地图", "scenes": [
-      {"id": "south-bridge", "name": "南岸石桥观察", "x": 748, "y": 800, "art": "🚶", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"},
-      {"id": "river-view", "name": "水岸景观观察", "x": 748, "y": 850, "art": "🌊", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"}
+      {"id": "south-bridge", "name": "南岸石桥观察", "x": 748, "y": 760, "art": "🚶", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"},
+      {"id": "river-view", "name": "水岸景观观察", "x": 748, "y": 850, "art": "🌊", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13", "src-mct-xiangshan"], "status": "pending_review"}
     ]}
   }
 }

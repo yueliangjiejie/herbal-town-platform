@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Regression tests for multi-city geometry and fail-closed publication checks."""
 
+import ast
 import copy
 import hashlib
 import importlib.util
 import json
+import math
 import subprocess
 import sys
 import unittest
@@ -69,7 +71,7 @@ class CityPackGateTests(unittest.TestCase):
     def test_all_guilin_content_candidates_match_map_and_sources(self):
         content = json.loads(CONTENT.read_text(encoding="utf-8"))
         self.assertEqual("pending_review", content["status"])
-        self.assertEqual(1, content["version"])
+        self.assertEqual(2, content["version"])
         scenes = {
             (zone_id, index): scene
             for zone_id, zone in self.city["zones"].items()
@@ -86,9 +88,38 @@ class CityPackGateTests(unittest.TestCase):
             self.assertEqual(scene["art"], item["art"])
             self.assertEqual(scene["source_ids"], item["source_ids"])
             self.assertEqual("pending_review", item["status"])
-            self.assertTrue(item["summary"] and item["source_location"] and item["preparation"])
+            self.assertTrue(item["summary"] and item["source"] and item["source_location"] and item["preparation"])
             self.assertTrue(set(item["source_ids"]) <= source_ids)
             self.assertEqual([], item["ingredients"])
+
+    def test_guilin_seed_matches_pending_content(self):
+        content = json.loads(CONTENT.read_text(encoding="utf-8"))
+        module = ast.parse((ROOT / "clinic/backend/app/services/town_scene_contents.py").read_text(encoding="utf-8"))
+        assignment = next(node for node in module.body if isinstance(node, ast.Assign)
+                          and any(isinstance(target, ast.Name) and target.id == "GUILIN_SCENE_CATALOG"
+                                  for target in node.targets))
+        seed = ast.literal_eval(assignment.value)
+        expected = [(item["zone_id"], item["scene_index"], item["name"], item["summary"],
+                     item["dish_title"], item["preparation"], item["source"])
+                    for item in content["items"]]
+        self.assertEqual(expected, seed)
+
+    def test_pending_content_is_not_public_asset(self):
+        self.assertFalse((ROOT / "ai-town/public/canvas-town/cities/guilin.preview-content.json").exists())
+        self.assertFalse((ROOT / "ai-town/dist/canvas-town/cities/guilin.preview-content.json").exists())
+
+    def test_guilin_scene_and_npc_click_centers_do_not_overlap(self):
+        points = [
+            (scene["id"], scene["x"], scene["y"])
+            for zone in self.city["zones"].values() for scene in zone["scenes"]
+        ] + [
+            (npc["name"], npc["pixelX"], npc["pixelY"])
+            for npc in self.city["npcSpawns"]
+        ]
+        for index, (name, x, y) in enumerate(points):
+            for other, ox, oy in points[index + 1:]:
+                with self.subTest(first=name, second=other):
+                    self.assertGreaterEqual(math.hypot(x - ox, y - oy), 75)
 
     def test_elephant_hill_story_framing_uses_selected_map_without_icon_cover(self):
         scene = self.city["zones"]["elephant-hill"]["scenes"][0]

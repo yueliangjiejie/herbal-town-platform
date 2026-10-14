@@ -21,6 +21,10 @@ def main():
         raise SystemExit("This temporary preview is for private candidates, not production releases")
     if not city.get("walkable"):
         raise SystemExit("Preview requires the compiled city JSON with its collision grid")
+    content_path = root / "docs/city-packs" / city["id"] / "scene-content.candidate.json"
+    content = json.loads(content_path.read_text(encoding="utf-8")) if content_path.is_file() else None
+    if content and (content.get("city_id") != city["id"] or content.get("status") != "pending_review"):
+        raise SystemExit("Candidate content city/status mismatch")
     with tempfile.TemporaryDirectory(prefix="herbal-city-qa-") as directory:
         site = Path(directory)
         shutil.copytree(root / "ai-town/public/canvas-town", site / "canvas-town")
@@ -28,6 +32,12 @@ def main():
         shutil.copy2(root / "ai-town/public/assets/chinese-town-characters.png", site / "assets/chinese-town-characters.png")
         shutil.copy2(args.city, site / "canvas-town/cities" / f"{city['id']}.json")
         shutil.copy2(args.image, site / "canvas-town/cities" / f"{city['id']}.webp")
+        if content:
+            shutil.copy2(content_path, site / "canvas-town/cities" / f"{city['id']}.preview-content.json")
+            index = site / "canvas-town/index.html"
+            index.write_text(index.read_text(encoding="utf-8").replace(
+                "</head>", f'<script>window.TOWN_CANDIDATE_PREVIEW_URL="./cities/{city["id"]}.preview-content.json"</script>\n</head>', 1
+            ), encoding="utf-8")
         shutil.copy2(root / "scripts/city-grid-preview.html", site / "qa-grid.html")
         engine = site / "canvas-town/js/engine.js"
         source = engine.read_text(encoding="utf-8")

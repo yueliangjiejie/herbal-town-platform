@@ -122,6 +122,7 @@ button,input{font:inherit;color:inherit}
 .facts span{color:#69736c;margin-top:3px}
 .story-actions{display:flex;gap:8px;margin-top:auto}
 .story-actions button{flex:1;border:3px solid var(--ink);background:var(--gold);padding:10px;font-weight:900;cursor:pointer}
+.story-actions button:disabled{background:#d8d3c3;color:#5c5d53;cursor:not-allowed}
 .story-actions .ghost{background:white}
 
 .asset-credit{position:fixed;z-index:60;left:12px;bottom:4px;color:rgba(255,255,255,.6);font-size:8px;pointer-events:none}
