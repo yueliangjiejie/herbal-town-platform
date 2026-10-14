@@ -53,7 +53,7 @@
     ]},
     "east-herb-hall": {"name": "草木学习馆", "icon": "🌿", "x": 1130, "y": 635, "desc": "植物与油茶资料待审核，不提供用药建议", "scenes": [
       {"id": "herb-exhibit", "name": "草木陈列观察", "x": 1135, "y": 585, "art": "🌿", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"},
-      {"id": "oil-tea", "name": "恭城油茶资料核对", "x": 1280, "y": 642, "art": "🍵", "source_ids": ["src-moa-gongcheng-oil-tea-2024"], "status": "pending_review"}
+      {"id": "oil-tea", "name": "恭城油茶资料核对", "x": 1280, "y": 642, "art": "🍵", "source_ids": ["src-mct-gongcheng-oil-tea-2023"], "status": "pending_review"}
     ]},
     "south-landing": {"name": "南岸步道", "icon": "🚶", "x": 748, "y": 800, "desc": "沿南岸步道观察地图", "scenes": [
       {"id": "south-bridge", "name": "南岸石桥观察", "x": 748, "y": 800, "art": "🚶", "source_ids": ["src-guilin-user-selected-gallery-2026-10-13"], "status": "pending_review"},

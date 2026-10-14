@@ -42,21 +42,55 @@ SCENE_CATALOG = [
     ("jyiguan", 1, "南宁园博园·八桂膳亭", "从八桂园林文化进入食材与体质学习工具。", "南宁园博园公开资料", "📋", False),
 ]
 
+# 桂林整城候选只进入待审队列；来源与逐点正文见 docs/city-packs/guilin/scene-content.candidate.json。
+GUILIN_SCENE_CATALOG = [
+    ("elephant-hill", 0, "象鼻山意象观察", "画面左上方有拱形山体，借用了桂林象鼻山的景观意象。这是虚构地图，不能用来规划真实游览路线。", "山水视觉学习卡", "先观察山体轮廓，再与文化和旅游部的象山景区文字资料区分。", "src-guilin-user-selected-gallery-2026-10-13；src-mct-xiangshan"),
+    ("elephant-hill", 1, "黄色花木色彩观察", "山体附近有黄色花木与亭阁。只观察画面色彩，不根据像素图推断花木品种。", "画面观察卡", "记录黄色花木如何引导视线；不要把它称为桂花或药用植物。", "src-guilin-user-selected-gallery-2026-10-13"),
+    ("central-square", 0, "山水地图辨路", "画面中央广场连接山体、石桥与两侧建筑；图中道路只对应游戏内行走路线。", "地图辨路卡", "从广场辨认通向石桥的步道，不将艺术地图当成真实导航。", "src-guilin-user-selected-gallery-2026-10-13"),
+    ("central-square", 1, "本草书院外观观察", "广场北侧的传统屋顶建筑在游戏中作为虚构书院场景，不代表现实机构。", "建筑观察卡", "观察屋顶和广场的位置关系；不暗示现实景区或院校合作。", "src-guilin-user-selected-gallery-2026-10-13"),
+    ("north-bridge", 0, "石桥结构观察", "画面北侧石桥跨越水面；游戏只允许沿桥面标出的路段行走。", "桥面观察卡", "观察桥孔与路面的差别，不向水面移动。", "src-guilin-user-selected-gallery-2026-10-13"),
+    ("north-bridge", 1, "江岸亭阁观察", "石桥东端有亭阁与台阶，作为虚构漫游路线的视觉转向点。", "亭阁观察卡", "沿游戏内标出的桥面和步道前往，不穿越建筑边缘。", "src-guilin-user-selected-gallery-2026-10-13"),
+    ("west-food-hall", 0, "桂林米粉资料核对", "桂林米粉是桂林的地方饮食文化主题。这里先练习核对名称与来源，不展示未经审核的做法或功效。", "桂林米粉文化卡", "阅读广西人大网关于桂林米粉的报道，区分地方饮食事实与个人食养建议。", "src-gxrd-guilin-rice-noodles-2026"),
+    ("west-food-hall", 1, "家乡饮食记忆", "西侧建筑是饮食场景意象。可记录自己的家乡饮食记忆，但个人投稿不会自动公开。", "个人记录提示卡", "只写个人见闻；涉及他人资料或照片时先取得同意。", "src-guilin-user-selected-gallery-2026-10-13"),
+    ("east-herb-hall", 0, "草木陈列观察", "东侧建筑内有绿色陈列意象；仅凭画面不能鉴定植物或药材。", "草木观察卡", "记录颜色和陈列位置，不推断品种、药性或用途。", "src-guilin-user-selected-gallery-2026-10-13"),
+    ("east-herb-hall", 1, "恭城油茶资料核对", "恭城油茶是桂林恭城的地方饮食文化主题。这里不提供未经核验的健康功效说法。", "恭城油茶文化卡", "阅读文化和旅游部的恭城特色美食资料，不给出个体化饮用建议。", "src-mct-gongcheng-oil-tea-2023"),
+    ("south-landing", 0, "南岸石桥观察", "南侧步道连接中央广场和画中江岸；可行走范围以游戏碰撞网格为准。", "步道观察卡", "沿桥面行走，留意水面与路面的边界。", "src-guilin-user-selected-gallery-2026-10-13"),
+    ("south-landing", 1, "水岸景观观察", "从画面南侧回看山体与水面，认识艺术地图的景观层次；不代表真实游览路径。", "水岸观察卡", "先找近处水岸，再找远处山体，描述画面的前后层次。", "src-guilin-user-selected-gallery-2026-10-13"),
+]
+GUILIN_SCENE_ART = {
+    ("elephant-hill", 0): "⛰️", ("elephant-hill", 1): "🌼",
+    ("central-square", 0): "🗺️", ("central-square", 1): "📖",
+    ("north-bridge", 0): "🌉", ("north-bridge", 1): "🏮",
+    ("west-food-hall", 0): "🍜", ("west-food-hall", 1): "📋",
+    ("east-herb-hall", 0): "🌿", ("east-herb-hall", 1): "🍵",
+    ("south-landing", 0): "🚶", ("south-landing", 1): "🌊",
+}
+
 
 def seed_town_scene_contents(db: Session) -> None:
-    if db.scalar(select(TownSceneContent.id).limit(1)):
-        return
-    for zone_id, scene_index, name, summary, source, art, clinic_entry in SCENE_CATALOG:
-        dish_title, ingredients, preparation = DIET_CARDS[name]
+    if not db.scalar(select(TownSceneContent.id).where(TownSceneContent.city_id == "nanning").limit(1)):
+        for zone_id, scene_index, name, summary, source, art, clinic_entry in SCENE_CATALOG:
+            dish_title, ingredients, preparation = DIET_CARDS[name]
+            db.add(TownSceneContent(
+                city_id="nanning", zone_id=zone_id, scene_index=scene_index, name=name,
+                summary=summary, dish_title=dish_title, ingredients_json=json.dumps(ingredients, ensure_ascii=False),
+                preparation=preparation, source=source,
+                safety_notice="文化学习与饮食记录，不构成医疗建议；过敏、孕期、儿童及慢病饮食请咨询专业人员。",
+                art=art, clinic_entry=1 if clinic_entry else 0,
+                status=1,
+            ))
+    existing = set(db.execute(select(TownSceneContent.zone_id, TownSceneContent.scene_index).where(
+        TownSceneContent.city_id == "guilin",
+    )).all())
+    for zone_id, scene_index, name, summary, dish_title, preparation, source in GUILIN_SCENE_CATALOG:
+        if (zone_id, scene_index) in existing:
+            continue
         db.add(TownSceneContent(
-            city_id="nanning", zone_id=zone_id, scene_index=scene_index, name=name,
-            summary=summary, dish_title=dish_title, ingredients_json=json.dumps(ingredients, ensure_ascii=False),
-            preparation=preparation, source=source,
-            safety_notice="文化学习与饮食记录，不构成医疗建议；过敏、孕期、儿童及慢病饮食请咨询专业人员。",
-            art=art, clinic_entry=1 if clinic_entry else 0,
-            # 种子内容一律 pending_review（status=1）：公开接口只返回 status=2，
-            # 种子必须经运营/医师 review 接口批准后才公开，不得绕过审核默认发布。
-            status=1,
+            city_id="guilin", zone_id=zone_id, scene_index=scene_index, name=name,
+            summary=summary, dish_title=dish_title, ingredients_json="[]", preparation=preparation,
+            source=source,
+            safety_notice="仅供地方文化学习；地图是艺术创作，不是真实景区导览，不构成诊断、处方或个体化饮食建议。",
+            art=GUILIN_SCENE_ART[zone_id, scene_index], status=1,
         ))
 
 
