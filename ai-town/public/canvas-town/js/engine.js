@@ -101,6 +101,14 @@
 
   async function loadSceneContents(cityId){
     sceneContents.clear();
+    if(isLocalDev&&window.TOWN_CANDIDATE_PREVIEW_URL){
+      const res=await fetch(window.TOWN_CANDIDATE_PREVIEW_URL);
+      if(!res.ok)throw new Error('candidate content '+res.status);
+      const data=await res.json();
+      if(data.city_id!==cityId||data.status!=='pending_review')throw new Error('candidate content city/status mismatch');
+      (data.items||[]).forEach(item=>sceneContents.set(`${item.zone_id}:${item.scene_index}`,{...item,safety_notice:data.safety_notice}));
+      return;
+    }
     try{
       const res=await fetch(`${API_BASE}/api/town/content/${encodeURIComponent(cityId)}`);
       if(!res.ok)return;
@@ -401,12 +409,15 @@
   function openScene(i){
     if(i===null||i===undefined||!currentZone)return;
     activeScene=i;const s=zones[currentZone].scenes[i],content=sceneContents.get(`${currentZone}:${i}`);
+    const candidate=content?.status==='pending_review';
+    const approved=content?.status===2;
     const learningVenue=currentZone==='yaoshanguan'||currentZone==='yeshi';
-    $('#storyTitle').textContent=content?.dish_title?`${s.name}｜${content.dish_title}`:s.name;
+    $('#storyTitle').textContent=content?.dish_title?content.dish_title:s.name;
+    $('#storyKicker').textContent=candidate?'待审内容 · 本机预览':city.ui.storyKicker;
     $('#storyText').textContent=(learningVenue?'文化学习场景，暂无商家入驻。':'')+(content?.summary||'此处内容正在核对来源与事实，审核通过后展示。');
-    $('#factA').textContent='食材 / 来源';
+    $('#factA').textContent=currentCityId==='guilin'?'文化依据':'食材 / 来源';
     $('#factAText').textContent=content?(content.ingredients.length?content.ingredients.join('、'):content.source):'尚无已审核内容';
-    $('#factB').textContent='做法与边界';
+    $('#factB').textContent=currentCityId==='guilin'?'观察与提问':'做法与边界';
     $('#factBText').textContent=content?`${content.preparation} ${content.safety_notice}`:'文化学习，不构成医疗建议；不提供商品、广告或购买入口。';
     // story art: 地图裁剪背景 + 药膳 emoji 插图叠加
     const art=$('#storyArt');
@@ -421,8 +432,8 @@
       art.appendChild(artOverlay);
     }
     artOverlay.textContent=s.artFocus?.showIcon===false?'':(s.art||'🏥');
-    $('#collect').textContent=visited.has(currentZone+':'+i)?(city&&city.ui?city.ui.collectedLabel:'已收集'):(city&&city.ui?city.ui.collectLabel:'收藏');
-    $('#collect').disabled=!content;
+    $('#collect').textContent=candidate?'待审核，暂不可收录':visited.has(currentZone+':'+i)?(city&&city.ui?city.ui.collectedLabel:'已收集'):(city&&city.ui?city.ui.collectLabel:'收藏');
+    $('#collect').disabled=!approved;
 
     // 医馆入口：只使用一次性票据跳转
     const clinicBtn=$('#clinicEnter');
@@ -549,7 +560,7 @@
     addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
     addEventListener('blur',()=>keys.clear());
 
-    canvas.addEventListener('pointerdown',e=>{if(!currentZone)return;const r=canvas.getBoundingClientRect(),v=view(),worldX=v.x+(e.clientX-r.left)/camera.zoom,worldY=v.y+(e.clientY-r.top)/camera.zoom,touchRadius=(innerWidth<=850?70:50)/camera.zoom;let npcHit=null,npcMin=Infinity;npcSpawns.forEach(npc=>{const x=npc.pixelX??npc.x*tileDim+tileDim/2,y=npc.pixelY??npc.y*tileDim+tileDim/2,d=Math.hypot(worldX-x,worldY-y);if(d<npcMin){npcMin=d;npcHit=npc}});if(npcHit&&npcMin<=touchRadius){openNpcChat(npcHit.name);return}let hit=null,min=Infinity;zones[currentZone].scenes.forEach((scene,index)=>{const distance=Math.hypot(worldX-scene.x,worldY-scene.y);if(distance<min){min=distance;hit=index}});if(hit!==null&&min<=touchRadius){player.target=null;player.path=[];openScene(hit);return}// 使用 BFS 寻路
+    canvas.addEventListener('pointerdown',e=>{if(!currentZone)return;const r=canvas.getBoundingClientRect(),v=view(),worldX=v.x+(e.clientX-r.left)/camera.zoom,worldY=v.y+(e.clientY-r.top)/camera.zoom,hitRadius=(innerWidth<=850?32:26)/camera.zoom;let target=null,min=hitRadius;npcSpawns.forEach(npc=>{const x=npc.pixelX??npc.x*tileDim+tileDim/2,y=npc.pixelY??npc.y*tileDim+tileDim/2,d=Math.hypot(worldX-x,worldY-y);if(d<min){min=d;target={type:'npc',npc}}});zones[currentZone].scenes.forEach((scene,index)=>{const d=Math.hypot(worldX-scene.x,worldY-scene.y);if(d<min){min=d;target={type:'scene',index}}});if(target?.type==='npc'){openNpcChat(target.npc.name);return}if(target?.type==='scene'){player.target=null;player.path=[];openScene(target.index);return}// 使用 BFS 寻路
       if(walkable&&walkable.length>0){
         setPathTarget(worldX,worldY);
       }else{
