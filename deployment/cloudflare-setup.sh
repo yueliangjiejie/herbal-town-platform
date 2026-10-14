@@ -107,8 +107,19 @@ print(json.dumps({"rules": [
         2592000,
     ),
     cache_rule(
+        # 这条规则的名字是「canvas static assets」，但原表达式把 /town/canvas-town/
+        # 下的**目录 URL**（也就是 index.html 这个 HTML 文档）一并覆盖了。而 Caddy 对
+        # 同一 URL 做 Accept: text/markdown 内容协商，CF 的缓存键又不含 Accept
+        # （只处理 Accept-Encoding）—— 于是谁先落到边缘，另一类客户端就被钉在错格式上，
+        # 并且页面上线后的改动最长 30 天不可见。
+        # 实测：/town/canvas-town/guangxi/ 第 3 次请求即 cf-cache-status: HIT；
+        # 带 ?cb= 破坏缓存后同一路径返回 text/markdown，不带则返回缓存的 text/html。
+        # 只缓存真正的静态资源：排除目录 URL、.html 与 .md，保留 css/js/png/json 的缓存。
         "herbal-town canvas static assets",
-        'starts_with(http.request.uri.path, "/town/canvas-town/")',
+        '(starts_with(http.request.uri.path, "/town/canvas-town/") '
+         'and not (ends_with(http.request.uri.path, "/")) '
+         'and not (ends_with(lower(http.request.uri.path), ".html")) '
+         'and not (ends_with(lower(http.request.uri.path), ".md")))',
         2592000,
     ),
     asset_cache_rule(

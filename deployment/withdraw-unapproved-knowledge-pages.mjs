@@ -51,9 +51,18 @@ const sitemapPath = path.join(dist, 'sitemap.xml');
 let sitemap = await readFile(sitemapPath, 'utf8');
 sitemap = sitemap.replace(/\s*<url>[\s\S]*?<\/url>/g, (entry) => {
   const location = entry.match(/<loc>[^<]*\/town\/knowledge\/([^<]*)<\/loc>/)?.[1];
-  if (location === undefined || location === '' || staticIds.has(location.replace(/\/$/, ''))) return entry;
-  return '';
+  if (location === undefined) return entry; // 与知识卡无关的 URL，原样保留
+  // 知识卡库首页：本脚本已把它重写成上面那个 noindex 的「审核中」占位页。
+  // 把 noindex 的 URL 留在 sitemap 里是自相矛盾的信号（GSC 会报「已提交但被 noindex 排除」），
+  // 所以这里连它一起摘掉。
+  if (location === '') return '';
+  if (staticIds.has(location.replace(/\/$/, ''))) return entry; // 静态说明页（如 method/），保留
+  return ''; // 未获签核的卡片页
 });
+// 后置断言：noindex 占位页与 sitemap 互斥，防止以后有人把上面那行改回去
+if (/<loc>[^<]*\/town\/knowledge\/<\/loc>/.test(sitemap)) {
+  throw new Error('知识卡库首页仍留在 sitemap 中，但它已被本脚本重写为 noindex 占位页');
+}
 await writeWithCompression(sitemapPath, sitemap);
 
 const indexMarkdownPath = path.join(dist, 'index.md');

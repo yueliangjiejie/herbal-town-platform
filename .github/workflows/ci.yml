@@ -95,6 +95,9 @@ jobs:
       - name: Check empty knowledge release safety
         run: node --test ../deployment/check-knowledge-release.test.mjs
 
+      - name: Check deploy pipeline job ordering
+        run: node --test ../deployment/deploy-workflow-ordering.test.mjs
+
   # ── 安全扫描 ──────────────────────────────────────────────────────
   security-scan:
     runs-on: ubuntu-latest

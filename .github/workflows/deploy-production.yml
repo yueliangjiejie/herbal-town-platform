@@ -274,9 +274,23 @@ jobs:
           DEPLOY_SSH_TARGET: ${{ vars.DEPLOY_USER }}@${{ vars.DEPLOY_HOST }}
           CLINIC_DIST: release/clinic/frontend/dist
 
+  # 串行化（必须排在 deploy 之后）：deploy 上传的是「未过滤」产物 —— 含未签核知识卡页、
+  # 以及含知识卡库首页的 sitemap；withdraw-unapproved-pages 才把它过滤成合规终态。
+  # 两者若并行，写的是同一批线上文件（knowledge/、sitemap.xml、index.md、静态页），
+  # 最终线上状态取决于写入交错。2026-10-13 实测已产出过混合态：知识卡库首页来自 deploy
+  # （可索引、未过滤），sitemap 来自 withdraw（已摘掉该 hub）—— 同一写入者不可能产出该组合。
+  # 证据与机制见 diag-output/GEO-发布流水线竞态-知识卡库首页与sitemap状态不一致-20261013.md。
+  #
+  # ⚠️ 维护约束（改动会被 deployment/deploy-workflow-ordering.test.mjs 拦下）：
+  #   1. needs 里的 deploy 不能删 —— 删掉就退回并行写同一批文件。
+  #   2. `if` 必须保留 !cancelled()（或 always()）：deploy 失败时本作业仍需执行。deploy
+  #      的失败可能发生在目录切换「之后」（如指纹校验失败），那时线上正带着未过滤产物，
+  #      撤回作业必须照跑兜底。
+  #   3. 不能把条件写成 needs.deploy.result == 'success'：site_safe == 'false' 时 deploy
+  #      会被跳过，而那时撤回作业恰恰是唯一该跑的作业（安全路径），写成 == 'success' 会让它失效。
   withdraw-unapproved-pages:
-    needs: [build, backend, knowledge-release-gate]
-    if: github.ref == 'refs/heads/main' && needs.knowledge-release-gate.outputs.api_reachable == 'true' && needs.knowledge-release-gate.outputs.eligible != 'true'
+    needs: [build, backend, knowledge-release-gate, deploy]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.build.result == 'success' && needs.backend.result == 'success' && needs.knowledge-release-gate.result == 'success' && needs.knowledge-release-gate.outputs.api_reachable == 'true' && needs.knowledge-release-gate.outputs.eligible != 'true' }}
     runs-on: ubuntu-latest
     environment: production
     env:
