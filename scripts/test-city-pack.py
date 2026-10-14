@@ -100,7 +100,7 @@ class CityPackGateTests(unittest.TestCase):
                                   for target in node.targets))
         seed = ast.literal_eval(assignment.value)
         expected = [(item["zone_id"], item["scene_index"], item["name"], item["summary"],
-                     item["dish_title"], item["preparation"], item["source"])
+                     item["dish_title"], item["preparation"], "；".join(item["source_ids"]))
                     for item in content["items"]]
         self.assertEqual(expected, seed)
 
