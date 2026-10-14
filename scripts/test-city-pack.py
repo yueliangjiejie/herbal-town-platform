@@ -5,6 +5,8 @@ import copy
 import hashlib
 import importlib.util
 import json
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -27,6 +29,15 @@ class CityPackGateTests(unittest.TestCase):
 
     def test_selected_image_and_all_points_reachable(self):
         self.assertEqual([], verify.check_pack(self.city, IMAGE, self.sources))
+
+    def test_preview_rejects_uncompiled_city_without_collision(self):
+        result = subprocess.run([
+            sys.executable, str(ROOT / "scripts/serve-city-candidate.py"),
+            str(ROOT / "docs/city-packs/guilin/city.candidate.json"),
+            "--image", str(IMAGE),
+        ], capture_output=True, text=True)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("compiled city JSON", result.stderr)
 
     def test_pending_candidate_cannot_be_released(self):
         self.assertTrue(verify.check_pack(self.city, IMAGE, self.sources, release=True))
@@ -82,7 +93,7 @@ class CityPackGateTests(unittest.TestCase):
     def test_elephant_hill_story_framing_uses_selected_map_without_icon_cover(self):
         scene = self.city["zones"]["elephant-hill"]["scenes"][0]
         self.assertEqual("hill-observation", scene["id"])
-        self.assertEqual({"position": "0% 0%", "showIcon": False}, scene["artFocus"])
+        self.assertEqual({"position": "0% 18%", "showIcon": False}, scene["artFocus"])
 
     def test_shared_npc_atlas_matches_recorded_source_without_claiming_rights(self):
         source = next(item for item in self.sources["sources"] if item["source_id"] == "src-town-shared-character-atlas-v2")
