@@ -60,9 +60,9 @@
     },
     {
       "zone_id": "east-herb-hall", "scene_index": 1, "scene_id": "oil-tea", "name": "恭城油茶资料核对",
-      "summary": "恭城油茶是桂林恭城的地方饮食文化主题。这里不把采访中的健康功效说法当成已核验结论。",
-      "dish_title": "恭城油茶文化卡", "ingredients": [], "preparation": "阅读农业农村部网站转载报道中关于地方传统美食的段落，不给出个体化饮用建议。",
-      "source_ids": ["src-moa-gongcheng-oil-tea-2024"], "source_location": "‘物畅其流 货通天下’首段", "art": "🍵", "status": "pending_review"
+      "summary": "恭城油茶是桂林恭城的地方饮食文化主题。这里不提供未经核验的健康功效说法。",
+      "dish_title": "恭城油茶文化卡", "ingredients": [], "preparation": "阅读文化和旅游部的恭城特色美食资料，不给出个体化饮用建议。",
+      "source_ids": ["src-mct-gongcheng-oil-tea-2023"], "source_location": "第五节‘特色美食和创意产品推荐’首行", "art": "🍵", "status": "pending_review"
     },
     {
       "zone_id": "south-landing", "scene_index": 0, "scene_id": "south-bridge", "name": "南岸石桥观察",

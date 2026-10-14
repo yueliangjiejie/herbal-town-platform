@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.core.database import SessionLocal
 from app.models import KnowledgeItem, TownCityAsset, TownEntryTicket, TownEntryTicketEvent, TownFoodMemory, TownModelCredential, TownModelCredentialAudit, TownSceneContent, TownShareCard, User
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from app.services.model_credentials import ModelCredentialError, decrypt_api_key, test_connection as verify_model_connection
 from app.services.city_assets import load_city_asset_files
 
@@ -762,6 +762,36 @@ def test_new_city_scene_defaults_to_pending_review():
         db.add(item)
         db.flush()
         assert item.status == 1
+        db.rollback()
+
+def test_guilin_review_queue_is_seeded_without_publication():
+    from app.services.town_scene_contents import GUILIN_SCENE_CATALOG, seed_town_scene_contents
+
+    candidate_path = Path(__file__).resolve().parents[3] / "docs/city-packs/guilin/scene-content.candidate.json"
+    candidates = json.loads(candidate_path.read_text(encoding="utf-8"))["items"]
+    assert len(GUILIN_SCENE_CATALOG) == len(candidates) == 12
+    with SessionLocal() as db:
+        db.execute(delete(TownSceneContent).where(TownSceneContent.city_id == "guilin"))
+        db.flush()
+        seed_town_scene_contents(db)
+        db.flush()
+        rows = db.scalars(select(TownSceneContent).where(TownSceneContent.city_id == "guilin")).all()
+        assert len(rows) == 12
+        seeded = {(row.zone_id, row.scene_index): row for row in rows}
+        for item in candidates:
+            row = seeded[item["zone_id"], item["scene_index"]]
+            assert (row.name, row.summary, row.dish_title, row.preparation) == (
+                item["name"], item["summary"], item["dish_title"], item["preparation"])
+            assert row.source.split("；") == item["source_ids"]
+            assert row.art == item["art"]
+            assert row.status == 1
+        first = seeded["elephant-hill", 0]
+        first.status = 2
+        db.flush()
+        seed_town_scene_contents(db)
+        db.flush()
+        assert first.status == 2
+        assert client.get("/api/town/content/guilin").json()["data"]["total"] == 0
         db.rollback()
 
 def test_guilin_content_stays_private_even_if_one_scene_is_approved():

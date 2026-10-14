@@ -10,7 +10,13 @@
       "sha256": "a08bd792a7bc338565c2ec8f4e9ad96cb8ec15f98e7fbea02fbac24d39d3edee",
       "source_type": "generated_visual",
       "claim_scope": "仅支持对这幅虚构画面的观察，不支持真实地理位置或医学事实",
-      "rights_status": "owner_selected_for_visual_display; full_game_scope_pending_review",
+      "rights_status": "owner_approved_for_web_game_screenshots_and_share_images",
+      "visual_use_review": {
+        "reviewed_by": "project_owner_yguyg",
+        "reviewed_at": "2026-10-14",
+        "decision": "approved_for_web_game_screenshots_and_share_images",
+        "evidence": "项目负责人在本任务对选定第一版生成图的使用范围明确确认；不代表对第三方素材或城市内容签核"
+      },
       "status": "pending_review"
     },
     {
@@ -21,6 +27,7 @@
       "retrieved_at": "2026-10-13",
       "source_type": "official_webpage",
       "claim_scope": "仅用于核对象鼻山地标名称及景区归属，不复制网页图片",
+      "page_location": "景区介绍正文（象鼻山地标名称）",
       "snapshot_sha256": null,
       "rights_status": "text_facts_only_pending_operational_review",
       "status": "pending_review"
@@ -64,14 +71,14 @@
       "status": "pending_review"
     },
     {
-      "source_id": "src-moa-gongcheng-oil-tea-2024",
-      "title": "在这里，‘土特产’与现代市场碰撞融合！",
-      "institution": "农业农村部市场与信息化司网页（转载农民日报）",
-      "url": "https://scs.moa.gov.cn/sclt/202412/t20241223_6468380.htm",
-      "retrieved_at": "2026-10-13",
-      "source_type": "official_host_reprint",
-      "page_location": "‘物畅其流 货通天下’首段（恭城油茶为桂林恭城传统美食）",
-      "claim_scope": "仅支持地方饮食文化定位；同段有关健康功效的采访说法不得转为项目主张",
+      "source_id": "src-mct-gongcheng-oil-tea-2023",
+      "title": "广西·恭城‘柿柿如意’乡村休闲之旅",
+      "institution": "中华人民共和国文化和旅游部",
+      "url": "https://zhuanti.mct.gov.cn/mmyghcyt2023/dcxc/detail/5042.html",
+      "retrieved_at": "2026-10-14",
+      "source_type": "official_webpage",
+      "page_location": "第五节‘特色美食和创意产品推荐’首行",
+      "claim_scope": "仅支持恭城油茶为恭城特色美食，不引入医疗功效或个体食养建议",
       "snapshot_sha256": null,
       "rights_status": "text_facts_only_pending_operational_review",
       "status": "pending_review"
