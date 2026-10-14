@@ -20,6 +20,19 @@
       "status": "pending_review"
     },
     {
+      "source_id": "src-town-shared-character-atlas-v2",
+      "title": "小镇共用 NPC 人物图集 v2 原始生成图及派生图",
+      "institution": "项目仓库历史提交 9f66d26；原始生成请求与具体授权记录待补",
+      "original_path": "ai-town/assets/candidates/chinese-town-characters-v2-source.png",
+      "sha256": "63c7ed4b84865fe79436d53bd1a9b7557be88b5e429fd51e354dfdf0b00f86a0",
+      "derived_path": "ai-town/public/assets/chinese-town-characters.png",
+      "derived_sha256": "7b7f3443ecb02a669c3af4f1f0743a2227e73de7e0d391c81bfd02f6521091ee",
+      "source_type": "generated_visual",
+      "claim_scope": "仅用于核对桂林与南宁复用同一角色图集；不支持 CC0 或第三方授权主张",
+      "rights_status": "pending_generation_and_rights_evidence",
+      "status": "pending_review"
+    },
+    {
       "source_id": "src-mct-xiangshan",
       "title": "文化和旅游部：桂林市两江四湖·象山景区",
       "institution": "中华人民共和国文化和旅游部",
@@ -28,6 +41,8 @@
       "source_type": "official_webpage",
       "claim_scope": "仅用于核对象鼻山地标名称及景区归属，不复制网页图片",
       "page_location": "景区介绍正文（象鼻山地标名称）",
+      "claim_checked_at": "2026-10-14",
+      "claim_checked": "官方景区介绍将象鼻山列为桂林象山景区地标；候选只借用景观意象，不作真实路线图",
       "snapshot_sha256": null,
       "rights_status": "text_facts_only_pending_operational_review",
       "status": "pending_review"
@@ -65,6 +80,8 @@
       "retrieved_at": "2026-10-13",
       "source_type": "official_webpage",
       "page_location": "正文第 2 段（桂林米粉为地方美食）",
+      "claim_checked_at": "2026-10-14",
+      "claim_checked": "官方报道第 2 段将桂林米粉描述为当地美食；候选不使用配方、疗效或非遗等级主张",
       "claim_scope": "仅支持桂林米粉的地方饮食文化定位，不引入配方、疗效或未复核的非遗级别",
       "snapshot_sha256": null,
       "rights_status": "text_facts_only_pending_operational_review",
@@ -78,6 +95,8 @@
       "retrieved_at": "2026-10-14",
       "source_type": "official_webpage",
       "page_location": "第五节‘特色美食和创意产品推荐’首行",
+      "claim_checked_at": "2026-10-14",
+      "claim_checked": "官方页面第五节把恭城油茶列为恭城特色美食；候选不引入健康功效",
       "claim_scope": "仅支持恭城油茶为恭城特色美食，不引入医疗功效或个体食养建议",
       "snapshot_sha256": null,
       "rights_status": "text_facts_only_pending_operational_review",
