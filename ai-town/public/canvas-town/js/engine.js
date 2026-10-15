@@ -168,6 +168,10 @@
     const credit=document.querySelector('.asset-credit');
     if(c.ui.assetCredit)credit.textContent=c.ui.assetCredit;
 
+    $('#currentCityLabel').textContent=`${c.name} · ${window.TOWN_CANDIDATE_PREVIEW_URL&&currentCityId!=='nanning'?'本机预览':'已开放'} ▾`;
+    document.querySelectorAll('.city-option').forEach(option=>{
+      if(option.dataset.city===currentCityId&&window.TOWN_CANDIDATE_PREVIEW_URL)option.querySelector('small').textContent='本机预览';
+    });
     // active city button
     document.querySelectorAll('.city-btn').forEach(b=>{
       b.classList.toggle('active',b.dataset.city===currentCityId);
@@ -593,7 +597,7 @@
 
     // city switcher
     document.querySelectorAll('.city-btn').forEach(b=>{
-      b.onclick=()=>switchCity(b.dataset.city);
+      b.onclick=()=>{$('#cityPicker').open=false;switchCity(b.dataset.city)};
     });
 
     // disclaimer dismiss
