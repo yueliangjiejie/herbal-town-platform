@@ -108,6 +108,14 @@ class CityPackGateTests(unittest.TestCase):
         self.assertFalse((ROOT / "ai-town/public/canvas-town/cities/guilin.preview-content.json").exists())
         self.assertFalse((ROOT / "ai-town/dist/canvas-town/cities/guilin.preview-content.json").exists())
 
+    def test_city_picker_names_pending_cities_without_opening_them(self):
+        page = (ROOT / "ai-town/public/canvas-town/index.html").read_text(encoding="utf-8")
+        self.assertIn('id="currentCityLabel"', page)
+        self.assertIn('class="city-btn" data-city="nanning"', page)
+        for city_id, name in (("guilin", "桂林"), ("fangchenggang", "防城港"), ("yulin", "玉林")):
+            self.assertIn(f'<span class="city-option" data-city="{city_id}">{name} <small>审核中</small></span>', page)
+            self.assertNotIn(f'<button class="city-btn" data-city="{city_id}"', page)
+
     def test_guilin_scene_and_npc_click_centers_do_not_overlap(self):
         points = [
             (scene["id"], scene["x"], scene["y"])
