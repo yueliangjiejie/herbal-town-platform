@@ -153,6 +153,23 @@ healgardens.com, www.healgardens.com {
     header Cache-Control "public, max-age=3600"
     file_server
   }
+  # IndexNow 所有权校验文件（{key}.txt）。
+  #
+  # 必须放在**站点根目录**：IndexNow 规范的 Option 1。若改放到 /town/ 等子目录
+  # （Option 2），该目录前缀之外的 URL 会被搜索引擎判定为「不属于此 key」
+  # 而拒绝收录（422）—— 本站存在 /town/ 之外的路径（/tcm/、/llms.txt 等），
+  # 放子目录等于把这些 URL 全部排除在 IndexNow 之外。
+  #
+  # 用 path_regexp 而不是写死某个 key：轮换 key 时只需替换 public/ 下的文件，
+  # 不必再改 Caddyfile（改路由会牵动生产发布与回滚）。
+  #
+  # 匹配范围限定为「根路径下的 32 位十六进制 .txt」，避免误把其它文本文件暴露出去。
+  @indexnowKey path_regexp indexnow_key ^/[0-9a-f]{32}\.txt$
+  handle @indexnowKey {
+    root * /srv/herbal-town-platform/ai-town/dist
+    header Cache-Control "public, max-age=3600"
+    file_server
+  }
   respond 404
 }
 

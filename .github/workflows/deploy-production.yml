@@ -451,6 +451,41 @@ jobs:
           # （切换被打断、回滚、边缘缓存吞掉新版本）会被抓成红灯，而不是假绿。
           expected_revision="$(sed -nE 's/.*name="build-revision" content="([^"]+)".*/\1/p' release/ai-town/dist/index.html | head -n 1)"
 
+          # IndexNow 所有权校验文件的端到端核验。
+          #
+          # 为什么必须在线上核验、而不是只看构建产物：IndexNow 规范要求搜索引擎
+          # 从站点**根目录**拉取 {key}.txt 并与 key **逐字节**比对。以下任一情况
+          # 都会让搜索引擎判定「key 无效」而拒绝收录（403），但构建产物全都看不出来：
+          #   · Caddy 没有根目录路由 → 404；
+          #   · 路由正则少写前导斜杠（path_regexp 匹配的是带 / 的完整路径）→ 404；
+          #   · 文件内容多一个尾换行 → 200 但字节比对失败；
+          #   · 被 SPA 回退成 HTML → 200 但内容是文档而非 key。
+          # 这四种只有对真实线上响应做字节比对才能全部拦住。
+          #
+          # key 文件名从构建产物里扫出来（不硬编码）：轮换 key 时无需改工作流。
+          verify_indexnow_key() {
+            local key_name key_file served served_file
+            key_name="$(ls release/ai-town/dist | grep -E '^[0-9a-f]{32}\.txt$' | head -n 1)"
+            if [ -z "$key_name" ]; then
+              echo "no IndexNow key file found in build artifacts" >&2
+              return 1
+            fi
+            key_file="release/ai-town/dist/$key_name"
+            served_file="$(mktemp)"
+            # --fail 让 404 直接失败；不加尾换行地比对字节数与内容。
+            curl --fail --silent --show-error "$base/$key_name" -o "$served_file"
+            if [ "$(wc -c < "$served_file" | tr -d ' ')" != "$(wc -c < "$key_file" | tr -d ' ')" ]; then
+              echo "served /$key_name byte length differs from build artifact (trailing newline or SPA fallback?)" >&2
+              rm -f "$served_file"; return 1
+            fi
+            if ! cmp -s "$served_file" "$key_file"; then
+              echo "served /$key_name content differs from build artifact" >&2
+              rm -f "$served_file"; return 1
+            fi
+            rm -f "$served_file"
+            echo "IndexNow key file /$key_name served verbatim at the site root"
+          }
+
           verify() {
             local town_html asset missing_status
             town_html="$(mktemp)"
@@ -472,6 +507,7 @@ jobs:
             missing_status="$(curl --silent --show-error -o /dev/null -w '%{http_code}' "$base/town/assets/deploy-missing-${RELEASE_VERSION}.js")"
             rm -f "$town_html"
             test "$missing_status" = 404
+            verify_indexnow_key
           }
 
           # 切换本身是「移走旧目录 + 放上新目录」两步，且 review-console 只与 deploy

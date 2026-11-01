@@ -365,10 +365,73 @@ for (const page of CANVAS_PAGES) {
   }
 }
 
+// 8) IndexNow 所有权校验文件（{key}.txt）。
+//
+//    这是 IndexNow 协议里搜索引擎「验证你拥有该 host」的唯一凭据，规则来自官方规范：
+//      · 文件必须在**站点根目录**（Option 1）；放到子目录（Option 2）会让该目录前缀
+//        之外的 URL 全部被判定为「不属于此 key」而拒绝收录（422）。
+//      · 文件内容必须与 key 逐字节一致（搜索引擎逐字节比对），多一个尾换行就失败。
+//    所以这里断言三件事：
+//      ① 产物里恰好有一个 32 位十六进制命名的 .txt（key 名从目录实扫，不硬编码 ——
+//         硬编码会与「轮换 key」这个正常操作互相打架）；
+//      ② 内容 === 文件名去掉 .txt，且字节长度恰好等于 key 长度（无尾换行/无 BOM）；
+//      ③ Caddyfile 里有能命中它的根目录路由（没有路由 = 线上 404，验证必然失败）。
+//    另外断言它**不在** sitemap 里：key 文件不是内容页，不该被当作收录目标。
+const publicDir = path.resolve(distDir, "../public");
+const caddyfilePath = path.join(repoRoot, "deployment", "Caddyfile.healgardens");
+const indexNowKeys = fs.existsSync(publicDir)
+  ? fs.readdirSync(publicDir).filter((name) => /^[0-9a-f]{32}\.txt$/.test(name))
+  : [];
+if (indexNowKeys.length === 0) {
+  invariantFailures.push("ai-town/public 下没有 32 位十六进制命名的 IndexNow key 文件（*.txt）");
+} else if (indexNowKeys.length > 1) {
+  invariantFailures.push(`ai-town/public 下存在多个 IndexNow key 文件：${indexNowKeys.join("、")}（同时只应有一个生效）`);
+} else {
+  const keyFileName = indexNowKeys[0];
+  const key = keyFileName.replace(/\.txt$/, "");
+  const builtKeyFile = path.join(distDir, keyFileName);
+  if (!fs.existsSync(builtKeyFile)) {
+    invariantFailures.push(`构建产物缺少 IndexNow key 文件：${keyFileName}`);
+  } else {
+    const bytes = fs.readFileSync(builtKeyFile);
+    if (bytes.length !== key.length) {
+      invariantFailures.push(`IndexNow key 文件 ${keyFileName} 字节数为 ${bytes.length}，应为 ${key.length}（多出的通常是尾换行/BOM，搜索引擎逐字节比对会失败）`);
+    }
+    if (bytes.toString("utf8") !== key) {
+      invariantFailures.push(`IndexNow key 文件 ${keyFileName} 的内容与 key 不一致`);
+    }
+  }
+  // Caddy 侧：根目录必须有能命中该 key 路径的路由。
+  // 注意 path_regexp 匹配的是**带前导斜杠**的完整路径，正则必须写成 ^/... —— 少一个斜杠
+  // 线上就是 404，而 caddy validate 不会报错（这正是本项目加此断言的原因）。
+  const caddyfile = fs.existsSync(caddyfilePath) ? fs.readFileSync(caddyfilePath, "utf8") : "";
+  if (!caddyfile) {
+    invariantFailures.push("deployment/Caddyfile.healgardens 不存在，无法核对 IndexNow 路由");
+  } else {
+    const matcher = caddyfile.match(/@indexnowKey\s+path_regexp\s+\S+\s+(\S+)/);
+    if (!matcher) {
+      invariantFailures.push("Caddyfile 缺少 @indexnowKey 路由（IndexNow key 文件会 404，搜索引擎无法验证所有权）");
+    } else {
+      let matched = false;
+      try {
+        matched = new RegExp(matcher[1]).test(`/${keyFileName}`);
+      } catch {
+        invariantFailures.push(`Caddyfile 的 @indexnowKey 正则无法编译：${matcher[1]}`);
+      }
+      if (matched === false) {
+        invariantFailures.push(`Caddyfile 的 @indexnowKey 正则 ${matcher[1]} 命中不了 /${keyFileName}（key 文件在线上会 404）`);
+      }
+    }
+  }
+  if (sitemap && sitemap.includes(keyFileName)) {
+    invariantFailures.push(`sitemap.xml 不应包含 IndexNow key 文件 ${keyFileName}（它不是内容页）`);
+  }
+}
+
 if (invariantFailures.length > 0) {
   console.error("Site invariants failed:");
   for (const failure of invariantFailures) console.error(`- ${failure}`);
   process.exit(1);
 }
 
-console.log(`Verified site invariants: ${REQUIRED_SITEMAP_URLS.length} canonical URLs, homepage awards (JSON-LD + static list), sitemap shape, markdown navigation, ${CONTENT_PAGES.length} content pages + ${CANVAS_PAGES.length} canvas pages in entity graph`);
+console.log(`Verified site invariants: ${REQUIRED_SITEMAP_URLS.length} canonical URLs, homepage awards (JSON-LD + static list), sitemap shape, markdown navigation, ${CONTENT_PAGES.length} content pages + ${CANVAS_PAGES.length} canvas pages in entity graph, IndexNow key file`);
