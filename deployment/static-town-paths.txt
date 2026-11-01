@@ -31,3 +31,7 @@ favicon.ico
 llms.txt
 robots.txt
 sitemap.xml
+# IndexNow 所有权校验文件。必须登记：撤回路径（eligible != true）只同步本清单，
+# 漏登记 → 走撤回分支时该文件永远推不到线上 → 搜索引擎校验 key 失败（403）。
+# 文件名即 key，内容与文件名逐字节一致（无尾换行），见 ai-town/scripts/verify-dist-assets.mjs。
+394731a119b4d80b1aa3188fc03ff167.txt
