@@ -54,6 +54,13 @@ http://127.0.0.1:8088 {
     reverse_proxy {$TCM_API_UPSTREAM}
   }
   redir / /town/ 302
+  # 与生产 Caddyfile.healgardens 保持一致：站长平台验证物从根路径静态返回
+  @engineVerifyFiles path /baidu_verify_* /yandex_* /sogousiteverification* /BingSiteAuth.xml
+  handle @engineVerifyFiles {
+    root * "{$TOWN_DIST}"
+    header Cache-Control "public, max-age=3600"
+    file_server
+  }
   handle /robots.txt {
     root * "{$TOWN_DIST}"
     header Cache-Control "public, max-age=3600"

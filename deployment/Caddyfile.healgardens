@@ -1,4 +1,7 @@
-healgardens.com, www.healgardens.com {
+# 域名版本归一：所有变体（www / 非 www / http / https）统一 301 到
+# https://healgardens.com（裸域 + HTTPS），与 canonical、sitemap、GSC 归属一致。
+# Cloudflare 边缘已有同方向跳转；这里在源站层兜底，防止直连源站 IP 绕过边缘。
+healgardens.com {
   encode gzip zstd
 
   header {
@@ -128,6 +131,16 @@ healgardens.com, www.healgardens.com {
   }
 
   redir / /town/ 302
+  # 站长平台文件验证物（/baidu_verify_codeva-*.html、/yandex_*.html、
+  # /sogousiteverification*.txt、/BingSiteAuth.xml）随 ai-town/dist 发布：
+  # 必须在根路径直接静态返回，缺失即 404。否则这些路径会落到下方根 302
+  # 或最终 404，百度/搜狗等平台会报「无法连接到您的服务器」。
+  @engineVerifyFiles path /baidu_verify_* /yandex_* /sogousiteverification* /BingSiteAuth.xml
+  handle @engineVerifyFiles {
+    root * /srv/herbal-town-platform/ai-town/dist
+    header Cache-Control "public, max-age=3600"
+    file_server
+  }
   handle /robots.txt {
     root * /srv/herbal-town-platform/ai-town/dist
     header Cache-Control "public, max-age=3600"
@@ -149,6 +162,14 @@ healgardens.com, www.healgardens.com {
     file_server
   }
   respond 404
+}
+
+www.healgardens.com {
+  redir https://healgardens.com{uri} 301
+}
+
+http://healgardens.com, http://www.healgardens.com {
+  redir https://healgardens.com{uri} 301
 }
 
 convex.healgardens.com {
