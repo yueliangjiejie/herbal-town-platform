@@ -1,7 +1,39 @@
 {
   "schema_version": "1.1",
-  "updated_at": "2026-09-28",
+  "updated_at": "2026-11-21",
   "records": [
+    {
+      "source_id": "src-gbt-46939-2025",
+      "title": "《中医体质分类与判定》推荐性国家标准",
+      "path": "knowledge/raw/sources/pending/gbt-46939-2025-official-text.pdf",
+      "version": "GB/T 46939-2025（2025-12-31 发布，2026-04-01 实施）",
+      "sha256": null,
+      "acquired_at": "2026-11-21",
+      "source_type": "national_standard",
+      "authority": "市场监管总局（国家标准委）批准发布；国家中医药管理局主管；王琦团队起草",
+      "source_url": "https://openstd.samr.gov.cn（国家标准全文公开系统，检索标准号获取全文）",
+      "evidence_level": "B",
+      "rights_status": "official_standard_reference",
+      "status": "pending_review",
+      "public_scope": "internal_candidate_constitution",
+      "note": "国标号经公开报道核验（发布/实施日期一致）。官方全文尚未获取（path 为待落位占位，sha256 待全文到手后计算）：现行 27 题量表源自 Miaoda 原型转写（src-miaoda-constitution-quiz，派生件），条目数与官方全量量表是否一致待核；转化分阈值沿用 2009 版公开规则占位，须按 2025 版官方文本核验后锁定。获取官方文本前，相关卡片不进公开侧。"
+    },
+    {
+      "source_id": "src-miaoda-constitution-quiz",
+      "title": "Miaoda 原型 27 题体质测评量表转写（派生件）",
+      "path": "clinic/backend/app/data/constitution_questions.json",
+      "version": "v723-transcribe-20261121",
+      "sha256": null,
+      "acquired_at": "2026-11-21",
+      "source_type": "derived_transcription",
+      "authority": "Miaoda 原型 app-6ax51q6e5xq9（v723）QuizScene 数据转写",
+      "source_url": null,
+      "evidence_level": "D",
+      "rights_status": "derived_from_project_prototype",
+      "status": "pending_review",
+      "public_scope": "internal_candidate_constitution",
+      "note": "9 体质 × 3 题的简化量表，5 级评分。派生自原型代码（未与官方全量量表逐条核对，条目覆盖度待核）；sha256 于本文件入库提交时计算登记。仅作测评数据结构参考，题目文本须对照官方标准核验后方可用于公开侧。"
+    },
     {
       "source_id": "src-graph-catalog",
       "title": "经方中医知识图谱目录",

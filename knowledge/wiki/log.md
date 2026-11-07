@@ -1,5 +1,114 @@
 # 知识库迭代日志
 
+## [2026-11-21] implement | 体质测评与就诊准备单（Miaoda 梳理决策①②拍板后启动） | constitution-preintake-20261121
+
+- changed: 新增来源登记 2 条（src-gbt-46939-2025 国标待全文、src-miaoda-constitution-quiz 29 题量表派生件）；9 张体质概念页（concepts/constitution-*-2026.md，pending_review）；clinic 新 router constitution.py（转化分算法，特性开关默认关闭=接口 503）；29 题量表 JSON（app/data/constitution_questions.json）；NPC 预问诊模板白名单+急症词表+边界话术（convex/agent/preIntake.ts）。契约登记 /api/town/constitution/assess 已插入 openapi.yaml 与 main.py 接线（均未提交，随 AI 员工在途 openapi 变更合并提交，避免混合提交）
+- evidence: B（国标号经公开报道核验：2025-12-31 发布/2026-04-01 实施/王琦团队起草；官方全文待获取后核哈希）；量表转写 D 级派生件；9 体质分类特征为公开摘要
+- review: pending_review；两处老中医复核门禁（9 体质卡 + 预问诊模板与急症词表）；管理员开启 CONSTITUTION_ASSESSMENT_ENABLED 前接口恒 503
+- conflicts: 实测 29 题（8 体质×3 + 特禀质×5）与原型宣传"27 题"不符，已记入量表待核；量表标签为同意度口径与国标频度量表不一致；Miaoda ai-health-advisor 为"个性化调理建议"路线，仅借其边界句式，其药材功效库与个性化建议逻辑不可复制
+- unstructured: 预问诊摘要属于运行时工具非知识页；镜像代码（2815 文件）仅作参照不入库
+- next: 获取 GB/T 官方全文并核哈希 → 老中医复核 9 卡与模板 → 管理员开开关 → 接线（main.py/openapi）随在途变更合入 → 健康档案持久化另行立项
+- verification: 新增 pytest 7/7、jest 6/6；契约-运行时 constitution 零错配（statSync 对账同前）；全量测试 4 失败均为并行在途工作既有项（city_asset×2、契约全库差异、npc 政策），与本次变更无关
+
+## [2026-11-21] implement | 四城地图层清理执行（A1/A2/A4 + 引擎标签） | guangxi-map-cleanup-applied
+
+- changed: ①新增 `demo/tools/migrate_guangxi_cleanup.mjs`（dry-run 默认，`--apply`/`--include-backend`/`--content` 开关，自动备份与禁用词断言）；②`ai-town/public/canvas-town/js/engine.js` 标签按 `at_kind` 分流（B1 修复）；③四城 `cities/*.json` 应用 A1/A2/A4：三城"经方辨证入口"下线、四城 `jyiguan` 改名"本草体验馆"、南宁 `yaopu` 改名"邕城本草食集"、南宁民族博物馆场景摘除 clinic 跳转、NPC 文案同步；④四份 `.bak` 备份；⑤`docs/三城清理执行工单-20261121.md` 新增第九节执行记录。
+- evidence: A（脚本 dry-run 与 `--apply` 输出可复现；四城 public JSON 与四份后端副本的禁用词检索均为 0；`node --check engine.js` 通过）
+- review: pending_review；B 类疗效文案未写入（`--content` 未开启，需老中医复核）；"经方医馆"作为 /clinic/ 产品品牌的对外承诺是否移除，属未决决策
+- conflicts: 脚本执行中拦下四处缺陷——描述替换误伤、`clinicLabel` 未清空、替换文案自身含"辨证/问诊"导致断言自我命中、以及一个此前未查出的违规点（南宁 `yaopu.desc` 写"抓药问诊之地"）；另发现 `/clinic/` 的对外宣传（结构化问诊、舌脉体质）仍在公开站点，地图层改名不足以消除矛盾
+- unstructured: 清理属数据与前端标签层，不产生知识页；后端副本同步写入但被 gitignore，未进入版本提交
+- next: 老中医复核 B 类候选稿后执行 `--apply --content` → 处理"数字医馆"残留文案 → 决策 `/clinic/` 对外承诺 → 信源登记与 EXIF/图片权利
+- verification: 已实跑脚本并核验四城与后端副本零禁用词；未提交、未合并、未部署
+
+## [2026-11-21] implement | P0 收尾：执行工单、事实核验表与图片技术核查 | p0-closing-workorder
+
+- changed: 新增 `docs/三城清理执行工单-20261121.md`（A 类安全项：下线/改名/引擎/登录入口；B 类文案待复核；C1 图片核查；事实核验表；验收清单）；`knowledge/wiki/city/guangxi-inventory.md` 新增第七节"P0 收尾进展"并记录图片技术核查结果。
+- evidence: A（图片技术核查可复现：四张 cities png 均 1216×832 含 EXIF；`nanning_ticket.png` 与 `nanning.png` SHA-256 完全相同 `0ba54f0664ea…`；四张 previews 为 608×416 半尺寸无元数据）；候选稿断言核验为 D（事实/习俗/观点分级与处置）
+- review: pending_review；A 类四项无需内容复核，可立即执行；B 类需老中医复核后应用；EXIF 未解析（环境无工具），权利归属待外部确认
+- conflicts: 事实核验发现候选稿仍有 11 处断言需来源或待核（含"桂林市花=桂花""九种体质""玉林药材集散地"等事实类）；EXIF 存在但未解析，无法判断是否含拍摄设备信息
+- unstructured: 执行工单属运营文档，不入 wiki 索引；四张图的哈希已记录在案，作为后续"移除统一元数据"的基线
+- next: 执行 A 类四项 → 提交老中医复核 B 类候选稿 → 逐点位取 URL 与哈希登记信源 → 解析 EXIF 并确认图片权利 → P0 门禁收口
+- verification: 仅实读、哈希与技术核查、文档编辑；未改动生产 JSON、引擎代码、图片或数据库
+
+## [2026-11-21] implement | 三城清理候选稿与越界口径更正 | guangxi-three-cities-cleanup
+
+- changed: 四份产出。①`knowledge/wiki/city/guangxi-inventory.md` 升至 v2：越界口径由 8 处更正为 **16 处**，新增跨城结构体检 8 项（S1–S8）；②新增 `knowledge/inbox/2026-11-21-guilin-fangchenggang-yulin-cleanup-candidate.json`（三城 18 场景完整改写 + 改名 + emoji 修正，candidate 未覆盖生产数据）；③`docs/项目优化计划-跨境医旅文化体验层-20261121.md` §十一 的 Phase 0 进度更正；④本条日志。
+- evidence: A（四份城市 JSON 全部实读，18 场景原文逐字记录）；越界判定为 D（依七条承诺）；"南方最大中药材市场"是否属实**未核**，候选稿已先降级表述并登记缺口
+- review: pending_review；三城改写与"经方辨证入口"下线需老中医复核 + 管理员拍板后应用；候选稿不覆盖生产数据
+- conflicts: **越界口径更正**——首版称 8 处，实为 16 处（疗效与断言 10 + 功能承诺 6），漏检因首版关键词表未含"辨证／问诊／诊断"；三城各有一处"经方辨证入口"，文案含真实医家姓名（倪海厦）与"结构化问诊"，风险高于疗效词；南宁/三城的 `at` 字段语义不一致（来源 vs 看点）；两个场景 `art` 为中文词（桂花、海带）
+- unstructured: 改写稿与体检结果属运营/内容文档，不入 wiki 索引；版权核查、信源处置、点位名统一三项仍未完成
+- next: 管理员拍板 4 项决定（沿用南宁打磨清单）+ 老中医复核三城候选稿 → 应用候选稿与点位改名 → 引擎 `at_kind` 分流 → 版权核查
+- verification: 仅实读与文档编辑；未改动生产 JSON、引擎代码、图片或数据库，线上接口仅只读实测
+
+## [2026-11-21] implement | 南宁城市打磨（渲染路径核验与改写候选稿） | nanning-polish
+
+- changed: 新增 `docs/南宁城市打磨清单-20261121.md`（4 项阻断级 + 14 场景改写 + 5 项素材数据 + 4 项待拍板决定项）与 `knowledge/inbox/2026-11-21-nanning-scenes-polish-candidate.json`（候选稿，未覆盖生产数据）；重写 `knowledge/wiki/city/nanning.md` 为 v2，补入渲染路径实测与打磨状态。
+- evidence: A（`nanning.json` 7 点位 14 场景的字段与 emoji 实读；`engine.js` `openScene` 渲染契约实读；线上 `/api/town/content/nanning` 实测返回 `items: []`、`total: 0`，确认当前走 JSON 兜底路径）；14 处 `at` 信源是否真实对应公开资料：**未核**（均无登记来源佐证）；改写与改名建议为 D
+- review: pending_review；B1 引擎标签、B2 信源处置、B3 点位改名、B4 登录入口迁移四项待管理员拍板；候选稿需老中医复核后应用
+- conflicts: 兜底路径把 `s.at` 显示在「食材 / 来源」下、`s.bt` 显示在「做法与边界」下，而 14 场景无食材/做法字段，构成线上可见的标签错位（B1）；`yaopu`=同仁药铺、`jyiguan`=经方医馆 与"只做文化"定位不一致（B3）；`clinic:true` 挂在博物馆场景（B4）
+- unstructured: 打磨清单与候选稿为运营/内容文档，不入 wiki 索引、不建实体；改名、引擎标签与入口迁移建议均未执行
+- next: 用户拍板 4 项决定 → 应用候选稿（不含内容审核的 B1 可先行）→ 老中医复核 → 同步 nanning.json 并更新地图版本与资源哈希
+- verification: 仅实读与文档编辑，线上接口只读实测；未改动生产 JSON、引擎代码、图片或数据库
+
+## [2026-11-21] implement | 广告政策 v0.2 与广西 Phase 0 盘点产出 | ads-v02-and-guangxi-inventory
+
+- changed: 六项产出。①`docs/广告合作政策与披露页-骨架-20261121.md` 升至 v0.2（新增 §1.7 核验范围声明与双门分离、§1.6 第 8 项、§2.2 声明、§2.3 核验日期/复验到期日、§1.10 第 6/7 条）；②`docs/广告投放-可接与不可接清单-20261121.md` 升至 v0.2（新增 §2.3 文化主张溯源规则、一票否决第 6 条、红灯第 8 项、留档增信源）；③`docs/项目优化计划-跨境医旅文化体验层-20261121.md` 新增 §十一 决策记录（五项拍板）与 Phase 0 当日进度；④新增 `knowledge/wiki/city/guangxi-inventory.md`；⑤`guangxi-four-cities.md` 增加盘点交叉链接；⑥Phase 0 启动并于当日完成盘点
+- evidence: A（四城 JSON 实读，zone 名称与现行原文逐字记录）；图片权利与来源 URL 缺口为 C；改写方向为 D（依七条承诺与 safety 页边界）
+- review: pending_review；疗效表述改写稿需老中医复核后方可上线；三城 jyiguan 的"在线辨证"承诺在体质测评立项前不得保留对外版本
+- conflicts: 桂林 3 处、玉林 1 处、防城港 1 处疗效表述，加三城"在线辨证"承诺，与七条承诺第 1/2/3 条直接冲突；南宁现行文案已为合规版，作为三城改写模板引用
+- unstructured: 广告政策与盘点属运营／策略文档，不入 wiki 索引、不建实体；改写清单属已登记冲突的工作项
+- next: 老中医复核改写稿 → 内容运营改三城 → 图片版权核查 → 三城 `public_ready` 门禁；英文线待 P0 三项答复
+- verification: 仅文档编辑与 JSON 实读，未编译、未发布、未改动生产数据与数据库
+
+## [2026-11-21] decision | 跨境医旅对标文档归口合并 | crossborder-plan-consolidate
+
+- changed: 无知识页／代码变更；三份并行文档归口为一。正式计划 `docs/项目优化计划-跨境医旅文化体验层-20261121.md` 新增「一手核验附录」A.1–A.5；`docs/design/跨境医旅对标拆解与优化计划-20261121.md` 保留为一手核验存档（战略计划部分并入正式计划，其 P0／P1／P2 编号不再作为执行口径）；`docs/案例拆解-三个参照对象-20261121.md` 标记为并入存档，不再单独维护。三份文档均未删除。
+- evidence: A；喀拉拉 `/ayurveda-centres`（认证分级 Ayur Diamond／Gold／Silver + Green Leaf／Olive Leaf、四维筛选、极简字段且零疗效表述）与 Bumrungrad `/en/patient-services/medical-coordination-office`（"complimentary" 定位、30+ 国 10+ 语言团队、Pre-arrival／Upon arrival／Pre-discharge 三阶段清单）由本会话亲自抓取复核，与库内既有核验条目一致
+- review: pending_review；两处更正写入正式计划 A.5——核验存档的 `/town/city/nanning/` 落点在现行站点路径中不存在；体质测评（GB/T 46939—2025）来源未登记、立项与老中医复核未完成，不进入本计划（如需请单独立案）
+- conflicts: 三份文档内容重叠、且存在两套阶段编号（Phase 0–4 vs P0／P1／P2）易混；已通过归口与 A.5 对照表解决，未删除任何文档
+- next: 用户拍板正式计划第五节五项决策 → 启动 Phase 0 广西资源盘点，产出 `knowledge/wiki/city/guangxi-inventory.md`
+- verification: 仅文档编辑与一手复核，未编译、未发布、未改动生产数据与数据库
+
+## [2026-11-21] decision | 对标一手核验与增补（对照 cross-border-plan-draft） | crossborder-benchmark-verify
+
+- changed: 无知识页/公开接口变更；新增 `docs/design/跨境医旅对标拆解与优化计划-20261121.md`（draft、未审核）。对既有 plan-draft 做一手官网核验并增补：喀拉拉认证体系确切名称与结构（Ayur Diamond/Gold/Silver + Green/Olive Leaf，颁发方原文）、名录四维筛选与**极简字段+零疗效表述**范式、Bumrungrad 患者旅程三阶段逐项摩擦清单、Chiva-Som 部分升级为一手（评估→个性化→follow-up 原文引用）
+- evidence: A（keralatourism.org/ayurveda、/ayurveda-centres、bumrungrad.com/en/patient-services/medical-coordination-office 一手抓取，引用逐字）；Chiva-Som 为博客页（C 级，产品列表页仍待核）；计划取舍 D 级
+- review: pending_review；与 cross-border-plan-draft 并存不互斥——本条为一手核验层，确认其方向判断（TCM wellness 定位、名录范式、B2B 招商）与官网证据一致，并新增 9 项可对照清单
+- conflicts: 喀拉拉内容线含疗效表述与药方（"Brahmi Ghrutha is used in the treatment of epilepsy..."）——有医疗资质背书，本站不可复制，已作红线反例存档；两版拆解文档落位不一（docs/ 根 vs docs/design/），建议归口
+- unstructured: 拆解与清单是策略文档，不入 wiki 索引；喀拉拉认证分级判定标准在其官网未见（认证指南链接指向 Grihasthali），引用其分级名称时标注待核
+- next: 管理员对比两版取其精华（建议：以其 Phase 框架 + 本文核验事实与名录范式合并为正式计划）→ 拍板 P0（广西承接/名录升级/英文定位页/safety 但书）
+- verification: 官网引用均有 URL 与逐字原文；未改动生产代码、数据库、原始信源及他人草稿
+
+## [2026-11-21] decision | Miaoda 原型资产梳理与健康问询医馆融合方案 | miaoda-afu-alignment
+
+- changed: 无知识页/图谱/公开接口变更；新增 `docs/design/Miaoda资产梳理与健康问询医馆融合-20261121.md`（draft、未审核）。裁决：国标体质测评迁内容逻辑（27 题问卷+转化分算法入 clinic、9 体质入知识契约待老中医复核）、调理原则表拆解（饮食方向可降级为食养文化，药材/穴位疗法不进公开侧）、健康档案新建于 clinic 侧、中央厨房概念迁实现不迁（版权与交易红线）、登录/Onboarding/小镇经营不迁
+- evidence: D；产品策略取舍与架构裁决，无真伪主张。GB/T 46939—2025 引用自 Miaoda 原型文案，正式采用前须登记官方文本为来源并核哈希（拟 B 级）
+- review: pending_review；三项立项决策（体质测评/预问诊摘要/菜单页）均待管理员确认，未评审前保持 draft 不进公开侧
+- conflicts: Miaoda 调理原则表含药材推荐与穴位疗法（疗法建议，公开侧红线）；中央厨房示例图来自 image_search（版权不明）；手机验证码登录与主站 auth 体系并行会构成冗余
+- unstructured: 梳理文档本身不是医学知识页，不入 wiki/ 索引、不建实体；9 体质知识卡须待来源登记与立项后再编译
+- next: 管理员确认三项立项 → 登记国标来源 → 编制 9 体质卡（老中医复核）→ 预问诊摘要走 handoff 票据扩展设计
+- verification: 仅文档落位；未读取 Miaoda 仓库代码本体（仅构建日志），未改动生产代码/数据库/原始信源
+
+## [2026-11-21] plan | 跨境医旅文化体验层：案例拆解与优化计划 | cross-border-plan-draft
+
+- changed: 无知识页与代码变更；新增 `docs/案例拆解-三个参照对象-20261121.md`（喀拉拉阿育吠陀、Bumrungrad、Chiva-Som／Lanserhof，各含可对照清单）与 `docs/项目优化计划-跨境医旅文化体验层-20261121.md`（Phase 0–4，状态为"方案、未启动、待拍板"）
+- evidence: A/C/D 分级——Kerala 品牌页与 Bumrungrad 首页为本次自验（分块结构、多语种与国际患者服务入口实读）；Chiva-Som／Lanserhof 按行业通识标 C（未核一手页）；定位、阶段与门禁标 D（策略取舍）
+- review: pending_review；计划未启动，五项决策待拍板；英文线维持关闭（词盘策略设定的 P0 软截止 2026-11-21 已到，无正面答复前不开 `/en/`）
+- conflicts: 沿用 `city-guangxi-four-cities` 未决冲突——桂林／防城港／玉林运行时文案的疗效表述未清理前不得对外推广，本计划将其列为 Phase 0 门禁而非新增内容
+- unstructured: 案例拆解与优化计划非可编译医学知识，不入 wiki 索引、不建实体或图谱关系，仅登记日志
+- next: 用户拍板五项决策 → 启动 Phase 0 广西资源盘点，产出 `knowledge/wiki/city/guangxi-inventory.md`
+- verification: 仅文档落位，未编译、未发布、未改动生产数据或数据库
+
+## [2026-11-21] decision | 广告合作政策与接单清单骨架 | ads-policy-draft
+
+- changed: 无知识页变更；新增 `docs/广告合作政策与披露页-骨架-20261121.md` 与 `docs/广告投放-可接与不可接清单-20261121.md`（draft、未审核）。定位为跨境医旅线的运营补充收入试水：仅做机构品牌与体验信息展示，不接疗效素材、不做套餐页与收单、广告不进 NPC 与知识审核链
+- evidence: D；属经营策略取舍。法律依据均标"待法务核对"，草稿未引用任何具体条文号或罚则；素材禁词表为风险控制的写法建议，非合规结论
+- review: pending_review；法务核对前不得对外发布条文类表述；safety 第 6 条措辞须同步修订后才可上页
+- conflicts: 草稿与 /town/safety/ 第 6 条现行绝对表述不一致，已给出修订建议；未改动 safety 页，避免静默变更
+- unstructured: 政策骨架与接单清单不是可编译的医学知识，不入 wiki/ 索引，不建实体或图谱关系，仅登记于日志并在 docs/ 留存
+- next: 法务核对广告/医疗广告/跨境条文 → 管理员确认商标第 35/39/41 类检索 → 决定是否进入页面开发与静态路径登记
+- verification: 仅文档落位，未编译、未发布、未改动生产数据或数据库
+
 ## [2026-09-23] memo | Jev 四层架构模式与快判断层应用备忘 | jev-architecture-memo
 
 - changed: 无内容变更；登记外部工程实践文章《一万字 Jev 工程实践长文》（mp.weixin.qq.com/s/D1La4jMoVZ5Ip_RrVY1kPw）的架构模式与本项目的两条应用备忘，连同 Jev/Laya 同题实测数据一并归档

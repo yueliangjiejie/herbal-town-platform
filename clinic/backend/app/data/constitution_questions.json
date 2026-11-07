@@ -1,0 +1,797 @@
+{
+  "instrument": "GB/T 46939-2025 简化量表（实际 29 题 = 9 体质分布不均，Miaoda 原型 v723 转写）",
+  "distribution_note": "原型宣传为\"27 道标准化问题\"，实测 29 题、分布：{\"平和质\":3,\"气虚质\":3,\"阳虚质\":3,\"阴虚质\":3,\"痰湿质\":3,\"湿热质\":3,\"血瘀质\":3,\"气郁质\":3,\"特禀质\":5}——与宣传口径不符，且与官方全量量表（2009 版 60 条）的条目对应关系待核",
+  "scoring_note": "每题选项自带计分方向（正逆向条目已在选项值中编码），服务端按所选选项 value 直接累加，无需逆向换算",
+  "scale_note": "选项标签为同意度量表（完全符合/基本符合/一般/不太符合/完全不符合），与国标频度量表（没有/很少/有时/经常/总是）表述不一致——待官方文本核验后统一",
+  "questions": [
+    {
+      "id": "q1",
+      "category": "平和质",
+      "question": "您精力充沛吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "category": "平和质",
+      "question": "您容易疲乏吗？",
+      "options": [
+        {
+          "value": 1,
+          "label": "完全符合"
+        },
+        {
+          "value": 2,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 4,
+          "label": "不太符合"
+        },
+        {
+          "value": 5,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q3",
+      "category": "平和质",
+      "question": "您说话声音低弱无力吗？",
+      "options": [
+        {
+          "value": 1,
+          "label": "完全符合"
+        },
+        {
+          "value": 2,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 4,
+          "label": "不太符合"
+        },
+        {
+          "value": 5,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q4",
+      "category": "气虚质",
+      "question": "您容易气短，呼吸短促，接不上气吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q5",
+      "category": "气虚质",
+      "question": "您容易心慌吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q6",
+      "category": "气虚质",
+      "question": "您容易头晕或站起时晕眩吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q7",
+      "category": "阳虚质",
+      "question": "您手脚发凉吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q8",
+      "category": "阳虚质",
+      "question": "您胃脘部、背部或腰膝部怕冷吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q9",
+      "category": "阳虚质",
+      "question": "您比别人耐受不了寒冷（冬天的寒冷，夏天的冷空调、电扇等）吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "category": "阴虚质",
+      "question": "您感到手脚心发热吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "category": "阴虚质",
+      "question": "您感觉身体、脸上发热吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "category": "阴虚质",
+      "question": "您皮肤或口唇干吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "category": "痰湿质",
+      "question": "您感到胸闷或腹部胀满吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q14",
+      "category": "痰湿质",
+      "question": "您腹部肥大松软吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q15",
+      "category": "痰湿质",
+      "question": "您额头部位容易出油吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q16",
+      "category": "湿热质",
+      "question": "您面部或鼻部有油腻感或者油亮发光吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q17",
+      "category": "湿热质",
+      "question": "您容易生痤疮或疮疖吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q18",
+      "category": "湿热质",
+      "question": "您感到口苦或嘴里有异味吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q19",
+      "category": "血瘀质",
+      "question": "您皮肤在不知不觉中会出现青紫瘀斑（皮下出血）吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q20",
+      "category": "血瘀质",
+      "question": "您两颧部有细微红丝吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q21",
+      "category": "血瘀质",
+      "question": "您身体上有哪里疼痛吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q22",
+      "category": "气郁质",
+      "question": "您感到闷闷不乐、情绪低沉吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q23",
+      "category": "气郁质",
+      "question": "您容易精神紧张、焦虑不安吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q24",
+      "category": "气郁质",
+      "question": "您多愁善感、感情脆弱吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q25",
+      "category": "特禀质",
+      "question": "您没有感冒时也会打喷嚏吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q26",
+      "category": "特禀质",
+      "question": "您没有感冒时也会鼻塞、流鼻涕吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q27",
+      "category": "特禀质",
+      "question": "您有因季节变化、温度变化或异味等原因而咳喘的现象吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q28",
+      "category": "特禀质",
+      "question": "您容易过敏（对药物、食物、气味、花粉或在季节交替、气候变化时）吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    },
+    {
+      "id": "q29",
+      "category": "特禀质",
+      "question": "您的皮肤容易起荨麻疹（风团、风疹块、风疙瘩）吗？",
+      "options": [
+        {
+          "value": 5,
+          "label": "完全符合"
+        },
+        {
+          "value": 4,
+          "label": "基本符合"
+        },
+        {
+          "value": 3,
+          "label": "一般"
+        },
+        {
+          "value": 2,
+          "label": "不太符合"
+        },
+        {
+          "value": 1,
+          "label": "完全不符合"
+        }
+      ]
+    }
+  ],
+  "source_ids": [
+    "src-gbt-46939-2025",
+    "src-miaoda-constitution-quiz"
+  ],
+  "status": "pending_review",
+  "gate": "题目文本对照官方全量量表核验 + 老中医复核前，不进公开侧"
+}
