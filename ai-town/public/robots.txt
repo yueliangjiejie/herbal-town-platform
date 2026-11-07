@@ -5,4 +5,7 @@ Disallow: /clinic/
 Disallow: /api/
 Disallow: /uploads/
 
+# 与上文全放行立场一致：允许搜索收录与 AI 训练引用
+Content-Signal: search=yes, ai-train=yes, use=reference
+
 Sitemap: https://healgardens.com/sitemap.xml
