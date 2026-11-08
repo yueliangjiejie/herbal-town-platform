@@ -1,4 +1,4 @@
-# 我们不做什么：安全边界公开承诺
+# 我们不做什么｜不诊断·不开方·不给剂量·不卖药（七条公开承诺）
 
 - 本页：https://healgardens.com/town/safety/
 - 站点：本草纲目数智中医（HealGardens）· 药膳小镇

@@ -1,4 +1,4 @@
-# 关于创始人｜本草纲目数智中医
+# 景观设计 15 年转型 AI：本草纲目数智中医创始人谭璐璐
 
 - 本页：https://healgardens.com/town/about/
 - 站点：本草纲目数智中医（HealGardens）· 药膳小镇

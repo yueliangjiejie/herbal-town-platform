@@ -315,7 +315,7 @@ const CANVAS_PAGES = [
     relativePath: "canvas-town/guangxi/index.html",
     markdownPath: "canvas-town/guangxi/index.md",
     publicPath: "/town/canvas-town/guangxi/",
-    heading: "广西选城",
+    heading: "广西药膳小镇地图",
   },
 ];
 for (const page of CANVAS_PAGES) {

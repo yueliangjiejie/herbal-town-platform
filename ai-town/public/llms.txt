@@ -32,7 +32,7 @@
 - [Canvas town](/town/canvas-town/): Explore the pixel map and its cultural scenes.
 - [City guides](/town/city/nanning/): Example city guide; other published cities use the same `/town/city/{city}/` pattern.
 - [Knowledge cards](/town/knowledge/): Browse reviewed learning content when available.
-- [Source review method](/town/knowledge/method/): 我们如何判断中医知识来源是否可信——五级证据等级、来源优先级、卡片必披露字段、审核流程与读者自查清单。
+- [Source review method](/town/knowledge/method/): 我们如何判断中医知识来源是否可信——四级证据等级、来源优先级、卡片必披露字段、审核流程与读者自查清单。
 - [Safety boundary](/town/safety/): 安全边界公开承诺——不诊断、不开方、不给剂量、不做个体化用药建议、不宣称疗效、不卖药材；含高风险情形的就医降级路径。
 - [How to choose](/town/compare/): 中医学习工具怎么选——按需求看四类形态的维度对比，并说明我们不适合谁（不做品牌排名）。
 - [English TCM study cards](/tcm/): 已审核知识卡的英文版，发布状态取决于审核进度。

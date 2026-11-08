@@ -1,4 +1,4 @@
-# 本草药膳漫游记 · 南宁像素世界
+# 本草药膳漫游记：南宁像素地图在线漫游（免下载）
 
 - 本页：https://healgardens.com/town/canvas-town/
 - 站点：本草纲目数智中医（HealGardens）· 药膳小镇
