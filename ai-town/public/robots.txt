@@ -6,7 +6,10 @@ User-agent: *
 Allow: /town/
 Allow: /tcm/
 Allow: /llms.txt
-Disallow: /clinic/
+# /clinic/ 故意不 Disallow：该页（SPA 壳）自带 <meta name="robots" content="noindex,nofollow">。
+# 「禁止抓取」与「不要索引」是相反的两件事——一旦 Disallow，爬虫抓不到页面就读不到 noindex，
+# URL 会长期留在索引里无法自行移出（2026-11 实测：Bing 自 2026-09-26 起一直保留 /clinic 索引项）。
+# 如需让它退出索引，只能靠 noindex + 站长工具手动移除；不要再把 Disallow: /clinic/ 加回来。
 Disallow: /api/
 Disallow: /uploads/
 
@@ -32,6 +35,8 @@ User-agent: Kimi
 Allow: /town/
 Allow: /tcm/
 Allow: /llms.txt
+# 仅对 AI 爬虫生效：登录后台不应被 AI 读取。AI 爬虫组不参与 Bing/Google 搜索索引，
+# 故此处 Disallow 不会让 /clinic/ 的 noindex 失效（搜索引擎匹配的是上面 User-agent: * 组）。
 Disallow: /clinic/
 Disallow: /api/
 Disallow: /uploads/
