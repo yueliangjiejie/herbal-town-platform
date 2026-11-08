@@ -43,6 +43,18 @@ grep -Fq "root * $CLINIC_CURRENT" "$STAGING/Caddyfile.healgardens" || {
   exit 1
 }
 
+# HTML 响应必须带 no-transform，否则 Cloudflare 会往页面里注入 JavaScript
+# Detections 脚本（Bot Fight Mode 的残留：BFM 关了也不回收）——每页 +1114B，
+# 且会剥掉 HTML 的 ETag。这条闸门防止后续改 Cache-Control 时把它悄悄删掉。
+# 只统计真正生效的 header 行（注释里也写着这个词，不能用裸 grep -c）。
+html_no_transform="$(
+  grep -cE '^[[:space:]]*header .*no-transform' "$STAGING/Caddyfile.healgardens" || true
+)"
+if [[ "${html_no_transform:-0}" -lt 7 ]]; then
+  echo "Caddy config lost no-transform on HTML routes: ${html_no_transform:-0} < 7" >&2
+  exit 1
+fi
+
 # 切换前先取内容指纹：切换后逐字节核对，杜绝「报成功但线上还是上一版」。
 hash_file() {
   if command -v sha256sum >/dev/null 2>&1; then
