@@ -199,7 +199,7 @@ export default function Home() {
           <a
             href={`${import.meta.env.BASE_URL}entity/`}
             className="px-3 text-sm tracking-wide text-amber-200/85 hover:text-amber-100 pointer-events-auto"
-            title="品牌与实体说明｜本草纲目数智中医（HealGardens）"
+            title="本草纲目数智中医是什么？与蕲春小镇、数智本草、名太医的区别｜HealGardens"
           >
             品牌说明
           </a>

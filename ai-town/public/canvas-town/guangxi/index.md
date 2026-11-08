@@ -1,4 +1,4 @@
-# 广西选城 · 本草药膳小镇
+# 广西药膳小镇地图：南宁已开放漫游，桂林/防城港/玉林审核中
 
 - 本页：https://healgardens.com/town/canvas-town/guangxi/
 - 站点：本草纲目数智中医（HealGardens）· 药膳小镇
