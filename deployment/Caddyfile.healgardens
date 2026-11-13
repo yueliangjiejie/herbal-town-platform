@@ -178,6 +178,15 @@ healgardens.com, www.healgardens.com {
     header Cache-Control "public, max-age=3600"
     file_server
   }
+  # 搜索引擎站点验证文件（百度 / Yandex / 搜狗 / Bing）。
+  # 文件本体放 ai-town/public/（vite 构建时自动拷进 dist），这里只负责路由。
+  # 与 @indexnowKey 同理：不写死文件名，换验证文件时不必改 Caddyfile。
+  @engineVerifyFiles path /baidu_verify_* /yandex_* /sogousiteverification* /BingSiteAuth.xml
+  handle @engineVerifyFiles {
+    root * /srv/herbal-town-platform/ai-town/dist
+    header Cache-Control "public, max-age=3600"
+    file_server
+  }
   respond 404
 }
 
