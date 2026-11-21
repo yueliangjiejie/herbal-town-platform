@@ -2,7 +2,12 @@
 
 - 量表数据：app/data/constitution_questions.json（29 题转写，pending_review）
 - 判定阈值：沿用 2009 版公开规则占位，须按 2025 版官方文本核验后锁定（见 src-gbt-46939-2025 待核说明）
-- 公开侧门禁：CONSTITUTION_ASSESSMENT_ENABLED 默认 False；老中医复核 + 管理员开启前，接口返回 503
+- 公开侧门禁（四道闸门之外的启用前置，2026-11-21 拍板）：
+  1. 老中医复核通过（量表与判定表述）；
+  2. 隐私政策上线（含敏感个人信息告知与本功能单独同意条款）；
+  3. 评测入口的单独同意交互 + 同意记录上线；
+  4. 管理员显式开启。
+  四项齐备前，接口返回 503。
 - 输出边界：仅返回标准化分类判定与文化科普定位，不输出调理建议；结果为登录用户本人的健康相关信息，
   服务端不做持久化（持久化属健康档案范畴，另行立项）。
 """
@@ -110,5 +115,5 @@ def assess(answers: list[Answer]) -> dict:
 @router.post("/assess")
 def constitution_assess(body: AssessmentRequest, user: User = Depends(get_current_user)):
     if not CONSTITUTION_ASSESSMENT_ENABLED:
-        raise HTTPException(503, "体质测评功能尚未通过内容复核，暂未开放")
+        raise HTTPException(503, "体质测评尚未开放：需完成内容复核、隐私政策上线与用户单独同意交互后开放")
     return {"code": 200, "msg": "success", "data": assess(body.answers)}
