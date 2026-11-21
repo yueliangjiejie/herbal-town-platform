@@ -1,5 +1,45 @@
 # 知识库迭代日志
 
+## [2026-11-21] verify | 体质测评监管定位双核验（服务定位+器械界定） | constitution-compliance-check
+
+- changed: 无知识页/公开接口变更；新增 `docs/design/合规核验-体质测评定位-20261121.md`。核验一：本站体质测评落在《中医养生保健服务规范（试行）》（国中医药结合发〔2023〕3 号）第五条"中医健康状态辨识与评估"服务项内；核验二：按《人工智能医用软件产品分类界定指导原则》（2021 年第 47 号），纯量表统计工具不作为医疗器械管理
+- evidence: A-（规范第五条经两处独立检索交叉一致；官方原文页 natcm.gov.cn 抓取被重置，对外公示前需人工复核逐字）；器械界定引指导原则公开摘要
+- review: pending_review；核验结论以四道闸门（登录/开关/零持久化/无建议输出）为前提，任一移除即失效
+- conflicts: 修正一处既往表述——本站此前引用"规范（试行）2018"不准，现行有效文号是 2023-3 号；市售带舌面脉采集的"体质辨识仪"为二类器械（注册），与本站纯问卷工具不同类
+- unstructured: 合规核验文档为策略文档，不入 wiki 索引
+- next: 官方原文页人工复核第五条逐字（对外公示前）；可选向省药监申请分类界定书面确认归档
+- verification: 文档层核验，未改动生产代码/数据库/原始信源
+
+## [2026-11-21] implement | 信源核验首批实测（政府门户可达性更正） | source-verification-pilot
+
+- changed: ①`docs/信源核验清单-20261121.md` 新增第七节「已定位入口与可达性实测」，并**更正**环境限制表述；②本条日志。
+- evidence: A（`nanning.gov.cn` 门户正文实测取回；`guilin.gov.cn` 栏目在检索中命中；`gxyyzwy.com` 直连 transport error；Bing 无 `setlang` 参数时中文查询返回无关海外内容）。C（药用植物园机构属性仅由检索摘要与分所页面旁证，未逐字核官网正文）
+- review: pending_review；**更正**：此前"中文官方站全部失败"的表述过强——政府门户可达，失败的是景区／场馆官网与自治区级站；未取得任何一条信源的 URL／快照／哈希，六条 ★ 均未完成核验
+- conflicts: 药用植物园官网正文无法取得，而其"研究机构"断言直接影响文案措辞——已列入待办（降级写法或换用 `implad.ac.cn` 旁证）
+- unstructured: 本轮为可达性实测与入口定位，不产生新信源登记
+- next: 在 `nanning.gov.cn` 站内检索"三街两巷""南宁孔庙"；取 `guilin.gov.cn` 桂林概况核市花；为可达的门户页登记 URL 与快照
+- verification: 仅实读与检索；未登记任何新信源、未改动生产数据
+
+## [2026-11-21] implement | 信源核验清单（32 条）与城市信源现状更正 | source-verification-list
+
+- changed: 新增 `docs/信源核验清单-20261121.md`（四城 32 行，逐条列"断言／建议权威出处与检索词／取不到时的降级写法"，含 6 条无需外部来源的表述与执行注意）；`docs/项目优化计划-跨境医旅文化体验层-20261121.md` §十一,更新信源登记状态与清单链接。
+- evidence: A（`manifests/sources.json` 实读：9 条城市信源 `src-town-scene-catalog`／`src-city-assets-*`／`src-ai-town-runtime-*` 均无 URL、状态 pending_review）；环境限制为实测（直连中文官方站失败、Bing 检索被代理串改为无关结果）；断言与出处判断为 D
+- review: pending_review；清单本身不是核验结果，需内容运营在浏览器侧逐条取 URL 与快照后，才算关闭本项
+- conflicts: 城市事实此前以"整理口径"引用（如"广西文旅厅：xxx"），但无任何对应 URL 或哈希登记，属不可核验背书；清单给出逐条降级写法以防静默删除
+- unstructured: 清单属运营工作单，不入 wiki 索引；未登记任何新信源（不登记未核地址）
+- next: 内容运营按清单取 URL 与快照 → 计算 SHA-256 → 管理员登记 → 按降级写法收口无出处条目
+- verification: 仅实读与文档编辑；未改动生产 JSON、引擎、图片或数据库
+
+## [2026-11-21] implement | Phase 1 到访决策层骨架与 Phase 0 收尾状态更新 | phase1-visit-layer-draft
+
+- changed: ①新增 `docs/Phase1-到访决策层骨架-20261121.md`（线路说明模板、南宁两条线路示例、到访前 FAQ 6 问、咨询入口规则、门禁 7 条、待办）；②`docs/项目优化计划-跨境医旅文化体验层-20261121.md` §十一 更新 Phase 0 剩余项与 Phase 1 状态。
+- evidence: A（点位名与场景现状实读）；线路设计与 FAQ 措辞为 D（产品文案方案，需复核）
+- review: pending_review；线路与 FAQ 需老中医复核；桂林线路待三城清理上线后补；B 类疗效文案复核仍未开始
+- conflicts: 用户指示"真实项目中图片应去水印"——与后端 `watermark_status=pending-removal`、`asset_status_note`（水印清除后方可发布）一致；本环境缺 PIL／exiftool，EXIF 未能解析；同日误用 public 载荷覆写四份后端权利门禁文件，已从 HEAD 恢复
+- unstructured: Phase 1 骨架与后端恢复均不产生知识页，不入索引
+- next: 老中医复核 B 类候选稿与 Phase 1 文案 → 执行 `--apply --content` → 图片去水印与权利登记 → 信源逐条登记
+- verification: 仅文档编辑与实读；未改动生产 JSON、引擎代码、图片、数据库或部署
+
 ## [2026-11-21] implement | 体质测评与就诊准备单（Miaoda 梳理决策①②拍板后启动） | constitution-preintake-20261121
 
 - changed: 新增来源登记 2 条（src-gbt-46939-2025 国标待全文、src-miaoda-constitution-quiz 29 题量表派生件）；9 张体质概念页（concepts/constitution-*-2026.md，pending_review）；clinic 新 router constitution.py（转化分算法，特性开关默认关闭=接口 503）；29 题量表 JSON（app/data/constitution_questions.json）；NPC 预问诊模板白名单+急症词表+边界话术（convex/agent/preIntake.ts）。契约登记 /api/town/constitution/assess 已插入 openapi.yaml 与 main.py 接线（均未提交，随 AI 员工在途 openapi 变更合并提交，避免混合提交）
