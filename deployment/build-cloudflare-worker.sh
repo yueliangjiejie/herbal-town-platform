@@ -19,6 +19,13 @@ export VITE_TOWN_URL
 echo "[cloudflare] installing frontend dependencies"
 (cd "$ROOT_DIR/ai-town" && npm ci --no-audit --no-fund)
 (cd "$ROOT_DIR/clinic/frontend" && npm ci --no-audit --no-fund)
+
+# 与生产流水线保持一致：deploy-production.yml 用 CITY_PAGES_REQUIRE_KNOWLEDGE=false
+# 运行同一个 build-production.sh。Workers 镜像是同一份静态产物的镜像，若在此处保持
+# 默认 true，则镜像部署会被"线上知识卡 API 可达 + 至少一张人工签核卡"绑死——
+# 而公开知识库当前处于零张已签核卡的状态，每次部署都会确定性失败。
+# 签核仍在发版上游把关；此处只放宽"无卡可发即失败"这一构建期硬门禁。
+export CITY_PAGES_REQUIRE_KNOWLEDGE="${CITY_PAGES_REQUIRE_KNOWLEDGE:-false}"
 ./deployment/build-production.sh
 
 echo "[cloudflare] assembling static assets"
