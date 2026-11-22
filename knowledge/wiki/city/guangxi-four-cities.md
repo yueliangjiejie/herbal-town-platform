@@ -34,3 +34,7 @@ next_review_at: 2026-09-12
 - `src-ai-town-runtime-fangchenggang`
 - `src-ai-town-runtime-guilin`
 - `src-ai-town-runtime-yulin`
+
+## 相关
+
+- [guangxi-inventory](guangxi-inventory.md) —— Phase 0 广西资源盘点：四城资产总览、疗效表述待改写清单、南宁合规模板与版权缺口
