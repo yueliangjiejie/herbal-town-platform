@@ -421,8 +421,10 @@
     activeScene=i;const s=zones[currentZone].scenes[i],content=sceneContents.get(`${currentZone}:${i}`);
     $('#storyTitle').textContent=content?.dish_title?`${s.name}｜${content.dish_title}`:s.name;
     $('#storyText').textContent=content?.summary||s.text;
-    $('#factA').textContent='食材 / 来源';
-    $('#factAText').textContent=content?(content.ingredients.length?content.ingredients.join('、'):content.source):(s.at||'待运营补充');
+    const atKind=(s&&s.at_kind)||'theme';
+    const fallbackAt=s.at_pending?'看点待核验':(s.at||'待运营补充');
+    $('#factA').textContent=content?'食材 / 来源':(atKind==='source'?'资料来源':'看点');
+    $('#factAText').textContent=content?(content.ingredients.length?content.ingredients.join('、'):content.source):fallbackAt;
     $('#factB').textContent='做法与边界';
     $('#factBText').textContent=content?`${content.preparation} ${content.safety_notice}`:(s.bt||'文化学习，不构成医疗建议');
     // story art: 地图裁剪背景 + 药膳 emoji 插图叠加
