@@ -778,7 +778,7 @@
   function loop(now){const dt=Math.min(32,now-last);last=now;update(dt);requestAnimationFrame(loop)}
 
   /* ---- city switching ---- */
-  const publishedCities=new Set(['nanning']);
+  const publishedCities=new Set(['nanning','guilin']);
   let switching=false;
   async function switchCity(cityId){
     if(!publishedCities.has(cityId)){
