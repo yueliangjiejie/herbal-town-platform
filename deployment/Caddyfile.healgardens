@@ -68,6 +68,12 @@ healgardens.com, www.healgardens.com {
           respond 404
         }
         header Cache-Control "public, max-age=86400, no-transform"
+        # canvas-town 的 HTML 入口（首页 / 广西页等）不得长缓存：
+        # 否则浏览器/CDN 会继续用旧 HTML，其引用的 engine.js 没有内容版本号，
+        # 2026-11-24 实测导致上线后仍跳南宁、桂林继续显示旧候选图。
+        # 静态资源（js/css/png/json）保持长缓存，由 ?v= 内容 hash 负责失效。
+        @townCanvasHtml path /canvas-town/ /canvas-town/*.html /canvas-town/*/ /canvas-town/**/*.html /canvas-town/**/
+        header @townCanvasHtml Cache-Control "no-cache, must-revalidate, no-transform"
         try_files {path} {path}/index.html
         file_server {
           precompressed br gzip

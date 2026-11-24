@@ -149,8 +149,10 @@
     walkable=c.walkable||null;tileDim=c.tileDim||32;
     player.x=c.player&&c.player.startX||608;player.y=c.player&&c.player.startY||416;
     camera.zoom=c.camera&&c.camera.zoom||1.65;
-    worldImage.src=c.assets.map;ticketImage.src=c.assets.ticketBase||c.assets.map;
-    sprite.src=c.assets.sprite||'../assets/chinese-town-characters.png';
+    // 地图/角色/票根图片必须带内容版本号：否则浏览器/CDN 会继续用 24h 前的旧图
+    // （2026-11-24 实测：桂林切换后仍是旧候选地图）。
+    worldImage.src=assetUrl(c.assets.map);ticketImage.src=assetUrl(c.assets.ticketBase||c.assets.map);
+    sprite.src=assetUrl(c.assets.sprite||'../assets/chinese-town-characters.png');
     player.character=humanSession().character;
 
     const root=document.documentElement,t=c.theme,set=(k,v)=>root.style.setProperty(k,v);
@@ -159,8 +161,8 @@
     set('--jade',t.jade);set('--mint',t.mint);set('--gold',t.gold);
     set('--red',t.red);set('--water',t.water);
     const absUrl=p=>new URL(p,document.baseURI).href;
-    set('--city-map-url',`url('${absUrl(c.assets.map)}')`);
-    set('--sprite-url',`url('${absUrl(c.assets.sprite)}')`);
+    set('--city-map-url',`url('${absUrl(assetUrl(c.assets.map))}')`);
+    set('--sprite-url',`url('${absUrl(assetUrl(c.assets.sprite))}')`);
 
     const npcSprite=document.querySelector('.npc-sprite');
     if(c.npc.spriteFilter)npcSprite.style.filter=c.npc.spriteFilter;
@@ -169,7 +171,7 @@
     document.title=`${c.subtitle} · ${c.name}像素世界`;
 
     const mapImg=mapCanvas.querySelector('img');
-    mapImg.src=c.assets.map;mapImg.alt=`${c.name}像素药膳小镇地图`;
+    mapImg.src=assetUrl(c.assets.map);mapImg.alt=`${c.name}像素药膳小镇地图`;
 
     const credit=document.querySelector('.asset-credit');
     if(c.ui.assetCredit)credit.textContent=c.ui.assetCredit;
