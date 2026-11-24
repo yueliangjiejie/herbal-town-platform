@@ -37,9 +37,9 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-// 桂林已于 2026-11-24 经负责人授权开放上线；防城港、玉林仍待整城审核。
+// 广西四城（南宁、桂林、防城港、玉林）均已于 2026-11-24 经负责人授权开放上线。
 // 已开放城市不得出现在 pending 泄漏检查中，否则 Vite 产物会被误判为未授权。
-const pendingCities = ["fangchenggang", "yulin"];
+const pendingCities = [];
 const leaked = pendingCities.flatMap((city) => ["json", "png", "webp"].flatMap((extension) =>
   ["", ".br", ".gz"].map((suffix) => path.join(distDir, "canvas-town", "cities", `${city}.${extension}${suffix}`))
 )).concat([
@@ -72,11 +72,12 @@ if (!fs.existsSync(guangxiPage)) {
 }
 const guangxiHtml = fs.readFileSync(guangxiPage, "utf8");
 const playableCities = [...guangxiHtml.matchAll(/href="\.\.\/\?city=([a-z]+)"/g)].map((match) => match[1]);
-// 南宁、桂林为已开放可玩城市；防城港、玉林仅列出审核状态、不开放入口。
-if (playableCities.length !== 2 || !playableCities.includes("nanning") || !playableCities.includes("guilin") ||
-    !pendingCities.every((city) => guangxiHtml.includes(`id="city-${city}"`)) ||
+// 广西四城均已开放：南宁、桂林、防城港、玉林都应有可玩入口。
+const expectedPlayable = ["nanning", "guilin", "fangchenggang", "yulin"];
+if (playableCities.length !== expectedPlayable.length ||
+    !expectedPlayable.every((city) => playableCities.includes(city)) ||
     !fs.readFileSync(canvasPage, "utf8").includes('href="guangxi/"')) {
-  console.error("Guangxi selector must list nanning+guilin as playable and pending cities without opening an unapproved game");
+  console.error("Guangxi selector must list all four cities as playable");
   process.exit(1);
 }
 
