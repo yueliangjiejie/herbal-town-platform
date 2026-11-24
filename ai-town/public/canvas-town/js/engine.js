@@ -4,6 +4,12 @@
 (function(){
   'use strict';
 
+  // 静态资源版本号：构建时由 scripts/stamp-asset-versions.mjs 注入内容 hash。
+  // 城市 JSON / npc-spawns 等 fetch 带 ?v=，避免 CDN 24h 缓存导致上线后旧数据不生效。
+  // 本地 dev 未 stamp 时为占位符，query 值无害（服务端忽略）。
+  const ASSET_V='__ASSET_V__';
+  const assetUrl=(p)=>p+(p.includes('?')?'&':'?')+'v='+encodeURIComponent(ASSET_V);
+
   let city=null,WORLD={w:1216,h:832},zones={},waters=[],walkable=null,tileDim=32,npcSpawns=[],nearNpc=null;
   const sceneContents=new Map();
   const keys=new Set(),visited=new Set(),route=[];
@@ -84,7 +90,7 @@
 
   /* ---- city loading ---- */
   async function loadCity(path){
-    const res=await fetch(path);
+    const res=await fetch(assetUrl(path));
     if(!res.ok)throw new Error('city.json '+res.status);
     return res.json();
   }
@@ -94,7 +100,7 @@
       npcSpawns=cityData.npcSpawns;
       return;
     }
-    const res=await fetch('./npc-spawns.json');
+    const res=await fetch(assetUrl('./npc-spawns.json'));
     if(!res.ok)throw new Error('npc-spawns.json '+res.status);
     npcSpawns=await res.json();
   }
