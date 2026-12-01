@@ -14,6 +14,7 @@ import { DebugTimeManager } from './DebugTimeManager.tsx';
 import { GameId } from '../../convex/aiTown/ids.ts';
 import { useServerGame } from '../hooks/serverGame.ts';
 import { reloadConvexConnection, useConvexConnectionState } from '../hooks/useConvexConnectionState.ts';
+import { trackUse } from '../lib/funnelEvents';
 
 export const SHOW_DEBUG_UI = !!import.meta.env.VITE_SHOW_DEBUG_UI;
 
@@ -65,6 +66,14 @@ export default function Game() {
     const timeout = window.setTimeout(() => setConnectionTimedOut(true), 8000);
     return () => window.clearTimeout(timeout);
   }, [realtimeReady]);
+
+  // 用了工具：访客第一次点开某位居民（地图角色或右侧居民列表）时记录 use；
+  // 同一会话内的后续交互由 funnelEvents 去重，不会重复上报。
+  const selectedPlayerId = selectedElement?.id;
+  useEffect(() => {
+    if (!selectedPlayerId) return;
+    trackUse({ action: 'open-resident-panel', playerId: selectedPlayerId });
+  }, [selectedPlayerId]);
 
   if (!realtimeReady) {
     const hasConnectionFailure = connectionTimedOut || connectionState.connectionRetries > 0;
