@@ -1,0 +1,39 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 460' width='760' height='460' role='img' aria-label='与小镇居民对话的画面：居民头上出现对话气泡'>
+  <title>与居民对话</title>
+  <defs>
+    <pattern id='tr-tiles' width='28' height='28' patternUnits='userSpaceOnUse'>
+      <rect width='28' height='28' fill='#39536f'/>
+      <rect width='14' height='14' fill='#415f80'/>
+      <rect x='14' y='14' width='14' height='14' fill='#415f80'/>
+    </pattern>
+  </defs>
+  <rect width='760' height='460' fill='#122f44'/>
+  <rect y='300' width='760' height='160' fill='url(#tr-tiles)'/>
+  <g>
+    <rect x='232' y='212' width='34' height='44' fill='#f0d6a8'/>
+    <rect x='224' y='200' width='50' height='18' fill='#2f2a24'/>
+    <rect x='236' y='256' width='26' height='56' fill='#7a4a55'/>
+    <rect x='236' y='312' width='10' height='18' fill='#3b2419'/>
+    <rect x='252' y='312' width='10' height='18' fill='#3b2419'/>
+  </g>
+  <g>
+    <rect x='452' y='222' width='32' height='42' fill='#f0d6a8'/>
+    <rect x='446' y='210' width='44' height='16' fill='#264c43'/>
+    <rect x='454' y='264' width='26' height='52' fill='#1d6c55'/>
+    <rect x='454' y='316' width='10' height='18' fill='#3b2419'/>
+    <rect x='470' y='316' width='10' height='18' fill='#3b2419'/>
+  </g>
+  <g>
+    <rect x='118' y='92' width='312' height='88' fill='#fbf3dd' stroke='#8a5a1e' stroke-width='3'/>
+    <path d='M232 180 l-14 28 l36 -28 Z' fill='#fbf3dd' stroke='#8a5a1e' stroke-width='3'/>
+    <text x='136' y='126' font-family='system-ui, sans-serif' font-size='15' fill='#3c2f1a'>你好，我是李时珍。</text>
+    <text x='136' y='156' font-family='system-ui, sans-serif' font-size='15' fill='#3c2f1a'>想先看节气的药膳，还是本草？</text>
+  </g>
+  <g>
+    <rect x='430' y='118' width='248' height='62' fill='#1d6c55' stroke='#f4c86c' stroke-width='3'/>
+    <text x='446' y='146' font-family='system-ui, sans-serif' font-size='14' fill='#fff4cf'>先看看立秋的节气 药膳</text>
+    <text x='446' y='166' font-family='system-ui, sans-serif' font-size='12' fill='#cfe9d8'>（居民只引用已审核知识卡）</text>
+  </g>
+  <rect x='0' y='424' width='760' height='36' fill='#0b2124' fill-opacity='0.86'/>
+  <text x='14' y='447' font-family='system-ui, sans-serif' font-size='13' fill='#f4c86c'>与居民对话 · 只引用已审核知识卡 · 不诊断、不开方、不给剂量</text>
+</svg>

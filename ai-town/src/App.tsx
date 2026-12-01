@@ -13,6 +13,7 @@ import Button from './components/buttons/Button.tsx';
 import InteractButton from './components/buttons/InteractButton.tsx';
 import TownAtlasPanel from './components/TownAtlasPanel.tsx';
 import SeasonalChallengePanel from './components/SeasonalChallengePanel.tsx';
+import HomeLanding from './components/HomeLanding.tsx';
 
 const RealtimeTown = lazy(() => import('./components/Game.tsx'));
 const CityCustomizationPanel = lazy(() => import('./components/CityCustomizationPanel.tsx'));
@@ -59,17 +60,23 @@ function DeferredPanel({ kicker, title, description, children }: { kicker: strin
 
 export default function Home() {
   const [helpModalOpen, setHelpModalOpen] = useState(false);
-  const [realtimeActivated, setRealtimeActivated] = useState(false);
+  const [enteredTown, setEnteredTown] = useState(false);
   const env = import.meta.env as unknown as Record<string, string | undefined>;
   const clinicBaseUrl = (env.VITE_CLINIC_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
   const canvasTownUrl = `${import.meta.env.BASE_URL}canvas-town/guangxi/`;
 
-  function openRealtimeTown() {
-    setRealtimeActivated(true);
-    document.getElementById('realtime-town-shell')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    });
+  // 进入小镇：切到现有小镇画布（实时画布组件），画布优先。
+  // 「用了工具」事件由 HomeLanding 通过 funnel-events 提供的接口上报，这里不另建通道。
+  function enterTown() {
+    setEnteredTown(true);
+    window.setTimeout(() => {
+      document.getElementById('town-canvas-shell')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }
+
+  function exitTown() {
+    setEnteredTown(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   async function handleClinicEntry(sceneId: string) {
@@ -132,39 +139,26 @@ export default function Home() {
       </div> */}
 
       <div className="w-full min-h-screen relative isolate overflow-x-hidden p-4 pb-28 pt-8 sm:p-6 sm:pb-28 sm:pt-10 lg:p-8 lg:pb-28 lg:pt-10 shadow-2xl flex flex-col justify-start">
-        <header className="town-hero">
-          <p className="town-hero-kicker">本草纲目数智中医 · HEALGARDENS</p>
-          <h1 className="game-title font-system">
-            本草纲目数智中医
-          </h1>
-          <div className="town-hero-actions">
-            <div className="town-hero-summary shadow-solid">
-              「药膳小镇」——百草、节气、药膳与经方学习的互动小镇。
-          {/* <Unauthenticated>
-            <div className="my-1.5 sm:my-0" />
-            Log in to join the town
-            <br className="block sm:hidden" /> and the conversation!
-          </Unauthenticated> */}
+        {enteredTown ? (
+          <section id="town-canvas-shell" className="town-canvas-shell" aria-label="小镇画布">
+            <div className="town-canvas-bar">
+              <div>
+                <span className="town-kicker">TOWN CANVAS · 小镇画布</span>
+                <strong>药膳小镇 · 画布优先</strong>
+              </div>
+              <button type="button" onClick={exitTown}>← 返回小镇介绍</button>
             </div>
-            <div className="town-hero-entry-grid" aria-label="选择小镇玩法">
-              <a href={canvasTownUrl} className="town-hero-cta">
-                <span>进入广西像素小镇</span>
-                <small>先选城市 · 南宁已开放，桂林整城审核中</small>
-                <b aria-hidden="true">→</b>
-              </a>
-              <button type="button" className="town-hero-cta town-hero-cta-realtime" onClick={openRealtimeTown}>
-                <span>进入实时小镇</span>
-                <small>在线互动 · 与 NPC 走近后面对面交流</small>
-                <b aria-hidden="true">↓</b>
-              </button>
-            </div>
-          </div>
-          <p className="town-hero-hint">像素漫游先在广西地图选城；实时小镇可与在线 NPC 交谈。未完成整城审核的城市只展示进度，不开放漫游。</p>
-        </header>
+            <DeferredRealtimeTown activated />
+          </section>
+        ) : (
+          <HomeLanding
+            canvasTownUrl={canvasTownUrl}
+            onEnterTown={enterTown}
+            onOpenHelp={() => setHelpModalOpen(true)}
+          />
+        )}
 
         <TownAtlasPanel onClinicEntry={(sceneId) => { void handleClinicEntry(sceneId); }} />
-
-        <DeferredRealtimeTown activated={realtimeActivated} />
 
         <SeasonalChallengePanel />
 

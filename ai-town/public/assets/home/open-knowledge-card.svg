@@ -1,0 +1,18 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 460' width='760' height='460' role='img' aria-label='打开知识卡的画面：卡片上写着内容、来源与审核版本'>
+  <title>打开知识卡</title>
+  <rect width='760' height='460' fill='#14262a'/>
+  <rect x='70' y='52' width='620' height='356' fill='#fbf3dd' stroke='#b98a3e' stroke-width='4'/>
+  <text x='100' y='94' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#8a5a1e'>HERB · 本草 · 已审核知识卡</text>
+  <text x='100' y='134' font-family='Noto Serif SC, serif' font-size='26' font-weight='700' fill='#4a3210'>生姜｜怎么挑、怎么存、鲜姜和干姜怎么分</text>
+  <rect x='100' y='156' width='540' height='3' fill='#d8c39a'/>
+  <text x='100' y='188' font-family='system-ui, sans-serif' font-size='14' fill='#3c2f1a'>选表皮完整、颜色自然、质地坚硬且无霉变的姜；家庭储存重在阴凉、通风、干燥。</text>
+  <text x='100' y='214' font-family='system-ui, sans-serif' font-size='14' fill='#3c2f1a'>鲜姜、干姜与中药材炮制品是不同处理语境，不能互相替代。</text>
+  <text x='100' y='262' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#8a5a1e'>来源</text>
+  <text x='160' y='262' font-family='system-ui, sans-serif' font-size='13' fill='#3c2f1a'>广州市南沙区市场监管局姜消费提示 · 国家卫生健康委食药物质名单</text>
+  <text x='100' y='292' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#8a5a1e'>版本</text>
+  <text x='160' y='292' font-family='system-ui, sans-serif' font-size='13' fill='#3c2f1a'>内容版本 v1 · 审核版本 1</text>
+  <text x='100' y='322' font-family='system-ui, sans-serif' font-size='13' font-weight='700' fill='#8a5a1e'>状态</text>
+  <text x='160' y='322' font-family='system-ui, sans-serif' font-size='13' fill='#3c2f1a'>待老中医复核：签核通过后才进入公开检索与居民引用</text>
+  <rect x='100' y='344' width='540' height='1' fill='#d8c39a'/>
+  <text x='100' y='374' font-family='system-ui, sans-serif' font-size='12' fill='#7a5a2a'>仅供中医文化与食养文化学习，不构成诊断、处方或个体化用药建议。</text>
+</svg>
