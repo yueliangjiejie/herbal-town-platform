@@ -1,0 +1,36 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 760 460' width='760' height='460' role='img' aria-label='在南宁像素地图上漫游的画面'>
+  <title>漫游：南宁像素地图</title>
+  <defs>
+    <pattern id='wt-tiles' width='28' height='28' patternUnits='userSpaceOnUse'>
+      <rect width='28' height='28' fill='#396f50'/>
+      <rect width='14' height='14' fill='#41805b'/>
+      <rect x='14' y='14' width='14' height='14' fill='#41805b'/>
+    </pattern>
+  </defs>
+  <rect width='760' height='460' fill='#123c44'/>
+  <path d='M0 200 L120 130 L244 200 Z' fill='#1e5443'/>
+  <path d='M196 200 L320 120 L452 200 Z' fill='#25604a'/>
+  <rect y='196' width='760' height='264' fill='url(#wt-tiles)'/>
+  <path d='M60 460 L200 300 L420 300 L520 460' stroke='#b8935c' stroke-width='32' fill='none' stroke-linejoin='round'/>
+  <path d='M60 460 L200 300 L420 300 L520 460' stroke='#e6c68f' stroke-width='8' fill='none' stroke-dasharray='14 14' stroke-linejoin='round'/>
+  <g>
+    <rect x='286' y='248' width='150' height='52' fill='#5b3a2a'/>
+    <path d='M276 248 L361 214 L446 248 Z' fill='#8f4b3a'/>
+    <text x='361' y='282' text-anchor='middle' font-family='system-ui, sans-serif' font-size='14' font-weight='700' fill='#ffe9b6'>本草书院</text>
+  </g>
+  <g>
+    <circle cx='560' cy='316' r='6' fill='#ffe9b6'/>
+    <circle cx='516' cy='352' r='5' fill='#ffe9b6'/>
+    <circle cx='604' cy='352' r='5' fill='#ffe9b6'/>
+    <text x='560' y='384' text-anchor='middle' font-family='system-ui, sans-serif' font-size='12' fill='#dff3c4'>闪光采集点 · 走近查看</text>
+  </g>
+  <g>
+    <rect x='318' y='352' width='20' height='26' fill='#f0d6a8'/>
+    <rect x='313' y='344' width='30' height='12' fill='#2f2a24'/>
+    <rect x='320' y='378' width='7' height='14' fill='#3b2419'/>
+    <rect x='332' y='378' width='7' height='14' fill='#3b2419'/>
+    <rect x='338' y='356' width='12' height='4' fill='#7a4a55'/>
+  </g>
+  <rect x='0' y='424' width='760' height='36' fill='#0b2124' fill-opacity='0.86'/>
+  <text x='14' y='447' font-family='system-ui, sans-serif' font-size='13' fill='#f4c86c'>当前地点：本草书院 · 站立 · 12 步 · 点地面 / WASD / 方向键移动</text>
+</svg>
