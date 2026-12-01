@@ -6,6 +6,7 @@ import type { Id } from '../../convex/_generated/dataModel';
 import { useSendInput } from '../hooks/sendInput';
 import type { Player } from '../../convex/aiTown/player';
 import type { Conversation } from '../../convex/aiTown/conversation';
+import { trackUse } from '../lib/funnelEvents';
 
 export function MessageInput({
   worldId,
@@ -80,6 +81,8 @@ export function MessageInput({
         messageUuid,
       });
       setText('');
+      // 用了工具：第一条消息成功写入会话，说明访客真的用上了小镇。
+      trackUse({ action: 'send-message', conversationId: conversation.id });
     } catch {
       setError('消息未发送成功，内容已保留，请重试。');
     } finally {
