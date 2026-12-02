@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
+import { trackEvent } from '../lib/analytics'
 const router = useRouter()
 const townUrl = ((import.meta.env.VITE_TOWN_URL as string | undefined) || '/town').replace(/\/$/, '')
 const features = [
@@ -10,6 +11,8 @@ const features = [
 ]
 
 function backToTown() {
+  // 真实交互时同步上报（入队即返回），不阻塞、不延迟跳转。
+  trackEvent('use', { surface: 'landing', target: 'town' })
   window.location.href = `${townUrl}/`
 }
 </script>
