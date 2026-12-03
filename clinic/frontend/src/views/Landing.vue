@@ -10,9 +10,10 @@ const features = [
   ['图谱与安全', '图谱路径探索与配伍禁忌校验，不代替医师决策。'],
 ]
 
-function backToTown() {
-  // 真实交互时同步上报（入队即返回），不阻塞、不延迟跳转。
-  trackEvent('use', { surface: 'landing', target: 'town' })
+// 首页通往小镇的唯一上报口：真实点击时同步上报一次 use（入队即返回，不阻塞、不延迟跳转）。
+// 页面加载、渲染与路由变化都不上报，只有用户实际点击进入小镇才记一条。
+function enterTown(target: string) {
+  trackEvent('use', { surface: 'landing', target })
   window.location.href = `${townUrl}/`
 }
 </script>
@@ -21,7 +22,7 @@ function backToTown() {
   <div class="landing">
     <header class="landing-nav">
       <div class="landing-brand"><span class="seal">经</span><div><b>仲景经方</b><small>辨证学习与协作平台</small></div></div>
-      <div class="landing-nav-actions"><el-button text @click="backToTown">← 药膳小镇</el-button><el-button text @click="router.push('/login')">登录</el-button><el-button type="primary" @click="router.push('/register')">开始使用</el-button></div>
+      <div class="landing-nav-actions"><el-button text @click="enterTown('town')">← 药膳小镇</el-button><el-button text @click="router.push('/login')">登录</el-button><el-button type="primary" @click="router.push('/register')">开始使用</el-button></div>
     </header>
     <main>
       <section class="landing-hero">
