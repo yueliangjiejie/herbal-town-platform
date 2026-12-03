@@ -5,7 +5,7 @@ import request from '../utils/request'
 import { trackEvent } from '../lib/analytics'
 // 审核状态由 /knowledge 接口保证；若条目上带有审核字段，非通过状态不上报
 function isApprovedCard(item:any){const status=item?.review_status??item?.status;if(status===undefined||status===null)return true;if(typeof status==='boolean')return status;if(typeof status==='number')return status>0;return !['','0','draft','pending','reviewing','unreviewed','rejected','false'].includes(String(status).toLowerCase())}
-function openCard(item:any){selected.value=item;pathResult.value=null;if(isApprovedCard(item))trackEvent('fun:result',{surface:'knowledge',target:'knowledge_card'})}
+function openCard(item:any){selected.value=item;pathResult.value=null;if(!isApprovedCard(item))return;const cardId=Number(item?.id);trackEvent('fun:result',Number.isFinite(cardId)?{surface:'knowledge',target:'knowledge_card',card_id:cardId}:{surface:'knowledge',target:'knowledge_card'})}
 const keyword=ref(''),type=ref(''),items=ref<any[]>([]),selected=ref<any>(null),targetId=ref<number>(),pathResult=ref<any>(null),graphRef=ref();let chart:any
 async function search(){const r:any=await request.get('/knowledge',{params:{page:1,page_size:100,keyword:keyword.value,item_type:type.value}});items.value=r.data.items}
 onMounted(search)
