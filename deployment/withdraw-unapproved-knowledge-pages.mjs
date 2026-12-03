@@ -41,7 +41,15 @@ for (const entry of await readdir(knowledgeDir, { withFileTypes: true })) {
 await writeWithCompression(path.join(knowledgeDir, 'index.html'), `<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>知识卡审核中 · 本草纲目数智中医</title><meta name="robots" content="noindex,follow">
-<style>body{margin:0;background:#f6f1e4;color:#17241d;font:16px/1.8 system-ui,"PingFang SC",sans-serif}main{max-width:720px;margin:12vh auto;padding:24px}h1{font-size:28px}a{color:#2c5a3f}</style></head>
+<style>body{margin:0;background:#f6f1e4;color:#17241d;font:16px/1.8 system-ui,"PingFang SC",sans-serif}main{max-width:720px;margin:12vh auto;padding:24px}h1{font-size:28px}a{color:#2c5a3f}</style>
+<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "zl4ejbfzkp");
+</script>
+</head>
 <body><main><p>HERBAL TOWN · KNOWLEDGE LIBRARY</p><h1>知识卡审核中</h1>
 <p>目前没有具备完整来源和人工签核记录的公开知识卡。审核完成后会在此发布。</p>
 <p>卡片仅用于文化学习，不构成诊断、处方或个体化用药建议。</p><a href="/town/">返回药膳小镇</a></main></body></html>\n`);
