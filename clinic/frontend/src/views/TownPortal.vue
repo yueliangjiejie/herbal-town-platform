@@ -1,6 +1,12 @@
 <script setup lang="ts">
+import { trackEvent } from '../lib/analytics'
 const townUrl = ((import.meta.env.VITE_TOWN_URL as string | undefined) || 'http://127.0.0.1:5173').replace(/\/$/, '')
-function openTown() { window.location.href = `${townUrl}/` }
+// 门户页「进入小镇」「定制我的家乡」共用这一个入口：每次真实点击上报一条 use，
+// 不在页面加载或渲染时上报，也不新增 use 之外的事件。
+function openTown() {
+  trackEvent('use', { surface: 'town-portal', target: 'town' })
+  window.location.href = `${townUrl}/`
+}
 function openClinic() { window.location.href = '/clinic' }
 </script>
 
