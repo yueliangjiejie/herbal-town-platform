@@ -1,200 +1,188 @@
 # 增长事件契约：use / fun:result（2026-12-03 增长策划）
 
 - 对应策划记录：`strat-2026-12-03-fbf21bec`（tool_ux）
-- 涉及页面：站点根路径 `/`
-- 基准提交：`333285f71a96b5b879704b4dc0121a79b8de547b`
-- 文档性质：**实现契约**。本文件只定义「后续实现任务应当怎么做」，不声明任何已上线、已预览、已部署或已验收的事实。
-- 事件范围：**只新增 `use` 与 `fun:result` 两条事件**，不新增其他任何埋点。
+- 涉及页面：站点根路径 `/` → `clinic/frontend/src/views/Landing.vue`
+- 基准提交：`ee38f0181b8703ed22951bfe61e166812c5ed98f`
+- 文档性质：**事件契约与证据口径**，只读静态分析的产物。本文件不声明任何事件已上线、已预览、已部署或已在真实浏览器中验证；第 5 节给出的是「可观测证据应当长什么样」，不是已取得的观测结果。
+- 事件范围：**只有 `use` 与 `fun:result` 两条事件**；不新增第三个事件名，不新增其他埋点。
+- 内容边界：本文件**不涉及价格**——不含价格、金额、套餐、优惠、支付相关字段与文案。
 
 ## 0. 结论速览
 
-| 项 | 结论 |
-| --- | --- |
-| `/` 对应视图 | `clinic/frontend/src/router/index.ts` 中 `{ path: '/', component: Landing }` → `clinic/frontend/src/views/Landing.vue` |
-| 「进入小镇」真实交互 | `Landing.vue` 顶部导航按钮「← 药膳小镇」，`@click="backToTown"` |
-| 导航目标 | `window.location.href = `${townUrl}/``，`townUrl = VITE_TOWN_URL || '/town'` → 默认 `/town/` |
-| 上报通道 | 自托管 Plausible 自定义事件（`window.plausible(name, { props })`） |
-| 不可用通道 | Cloudflare Web Analytics 只承载页面浏览/性能，不能承载自定义事件 |
-| `use` 触发点 | `Landing.vue` `backToTown()`，跳转赋值之前 |
-| `fun:result` 触发点 1 | `Knowledge.vue` 知识卡列表项点击（抽成 `openCard()`） |
-| `fun:result` 触发点 2 | `Consultation.vue` `send()` 内 assistant 消息 push 之后 |
+| 项 | 结论 | 证据等级 |
+| --- | --- | --- |
+| 上报唯一出口 | `clinic/frontend/src/lib/analytics.ts` → `trackEvent(name, props)`，白名单 `ALLOWED_EVENTS = ['use', 'fun:result']` | 本次已读源码（静态） |
+| 统计通道 | 自托管 Plausible 自定义事件 `window.plausible(name, { props })`；ai-town 侧由 `ai-town/src/components/Analytics.tsx` 的 `AnalyticsScripts()` 兜底加载脚本 | 本次已读源码（静态） |
+| 不可用通道 | Cloudflare Web Analytics 只承载页面浏览/性能，不能承载自定义事件 | 仓库既有口径 |
+| `use` 触发点 | `clinic/frontend/src/views/Landing.vue` → `backToTown()`，`window.location.href` 赋值之前 | 本次已读源码（静态） |
+| `fun:result` 触发点 1 | `clinic/frontend/src/views/Knowledge.vue` → `openCard(item)`，受 `isApprovedCard(item)` 门控 | 本次已读源码（静态） |
+| `fun:result` 触发点 2 | `clinic/frontend/src/views/Consultation.vue` → `send()`，assistant 消息入列之后且回复非空 | 依据同批 QA 报告（`qa-report.md` §3.3）；该文件不在本任务读取范围内，未在本次读取中复核 |
+| 小镇对话流 | `ai-town/src/components/Messages.tsx` 的 `Messages({...})` **未接线**（无任何 `trackEvent` 调用） | 本次已读源码（静态） |
+| 浏览器可观测性 | **未验证**：本文件只定义证据形式与复现步骤，未执行 | — |
 
-## 1. `/` 的落点与「进入小镇」的真实交互
+## 1. `/` 到小镇的真实交互链路
 
-### 1.1 路由事实（clinic/frontend/src/router/index.ts）
-
-- `{ path: '/', component: Landing, meta: { public: true } }`
-- `{ path: '/town', component: TownPortal, meta: { public: true } }`
-- `{ path: '/clinic', component: ClinicEntry }`、`clinicEntryPath`（按 `BASE_URL` 切换 `/entry` 或 `/clinic/entry`）同为 `ClinicEntry`
-- 兜底：`{ path: '/:pathMatch(.*)*', redirect: '/' }`
-- **没有 `/canvas-town` 路由**。`/canvas-town/` 由 ai-town 应用自身提供（README 目录结构：`ai-town/public/canvas-town/`），不经过 clinic 路由表。
-
-### 1.2 进入小镇的完整链路
+### 1.1 本次已读的源码链路
 
 1. `/` → `clinic/frontend/src/views/Landing.vue`
-   - 元素：`.landing-nav-actions` 内第一个按钮 `<el-button text @click="backToTown">← 药膳小镇</el-button>`
+   - 元素：`.landing-nav-actions` 内 `<el-button text @click="backToTown">← 药膳小镇</el-button>`（模板原文使用双引号绑定，此处仅为描述）
    - 函数：`<script setup lang="ts">` 中的 `function backToTown()`
-   - 当前实现：`window.location.href = `${townUrl}/``
-   - `const townUrl = ((import.meta.env.VITE_TOWN_URL as string | undefined) || '/town').replace(/\/$/, '')` → 默认拼出 `/town/`
+   - 现状（已读）：先调用 `trackEvent('use', { surface: 'landing', target: 'town' })`，再执行 `window.location.href = townUrl + '/'`
+   - 目标计算：`const townUrl = ((import.meta.env.VITE_TOWN_URL as string | undefined) || '/town').replace(/\/$/, '')` → 默认拼出 `/town/`
 2. `/town` → `clinic/frontend/src/views/TownPortal.vue`
-   - 按钮「进入小镇」与「定制我的家乡」都调用 `openTown()`：`window.location.href = `${townUrl}/``，此处 `townUrl = VITE_TOWN_URL || 'http://127.0.0.1:5173'`
-   - 按钮「前往经方医馆」调用 `openClinic()`：`window.location.href = '/clinic'`
-3. 小镇内部 `/canvas-town/` 由 ai-town 渲染器提供，页面为站点级静态/前端路由，不在 clinic 路由表内。
+   - `openTown()`（「进入小镇」与「定制我的家乡」共用）：`window.location.href = townUrl + '/'`，此处 `townUrl = VITE_TOWN_URL || 'http://127.0.0.1:5173'`
+   - `openClinic()`：「前往经方医馆」→ `/clinic`
+   - 已读：该文件**没有**任何 `trackEvent` 调用
+3. 小镇应用（ai-town）：统计脚本由 `ai-town/src/components/Analytics.tsx` 的 `AnalyticsScripts()` 兜底加载，`PLAUSIBLE_DOMAIN` 默认 `healgardens.com`、`PLAUSIBLE_SRC` 默认 `https://plausible.shipsolo.io/js/script.js`，查重条件为 `script[data-domain=…]`；该组件本身不发送任何自定义事件。
 
-### 1.3 契约决定：`use` 只接在 `/` 的 `backToTown()` 上
+### 1.2 契约决定：`use` 只接在 `backToTown()` 上
 
-- 策划要求在 `/` 上把「进入小镇」接到真实交互，因此**唯一**接线点是 `Landing.vue` 的 `backToTown()`。
-- **`/town` 的 `openTown()`（按钮文案恰为「进入小镇」）本轮不接线**：它与 `backToTown()` 属同一段连续导航，两处都记会让一次「进入小镇」产生两条 `use`，直接污染漏斗分母。此排除为有意决定，不是遗漏。
-- `openClinic()`（前往经方医馆）不属于「进入小镇」，不埋点。
-- `window.location.href` 赋值后页面即卸载，因此上报**必须在赋值之前同步完成**（走队列，不等待网络）。
-- 环境注意：`Landing.vue` 默认目标 `/town`、`TownPortal.vue` 默认目标 `http://127.0.0.1:5173`，两者默认值不一致；部署必须显式配置 `VITE_TOWN_URL`。`use` 只记录点击动作，不依赖跳转是否成功。
+- 策划要求在 `/` 上把「进入小镇」接到真实交互，因此唯一接线点是 `Landing.vue` 的 `backToTown()`。
+- `TownPortal.vue` 的 `openTown()`（按钮文案同样为「进入小镇」）**有意不接线**：它与 `backToTown()` 属同一段连续导航，两处都记会让一次「进入小镇」产生两条 `use`，直接污染漏斗分母。这是决定，不是遗漏。
+- `openClinic()`（前往经方医馆）不属于「进入小镇」，不接线。
+- 跨文档跳转前必须同步入队：`trackEvent()` 同步返回、内部吞掉异常，不阻塞 `window.location.href`；`use` 只记录点击动作，不依赖跳转是否成功。
+- 环境注意：`Landing.vue` 默认目标 `/town`、`TownPortal.vue` 默认目标 `http://127.0.0.1:5173`，两者默认值不一致，部署必须显式配置 `VITE_TOWN_URL`。
 
-## 2. 仓库既有埋点链路
+## 2. 上报唯一出口与通道
 
-| 通道 | 位置 | 加载方式 | 能否承载自定义事件 |
-| --- | --- | --- | --- |
-| 自托管 Plausible（`plausible.shipsolo.io`） | `clinic/frontend/scripts/inject-analytics.mjs`（构建后改写 `dist/index.html`）；`ai-town/src/components/Analytics.tsx`（运行时兜底） | `<script defer data-domain="$PLAUSIBLE_DOMAIN" src="$PLAUSIBLE_SRC">`，`PLAUSIBLE_SRC` 默认 `https://plausible.shipsolo.io/js/script.js` | **能**：`window.plausible(name, { props })` |
-| Cloudflare Web Analytics | 构建时注入 `CF_WEB_ANALYTICS_TOKEN` beacon；`docs/business/cloudflare-web-analytics-setup.md` 记录后台已启用自动注入 | `beacon.min.js` | **不能**：只有页面浏览与性能指标 |
-| 分析基线口径 | `docs/business/analytics-baseline-2026-08-15.md`、`docs/business/cloudflare-web-analytics-setup.md` | 后台读数 | 文档明确：「不用页面浏览代替转化」；「如后续增加自定义事件，先通过数据最小化和隐私审查」 |
+`clinic/frontend/src/lib/analytics.ts`（已读）：
 
-### 2.1 注入逻辑的既有约束（改动时不得破坏）
+- `const ALLOWED_EVENTS: readonly string[] = ['use', 'fun:result']`；`trackEvent(name, props)` 第一行即 `if (!ALLOWED_EVENTS.includes(name)) return` → 非白名单事件名在触达 `window.plausible` 之前被丢弃，不发出任何数据（含 props）。
+- `export type TrackedEventName = 'use' | 'fun:result'`；`TrackedEventProps = Record<string, string | number | boolean>`。`trackEvent` 形参为 `string`，事件名由运行时白名单兜底（类型层不拦截，见 §8 D2）。
+- `resolveReporter(host)`：`window.plausible` 已是函数则直接复用；否则安装 Plausible 官方队列桩（`q` 数组），脚本加载后自动冲刷；不会重复安装桩。
+- 降级：无 `window`（SSR/构建期）直接 return；调用异常静默吞掉，不阻塞交互、不向调用方抛错。
+- 本模块**不自建 `<script>`**：加载职责仍在构建期注入脚本与 `ai-town/src/components/Analytics.tsx`；`PLAUSIBLE_DOMAIN` 未配置时页面无脚本，事件只能进队列，后台无数据（属「未配置即无数据」）。
 
-- `inject-analytics.mjs` 的幂等判断是字符串包含：Plausible 看 `html.includes('plausible')`，Cloudflare 看 `html.includes('cloudflareinsights')`；两者都不存在时才注入，且注入锚点是 `</head>`。
-- `Analytics.tsx` 用 `document.querySelector(`script[data-domain="${PLAUSIBLE_DOMAIN}"]`)` 查重，目的是「不重复加载、不重复计数」。任何新增的加载/兜底逻辑必须复用同一 guard。
-- 未配置 `PLAUSIBLE_DOMAIN` 时，页面不会有 Plausible 脚本，`window.plausible` 不存在；此时事件只能进队列，后台看不到数据。这属于**未配置即无数据**，实现任务必须显式降级（不抛错、不影响页面交互），验收记录也只能如实写「未配置」，不得记为已上线。
+通道对照：自托管 Plausible 能承载自定义事件；Cloudflare Web Analytics 只有页面浏览与性能指标，不能用来验证本契约。
 
-### 2.2 漏斗现状（来自策划 brief，本文档未复核后台）
-
-- 平台口径来访 9 次；`use` 记录 0、`fun:result` 记录 0 —— 即漏斗中段与末段完全缺数。本契约的目标就是让「来访 → 用了工具 → 拿到结果」三段可比。
-
-## 3. 事件契约
+## 3. 事件契约（名称、触发时机、必需字段）
 
 | 事件名 | 触发时机 | 触发次数 | 必需字段 |
 | --- | --- | --- | --- |
-| `use` | `/` 页 `Landing.vue` 点击「← 药膳小镇」，在 `backToTown()` 内、`window.location.href` 赋值之前 | 每次点击 1 次 | `surface: 'landing'`、`target: 'town'` |
-| `fun:result` | ① 打开一张已审核知识卡（`Knowledge.vue` 列表项点击并渲染详情）② 一次对话回复完成并展示（`Consultation.vue` `send()` 中 assistant 消息 push 之后） | 每拿到一次结果 1 次 | `surface ∈ {'knowledge','consultation'}`、`target ∈ {'knowledge_card','consultation_reply'}` |
+| `use` | `/` 页 `Landing.vue` 的 `backToTown()` 内，点击「← 药膳小镇」后、`window.location.href` 赋值之前 | 每次点击 1 次 | `surface = 'landing'`、`target = 'town'` |
+| `fun:result` | ① 打开一张已审核知识卡：`Knowledge.vue` 的 `openCard(item)` 内，`isApprovedCard(item)` 为真时 | 每次打开 1 次 | `surface = 'knowledge'`、`target = 'knowledge_card'` |
+| `fun:result` | ② 一次对话回复完成并展示：`Consultation.vue` 的 `send()` 内，assistant 消息入列之后且回复非空时 | 每次回复 1 次 | `surface = 'consultation'`、`target = 'consultation_reply'` |
 
 共同约束：
 
 1. 事件名只有 `use` 与 `fun:result` 两个，**不新增第三个事件名**。
-2. 字段值只能是上表固定枚举字符串，不透传任何自由文本、id 或标题。
-3. 同一次交互不得重复计数（例如同一 `click` 事件只调一次；键盘触发与点击触发不叠加）。
-4. 结果未产生（请求失败、无 assistant 消息、未渲染详情）时不触发 `fun:result`。
+2. 字段值只能是上表的固定枚举字符串；不透传知识卡标题/正文/`source`、用户提问、对话文本、任何 id 或自由文本。
+3. 一次「拿到结果」只记一次；同一 `click` 只调一次，键盘触发与点击触发不叠加。
+4. 结果未产生时不触发：请求失败、回复为空、条目未通过审核 → 均不上报。
+5. 只在真实用户交互路径触发，不在挂载/生命周期中自动触发（本实现未在 `onMounted` 上报 `use`）。
 
-## 4. 上报函数签名
+## 4. 触发点文件路径与函数名（与仓库逐一对应）
 
-下游任务创建的文件：`clinic/frontend/src/utils/analytics.ts`
+| 事件 | 仓库路径 | 函数 | 触发语句/位置 | 证据等级 |
+| --- | --- | --- | --- | --- |
+| `use` | `clinic/frontend/src/views/Landing.vue` | `backToTown()` | `trackEvent('use', { surface: 'landing', target: 'town' })`，位于 `window.location.href = townUrl + '/'` 之前 | 本次已读源码（静态） |
+| `fun:result` | `clinic/frontend/src/views/Knowledge.vue` | `openCard(item)` | `selected.value = item` → `pathResult.value = null` → `if (isApprovedCard(item)) trackEvent('fun:result', { surface: 'knowledge', target: 'knowledge_card' })` | 本次已读源码（静态） |
+| `fun:result` | `clinic/frontend/src/views/Consultation.vue` | `send()` | assistant 消息 `push` 之后、`finally` 之前，回复非空时 `trackEvent('fun:result', { surface: 'consultation', target: 'consultation_reply' })` | 依据同批 QA 报告；**本任务未读取该文件，未复核** |
+| 通道（不发事件） | `clinic/frontend/src/lib/analytics.ts` | `trackEvent(name, props)`、`resolveReporter(host)` | 白名单 + 队列降级 | 本次已读源码（静态） |
+| 通道（不发事件） | `ai-town/src/components/Analytics.tsx` | `AnalyticsScripts()` | 按 `data-domain` 查重后加载 Plausible 脚本 | 本次已读源码（静态） |
+| 范围外（未接线） | `ai-town/src/components/Messages.tsx` | `Messages({...})` | 渲染对话消息/正在输入/目的地按钮，**无** `trackEvent` 调用 | 本次已读源码（静态） |
 
-```ts
-export type GrowthEventName = 'use' | 'fun:result'
-export type GrowthSurface = 'landing' | 'knowledge' | 'consultation'
-export type GrowthTarget = 'town' | 'knowledge_card' | 'consultation_reply'
+确定性复查锚点（供 CI/人工复跑，本次未执行）：
 
-export interface GrowthEventProps {
-  surface: GrowthSurface
-  target: GrowthTarget
-}
-
-export function trackGrowthEvent(name: GrowthEventName, props: GrowthEventProps): void
+```bash
+grep -Rn 'trackEvent(' clinic/frontend/src
+grep -Rn 'fun:result' clinic/frontend/src
 ```
 
-行为要求：
+预期：`trackEvent(` 仅出现在 `lib/analytics.ts`（定义与内部转交）与上述三个视图；事件名字面量集合恰为 `{use, fun:result}`。
 
-1. 同步、无返回值、不抛错、不阻塞交互；无 `window`（SSR/构建期）时直接 return。
-2. `window.plausible` 已是函数 → 直接 `plausible(name, { props })`。
-3. 脚本尚未加载（defer 中或未配置）→ 落入 Plausible 官方队列形态：`window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments) }`，脚本加载后自动冲刷。
-4. **不自建 `<script>` 注入**：加载仍由 `inject-analytics.mjs`（生产构建）与 `Analytics.tsx`（ai-town）负责。若后续确需前端兜底加载，必须复用 `script[data-domain=...]` 查重。
-5. props 类型收敛为上面三个联合类型，从类型层面禁止传入文本或 id。
+`isApprovedCard(item)` 的判定细节（已读）：`review_status`/`status` 为 `undefined`/`null` 时视为通过；布尔取原值；数字取 `> 0`；其余字符串不在黑名单 `['', '0', 'draft', 'pending', 'reviewing', 'unreviewed', 'rejected', 'false']` 内即视为通过。因此「已审核知识卡」的前提依赖 `/knowledge` 接口在服务端只返回已审核条目（未证实，见 §8 D1）。
 
-调用形态：
+## 5. 可观测证据口径（真实浏览器交互 + 事件记录）
 
-```ts
-// Landing.vue
-trackGrowthEvent('use', { surface: 'landing', target: 'town' })
+原则：每条证据必须同时包含**交互半段（用户做了什么、界面发生了什么）**与**事件记录半段（Network/队列中出现什么）**；只有代码里有那一行不算浏览器可观测证据；未执行就不填，不得记为已验证；不得用页面浏览或 Cloudflare 后台读数替代。
 
-// Knowledge.vue
-trackGrowthEvent('fun:result', { surface: 'knowledge', target: 'knowledge_card' })
+### 5.1 `use` —— `/` 进入小镇
 
-// Consultation.vue
-trackGrowthEvent('fun:result', { surface: 'consultation', target: 'consultation_reply' })
-```
+- 交互证据：无痕窗口打开 `/`，DevTools Network 勾选 **Preserve log**，点击右上角「← 药膳小镇」，页面跳转到 `/town/`（可截屏导航前后）。
+- 事件记录：Network 过滤 `api/event`，存在一条发往 `https://plausible.shipsolo.io/api/event` 的请求（POST 或 `sendBeacon`），解码后事件名为 `use`，props 为 `surface=landing`、`target=town`。
+- 通道证据：Console 中 `typeof window.plausible` 为 `function`（脚本已加载）。
+- 负样本：进入/刷新 `/` 本身不产生 `use`；在 `/town` 点「进入小镇」「定制我的家乡」不产生 `use`。
+- 已知风险：`use` 后立即跨文档跳转，若脚本未就绪仅入队，队列可能随卸载丢弃（见 §8 D3）——不勾选 Preserve log 会导致误判为「无请求」。
 
-`views/*.vue` 内的 import 路径为 `import { trackGrowthEvent } from '../utils/analytics'`。
+### 5.2 `fun:result` —— 打开一张已审核知识卡
 
-## 5. 触发点的确切文件与函数
+- 交互证据：登录后打开 `/knowledge`，等待列表加载，点击列表一项，详情区渲染标题/内容/版本/证据来源（原有交互正常）。
+- 事件记录：一条 `api/event`，事件名 `fun:result`，props 为 `surface=knowledge`、`target=knowledge_card`。
+- 负样本：点击「检索」、类型筛选、`查看关联图谱`、`查询最短路径`、未找到路径提示 → 0 条。
+- 对照：再次点击同一张卡应再产生一条（每次打开即一次结果）。
 
-### 5.1 `use` —— 进入小镇
+### 5.3 `fun:result` —— 一次对话回复
 
-- 文件：`clinic/frontend/src/views/Landing.vue`
-- 函数：`<script setup lang="ts">` 中的 `function backToTown()`（当前只有一行 `window.location.href = `${townUrl}/``）
-- 绑定元素：模板 `.landing-nav-actions` 内 `<el-button text @click="backToTown">← 药膳小镇</el-button>`
-- 接线要求：在 `window.location.href = ...` **之前**调用 `trackGrowthEvent('use', { surface: 'landing', target: 'town' })`，保证卸载前同步入队。
-- 不得改动：`landing-hero`、`feature-grid`、`landing-boundary`、登录/注册按钮、`backToTown()` 的跳转目标语义。
+- 交互证据：打开 `/consultation`，输入主诉点「开始问诊」（此步不应上报），随后回答上一个问题并发送，assistant 回复气泡出现（原有交互正常）。
+- 事件记录：一条 `api/event`，事件名 `fun:result`，props 为 `surface=consultation`、`target=consultation_reply`。
+- 负样本：`start()`（开场提问）、`complete()`（生成辨证草稿）、`load()`（刷新/加载历史）、请求失败或回复为空 → 0 条。
+- 证据等级：该页面不在本任务读取范围内，上述触发点取自同批 QA 报告的静态结论，需在该文件可读时复核（见 §8 D2）。
 
-### 5.2 `fun:result`（一）—— 打开一张已审核知识卡
+### 5.4 通道未配置时的降级观测
 
-- 文件：`clinic/frontend/src/views/Knowledge.vue`
-- 现状：知识列表 `<article v-for="item in items" @click="selected=item;pathResult=null" :class="{selected:selected?.id===item.id}">`
-- 要求：把内联表达式抽成具名函数，并只在成功打开时上报一次：
+- 页面无 Plausible 脚本时：Console 中 `window.plausible.q` 的长度随上述交互增长，Network 无 `api/event` 请求。
+- 结论只能记为「通道未配置，事件仅入队，后台无数据」，不得计为上线或验收通过。
 
-```ts
-function openCard(item: any) {
-  selected.value = item
-  pathResult.value = null
-  trackGrowthEvent('fun:result', { surface: 'knowledge', target: 'knowledge_card' })
-}
-```
+### 5.5 证据留档表（由执行者填写，本文件不代填）
 
-模板改为 `@click="openCard(item)"`；`showGraph()`、`findPath()`、检索框不埋点。
+| 用例 | 交互证据 | 事件记录 | 环境（URL / VITE_TOWN_URL / PLAUSIBLE_DOMAIN / 时间） | 结论 |
+| --- | --- | --- | --- | --- |
+| 5.1 `use` | 待填 | 待填 | 待填 | 待填 |
+| 5.2 `fun:result` / knowledge | 待填 | 待填 | 待填 | 待填 |
+| 5.3 `fun:result` / consultation | 待填 | 待填 | 待填 | 待填 |
+| 5.2–5.3 负样本 | 待填 | 待填 | 待填 | 待填 |
+| 5.4 未配置降级 | 待填 | 待填 | 待填 | 待填 |
 
-- 「已审核」的判定：当前 `Knowledge.vue` 通过 `request.get('/knowledge', { params: { page: 1, page_size: 100, keyword, item_type } })` 取数，条目字段是 `id / item_type / title / summary / content / source / version`，**前端没有可见的审核状态过滤**。因此契约要求：审核状态由 `/knowledge` 接口在服务端保证（只返回已审核/已发布条目）；若条目上确有审核字段（如 `review_status`、`status`），实现必须在非通过状态下不触发。若实现时确认接口未做过滤，应停下来回报为待确认项，不得用前端猜测替代。
+允许的证据形式：截图 + 请求体文本或 HAR + 环境说明（URL、变量配置、时间戳、浏览器版本）。不接受「代码里有这一行」替代浏览器可观测性。
 
-### 5.3 `fun:result`（二）—— 一次对话回复展示
+## 6. 字段与隐私边界（含价格禁列）
 
-- 文件：`clinic/frontend/src/views/Consultation.vue`
-- 函数：`async function send()`
-- 位置：在 assistant 消息入列之后、`finally` 之前，即
-  `messages.value.push({sender:'assistant',content:response.data.next_question})` 之后调用
-  `trackGrowthEvent('fun:result', { surface: 'consultation', target: 'consultation_reply' })`
-- 明确不埋：`start()`（开场提问，不是「拿到结果」）、`complete()`（生成辨证草稿，属另一条结果链路，本轮不在范围内）、`load()`（历史加载）。
-- 请求失败、无 assistant 消息时不触发。
-- 不上报 `messages`、`answer`、`complaint`、`report` 或任何对话文本，只传固定枚举。
-
-## 6. 字段与隐私边界
-
-允许上报：事件名、`surface`、`target`（固定枚举）。Plausible 自动附带的页面 URL 与来源属既有口径，不新增。
+允许上报：事件名、`surface`、`target`（固定枚举）。Plausible 自动附带的页面 URL 与来源属既有口径，本次未新增。
 
 禁止上报：
 
-- 任何主诉、症状、舌脉、体质、问诊或辨证文本；NPC 对话内容；知识卡标题与正文；
+- **价格、金额、套餐、优惠、支付相关信息**；
+- 知识卡标题、正文、`source`；
+- 用户提问、主诉、症状、舌脉、体质、问诊或辨证草稿；小镇 NPC 对话文本；
 - 用户标识（id、手机号、邮箱、token）；
-- 价格、金额、套餐、优惠、支付相关信息；
 - 任何自由文本字段或来源页 raw query。
 
-与 `docs/business/cloudflare-web-analytics-setup.md` 的既有口径一致：统计只到页面/交互级，不上报健康文本；新增自定义事件须满足数据最小化。
+类型层提示：`TrackedEventProps = Record<string, string | number | boolean>` 不阻止传入自由文本，当前 3 个调用点都只传固定枚举字符串，最小化依赖调用点纪律（见 §8 D2）。
 
-## 7. 可观测与验收方法（不构成本文档的上线声明）
+## 7. 声明：只这两条事件，不新增其他埋点，不涉及价格
 
-1. 无痕窗口访问 `/`，Network 面板过滤 `plausible` / `event`：`script.js` 成功加载后，点击「← 药膳小镇」应出现一次发往 `https://plausible.shipsolo.io/api/event` 的 POST，请求体中可见事件名 `use` 与 props `{"surface":"landing","target":"town"}`（URL 编码）。
-2. 登录后在 `/knowledge` 点开一条知识卡、在 `/consultation` 发送一条消息并收到回复，各应产生一次 `fun:result`，且 props 分别为 `knowledge_card` 与 `consultation_reply`。
-3. `PLAUSIBLE_DOMAIN` 未配置时：控制台 `window.plausible.q` 可见累积事件，Network 无请求 —— 记为「未配置，无数据」。
-4. 事件名唯一性检查：`grep -R "trackGrowthEvent(" clinic/frontend/src` 只应出现在 `Landing.vue`、`Knowledge.vue`、`Consultation.vue` 三处，事件名集合恰为 `{use, fun:result}`。
-5. Cloudflare 后台只能验证页面浏览，不能用于验证自定义事件；不要用它的读数替代本契约的验收。
+- 本契约覆盖范围内的事件名**只有** `use` 与 `fun:result`；不新增第三个事件名，不新增页面浏览类自定义事件，不改动既有页面浏览口径。
+- `lib/analytics.ts` 的白名单在发送前丢弃非白名单事件名，是「不新增其他埋点」的运行时保障。
+- 明确不接线清单：
 
-## 8. 下游任务引用清单
-
-| 任务 | 改动内容 | 目标路径 |
+| 位置 | 交互 | 是否接线 |
 | --- | --- | --- |
-| A（埋点模块） | 新建 `trackGrowthEvent`，含队列降级 | `clinic/frontend/src/utils/analytics.ts`（新建） |
-| B（use 接线） | `backToTown()` 内跳转前上报 | `clinic/frontend/src/views/Landing.vue` |
-| C（fun:result 接线） | 新增 `openCard()`；`send()` 内 assistant 消息后上报 | `clinic/frontend/src/views/Knowledge.vue`、`clinic/frontend/src/views/Consultation.vue` |
+| `clinic/frontend/src/views/TownPortal.vue` | `openTown()`（进入小镇 / 定制我的家乡）、`openClinic()`（前往经方医馆） | 否 |
+| `clinic/frontend/src/views/Knowledge.vue` | `search()`、类型筛选、`showGraph()`、`findPath()` | 否 |
+| `clinic/frontend/src/views/Consultation.vue` | `start()`、`complete()`、`load()` | 否 |
+| `ai-town/src/components/Messages.tsx` | 消息流渲染、正在输入、对话目的地跳转按钮 | 否 |
+| `clinic/frontend/src/views/Landing.vue` | 「登录」「开始使用」「注册并开始」「已有账号」 | 否 |
 
-依赖顺序：A 先于 B、C；B 与 C 修改的文件互不重叠，可并行。三个任务都不得改动首页既有内容与交互，也不得在代码或注释里写入价格文案。
+- 本文件内容**不含价格**；接线点代码与注释亦不得写入价格文案。
+- 若产品口径中的「一次对话回复」指小镇 NPC 对话（`ai-town/src/components/Messages.tsx`）而非医馆问诊，则当前接线不覆盖该路径，需另开任务（见 §8 D5）。
 
-## 9. 未决与风险（实现前需确认）
+## 8. 未决与风险
 
-1. `/knowledge` 是否只返回已审核条目（见 5.2）。未确认前，`fun:result` 的「已审核知识卡」前提不成立。
-2. 生产构建是否配置 `PLAUSIBLE_DOMAIN`；未配置则事件只进队列、后台无记录。
-3. 部署环境的 `VITE_TOWN_URL` 取值（`Landing.vue` 默认 `/town`，`TownPortal.vue` 默认 `http://127.0.0.1:5173`）。`use` 只记点击，但漏斗下游依赖该配置正确。
-4. 小镇 NPC 对话组件（`ai-town/`）不在本次读取范围内。若产品口径中的「一次对话回复」指小镇 NPC 回复而非医馆问诊回复，需另开任务并扩展读取范围；本契约按医馆问诊 `Consultation.vue send()` 定义。
-5. brief 中的「来访 9 次、use 0、fun:result 0」来自策划，本文档未复核分析后台。
+| 编号 | 级别 | 问题 | 定位 | 备注 |
+| --- | --- | --- | --- | --- |
+| D1 | 中 | 「已审核知识卡」前提未证实：前端无可见审核过滤，`isApprovedCard()` 对 `undefined`/`null` 返回 `true`，且为黑名单式判定 | `Knowledge.vue` → `isApprovedCard()` / `openCard()` | 需确认 `/knowledge` 服务端是否只返回已审核条目；不能保证时应标注为已知偏差 |
+| D2 | 低 | 契约早期版本写的 `clinic/frontend/src/utils/analytics.ts` / `trackGrowthEvent` 与仓库实际不符；实际出口为 `lib/analytics.ts` / `trackEvent`，props 类型为 `Record<string, string|number|boolean>`，类型层不阻止传入文本或 id | `lib/analytics.ts` 顶部导出；本文件 §3、§4 | 本文件已按实际路径/命名更正；类型收敛另开任务 |
+| D3 | 中 | 跨文档跳转丢失上报风险：`use` 上报后立即跳转到另一应用（`/town/`），脚本未就绪时仅入队，队列可能随页面卸载丢弃 | `Landing.vue` → `backToTown()` | 以 §5.1 真机验证；必要时由实现任务评估 `sendBeacon`/脚本预加载 |
+| D4 | 低 | `resolveReporter()` 会向宿主写入 `window.plausible` 队列桩，未来若出现第二套加载器需复用 `script[data-domain=…]` 查重 | `lib/analytics.ts` → `resolveReporter()` | 现状不冲突 |
+| D5 | 信息 | 「一次对话回复」当前按医馆问诊 `Consultation.vue` 的 `send()` 定义；小镇 NPC 对话（`ai-town/src/components/Messages.tsx`）未接线 | 本文件 §4、§7 | 若产品口径指小镇对话，需另开任务并扩展读取范围 |
+| D6 | 信息 | `Consultation.vue` 不在本任务读取范围内，其触发点证据等级为「依据 QA 报告」，未经本次读取复核 | 本文件 §0、§4、§5.3 | 后续任务读取该文件时复核并回填 |
+| D7 | 信息 | brief 中的「来访 9 次、use 0、fun:result 0」来自策划记录，本文件未复核任何分析后台 | — | 不在本任务范围 |
+
+## 9. 文档性质声明
+
+- 本文件是**事件契约与证据口径**，不是上线证明，也不是验收通过通知。
+- 本文件写成时：未运行 `vite build`、未运行 lint/单测、未打开浏览器、未访问分析后台，未做任何提交、预览或部署动作。
+- 「本次已读源码」= 对 `ee38f0181b8703ed22951bfe61e166812c5ed98f` 快照内被读取文件内容的静态阅读；「依据 QA 报告」= 引用 `docs/shipsite/changes/2026-12-03-growth-plan/qa-report.md` 的静态结论，未在本次读取中复核。
+- 任何运行时事实以 §5 的执行结果与 CI 记录为准。
+- 本文件不涉及价格，不含任何用户健康文本。
