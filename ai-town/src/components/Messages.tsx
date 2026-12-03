@@ -7,6 +7,7 @@ import type { Player } from '../../convex/aiTown/player';
 import type { Conversation } from '../../convex/aiTown/conversation';
 import { useEffect, useMemo, useRef } from 'react';
 import { mentionedTownDestinations, TownDestination } from '../lib/townDestinations';
+import { FUN_RESULT_EVENT, trackPlausibleEvent } from './Analytics';
 
 export function Messages({
   worldId,
@@ -69,6 +70,29 @@ export function Messages({
     if (!feed) return;
     feed.scrollTo({ top: feed.scrollHeight, behavior: 'smooth' });
   }, [messageNodes.length, currentlyTyping?.messageUuid]);
+
+  // 「拿到结果」只在用户真正收到一条 NPC/系统回复时上报一次：
+  // 切换/挂载时已存在的消息记为历史基线；去重集合保证同一条回复不会重复计数；
+  // 空文本、以及流式失败没有落库消息的路径都不会触发。
+  const seenReplyIds = useRef<Set<string>>(new Set());
+  const replyBaselineConversationId = useRef<string | null>(null);
+  useEffect(() => {
+    if (messages === undefined) return;
+    const conversationId = conversation.doc.id;
+    if (replyBaselineConversationId.current !== conversationId) {
+      seenReplyIds.current = new Set(messages.map((m) => m._id));
+      replyBaselineConversationId.current = conversationId;
+      return;
+    }
+    if (!humanPlayerId) return;
+    for (const message of messages) {
+      if (seenReplyIds.current.has(message._id)) continue;
+      seenReplyIds.current.add(message._id);
+      if (message.author === humanPlayerId) continue;
+      if (!message.text || !message.text.trim()) continue;
+      trackPlausibleEvent(FUN_RESULT_EVENT);
+    }
+  }, [messages, humanPlayerId, conversation.doc.id]);
 
   if (messages === undefined) return null;
   if (messages.length === 0 && !inConversationWithMe) return null;
