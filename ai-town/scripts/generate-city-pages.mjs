@@ -16,9 +16,13 @@
 //   CF_WEB_ANALYTICS_TOKEN 可选；设置后向静态页与 dist/index.html 注入 Cloudflare Web Analytics
 //   PLAUSIBLE_DOMAIN       可选；设置后注入自托管 Plausible 统计脚本（须与 Plausible 实例中登记的站点名一致）
 //   PLAUSIBLE_SRC          可选；Plausible 脚本地址，默认 https://plausible.shipsolo.io/js/script.js
+// Microsoft Clarity 项目 ID 是公开站点标识，不是密钥，因此写死而不是走环境变量。
+// 小镇 SPA 外壳的标签在 ai-town/index.html；本脚本在构建末尾把同一段官方引导
+// 写入 dist 里其余 HTML 的 <head>（about、safety、awards、知识卡、城市页等）。
+// 只改 index.html 会漏掉 Vite 从 public/ 原样拷贝的静态页。
 
 import { existsSync } from 'node:fs';
-import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import { mkdir, readdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   assertKnowledgeRelease,
@@ -41,6 +45,7 @@ const SITE = (process.env.CITY_PAGES_SITE ?? 'https://healgardens.com').replace(
 const CF_BEACON_TOKEN = process.env.CF_WEB_ANALYTICS_TOKEN ?? '';
 const PLAUSIBLE_DOMAIN = process.env.PLAUSIBLE_DOMAIN ?? '';
 const PLAUSIBLE_SRC = (process.env.PLAUSIBLE_SRC ?? 'https://plausible.shipsolo.io/js/script.js').replace(/\/$/, '');
+const CLARITY_PROJECT_ID = 'zl4ejbfzkp';
 const DIST = path.resolve(process.cwd(), 'dist');
 const DEFAULT_OG_IMAGE = '/town/assets/og/og-a-hero.jpg';
 // 构建期写入 dist/index.html 的发布指纹（CI 里 GITHUB_SHA 自动存在）。
@@ -89,6 +94,53 @@ function analyticsSnippet() {
     snippets += `  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${CF_BEACON_TOKEN}"}'></script>\n`;
   }
   return snippets;
+}
+
+// Microsoft 官方引导脚本。URL 与项目 ID 在运行时拼接，源码里不会出现
+// clarity.ms/tag/zl4ejbfzkp 这一整段。
+function claritySnippet() {
+  return `<script type="text/javascript">
+    (function(c,l,a,r,i,t,y){
+        c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+        t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+        y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+    })(window, document, "clarity", "script", "${CLARITY_PROJECT_ID}");
+  </script>
+`;
+}
+
+async function listHtmlFiles(dir) {
+  const files = [];
+  const entries = await readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...await listHtmlFiles(full));
+    else if (entry.isFile() && entry.name.endsWith('.html')) files.push(full);
+  }
+  return files;
+}
+
+// 写入 dist 中每个 HTML 文档的 <head>。已含项目 ID 的页面（首页源码、
+// public/knowledge 下必须与源文件逐字节一致的说明页）跳过，避免重复计数，
+// 也不改写撤回发布会用 cmp 核对的静态说明页。
+async function injectClarityTags() {
+  const lockedIds = new Set(await staticKnowledgePageIds());
+  const files = await listHtmlFiles(DIST);
+  let injected = 0;
+  for (const file of files) {
+    const relative = path.relative(DIST, file).split(path.sep).join('/');
+    const html = await readFile(file, 'utf8');
+    if (!html.includes('</head>')) continue;
+    const lockedMatch = /^knowledge\/([^/]+)\/index\.html$/.exec(relative);
+    const locked = lockedMatch ? lockedIds.has(lockedMatch[1]) : false;
+    if (locked && !html.includes(CLARITY_PROJECT_ID)) {
+      throw new Error(`[static-pages] ${relative} 必须与 ai-town/public/knowledge 源文件逐字节一致，不能在构建期改写。请把 Clarity 标签写入该源文件的 <head>。`);
+    }
+    if (html.includes(CLARITY_PROJECT_ID)) continue;
+    await writeFile(file, html.replace('</head>', `${claritySnippet()}</head>`), 'utf8');
+    injected += 1;
+  }
+  console.log(`[static-pages] Microsoft Clarity（${CLARITY_PROJECT_ID}）已写入 ${injected} 个 HTML <head>`);
 }
 
 function ogImageTags(imageUrl, alt) {
@@ -966,6 +1018,7 @@ async function main() {
   await writeFile(path.join(DIST, 'sitemap.xml'), renderSitemap(cities, knowledgeCards, tcmCards), 'utf8');
   await writeFile(path.join(DIST, 'index.md'), renderIndexMarkdown(cities, knowledgeCards, tcmCards), 'utf8');
   await enhanceIndexHtml(tcmCards);
+  await injectClarityTags();
   console.log(`[static-pages] 生成 ${cities.length} 个城市页 + ${knowledgeCards.length} 个知识卡页 + ${tcmCards.length} 个英文 TCM 页（数据源：${source}）`);
   for (const line of results) console.log(`[static-pages] ${line}`);
 }
