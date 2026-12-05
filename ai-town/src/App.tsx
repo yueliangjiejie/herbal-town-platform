@@ -1,4 +1,4 @@
-import { AnalyticsScripts } from './components/Analytics.tsx';
+import { AnalyticsScripts, USE_EVENT, trackPlausibleEvent } from './components/Analytics.tsx';
 
 import { ToastContainer } from 'react-toastify';
 import starImg from '../assets/star.svg';
@@ -64,12 +64,21 @@ export default function Home() {
   const clinicBaseUrl = (env.VITE_CLINIC_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
   const canvasTownUrl = `${import.meta.env.BASE_URL}canvas-town/guangxi/`;
 
+  // strat-2026-12-03-fbf21bec：漏斗「用了工具」（use）——点击「进入实时小镇」这一真实交互时同步记录，
+  // 之后再执行既有的激活与滚动逻辑，交互行为不变。
   function openRealtimeTown() {
+    trackPlausibleEvent(USE_EVENT, { surface: 'ai-town-home', target: 'realtime-town' });
     setRealtimeActivated(true);
     document.getElementById('realtime-town-shell')?.scrollIntoView({
       behavior: 'smooth',
       block: 'start',
     });
+  }
+
+  // strat-2026-12-03-fbf21bec：「进入广西像素小镇」是同一漏斗的小镇入口；同步记录后放行默认跳转，
+  // 不改 href、不阻断导航。
+  function enterCanvasTown() {
+    trackPlausibleEvent(USE_EVENT, { surface: 'ai-town-home', target: 'canvas-town' });
   }
 
   async function handleClinicEntry(sceneId: string) {
@@ -147,7 +156,7 @@ export default function Home() {
           </Unauthenticated> */}
             </div>
             <div className="town-hero-entry-grid" aria-label="选择小镇玩法">
-              <a href={canvasTownUrl} className="town-hero-cta">
+              <a href={canvasTownUrl} className="town-hero-cta" onClick={enterCanvasTown}>
                 <span>进入广西像素小镇</span>
                 <small>先选城市 · 南宁已开放，桂林整城审核中</small>
                 <b aria-hidden="true">→</b>
