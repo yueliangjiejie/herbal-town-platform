@@ -2,12 +2,13 @@
 
 - 对应策划记录：`strat-2026-12-03-fbf21bec`（tool_ux）
 - 对应事件契约：`docs/shipsite/changes/2026-12-03-growth-plan/event-contract.md`（本任务同步为 v2「代码事实对齐版」）
-- 评审快照（pinned base）：`1d1920fde87e161dc43fffca9a089bd82718aa25`
-- 评审方式：**确定性静态评审**。逐项核对本轮加载到上下文中的文件内容，比对事件名、触发时机、props、调用点数量、页面结构与既有交互清单；结论可仅凭源码复核，不依赖运行时产物。
+- 评审快照（第 1 轮，pinned base）：`1d1920fde87e161dc43fffca9a089bd82718aa25`
+- 评审快照（第 2 轮，实现集成后）：change 分支快照（基准提交 `56f9e9afb62c`，含实现提交 `94b5722f77c3`）
+- 评审方式：**确定性静态评审**。逐项核对本轮加载到上下文中的文件内容，比对事件名、触发时机、props、调用点数量、页面结构与既有交互清单；结论可仅凭源码复核，不依赖运行时产物。第 2 轮实现复核结论见第 12 节。
 - 本轮未执行、本报告也不声称执行过：`vite build`、lint、单测、浏览器操作、DevTools 观测、分析后台查询、提交、预览、部署。
 - 因此本报告**不声称**任何事件已在 Preview 或生产环境验证通过。第 9 节是「可执行步骤 + 观测记录表」；其中「本轮实际观测」列除静态可判定项外一律为「未执行」。
 
-## 0. 结论速览
+## 0. 结论速览（第 1 轮：快照 1d1920fd，以 clinic 侧为主）
 
 | # | 核查项 | 结论 | 证据 |
 | --- | --- | --- | --- |
@@ -278,7 +279,7 @@ grep -Rno "'use'\|fun:result" clinic/frontend/src ai-town/src
 | D8 | 信息 | 部署变量未核查；`Landing` 默认 `/town`、`TownPortal` 默认 `127.0.0.1:5173`，默认值不一致 | 两个视图顶部 `townUrl` | 验证环境须显式配置 `VITE_TOWN_URL`，否则跳转与上报都不可观测 |
 | D9 | 信息 | v1 契约文档的触发点（`backToTown()`、`Consultation.vue`、`Messages` 未接线）与实现不符 | `event-contract.md` v1 | 本任务已同步为 v2，v1 触发点段落作废 |
 
-## 9. 浏览器验证步骤与观测记录（本轮未执行）
+## 9. 浏览器验证步骤与观测记录（第 1 轮未执行；第 2 轮 ai-town 侧用例见 12.6）
 
 ### 9.0 前置条件与判读口径
 
@@ -375,5 +376,86 @@ grep -Rno "'use'\|fun:result" clinic/frontend/src ai-town/src
 
 - 本文件是**评审记录**，不是上线证明，也不是验收通过通知。
 - 本文件写成时：未执行构建、未执行 lint/单测、未打开浏览器、未访问分析后台、未做任何提交、预览或部署动作。
-- 「通过（静态）」= 对快照 `1d1920fde87e161dc43fffca9a089bd82718aa25` 已读文件内容的确定性阅读结论；任何运行时事实以第 9 节实际执行结果与 CI 记录为准。
+- 「通过（静态）」= 对快照 `1d1920fde87e161dc43fffca9a089bd82718aa25`（第 1 轮）与实现集成后快照 `56f9e9afb62c`（第 2 轮）已读文件内容的确定性阅读结论；任何运行时事实以第 9、12 节实际执行结果与 CI 记录为准。
 - 本文件不含价格、金额、套餐或优惠信息，也不含任何用户健康文本。
+
+## 12. 第 2 轮评审：实现集成后的复核记录（本复核任务）
+
+- 评审对象：本轮加载的 change 分支快照（基准提交 `56f9e9afb62c`），已包含实现提交 `94b5722f77c3` 的改动（3 个文件、5 处编辑）。本轮可辨识的改动落在：`ai-town/src/components/Analytics.tsx`（新增 `USE_EVENT` 常量；`trackPlausibleEvent` 转交调用增加 try/catch）、`ai-town/src/App.tsx`（新增 `openRealtimeTown` / `enterCanvasTown` 并接到两个小镇入口）、新增 `docs/shipsite/changes/2026-12-03-growth-plan/implementation-notes.md`。
+- 可读范围：`ai-town/src/**` 与本目录文档。clinic 侧文件本轮不可读，相关结论只引用第 1 轮报告与契约 v2，不重复宣称已复核。
+- 评审方式：确定性静态评审；未构建、未跑 lint/单测、未打开浏览器、未访问分析后台。
+
+### 12.1 第 2 轮结论速览（对照本任务验收）
+
+| 验收项 | 结论 | 证据 |
+| --- | --- | --- |
+| 事件实现与契约一致且仅两个事件 | 通过（静态，ai-town 侧） | §12.2、§12.3 |
+| 无价格信息进入代码 | 通过：本轮改动零价格内容；仓库既有价格文案未被触碰 | §12.4 |
+| 回归/观测证据齐全并记录 | 静态证据与可执行观测步骤已入档；运行时浏览器观测未执行、CI 由运行时记录 | §12.5–§12.7 |
+
+### 12.2 事件名与调用点全量清单（ai-town/src 已读范围）
+
+| # | 文件 | 触发函数 / 位置 | 事件名 | props | 触发时机 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `App.tsx` | `openRealtimeTown()`（「进入实时小镇」按钮 onClick） | `use`（`USE_EVENT`） | `surface=ai-town-home`、`target=realtime-town` | 点击后、激活实时模块与滚动之前，同步执行 |
+| 2 | `App.tsx` | `enterCanvasTown()`（「进入广西像素小镇」链接 onClick） | `use`（`USE_EVENT`） | `surface=ai-town-home`、`target=canvas-town` | 点击后、默认跳转放行前，同步执行 |
+| 3 | `Messages.tsx` | 回复上报 `useEffect` | `fun:result`（`FUN_RESULT_EVENT`） | 无 props | 当前会话经订阅出现新的非本人、非空文本消息，且不在基线/去重集合中 |
+
+- `Analytics.tsx` 内事件名字面量恰为 `'use'` 与 `'fun:result'`，调用处一律经由两个常量；`ai-town/src` 已读文件中 `trackPlausibleEvent(` 调用点仅上述 3 处，无第三个事件名、无页面浏览/曝光/滚动等其他埋点。`AnalyticsScripts()` 只加载脚本、不发事件。
+- 可复跑命令：`grep -Rn "trackPlausibleEvent(" ai-town/src`、`grep -Rn "USE_EVENT\|FUN_RESULT_EVENT" ai-town/src`。
+
+### 12.3 与契约 v2 的一致性核对
+
+- 「进入小镇 → use」：两处入口均以固定枚举 props 上报，且 `target` 互相区分（`realtime-town` / `canvas-town`），ai-town 侧不复现契约 D1「多个 CTA 同 payload」问题；单次点击各 1 条。
+- 「拿到结果 → fun:result」：对话回复链路与契约 §2.4 一致（切会话建基线、按 `_id` 去重、跳过本人消息与空文本、无 props；D2「非本人消息」语义偏差仍在，契约已登记，本轮不修改实现）。打开已审核知识卡的 `fun:result` 按契约 §2.3 由 clinic `/knowledge` 承接，不在本轮可读/可写范围。
+- 上报出口：`trackPlausibleEvent` 仍为「不排队、不重试、静默丢弃」；本次新增 try/catch 仅保证转交异常不阻塞交互（如进入小镇的点击），与契约「静默跳过」口径一致。契约 §1.2 的代码摘录早于该改动且未含 `USE_EVENT`，属文档滞后而非实现偏离（契约文件不在本任务可写范围，未同步）。
+- 不接线清单复核：帮助弹窗、延迟面板展开、地图缩放按钮、「结束交谈并前往…」目的地按钮等均未接线，与契约 §3 一致。
+- 边界备注：实时加入/离开操作（`InteractButton`）与经方医馆入口未接线，属 implementation-notes 声明的实现边界；如需把「加入实时对话」纳入漏斗须另行决策，本轮不计为缺陷。
+
+### 12.4 无价格信息核查
+
+- 本轮改动落点（`Analytics.tsx`、`App.tsx`、`implementation-notes.md`）中无价格、金额、货币符号、套餐、优惠、支付文案或字段；上报 props 仅固定枚举 `surface` / `target`。
+- `SeasonalChallengePanel.tsx` 中的 `price_label` / 「¥39/季」为本次改动之前已存在的页面内容，本轮未改动（改动边界要求页面原有内容与交互全部保留），与本轮埋点改动无关联；判定口径为「无新价格信息进入代码」。
+
+### 12.5 既有内容与交互未破坏（/ 页面静态清单核对）
+
+| 原有元素 / 交互 | 状态 |
+| --- | --- |
+| 头部 hero、标题与玩法提示文案 | 存在，未改动 |
+| 「进入广西像素小镇」链接（`href=canvasTownUrl`） | 保留；仅新增 onClick 同步上报，未改 `href`、未 `preventDefault`，默认跳转放行 |
+| 「进入实时小镇」按钮（懒激活实时模块 + 平滑滚动） | 保留；上报插在原逻辑之前，激活与滚动行为不变 |
+| `TownAtlasPanel`（地标导航、知识卡、任务、纪念卡）与 `onClinicEntry` | 存在，未改动 |
+| `SeasonalChallengePanel` 与两个 `DeferredPanel`（城市定制、家乡药膳） | 存在，未改动 |
+| 页脚（音乐、GitHub、经方医馆、InteractButton、帮助）与帮助弹窗 | 存在，未改动 |
+| `AnalyticsScripts()` 脚本加载与查重 guard | 存在，未改动 |
+| 对话流（消息渲染、正在输入、目的地按钮、输入框、滚动到底） | 保留；回复上报沿用既有 effect |
+
+方法学说明：本轮无 git 工具、未做 base..head 逐行 diff；「未破坏」指上述清单内元素与绑定在当前快照中存在且语义未变，不覆盖清单外元素。
+
+### 12.6 真实浏览器交互路径的可观测性（静态链路 + 观测步骤）
+
+静态可观测链路（本轮核实到代码层）：
+
+1. 用户点击「进入实时小镇」/「进入广西像素小镇」→ React onClick 同步调用 `trackPlausibleEvent(USE_EVENT, …)`；当前会话出现新的非本人、非空消息 → `Messages` 回复 effect 同步调用 `trackPlausibleEvent(FUN_RESULT_EVENT)`。
+2. `window.plausible` 为函数时直接转交（异常吞掉返回 `false`，不阻塞交互）。
+3. `window.plausible` 由 `AnalyticsScripts()` 注入的自托管脚本提供（默认 `https://plausible.shipsolo.io/js/script.js`，domain `healgardens.com`），自定义事件经其发往 `https://plausible.shipsolo.io/api/event`。
+4. 因此在脚本加载成功的预览环境里，两条事件均应以 Network 中 `api/event` 请求出现：请求体 `n` 为事件名、`p` 为 props；须勾选 Preserve log（像素小镇为跨文档跳转）。
+
+丢失路径（契约 D5，仍适用）：脚本未就绪时 ai-town 侧直接丢弃、无队列；跨文档跳转前的事件可能随页面卸载丢失。不得以「代码里已接线」替代网络面板观测。
+
+观测步骤（执行者按第 1 轮 §9.0/§9.7 口径执行并回填）：
+
+| 用例 | 操作 | 预期 | 实际观测 | 判定 |
+| --- | --- | --- | --- | --- |
+| T1 | 打开 `/`，Console 确认 `typeof window.plausible === 'function'`；清空 Network（Preserve log）后点击「进入实时小镇」 | 实时模块激活并滚动；1 条 `api/event`，`n=use`，`p={surface=ai-town-home, target=realtime-town}` | 未执行 | 待执行 |
+| T2 | 刷新 `/` 后点击「进入广西像素小镇」 | 跳转像素小镇；Preserve log 下回看 1 条 `n=use`，`p={surface=ai-town-home, target=canvas-town}` | 未执行 | 待执行 |
+| T3 | 进入实时小镇，与 NPC 交谈，发送一条本人消息 | 0 条 `fun:result`（本人消息过滤） | 未执行 | 待执行 |
+| T4 | 等待 NPC 回复气泡出现 | 1 条 `n=fun:result`、无 props；同一回复仅 1 条（D7 观察） | 未执行 | 待执行 |
+| T5 | 负样本：页面加载/刷新、展开两个延迟面板、帮助弹窗、经方医馆入口、地图缩放按钮、打开历史会话 | 全部 0 条 `api/event` | 未执行 | 待执行 |
+| T6 | 通道未配置（`window.plausible` 为 undefined） | ai-town 侧 0 条且无队列痕迹；记「未配置」，不计通过（契约 §9.6 口径） | 未执行 | 待执行 |
+
+### 12.7 执行状态与证据边界
+
+- 本节写成时：未构建、未跑 lint/单测、未打开浏览器、未访问分析后台；未做任何提交、预览或部署动作。
+- 已入档证据：调用点全量清单、触发顺序与 props、契约一致性、既有交互清单、可观测链路与丢失路径（均为静态）；浏览器观测步骤就绪待执行（T1–T6 表）。
+- 仓库 CI 为本任务必检项，由运行时执行并记录，本报告不代为声明其结果；运行时浏览器观测结果应回填 T1–T6 表后再宣布验收通过。
