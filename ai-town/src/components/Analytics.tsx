@@ -20,6 +20,7 @@ export function AnalyticsScripts() {
 }
 
 // 增长事件名与运营侧 Plausible 目标保持一致，避免调用处拼写漂移。
+export const USE_EVENT = 'use';
 export const FUN_RESULT_EVENT = 'fun:result';
 
 type PlausibleTracker = (
@@ -28,7 +29,8 @@ type PlausibleTracker = (
 ) => void;
 
 // 复用页面已加载的 Plausible 脚本上报自定义事件。
-// 脚本尚未就绪时返回 false 并静默跳过：不排队补发，避免失败/中断路径被事后误报。
+// 脚本尚未就绪或转交抛错时返回 false 并静默跳过：不排队补发，避免失败/中断路径被事后误报，
+// 也保证埋点异常永不阻塞调用处的交互（如进入小镇的点击）。
 export function trackPlausibleEvent(
   event: string,
   props?: Record<string, string | number | boolean>,
@@ -36,6 +38,10 @@ export function trackPlausibleEvent(
   if (typeof window === 'undefined') return false;
   const plausible = (window as unknown as { plausible?: PlausibleTracker }).plausible;
   if (typeof plausible !== 'function') return false;
-  plausible(event, props ? { props } : undefined);
+  try {
+    plausible(event, props ? { props } : undefined);
+  } catch {
+    return false;
+  }
   return true;
 }

@@ -1,0 +1,53 @@
+# 实现记录：在 / 接入 use 与 fun:result 两个漏斗事件（2026-12-03 增长策划）
+
+- 对应策划记录：`strat-2026-12-03-fbf21bec`（tool_ux）
+- 对应事件契约：`docs/shipsite/changes/2026-12-03-growth-plan/event-contract.md`（v2）
+- 基准提交：`f15e2cc99796004c3bc304c7fcd9da5edbc5d2b7`
+- 内容边界：本文件不含价格、金额、套餐、优惠或支付相关信息，也不含用户健康文本。
+- 性质声明：这是实现记录，不是上线证明；浏览器验证状态见第 4 节。
+
+## 1. 本任务改动
+
+### 1.1 `ai-town/src/components/Analytics.tsx`
+
+- 新增 `export const USE_EVENT = 'use'`，与既有 `FUN_RESULT_EVENT = 'fun:result'` 并列，沿用「常量避免调用处拼写漂移」的约定。
+- `trackPlausibleEvent()` 对 `window.plausible` 的转交调用加 try/catch：异常时静默返回 `false`。这与该函数既有的「脚本尚未就绪时静默跳过、不排队补发」口径一致，保证埋点异常不会阻塞调用处交互（如进入小镇的点击）；不新增队列、不新增重试、不新增事件名。
+
+### 1.2 `ai-town/src/App.tsx`（首页 /）
+
+`use`（用了工具）接到首页两个既有小镇入口的真实点击上，各记 1 条，均同步上报、不阻塞原交互：
+
+| 入口 | 触发 | props |
+| --- | --- | --- |
+| 「进入实时小镇」按钮 | `openRealtimeTown()` 内、激活实时模块与滚动之前 | `surface=ai-town-home`、`target=realtime-town` |
+| 「进入广西像素小镇」链接 | 新增 `onClick=enterCanvasTown`，上报后放行默认跳转（未改 `href`、未 `preventDefault`） | `surface=ai-town-home`、`target=canvas-town` |
+
+- 两个入口使用不同 `target` 枚举，避免契约 D1 指出的「多个 CTA 同 payload 不可区分」问题在 ai-town 侧复现。
+- 经方医馆入口（页脚按钮、`TownAtlasPanel` 的 `onClinicEntry`）不接线，与契约第 3 节一致。
+- 首页结构、文案、跳转目标、延迟加载与滚动等既有交互逻辑全部未改动。
+
+### 1.3 `fun:result`（拿到结果）：复用既有接线，本任务零新增调用点
+
+- 一次对话回复：基准提交中 `ai-town/src/components/Messages.tsx` 已接线（切会话建基线、按 `_id` 去重、跳过本人消息与空文本），本轮静态核对与契约 §2.4 一致，未改动。
+- 打开已审核知识卡：按契约 §2.3 由 clinic `/knowledge`（`Knowledge.vue` → `openCard`，含 `isApprovedCard` 门控）承接，不在本任务可写范围，未改动。
+- 因此本任务在 ai-town 侧只补 `use` 一处缺口；`fun:result` 保持既有两条链路。
+
+## 2. 事件口径
+
+- 事件名集合恰为 `use` 与 `fun:result`；本任务未新增第三个事件名，也未新增页面浏览、曝光、滚动等其他埋点。
+- props 仅固定枚举 `surface` / `target`；不含用户标识、对话文本、知识卡标题或任何自由文本。
+- 通道：自托管 Plausible 自定义事件（`trackPlausibleEvent` → `window.plausible`），脚本由既有 `AnalyticsScripts()` 加载；`AnalyticsScripts` 本身只加载脚本，不发事件。
+
+## 3. 已知边界（沿用契约偏离清单口径）
+
+- D5：`window.plausible` 未就绪时 ai-town 侧直接丢弃、无队列；跨文档跳转（像素小镇）前的事件可能随页面卸载丢失。验证时不得以「代码里已接线」替代网络面板观测。
+- D6：ai-town 侧无事件名白名单，「只有两个事件」依靠调用纪律与常量约束维持。
+
+## 4. 验证状态
+
+- 本文件写成时：未构建、未跑 lint/单测、未打开浏览器、未访问分析后台，未做任何提交、预览或部署动作。
+- 浏览器验证按 `qa-report.md` 第 9 节口径执行（Network 勾选 Preserve log，过滤 `api/event`，请求体 `n` 为事件名、`p` 为 props）。ai-town 侧预期：
+  - 点击「进入实时小镇」→ 1 条 `n=use`，`p={surface=ai-town-home, target=realtime-town}`；
+  - 点击「进入广西像素小镇」→ 1 条 `n=use`，`p={surface=ai-town-home, target=canvas-town}`；
+  - 小镇当前会话出现新的非本人、非空文本消息 → 1 条 `n=fun:result`，无 props；
+  - 负样本应为 0 条：页面加载/刷新、发送本人消息、打开历史会话、展开延迟面板、帮助弹窗、经方医馆入口、地图缩放按钮。
