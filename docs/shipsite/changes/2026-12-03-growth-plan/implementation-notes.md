@@ -55,7 +55,7 @@
 ## 5. 构建修复记录：clinic/frontend/src/lib/analytics.ts（预览构建被阻后的修复任务）
 
 - 背景：变更集成后，站点自身的 `npm run build`（`vue-tsc -b`）在该文件报两处 TS2339，`clinic/frontend/dist` 与 `.cloudflare/dist` 无法产出，预览上传被阻塞；本节为修复记录。
-- 根因：`resolveReporter()` 在 `typeof existing === 'function'` 提前返回后，`existing` 已被 TypeScript 收窄为 `undefined`；原队列合并行 `existing && Array.isArray(existing.q) ? existing.q : []` 对该引用做了两次 `existing.q` 属性访问，即构建报告的两处 TS2339。
-- 修复：改为经可选链取值 `const pendingArgs: unknown[] | undefined = existing?.q`，再以 `Array.isArray(pendingArgs)` 收窄后作为 `queue`。既有桩中未冲刷队列的同一数组引用仍被保留，脚本加载后的冲刷行为不变。
+- 根因：`resolveReporter()` 在 `typeof existing === 'function'` 提前返回后，`existing` 已被 TypeScript 收窄为 `undefined`；此后再访问 `q` 属性都会触发 TS2339——首轮队列合并行 `existing && Array.isArray(existing.q) ? existing.q : []` 直接访问了两处 `existing.q`；第一次修复改为经可选链 `existing?.q`，但属性访问仍发生在收窄之后（可选链下的属性检查落在 `never` 上），因此集成构建仍报错于本文件。
+- 修复（修订）：把取队列提前到 `typeof` 判断之前——`const pendingArgs: unknown[] | undefined = existing?.q` 在 `existing` 尚为 `PlausibleReporter | undefined` 时读取，`q` 是其可选属性，可安全编译；`typeof existing === 'function'` 提前返回紧随其后，已配置时复用函数报告器的行为不变。再以 `Array.isArray(pendingArgs)` 收窄后作为 `queue`；既有桩中未冲刷队列的同一数组引用仍被保留，脚本加载后的冲刷行为不变。
 - 行为与契约不变：白名单事件（`use` / `fun:result`）、SSR 守卫、静默降级、同步返回均保持；`trackEvent(name, props?)` 签名未变，`Landing.vue` / `TownPortal.vue` / `Knowledge.vue` 三个调用点无需改动。
 - 验证声明：本修复为静态修复，本文件不声称类型检查或构建已通过；实际 `vue-tsc -b` / 构建与预览结果由运行时与仓库 CI 执行并记录。

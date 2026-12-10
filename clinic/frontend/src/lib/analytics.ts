@@ -28,12 +28,14 @@ const ALLOWED_EVENTS: readonly string[] = ['use', 'fun:result']
 // Plausible 官方队列形态：脚本尚未加载（defer 中或未配置）时先入队，脚本加载后自动冲刷。
 function resolveReporter(host: PlausibleHost): PlausibleReporter | null {
   const existing = host.plausible
+
+  // 未冲刷队列：必须在 typeof 判断之前读取。若先做 typeof 判断并提前返回，existing 会被
+  // 收窄为 undefined，之后再访问 q（无论直接读 existing.q 还是经可选链 existing?.q）都会
+  // 触发 TS2339；在收窄前读取，q 是 PlausibleReporter 的可选属性，可安全编译。同一数组
+  // 引用被保留，脚本加载后的冲刷仍能带走这些事件。
+  const pendingArgs: unknown[] | undefined = existing?.q
   if (typeof existing === 'function') return existing
 
-  // 未冲刷队列：existing 在上面的提前返回后已被收窄为 undefined，直接读 existing.q 会触发
-  // TS2339，因此经可选链取 q，再用 Array.isArray 完成判断与收窄；同一数组引用被保留，
-  // 脚本加载后的冲刷仍能带走这些事件。
-  const pendingArgs: unknown[] | undefined = existing?.q
   const queue: unknown[] = Array.isArray(pendingArgs) ? pendingArgs : []
 
   // 队列桩：闭包持有同一个队列数组；不在自身初始化表达式里引用自身，也不使用 arguments，
