@@ -7,6 +7,7 @@ import type { Player } from '../../convex/aiTown/player';
 import type { Conversation } from '../../convex/aiTown/conversation';
 import { useEffect, useMemo, useRef } from 'react';
 import { mentionedTownDestinations, TownDestination } from '../lib/townDestinations';
+import { trackResult } from '../lib/funnelEvents';
 
 export function Messages({
   worldId,
@@ -63,6 +64,26 @@ export function Messages({
     () => mentionedTownDestinations((messages ?? []).map((message) => message.text)),
     [messages],
   );
+
+  // 拿到结果：对话流里出现非本人的消息，说明居民回复已经渲染完成；
+  // 同一条回复因重渲染再次出现时由 funnelEvents 去重。
+  const latestReplyId = useMemo(() => {
+    let latest: Doc<'messages'> | undefined;
+    for (const message of messages ?? []) {
+      if (humanPlayerId && message.author === humanPlayerId) continue;
+      if (!latest || message._creationTime >= latest._creationTime) latest = message;
+    }
+    return latest?._id;
+  }, [messages, humanPlayerId]);
+
+  useEffect(() => {
+    if (!latestReplyId) return;
+    trackResult({
+      action: 'npc-reply',
+      conversationId: conversation.doc.id,
+      messageId: latestReplyId,
+    });
+  }, [latestReplyId, conversation.doc.id]);
 
   useEffect(() => {
     const feed = feedRef.current;
