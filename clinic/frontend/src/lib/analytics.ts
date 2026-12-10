@@ -15,7 +15,9 @@ export type TrackedEventName = 'use' | 'fun:result'
 
 export type TrackedEventProps = Record<string, string | number | boolean>
 
-type PlausibleReporter = ((name: string, options?: { props?: TrackedEventProps }) => void) & {
+type PlausibleOptions = { props?: TrackedEventProps }
+
+type PlausibleReporter = ((name: string, options?: PlausibleOptions) => void) & {
   q?: unknown[]
 }
 
@@ -28,16 +30,17 @@ function resolveReporter(host: PlausibleHost): PlausibleReporter | null {
   const existing = host.plausible
   if (typeof existing === 'function') return existing
 
-  const previousQueue: unknown[] = existing && Array.isArray(existing.q) ? existing.q : []
+  const queue: unknown[] = existing && Array.isArray(existing.q) ? existing.q : []
 
-  const queued = function (this: unknown): void {
-    const queue = (queued.q = queued.q ?? [])
-    queue.push(arguments)
-  } as unknown as PlausibleReporter
+  // 队列桩：闭包持有同一个队列数组；不在自身初始化表达式里引用自身，也不使用 arguments，
+  // 保证 vue-tsc 严格模式可编译；入队/冲刷行为与 Plausible 官方入队桩一致。
+  const stub = ((...args: unknown[]) => {
+    queue.push(args)
+  }) as unknown as PlausibleReporter
 
-  queued.q = previousQueue
-  host.plausible = queued
-  return queued
+  stub.q = queue
+  host.plausible = stub
+  return stub
 }
 
 export function trackEvent(name: string, props?: TrackedEventProps): void {
