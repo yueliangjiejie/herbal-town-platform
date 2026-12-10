@@ -30,7 +30,11 @@ function resolveReporter(host: PlausibleHost): PlausibleReporter | null {
   const existing = host.plausible
   if (typeof existing === 'function') return existing
 
-  const queue: unknown[] = existing && Array.isArray(existing.q) ? existing.q : []
+  // 未冲刷队列：existing 在上面的提前返回后已被收窄为 undefined，直接读 existing.q 会触发
+  // TS2339，因此经可选链取 q，再用 Array.isArray 完成判断与收窄；同一数组引用被保留，
+  // 脚本加载后的冲刷仍能带走这些事件。
+  const pendingArgs: unknown[] | undefined = existing?.q
+  const queue: unknown[] = Array.isArray(pendingArgs) ? pendingArgs : []
 
   // 队列桩：闭包持有同一个队列数组；不在自身初始化表达式里引用自身，也不使用 arguments，
   // 保证 vue-tsc 严格模式可编译；入队/冲刷行为与 Plausible 官方入队桩一致。
