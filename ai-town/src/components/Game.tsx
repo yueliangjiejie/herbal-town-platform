@@ -66,7 +66,11 @@ export default function Game() {
     return () => window.clearTimeout(timeout);
   }, [realtimeReady]);
 
-  if (!realtimeReady) {
+  // 直接对 worldId / engineId / game 三个值做非空判断，而不是只看 realtimeReady 布尔别名：
+  // TypeScript 不会沿布尔别名传递收窄，仅以 if (!realtimeReady) 早退时，下方 JSX 中的
+  // worldId / engineId / game 仍被视为可能 undefined，传入 <PixiGame> / <PlayerDetails>
+  // 的必选 props 会报 TS2322。运行时条件与 !!worldId && !!engineId && !!game 完全一致。
+  if (worldId === undefined || engineId === undefined || game === undefined) {
     const hasConnectionFailure = connectionTimedOut || connectionState.connectionRetries > 0;
     return (
       <section id="realtime-town" className="town-realtime-status" aria-live="polite" aria-label="实时小镇连接状态">
