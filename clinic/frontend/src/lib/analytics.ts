@@ -33,11 +33,13 @@ const seenResultIds = new Set<string>();
 export function plausibleQueue(): void {
   if (typeof window === 'undefined') return;
   if (typeof window.plausible === 'function') return;
-  const enqueue: PlausibleQueueFunction = (...args) => {
-    const queue = enqueue.q ?? [];
-    queue.push(args);
-    enqueue.q = queue;
+  const queue: unknown[] = [];
+  // strict 的 vue-tsc -b 不接受把裸函数字面量直接赋给「函数 & 可选属性」交叉类型；
+  // 与 ai-town/src/lib/funnelEvents.ts 相同：先按纯函数签名定义，再经类型断言挂上 q 队列。
+  const enqueue: PlausibleFunction = (eventName, options) => {
+    queue.push([eventName, options]);
   };
+  (enqueue as PlausibleQueueFunction).q = queue;
   window.plausible = enqueue;
 }
 
