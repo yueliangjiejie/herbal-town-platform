@@ -1,0 +1,23 @@
+# 实施记录 · strat-2026-12-03-fbf21bec（tool_ux）
+
+任务：在首页 / 接入漏斗事件「用了工具」（use）与「拿到结果」（fun:result）。只记这两个事件，不新增其它埋点；页面原有内容与交互保持不变；不写入任何价格信息。
+
+## 事件接线
+
+- use（用了工具）：`ai-town/src/App.tsx` 的 `enterTown()`（「进入小镇」按钮对应的入口动作）现在调用 `trackUse({ action: 'enter-town' })`。`funnelEvents` 按会话去重，重复进入也只会有一条 use；`Game.tsx` 原有的居民面板触发保留，同一事件、同一去重规则，不产生额外上报。
+- fun:result（拿到结果）：`ai-town/src/components/Messages.tsx` 在对话流渲染出居民回复时调用 `trackResult({ action: 'npc-reply', … })`，按 messageId 去重，同一条回复只记一次。「打开已审核知识卡」的时刻位于本任务可读写范围之外的组件（如 PlayerDetails）中，本次未接线，验收由对话回复路径满足；如需补接，需要对相应组件扩权。
+
+## 上报通道（复用，不新建）
+
+`ai-town/src/lib/funnelEvents.ts` 通过 `window.plausible(name, { props })` 上报，队列由 `ai-town/src/components/Analytics.tsx` 注入的自托管 Plausible 脚本（plausible.shipsolo.io）消费；事件必须带非空 `action`，并附匿名 `sessionId`，不含账号、健康或问诊信息。
+
+## 真实浏览器验证点（由运行时构建/预览后核对）
+
+1. 点击「进入小镇」：网络面板应出现 name=use 的 Plausible 事件请求（props 含 action=enter-town）。
+2. 与 NPC 对话并收到回复：网络面板应出现 name=fun:result 的请求。
+3. 页面自定义事件 `town:funnel-event` 可同步观测这两条事件，无需任何新增埋点。
+
+## 备注
+
+- 任务引用的事件契约 `docs/shipsite/changes/2026-12-03-growth-plan/event-contract.md` 在基准提交 e385e8db 的仓库快照中不存在；事件名与 props 以 `ai-town/src/lib/funnelEvents.ts` 及其测试为准。
+- 构建、检查与预览由平台运行时执行，本记录不声明任何构建、预览或提交结果。
