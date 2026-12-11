@@ -66,3 +66,11 @@
 - 修复：把早退守卫改为直接非空判断 `if (worldId === undefined || engineId === undefined || game === undefined)`，TypeScript 据此在其后的 JSX 中收窄为非空。运行时条件与 `realtimeReady` 完全等价（`game` 只会是对象或 `undefined`，两个 id 均为非空字符串），连接中/失败分支的文案、8 秒超时与「重新连接」按钮行为不变；`realtimeReady` 仍保留给超时 effect。
 - 范围：仅改一处守卫条件并补注释；strat-2026-12-03-fbf21bec 的 use / fun:result 两条埋点、页面原有内容与交互均未改动，未新增埋点。
 - 验证声明：本修复为静态修复，本文件不声称类型检查或构建已通过；实际 `tsc` / Workers Builds 与预览结果由运行时与仓库 CI 执行并记录。
+
+## 7. 构建修复记录（第 3 轮）：deployment/build-cloudflare-worker.sh（静态镜像缺 404.html）
+
+- 背景：第 5、6 节两处类型修复合入后，Workers Builds 首次走完 clinic `vue-tsc -b` 与 ai-town `tsc`，随后在部署上传（wrangler deploy）一步失败。`wrangler.jsonc` 把 Workers 静态镜像的 assets 目录设为 `./.cloudflare/dist`，且 `not_found_handling` 为 `"404-page"`；Wrangler 的部署校验要求该 assets 根目录存在 `404.html`，而组装步骤此前只产出 `town/`、`clinic/` 与根 `/` 入口页，从未产出 `404.html`，于是前两轮修完编译错误、构建第一次到达上传环节时，被该校验拦下。
+- 定位方式：本轮可用的构建输出不含具体报错文本，根因由静态核对部署链路（`wrangler.jsonc` 与组装脚本）得出；若平台重跑仍失败，以新的构建报错为准续修。
+- 修复：在 `deployment/build-cloudflare-worker.sh` 组装阶段补写 `.cloudflare/dist/404.html`（与 `/` 入口页同一风格，meta refresh 回 `/town/`，供误链与已下线路径使用），并把根入口页与该文件加入脚本的产物存在性检查。不改动 `wrangler.jsonc`，不跳过、不放宽任何既有检查：知识页发布门禁与 `town/`、`clinic/` 入口页检查原样保留，产物检查为新增条目。
+- 范围：仅构建脚本组装段新增一个静态页面与一条产物检查；strat-2026-12-03-fbf21bec 的 use / fun:result 两条埋点、页面原有内容与交互均未改动，未新增埋点。
+- 验证声明：本修复为静态修复，本文件不声称部署或检查已通过；实际 Workers Builds 与预览结果由平台运行时执行并记录。
