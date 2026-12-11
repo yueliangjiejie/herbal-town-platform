@@ -59,3 +59,10 @@
 - 修复（修订）：把取队列提前到 `typeof` 判断之前——`const pendingArgs: unknown[] | undefined = existing?.q` 在 `existing` 尚为 `PlausibleReporter | undefined` 时读取，`q` 是其可选属性，可安全编译；`typeof existing === 'function'` 提前返回紧随其后，已配置时复用函数报告器的行为不变。再以 `Array.isArray(pendingArgs)` 收窄后作为 `queue`；既有桩中未冲刷队列的同一数组引用仍被保留，脚本加载后的冲刷行为不变。
 - 行为与契约不变：白名单事件（`use` / `fun:result`）、SSR 守卫、静默降级、同步返回均保持；`trackEvent(name, props?)` 签名未变，`Landing.vue` / `TownPortal.vue` / `Knowledge.vue` 三个调用点无需改动。
 - 验证声明：本修复为静态修复，本文件不声称类型检查或构建已通过；实际 `vue-tsc -b` / 构建与预览结果由运行时与仓库 CI 执行并记录。
+
+## 6. 构建修复记录（第 2 轮）：ai-town/src/components/Game.tsx（布尔别名守卫丢失类型收窄）
+
+- 背景：第 5 节的 clinic 侧 TS2339 修复后，Workers Builds 重新构建继续失败，阻塞点移到 ai-town 侧 `tsc`：`Game.tsx` 先用 `const realtimeReady = !!worldId && !!engineId && !!game` 计算布尔别名，再仅以 `if (!realtimeReady)` 早退。TypeScript 不会沿布尔别名传递收窄，早退之后 `worldId` / `engineId` / `game` 的类型仍是可能 `undefined`，而下方 `<PixiGame>` 与 `<PlayerDetails>` 的这三个 props 均为必选，于是报 TS2322。该错误在更早的构建中被更早中断的 clinic `vue-tsc -b` 挡住，属同批改动的第二个暴露点。
+- 修复：把早退守卫改为直接非空判断 `if (worldId === undefined || engineId === undefined || game === undefined)`，TypeScript 据此在其后的 JSX 中收窄为非空。运行时条件与 `realtimeReady` 完全等价（`game` 只会是对象或 `undefined`，两个 id 均为非空字符串），连接中/失败分支的文案、8 秒超时与「重新连接」按钮行为不变；`realtimeReady` 仍保留给超时 effect。
+- 范围：仅改一处守卫条件并补注释；strat-2026-12-03-fbf21bec 的 use / fun:result 两条埋点、页面原有内容与交互均未改动，未新增埋点。
+- 验证声明：本修复为静态修复，本文件不声称类型检查或构建已通过；实际 `tsc` / Workers Builds 与预览结果由运行时与仓库 CI 执行并记录。
