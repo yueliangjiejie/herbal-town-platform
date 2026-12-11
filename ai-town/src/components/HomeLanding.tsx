@@ -163,10 +163,7 @@ export default function HomeLanding({ canvasTownUrl, onEnterTown, onOpenHelp }: 
           <h3>{FEATURED_CARD.title}</h3>
           <p>{FEATURED_CARD.summary}</p>
           <dl className="home-card-fields">
-            <div>
-              <dt>来源</dt>
-              <dd>{FEATURED_CARD.source}</dd>
-            </div>
+            <div><dt>来源</dt><dd>{FEATURED_CARD.source}</dd></div>
             <div>
               <dt>引用</dt>
               <dd>
@@ -243,7 +240,10 @@ export default function HomeLanding({ canvasTownUrl, onEnterTown, onOpenHelp }: 
         </div>
         <ul className="home-landmarks">
           <li><b>百草园</b>按节气认当令药草，看它们的性味与文化记录，不是用药指导。</li>
-          <li><b>药膳食坊</b>药膳掌柜只讲已审核的节气 药膳 做法与饮食文化，不讲疗效、不给剂量。</li>
+          <li>
+            <b>药膳食坊</b>
+            药膳掌柜只讲已审核的节气 药膳 做法与饮食文化，不讲疗效、不给剂量。
+          </li>
           <li>
             <b>本草书院</b>
             翻阅带来源与审核版本的本草纲目 药膳 知识卡，写不出来源的卡不进书院。
