@@ -69,4 +69,29 @@ cat > "$OUTPUT_DIR/index.html" <<'HTML'
 </html>
 HTML
 
+# wrangler.jsonc 配置了 not_found_handling = "404-page"，Wrangler 在部署上传校验时要求
+# assets 根目录（./.cloudflare/dist）存在 404.html。此前组装步骤只产出 town/、clinic/
+# 与根入口页，从未产出 404.html，Workers Builds 会在构建全部通过后于上传一步失败。
+# 这里补齐与 / 入口页同一风格的站内 404 页（meta refresh 回 /town/），并纳入产物检查。
+cat > "$OUTPUT_DIR/404.html" <<'HTML'
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="refresh" content="3;url=/town/">
+    <title>页面未找到 · 本草纲目药膳小镇</title>
+  </head>
+  <body>
+    <p>页面不存在或已下线，正在返回<a href="/town/">本草纲目药膳小镇</a>…</p>
+  </body>
+</html>
+HTML
+
+for entry in "$OUTPUT_DIR/index.html" "$OUTPUT_DIR/404.html"; do
+  if [[ ! -s "$entry" ]]; then
+    echo "[cloudflare] missing build entry: $entry" >&2
+    exit 1
+  fi
+done
+
 echo "[cloudflare] static assets ready: $OUTPUT_DIR"
