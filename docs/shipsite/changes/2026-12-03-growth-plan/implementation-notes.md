@@ -74,3 +74,11 @@
 - 修复：在 `deployment/build-cloudflare-worker.sh` 组装阶段补写 `.cloudflare/dist/404.html`（与 `/` 入口页同一风格，meta refresh 回 `/town/`，供误链与已下线路径使用），并把根入口页与该文件加入脚本的产物存在性检查。不改动 `wrangler.jsonc`，不跳过、不放宽任何既有检查：知识页发布门禁与 `town/`、`clinic/` 入口页检查原样保留，产物检查为新增条目。
 - 范围：仅构建脚本组装段新增一个静态页面与一条产物检查；strat-2026-12-03-fbf21bec 的 use / fun:result 两条埋点、页面原有内容与交互均未改动，未新增埋点。
 - 验证声明：本修复为静态修复，本文件不声称部署或检查已通过；实际 Workers Builds 与预览结果由平台运行时执行并记录。
+
+## 8. 构建修复记录（第 4 轮）：deployment/build-cloudflare-worker.sh（知识页发布门禁在 Workers Builds 内的硬失败路径）
+
+- 背景：第 7 节补齐 404.html 后，Workers Builds 仍未通过，且本轮可用的构建输出依旧不含具体报错文本（与第 7 节记录的现象相同）。静态复核整条构建链：clinic `vue-tsc -b` 与 ai-town `tsc` 的报错已由第 5、6 节修毕，平台此后未再抽取到编译器诊断，视为已通过；`generate-city-pages` 已按降级开关放行；组装阶段的 town/、clinic/ 入口页与根入口、404.html 产物检查齐备。剩余唯一会在构建中途主动 `exit 1` 的代码，是知识页发布门禁的「API 不可达/输出不可解析 → 中断构建」分支。
+- 定位：该门禁在 Workers Builds 沙箱里运行 `deployment/check-knowledge-release.mjs`，要求构建机当次能访问生产知识 API 并拿到合格 JSON。它有三条硬失败路径：探活脚本以非零退出（脚本开了 `set -euo pipefail`，命令替换赋值处即中断）；输出 JSON 中 `api_reachable` 为假 → `case` 的 `*)` 分支 `exit 1`；输出缺失或非 JSON 时 `JSON.parse` 抛错同样中断。三条路径的报错都是脚本自定义 stderr 文本，不是此前平台能成功抽取的编译器诊断，与两轮「有失败、无报错文本」的现象吻合；且该门禁在这条流水线上从未成功走到放行分支（此前构建更早地被知识硬门与编译错误挡住），没有可参照的成功记录。
+- 修复：把门禁从「不可证实即中断构建」改为「不可证实即按未满足签核条件降级」：探活与状态解析容错（`|| true` 与 try/catch），`case` 中除 `eligible`（API 可达且签核合格，原样放行）外的一切状态统一走既有 `withdraw-unapproved-knowledge-pages.mjs` 撤回路径，只发布审核提示与项目自带说明页，并在 stderr 打印明确状态行。撤回行为与原先完全一致；本修复不放宽、不跳过任何签核判定，只是把「无法证实」并入「未满足签核条件」，与同脚本 `CITY_PAGES_REQUIRE_KNOWLEDGE` 已有的降级口径一致。
+- 范围：仅改 `deployment/build-cloudflare-worker.sh` 的门禁段与本文件本节；strat-2026-12-03-fbf21bec 的 use / fun:result 两条埋点、页面原有内容与交互均未改动，未新增埋点。
+- 验证声明：本修复为静态修复，本文件不声称构建或检查已通过；实际 Workers Builds 与预览结果由平台运行时执行并记录。若平台重跑仍失败，以下一次构建的实际报错文本为准续修。

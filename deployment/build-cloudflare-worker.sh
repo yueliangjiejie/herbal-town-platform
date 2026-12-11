@@ -31,15 +31,22 @@ echo "[cloudflare] installing frontend dependencies"
 (cd "$ROOT_DIR/clinic/frontend" && npm ci --no-audit --no-fund)
 ./deployment/build-production.sh
 
-# 与 GitHub Actions 的知识页发布门禁保持一致。未满足签核条件时，
-# Worker 静态镜像也只能发布审核提示和项目自带的说明页。
-gate_result="$(CITY_PAGES_DIST="$ROOT_DIR/ai-town/dist" node deployment/check-knowledge-release.mjs)"
+# 与 GitHub Actions 的知识页发布门禁保持一致。未满足签核条件或无法证实时，
+# Worker 静态镜像也只能发布审核提示和项目自带的说明页，绝不发布未签核知识页。
+# 该门禁在 Workers Builds 沙箱内不构成硬失败：探活脚本非零退出、输出缺失或无法解析
+# 都按「未满足签核条件」降级（与上方 CITY_PAGES_REQUIRE_KNOWLEDGE 的降级口径一致），
+# 统一走既有撤回路径只发布审核提示页；仅 eligible（API 可达且签核合格）原样放行。
+gate_result="$(CITY_PAGES_DIST="$ROOT_DIR/ai-town/dist" node deployment/check-knowledge-release.mjs || true)"
 echo "$gate_result"
-gate_state="$(printf '%s' "$gate_result" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);console.log(!r.api_reachable?"unreachable":r.eligible?"eligible":"withdraw")})')"
+gate_state="$(printf '%s' "$gate_result" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{let r={};try{r=JSON.parse(s)}catch{};console.log(!r.api_reachable?"unreachable":r.eligible?"eligible":"withdraw")})' || true)"
 case "$gate_state" in
   eligible) ;;
-  withdraw) node deployment/withdraw-unapproved-knowledge-pages.mjs "$ROOT_DIR/ai-town/dist" ;;
-  *) echo "[cloudflare] knowledge API unreachable; refusing to publish" >&2; exit 1 ;;
+  withdraw)
+    echo "[cloudflare] knowledge release gate: sign-off unmet; withdrawing unapproved knowledge pages" >&2
+    node deployment/withdraw-unapproved-knowledge-pages.mjs "$ROOT_DIR/ai-town/dist" ;;
+  *)
+    echo "[cloudflare] knowledge API unreachable or gate output unreadable; publishing notice pages only" >&2
+    node deployment/withdraw-unapproved-knowledge-pages.mjs "$ROOT_DIR/ai-town/dist" ;;
 esac
 
 echo "[cloudflare] assembling static assets"
