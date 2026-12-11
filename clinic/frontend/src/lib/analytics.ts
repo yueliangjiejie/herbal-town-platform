@@ -12,8 +12,6 @@ type PlausibleProps = Record<string, string | number | boolean>;
 
 type PlausibleFunction = (eventName: string, options?: { props?: PlausibleProps }) => void;
 
-type PlausibleQueueFunction = PlausibleFunction & { q?: unknown[] };
-
 declare global {
   interface Window {
     plausible?: PlausibleFunction;
@@ -34,13 +32,13 @@ export function plausibleQueue(): void {
   if (typeof window === 'undefined') return;
   if (typeof window.plausible === 'function') return;
   const queue: unknown[] = [];
-  // strict 的 vue-tsc -b 不接受把裸函数字面量直接赋给「函数 & 可选属性」交叉类型；
-  // 与 ai-town/src/lib/funnelEvents.ts 相同：先按纯函数签名定义，再经类型断言挂上 q 队列。
+  // 队列用 Object.assign 挂载：不定义「函数 & 可选属性」交叉类型、不做类型断言，
+  // 避免 vue-tsc strict（TypeScript 5.8）下对这类赋值/断言的重叠判定报错；
+  // window.plausible 运行时形态不变：同一个带 q 队列的函数。
   const enqueue: PlausibleFunction = (eventName, options) => {
     queue.push([eventName, options]);
   };
-  (enqueue as PlausibleQueueFunction).q = queue;
-  window.plausible = enqueue;
+  window.plausible = Object.assign(enqueue, { q: queue });
 }
 
 function readSessionId(): string {

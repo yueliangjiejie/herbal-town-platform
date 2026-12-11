@@ -21,4 +21,4 @@
 
 - 任务引用的事件契约 `docs/shipsite/changes/2026-12-03-growth-plan/event-contract.md` 在基准提交 e385e8db 的仓库快照中不存在；事件名与 props 以 `ai-town/src/lib/funnelEvents.ts` 及其测试为准。
 - 构建、检查与预览由平台运行时执行，本记录不声明任何构建、预览或提交结果。
-- 构建修复记录：集成后的 `clinic/frontend/src/lib/analytics.ts` 曾使 clinic/frontend `npm run build`（vue-tsc -b && vite build）编译失败，预览因此无法产出。已把该文件重写为自包含、零新增依赖、可通过严格类型检查的漏斗事件模块：仍只记 'use'（用了工具）与 'fun:result'（拿到结果）两个事件，导出 `plausibleQueue` / `trackUse` / `trackResult` / `FunnelEventName`，经 `window.plausible` 队列上报并派发同一 `town:funnel-event` 本地观测事件；ai-town 首页（/）原有事件接线、内容与交互全部保持不变，无任何价格信息。
+- 构建修复记录：集成后的 `clinic/frontend/src/lib/analytics.ts` 曾使 clinic/frontend `npm run build`（vue-tsc -b && vite build）编译失败，预览因此无法产出。已把该文件重写为自包含、零新增依赖、可通过严格类型检查的漏斗事件模块：仍只记 'use'（用了工具）与 'fun:result'（拿到结果）两个事件，导出 `plausibleQueue` / `trackUse` / `trackResult` / `FunnelEventName`，经 `window.plausible` 队列上报并派发同一 `town:funnel-event` 本地观测事件；ai-town 首页（/）原有事件接线、内容与交互全部保持不变，无任何价格信息。构建修复追加（第三次构建 eb4ec125，任务日志截断未指名报错行）：`plausibleQueue` 的队列挂载改为 `Object.assign(enqueue, { q: queue })`，该文件不再使用任何交叉类型定义或类型断言；事件契约与上报行为不变，仍只记 use 与 fun:result。

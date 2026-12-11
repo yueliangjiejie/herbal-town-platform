@@ -36,7 +36,25 @@
   再经类型断言挂上 `q` 队列后写入 `window.plausible`。运行时行为不变，
   事件契约不变（仍只记 use 与 fun:result），ai-town 侧零改动。
 
+## 第三次构建（eb4ec125）与本轮修复
+
+- 失败构建：eb4ec125-abc1-4f40-b160-fabd486f1c48（同一检查 Workers Builds: herbal-town-platform，
+  在第二次修复随 0dec3df4f069 集成后仍失败）。本轮任务输出中的该次构建日志被截断，
+  只展示到构建 ID 与脚本链接，没有具体失败步骤与报错行，本记录不代为指名。
+- 源码现状：第二次集成以来的功能性改动只有 `clinic/frontend/src/lib/analytics.ts`，
+  其中唯一剩余的严格模式敏感写法是
+  `(enqueue as PlausibleQueueFunction).q = queue`——经类型断言把函数转成
+  「函数 & 可选属性」交叉类型再挂队列；它与 179d84d8 已报错的直接赋值同源，
+  依赖交叉类型的重叠判定，而 ai-town 同款写法只在 TypeScript 5.1 的 tsc 构建下有背书，
+  clinic 侧是 TypeScript 5.8 的 `vue-tsc -b`。
+- 修复：队列挂载改为 `window.plausible = Object.assign(enqueue, { q: queue })`——
+  返回类型天然可赋给 `window.plausible`，全文件不再有任何交叉类型定义与类型断言；
+  `window.plausible` 的运行时形态不变（同一个带 `q` 队列的函数），
+  Plausible 官方 snippet 的消费方式不变；事件契约不变，仍只记 `use` 与 `fun:result`；
+  ai-town 侧接线零改动，既有检查与门禁全部保留。
+
 ## 本次提交范围
 
-修复 `clinic/frontend/src/lib/analytics.ts` 的交叉类型赋值错误，并同步本部署状态记录；
+收敛 `clinic/frontend/src/lib/analytics.ts` 中最后一次依赖交叉类型断言的队列挂载写法
+（改为 `Object.assign`，零断言、零交叉类型），并同步本部署状态记录；
 由运行时按当前源码重建并复核 Workers Builds 的最终结果。
