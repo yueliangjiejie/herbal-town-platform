@@ -1,5 +1,5 @@
 import * as funnelEvents from '../lib/funnelEvents';
-import './home-landing.css';
+import '../home-landing.css';
 
 const BASE_URL = import.meta.env.BASE_URL;
 
