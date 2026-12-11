@@ -14,6 +14,7 @@ import InteractButton from './components/buttons/InteractButton.tsx';
 import TownAtlasPanel from './components/TownAtlasPanel.tsx';
 import SeasonalChallengePanel from './components/SeasonalChallengePanel.tsx';
 import HomeLanding from './components/HomeLanding.tsx';
+import { trackUse } from './lib/funnelEvents';
 
 const RealtimeTown = lazy(() => import('./components/Game.tsx'));
 const CityCustomizationPanel = lazy(() => import('./components/CityCustomizationPanel.tsx'));
@@ -66,8 +67,10 @@ export default function Home() {
   const canvasTownUrl = `${import.meta.env.BASE_URL}canvas-town/guangxi/`;
 
   // 进入小镇：切到现有小镇画布（实时画布组件），画布优先。
-  // 「用了工具」事件由 HomeLanding 通过 funnel-events 提供的接口上报，这里不另建通道。
+  // 「用了工具」（use）：把进入小镇这个入口动作本身接进漏斗；
+  // funnelEvents 按会话去重，重复触发不会产生第二条 use。
   function enterTown() {
+    trackUse({ action: 'enter-town' });
     setEnteredTown(true);
     window.setTimeout(() => {
       document.getElementById('town-canvas-shell')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
