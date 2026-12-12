@@ -48,13 +48,27 @@
   依赖交叉类型的重叠判定，而 ai-town 同款写法只在 TypeScript 5.1 的 tsc 构建下有背书，
   clinic 侧是 TypeScript 5.8 的 `vue-tsc -b`。
 - 修复：队列挂载改为 `window.plausible = Object.assign(enqueue, { q: queue })`——
-  返回类型天然可赋给 `window.plausible`，全文件不再有任何交叉类型定义与类型断言；
+  返回类型天然可赋给 `window.plausible`，挂载处不再有交叉类型写法与类型断言；
   `window.plausible` 的运行时形态不变（同一个带 `q` 队列的函数），
   Plausible 官方 snippet 的消费方式不变；事件契约不变，仍只记 `use` 与 `fun:result`；
   ai-town 侧接线零改动，既有检查与门禁全部保留。
 
+## 第四次检查（aca3e43a）与本轮处理
+
+- 失败构建：aca3e43a-5077-4c6f-bbe7-ea3e2415908d（同一检查 Workers Builds: herbal-town-platform）。
+  本轮任务输出同样被截断：只展示到构建 ID 与脚本链接，没有失败步骤与报错行，本记录不代为指名。
+- 源码现状：`clinic/frontend/src/lib/analytics.ts` 保持第三次修复后的版本——
+  队列挂载为 `window.plausible = Object.assign(enqueue, { q: queue })`，挂载处不再有类型断言
+  或交叉类型写法；事件契约不变（仍只记 use 与 fun:result），ai-town 首页 `/` 的接线
+  与页面内容、交互零改动，既有检查与门禁全部保留。
+- 本轮处理：上一轮补丁的 `implementation-notes.md` 编辑因锚点与该文件实际内容不符被校验退回
+  （第三次构建的追加句已并入既有列表项，不存在独立列表项锚点），本轮不改任何源码，
+  仅整文件回写两份记录、把这次被截断的检查如实补记；重建与复核由平台运行时执行。
+  若重建仍失败且日志依旧未指名行，则需要该检查给出具体失败步骤或报错行才能继续定位，
+  本变更不猜测、不削弱仓库既有检查。
+
 ## 本次提交范围
 
-收敛 `clinic/frontend/src/lib/analytics.ts` 中最后一次依赖交叉类型断言的队列挂载写法
-（改为 `Object.assign`，零断言、零交叉类型），并同步本部署状态记录；
+只同步本部署状态记录与实施记录（补记 eb4ec125 之后的 aca3e43a 检查与本轮处理）；
+源码保持第三次修复后的最终形态，不再做任何代码改动；
 由运行时按当前源码重建并复核 Workers Builds 的最终结果。
