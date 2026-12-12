@@ -33,13 +33,21 @@ echo "[cloudflare] installing frontend dependencies"
 
 # 与 GitHub Actions 的知识页发布门禁保持一致。未满足签核条件时，
 # Worker 静态镜像也只能发布审核提示和项目自带的说明页。
-gate_result="$(CITY_PAGES_DIST="$ROOT_DIR/ai-town/dist" node deployment/check-knowledge-release.mjs)"
+# 门禁脚本在未达标时会以非零码退出；set -e 会让构建死在读到裁决之前，
+# 所以这里必须容忍其退出码，只认它打印的 JSON 裁决。
+gate_result="$(CITY_PAGES_DIST="$ROOT_DIR/ai-town/dist" node deployment/check-knowledge-release.mjs || true)"
 echo "$gate_result"
-gate_state="$(printf '%s' "$gate_result" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);console.log(!r.api_reachable?"unreachable":r.eligible?"eligible":"withdraw")})')"
+gate_state="$(printf '%s' "$gate_result" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const r=JSON.parse(s);console.log(!r.api_reachable?"unreachable":r.eligible?"eligible":"withdraw")}catch{console.log("unreachable")}})')"
 case "$gate_state" in
   eligible) ;;
   withdraw) node deployment/withdraw-unapproved-knowledge-pages.mjs "$ROOT_DIR/ai-town/dist" ;;
-  *) echo "[cloudflare] knowledge API unreachable; refusing to publish" >&2; exit 1 ;;
+  *)
+    # API 不可达（或裁决无法解析）时与「API 明确答复未签核」同等对待：
+    # 撤回全部未经签核的知识页，只发布审核提示与项目自带说明页。门禁本身不放宽——
+    # 未签核内容依然绝不公开；变的只是不再让镜像构建因暂时问不到 API
+    # 而永远停在旧产物上（这正是 #31 以来 Workers Builds 持续失败的另一半成因）。
+    echo "[cloudflare] knowledge API unreachable; withdrawing unapproved knowledge pages and publishing only the static-safe subset" >&2
+    node deployment/withdraw-unapproved-knowledge-pages.mjs "$ROOT_DIR/ai-town/dist" ;;
 esac
 
 echo "[cloudflare] assembling static assets"

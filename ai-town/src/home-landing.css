@@ -1,0 +1,212 @@
+/* HomeLanding 专用增量样式：随组件 import 加载，只作用于本页八分区新增结构。
+   基础排版复用 index.css 既有 home-* / town-* 类；这里不重复定义、不写全局选择器。 */
+
+/* ① 首屏：工具直接可玩——画布即首屏主内容 */
+.home-hero {
+  position: relative;
+  scroll-margin-top: 16px;
+}
+.home-hero .home-hero-oneliner {
+  max-width: 820px;
+  margin: 10px 0 0;
+}
+.home-hero .home-hero-actions {
+  margin-top: 12px;
+}
+.home-hero .home-hero-links {
+  margin-top: 8px;
+}
+.home-hero .town-hero-hint {
+  margin-top: 10px;
+}
+
+.home-tool-canvas {
+  margin-top: 14px;
+}
+.home-tool-canvas-play {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  color: inherit;
+  background: #264c43;
+  border: 3px solid #17241d;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, .28);
+  cursor: pointer;
+  transition: transform .15s ease;
+}
+.home-tool-canvas-play img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.home-tool-canvas-play::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(12, 22, 20, 0) 58%, rgba(12, 22, 20, .55));
+  pointer-events: none;
+}
+.home-tool-canvas-play:hover {
+  transform: translateY(-2px);
+}
+.home-tool-canvas-play:focus-visible {
+  outline: 3px solid #fff3bc;
+  outline-offset: 3px;
+}
+.home-tool-canvas-note {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 12px;
+  padding: 5px 9px;
+  color: #fff6dc;
+  background: rgba(16, 27, 29, .78);
+  border: 1px solid rgba(246, 199, 66, .5);
+  font: 11px/1.2 system-ui, sans-serif;
+}
+.home-tool-canvas-cta {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  padding: 10px 22px;
+  color: #16302a;
+  background: #f4c86c;
+  border: 2px solid #17241d;
+  box-shadow: 4px 4px 0 rgba(70, 31, 41, .65);
+  font: 900 clamp(15px, 2vw, 19px)/1 system-ui, sans-serif;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+.home-tool-canvas-play:hover .home-tool-canvas-cta {
+  background: #f7de95;
+}
+
+/* ③ 节气药膳：今日玩法 */
+.home-seasonal-play {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-seasonal-play li {
+  padding: 12px 14px;
+  background: rgba(16, 27, 29, .6);
+  border-left: 3px solid #e9b96f;
+  color: rgba(247, 241, 221, .8);
+  font: 13px/1.7 system-ui, sans-serif;
+}
+.home-seasonal-play b {
+  margin-right: 8px;
+  color: #ffe9b6;
+  font: 800 13px/1 system-ui, sans-serif;
+}
+
+/* ⑤ 像素小镇的中医元素：五处地标 */
+.home-landmarks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.home-landmarks li {
+  padding: 12px 14px;
+  background: rgba(16, 27, 29, .6);
+  border: 1px solid rgba(236, 202, 125, .2);
+  color: rgba(247, 241, 221, .74);
+  font: 12px/1.7 system-ui, sans-serif;
+}
+.home-landmarks b {
+  display: block;
+  margin-bottom: 4px;
+  color: #ffe9b6;
+  font: 700 14px/1.3 system-ui, sans-serif;
+}
+
+/* ⑦ 创始人背景与站点信任信息（页尾） */
+.home-trust-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.home-trust-founder,
+.home-trust-safety {
+  padding: 16px;
+  background: rgba(16, 27, 29, .6);
+  border: 1px solid rgba(236, 202, 125, .2);
+}
+.home-trust h3 {
+  margin: 0 0 8px;
+  color: #ffe9b6;
+  font: 700 17px/1.4 system-ui, sans-serif;
+}
+.home-trust h4 {
+  margin: 12px 0 6px;
+  color: #e9b96f;
+  font: 800 12px/1.4 system-ui, sans-serif;
+  letter-spacing: .06em;
+}
+.home-trust ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+.home-trust li {
+  color: rgba(247, 241, 221, .78);
+  font: 12px/1.7 system-ui, sans-serif;
+}
+.home-trust p {
+  margin: 10px 0 0;
+  color: rgba(247, 241, 221, .74);
+  font: 13px/1.7 system-ui, sans-serif;
+}
+.home-trust a {
+  color: #ffe098;
+}
+.home-trust-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+/* ⑧ 回到工具开始 */
+.home-back-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+a.home-hero-enter {
+  color: #16302a;
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .home-tool-canvas-note {
+    position: static;
+    display: block;
+    margin-top: 8px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    color: rgba(255, 244, 207, .7);
+  }
+  .home-tool-canvas-cta {
+    bottom: 10px;
+    padding: 9px 14px;
+  }
+  .home-back-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
