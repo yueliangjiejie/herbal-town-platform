@@ -48,7 +48,37 @@ mkdir -p "$OUTPUT_DIR/town" "$OUTPUT_DIR/clinic"
 cp -R "$ROOT_DIR/ai-town/dist/." "$OUTPUT_DIR/town/"
 cp -R "$ROOT_DIR/clinic/frontend/dist/." "$OUTPUT_DIR/clinic/"
 
-for entry in "$OUTPUT_DIR/town/index.html" "$OUTPUT_DIR/clinic/index.html"; do
+# wrangler.jsonc 的 assets 配置是 not_found_handling: "404-page"：Wrangler 要求
+# 资源目录根下必须存在 404-page.html，缺失时 wrangler deploy 的静态资源校验
+# 直接报错，构建命令再成功也过不了 Workers Builds 这一关。
+# 这里生成镜像站自己的极简 404 页（noindex，不含价格或健康信息）。
+cat > "$OUTPUT_DIR/404-page.html" <<'HTML'
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>页面未找到 · 本草纲目药膳小镇</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #14162a; color: #e7e9f3; font: 16px/1.85 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+      main { text-align: center; padding: 32px 20px; }
+      h1 { margin: 8px 0 12px; font-size: 26px; color: #ffe1a6; }
+      a { color: #f5c164; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p>404 · 页面未找到</p>
+      <h1>本草纲目药膳小镇</h1>
+      <p>您访问的地址在本站不存在。</p>
+      <p><a href="/town/">返回小镇首页</a> · <a href="/clinic/">前往经方医馆</a></p>
+    </main>
+  </body>
+</html>
+HTML
+
+for entry in "$OUTPUT_DIR/town/index.html" "$OUTPUT_DIR/clinic/index.html" "$OUTPUT_DIR/404-page.html"; do
   if [[ ! -s "$entry" ]]; then
     echo "[cloudflare] missing build entry: $entry" >&2
     exit 1

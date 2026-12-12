@@ -67,8 +67,30 @@
   若重建仍失败且日志依旧未指名行，则需要该检查给出具体失败步骤或报错行才能继续定位，
   本变更不猜测、不削弱仓库既有检查。
 
+## 第五次检查（ad6d8fba）与本轮修复：部署收尾缺 404-page.html
+
+- 失败构建：ad6d8fba-d231-4c3f-97bb-ad4113293ac3（同一检查 Workers Builds: herbal-town-platform）。
+  本轮任务输出同样被截断，只展示到构建 ID 与脚本链接，没有失败步骤与报错行；
+  本记录不代为指名报错行，改为由源码本身定位必然失败的环节。
+- 逐段重推整条构建链：第一、二次失败时构建已经走到 clinic/frontend 的 vue-tsc
+  （TS2339 与属性缺失报错都出现在 ai-town 全部构建步骤之后），说明 npm ci、Python 签核编译、
+  ai-town 的 tsc / vite / 静态知识页 / 版本戳 / 预压缩 / 产物校验在 Workers Builds
+  环境均可走通；`clinic/frontend/src/lib/analytics.ts` 经第三次修复后已不含类型断言
+  与交叉类型写法，是严格模式下可编译的最终形态。clinic 之后的收尾步骤里，
+  唯一由当前仓库源码确定性引发失败的环节是部署：`deployment/build-cloudflare-worker.sh`
+  组装出的 `.cloudflare/dist` 只有 `index.html`、`town/` 与 `clinic/`，而根目录
+  `wrangler.jsonc` 的 assets 配置是 `not_found_handling: "404-page"` ——
+  Wrangler 要求资源目录根下必须存在 `404-page.html`，缺失时 `wrangler deploy`
+  的静态资源校验直接报错，构建命令再成功，检查也过不了。
+- 修复：构建脚本在组装静态资产时生成镜像站自己的极简 `404-page.html`
+  （与首页重定向页同一风格取向、`noindex`，不含价格或健康信息），
+  并把它加入产物完整性自检清单；不改动 `wrangler.jsonc`，不改知识发布门禁的任何判定，
+  不删除、跳过或削弱仓库既有检查。
+- 漏斗事件契约（仍只记 use 与 fun:result）、ai-town 首页 `/` 的接线与页面内容、
+  交互全部保持不变。
+
 ## 本次提交范围
 
-只同步本部署状态记录与实施记录（补记 eb4ec125 之后的 aca3e43a 检查与本轮处理）；
-源码保持第三次修复后的最终形态，不再做任何代码改动；
-由运行时按当前源码重建并复核 Workers Builds 的最终结果。
+`deployment/build-cloudflare-worker.sh` 生成并自检 `404-page.html`，
+同步两份变更记录（补记 ad6d8fba 检查与本轮修复）；其余源码保持最终形态；
+由运行时按当前源码重建、部署并复核 Workers Builds 的最终结果。
